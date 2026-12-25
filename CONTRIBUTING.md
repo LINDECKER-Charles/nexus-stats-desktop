@@ -3,6 +3,9 @@
 Bug reports, ideas and pull requests are welcome. Security issues are reported privately, never in a public issue: see
 [SECURITY.md](SECURITY.md). Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
+Step-by-step recipes (add a command, a text, a table, a screen) are in the
+[development guide](docs/development.md).
+
 ## Prerequisites
 
 - Stable Rust, 1.95 or newer. `rust-toolchain.toml` adds `clippy` and `rustfmt`.
@@ -65,8 +68,11 @@ CI also audits dependencies (`cargo deny check`, `npm audit --omit=dev --audit-l
 - Keep `crates/core` free of Tauri, and Tauri imports inside `src/app/core/ipc`: see
   [docs/architecture.md](docs/architecture.md).
 - New user-facing text exists in English and French.
+- A decision that is costly to change gets a [decision record](docs/adr/README.md).
+- By contributing, you agree that your work is published under the [MIT license](LICENSE).
 
 ## Releases
 
 Set the same version in `Cargo.toml` and `package.json`, date its section in `CHANGELOG.md`, merge, then push the tag
-`v<version>`. The `Release` workflow builds the installers and prepares a draft release, published by hand.
+`v<version>`. The `Release` workflow builds the installers with the third-party notices and prepares a draft release,
+published by hand.

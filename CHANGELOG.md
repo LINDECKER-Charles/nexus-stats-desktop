@@ -15,3 +15,5 @@ First version, planned as 0.1.0.
 - Alert rules: new endorsement, daily gain, total reached and milestones.
 - System notifications, daily digest, system tray and start with the system.
 - English and French.
+- License notices of the third-party software in the installers.
+- User guide in English and French, privacy page and development guide.

@@ -1,0 +1,88 @@
+# Development guide
+
+Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the setup, the checks and the conventions;
+[architecture.md](architecture.md) explains the layers.
+
+## Find your way
+
+| Folder | Content |
+|---|---|
+| `crates/core/src/domain` | Types shared with the interface |
+| `crates/core/src/nexus` | GraphQL client, behind the `NexusApi` trait |
+| `crates/core/src/sync` | Reading, comparing and recording a synchronisation |
+| `crates/core/src/storage` | Tables, one file each, and migrations |
+| `crates/core/src/queries` | What the screens read |
+| `crates/core/src/alerts` | Alert rules |
+| `src-tauri/src` | Commands, schedule, tray, notifications |
+| `src/app/core` | Bridge to Rust, state stores, languages, formats |
+| `src/app/shared` | Components without business knowledge |
+| `src/app/features` | One folder per screen |
+| `src/testing` | In-memory replacement of the Rust side |
+
+## What happens during a synchronisation
+
+```mermaid
+sequenceDiagram
+    participant S as Scheduler (src-tauri)
+    participant C as StatsService (crates/core)
+    participant N as Nexus Mods API
+    participant D as SQLite
+    participant U as Interface (src)
+    S->>U: sync-status-changed
+    S->>C: sync
+    C->>N: account and public mods
+    C->>N: new endorsements of the mods that moved
+    C->>D: one transaction: counters, endorsements, activity, alerts
+    C-->>S: report and notices
+    S->>S: system notifications
+    S->>U: data-changed
+    U->>C: reload the open screen
+```
+
+## Work on the interface alone
+
+`npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`, `offline`
+or `first-day`. The sample data lives in `src/testing/fake` and never ships: a build that contained it would be a bug.
+
+## Read a real account from the command line
+
+```sh
+cargo run -p nexus-stats-core --example live_sync -- <username or profile URL>
+```
+
+It uses the real API and a temporary database. Tests never do: they use `wiremock` or an in-memory `NexusApi`.
+
+## Add a command
+
+1. Write the logic and its tests in `crates/core`, and expose it on `StatsService`.
+2. Put the types it returns in `crates/core/src/domain`, with `#[ts(export)]`.
+3. Run `cargo test -p nexus-stats-core` to generate the TypeScript types. Commit them.
+4. Declare the command in `src-tauri/src/commands.rs` and register it in `lib.rs`.
+5. Add it to `NexusStatsApi`, `TauriNexusStatsApi` and its spec, and to `FakeNexusStatsApi`.
+6. List it in [architecture.md](architecture.md#ipc-contract).
+
+## Add a text
+
+Add the key to `src/app/core/i18n/en.json` **and** `fr.json`. Keys are typed, so a typo fails the build. Placeholders are
+flat, such as `{{count}}`; nothing else is filled. Notifications are written in `src-tauri/src/notifications/messages.rs`.
+
+## Change the database
+
+Add a file to `crates/core/src/storage/migrations` and list it in `migrations.rs`. Never edit a migration that was
+released. Migrations run in a transaction when the app starts; an older app refuses a newer database.
+
+## Load data in a screen
+
+Create a store on top of `apiResource`: it reloads when data or the day changes, ignores late answers and keeps the
+previous data while refreshing. Load it in `ionViewWillEnter`.
+
+## Third-party licenses
+
+`npm run licenses` writes the notices of everything that ships into `target/third-party-licenses.txt`. The release
+workflow adds that file to the installers. `cargo deny check` refuses a license that is not allowed in `deny.toml`.
+
+## Debug
+
+- In `npx tauri dev`, right-click the window and choose *Inspect* to open the developer tools.
+- Logs go to the terminal and to the folder given in the [user guide](user-guide.md#troubleshooting).
+- The database is a plain SQLite file. Work on a copy, or quit the app first.
