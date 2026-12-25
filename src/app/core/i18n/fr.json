@@ -273,7 +273,7 @@
       "apply": "Appliquer"
     },
     "coverage": {
-      "downloadsFrom": "Téléchargements connus à partir du {{date}} seulement : Nexus Mods ne partage pas ceux des jours passés.",
+      "downloadsFrom": "Téléchargements connus à partir du {{date}} seulement : l’API de Nexus Mods ne donne pas ceux des jours passés.",
       "downloadsSince": "Le premier relevé de la période compte aussi les téléchargements gagnés depuis le {{date}}.",
       "unobservedDays": {
         "one": "{{count}} jour sans relevé : ses téléchargements sont comptés dans le suivant.",

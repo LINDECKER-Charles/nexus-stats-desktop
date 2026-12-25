@@ -273,7 +273,7 @@
       "apply": "Apply"
     },
     "coverage": {
-      "downloadsFrom": "Downloads are only known from {{date}}: Nexus Mods does not share those of past days.",
+      "downloadsFrom": "Downloads are only known from {{date}}: the Nexus Mods API does not give those of past days.",
       "downloadsSince": "The first reading of the period also counts downloads gained since {{date}}.",
       "unobservedDays": {
         "one": "{{count}} day without a reading: its downloads are counted in the next one.",
