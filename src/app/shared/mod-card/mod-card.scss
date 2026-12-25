@@ -1,0 +1,123 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  display: flex;
+  min-width: 0;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-mid);
+  color: var(--nsd-text-moderate);
+}
+
+.card__picture {
+  overflow: hidden;
+  border-radius: var(--nsd-radius-sm) var(--nsd-radius-sm) 0 0;
+}
+
+.card__thumbnail {
+  transition: scale 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  .card:hover & {
+    scale: 1.05;
+  }
+}
+
+.card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px 16px;
+}
+
+.card__title {
+  margin-bottom: -2px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+  @include clamp(2);
+}
+
+.card__link {
+  // The whole card opens the mod, while controls above it keep working.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: var(--nsd-radius-sm);
+  }
+
+  &:hover {
+    color: var(--nsd-text-strong);
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--nsd-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.card__line {
+  @include body-sm;
+  @include truncate;
+}
+
+.card__dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.card__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.card__today {
+  display: grid;
+  gap: 4px;
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+}
+
+.card__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 0 0 var(--nsd-radius-sm) var(--nsd-radius-sm);
+  background: var(--nsd-surface-high);
+  @include body-sm;
+}
+
+// Tooltips and the relative time stay reachable above the stretched link.
+.card__footer,
+.card__dates app-relative-time {
+  position: relative;
+  z-index: 2;
+}

@@ -1,0 +1,23 @@
+<span class="row__mark">
+  @if (member(); as endorser) {
+    <app-avatar [src]="endorser.memberAvatarUrl" />
+    <span class="row__badge"><app-icon [path]="icon()" [size]="12" /></span>
+  } @else {
+    <span class="row__icon"><app-icon [path]="icon()" /></span>
+  }
+</span>
+
+<div class="row__text">
+  <p class="row__sentence">
+    @if (!item().read) {
+      <span class="nsd-sr-only">{{ 'activity.unread' | transloco }}, </span>
+    }
+    <!-- prettier-ignore -->
+    @for (part of sentence(); track $index) {@switch (part.role) {@case ('mod') {<a class="row__link" [routerLink]="['/mods', item().mod.uid]" [attr.title]="part.text === item().mod.name ? null : item().mod.name">{{ part.text }}</a>} @case ('member') {<a class="row__link" [appExternalLink]="member()?.memberProfileUrl ?? ''">{{ part.text }}</a>} @default {{{ part.text }}}}}
+  </p>
+  @if (since(); as date) {
+    <p class="row__note">{{ 'activity.alert.since' | transloco: { date } }}</p>
+  }
+</div>
+
+<app-relative-time class="row__time" [value]="item().occurredAt" />

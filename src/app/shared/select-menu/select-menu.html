@@ -1,0 +1,52 @@
+<button
+  #trigger
+  type="button"
+  role="combobox"
+  aria-haspopup="listbox"
+  [class]="'trigger trigger--' + appearance()"
+  [disabled]="disabled()"
+  [attr.popovertarget]="listId"
+  [attr.aria-label]="label()"
+  [attr.aria-controls]="listId"
+  [attr.aria-expanded]="menu.isOpen()"
+  [attr.aria-activedescendant]="activeIndex() >= 0 ? listId + '-' + activeIndex() : null"
+  (keydown)="onKeydown($event, trigger)"
+>
+  @if (icon(); as path) {
+    <app-icon [path]="path" />
+  }
+  <span class="trigger__value">
+    {{ selectedLabel() }}
+  </span>
+  <app-icon [path]="icons[appearance()]" [size]="appearance() === 'field' ? 24 : 16" />
+</button>
+
+<div
+  #list
+  #menu="appDropdown"
+  role="listbox"
+  [appDropdown]="trigger"
+  [id]="listId"
+  [attr.aria-label]="label()"
+  (beforetoggle)="onToggle($event)"
+>
+  @for (option of options(); track $index) {
+    <button
+      type="button"
+      role="option"
+      tabindex="-1"
+      class="nsd-dropdown__item"
+      [id]="listId + '-' + $index"
+      [class.is-active]="$index === activeIndex()"
+      [attr.aria-selected]="$index === selectedIndex()"
+      (pointermove)="activeIndex.set($index)"
+      (mousedown)="$event.preventDefault()"
+      (click)="selectAt($index)"
+    >
+      <span class="option__label">{{ option.label }}</span>
+      @if ($index === selectedIndex()) {
+        <app-icon [path]="icons.check" />
+      }
+    </button>
+  }
+</div>

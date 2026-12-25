@@ -1,0 +1,44 @@
+@use '@ionic/angular/css/core.css';
+@use '@ionic/angular/css/normalize.css';
+@use '@ionic/angular/css/structure.css';
+@use '@ionic/angular/css/typography.css';
+
+:root {
+  --ion-background-color: var(--nsd-surface-base);
+  --ion-text-color: var(--nsd-text-moderate);
+  --ion-font-family: var(--nsd-font);
+  --ion-border-color: var(--nsd-stroke-weak);
+  --ion-item-background: var(--nsd-surface-mid);
+  --ion-card-background: var(--nsd-surface-mid);
+  --ion-toolbar-background: var(--nsd-surface-base);
+  --ion-color-primary: #fb923c;
+  --ion-color-primary-rgb: 251, 146, 60;
+  --ion-color-primary-contrast: #0f0f10;
+  --ion-color-primary-contrast-rgb: 15, 15, 16;
+  --ion-color-primary-shade: #f97316;
+  --ion-color-primary-tint: #fca863;
+  --ion-color-success: #22c55e;
+  --ion-color-warning: #facc15;
+  --ion-color-danger: #ef4444;
+}
+
+ion-modal.nsd-modal {
+  --background: var(--nsd-surface-low);
+  --border-radius: var(--nsd-radius-lg);
+  --box-shadow: var(--nsd-shadow-xl);
+  --backdrop-opacity: 0.6;
+  --width: min(576px, calc(100vw - 32px));
+  --max-width: 576px;
+  --height: auto;
+  --max-height: calc(100vh - 48px);
+}
+
+ion-modal.nsd-modal--sm {
+  --width: min(448px, calc(100vw - 32px));
+  --max-width: 448px;
+}
+
+// Ionic lifts focused hosts with its own outline and tint: the app has a single focus ring.
+.ion-focused {
+  outline: none;
+}

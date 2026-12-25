@@ -1,0 +1,106 @@
+@use 'mixins' as *;
+
+// Floating panel shared by the select menu and the account menu.
+.nsd-dropdown {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  min-width: 208px;
+  max-width: min(288px, calc(100vw - 16px));
+  max-height: min(512px, calc(100vh - 16px));
+  margin: 0;
+  padding: 6px 0;
+  overflow-y: auto;
+  border: 1px solid var(--nsd-stroke-weak);
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-mid);
+  box-shadow: var(--nsd-shadow-md);
+  color: var(--nsd-text-moderate);
+}
+
+.nsd-dropdown__item {
+  @include button-reset;
+  @include body-md;
+
+  --nsd-icon-size: 20px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 12px;
+  color: var(--nsd-text-moderate);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible,
+  &.is-active {
+    background: var(--nsd-surface-translucent-mid);
+    color: var(--nsd-text-strong);
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.nsd-divider {
+  width: 100%;
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--nsd-stroke-weak);
+}
+
+.nsd-pill {
+  @include body-sm;
+
+  --nsd-icon-size: 12px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 18px;
+  padding: 0 8px;
+  border-radius: var(--nsd-radius-full);
+  background: var(--nsd-neutral-pill);
+  color: var(--nsd-text-strong);
+  white-space: nowrap;
+}
+
+.nsd-pill--success {
+  background: var(--nsd-success-bg);
+  color: var(--nsd-success-strong);
+}
+
+.nsd-pill--warning {
+  background: var(--nsd-warning-bg);
+  color: var(--nsd-warning-strong);
+}
+
+.nsd-pill--danger {
+  background: var(--nsd-danger-bg);
+  color: var(--nsd-danger-on-bg);
+}
+
+.nsd-tooltip {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid var(--nsd-surface-high);
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-mid);
+  box-shadow: var(--nsd-shadow-md);
+  color: var(--nsd-text-moderate);
+  pointer-events: none;
+  @include body-sm;
+}
+
+@keyframes nsd-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

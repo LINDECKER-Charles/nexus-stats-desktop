@@ -1,0 +1,64 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--nsd-surface-translucent-low);
+  color: var(--nsd-text-translucent-weak);
+  container-type: inline-size;
+}
+
+// Above the stretched link of a card, which would otherwise take the click.
+:host(.has-reveal) {
+  z-index: 2;
+}
+
+.picture {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--nsd-transition);
+
+  &.is-blurred {
+    // Oversized so that the blur does not let the edges show through.
+    scale: 1.2;
+    filter: blur(clamp(6px, 8cqw, 24px)) brightness(0.6);
+  }
+}
+
+.fallback {
+  --nsd-icon-size: clamp(16px, 20cqw, 48px);
+}
+
+.hidden-mark {
+  position: absolute;
+  color: var(--nsd-text-translucent-strong);
+}
+
+.reveal {
+  @include button-reset;
+  @include body-sm;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: inherit;
+  color: var(--nsd-text-translucent-strong);
+  text-align: center;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.reveal__action {
+  text-decoration: underline;
+}

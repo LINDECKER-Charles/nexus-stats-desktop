@@ -1,0 +1,20 @@
+:host {
+  display: block;
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-mid);
+}
+
+.panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.panel__title {
+  min-width: 0;
+}

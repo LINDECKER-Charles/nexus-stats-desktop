@@ -1,0 +1,197 @@
+@use '../../../theme/mixins' as *;
+
+@mixin hatching {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--nsd-surface-translucent-mid) 0 1px,
+    transparent 1px 6px
+  );
+}
+
+:host {
+  display: block;
+}
+
+.chart {
+  display: flex;
+  gap: 8px;
+  // Room for half a label above the plot and for the dates below.
+  padding: 8px 0 28px;
+}
+
+.axis {
+  position: relative;
+  display: grid;
+  flex: none;
+  color: var(--nsd-chart-axis-text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 16px;
+}
+
+.axis__tick {
+  position: absolute;
+  right: 0;
+  translate: 0 50%;
+  white-space: nowrap;
+}
+
+.axis__sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: var(--nsd-chart-height, 200px);
+}
+
+.grid__line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--nsd-chart-grid);
+
+  &.is-zero {
+    background: var(--nsd-chart-axis-text);
+  }
+}
+
+.bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+// The whole column is the target, the drawn mark is thinner.
+.bar {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+
+  &:focus-visible {
+    border-radius: var(--nsd-radius-xs);
+    outline-offset: 0;
+  }
+
+  &.is-active {
+    background: var(--nsd-surface-translucent-low);
+  }
+
+  &.is-missing {
+    @include hatching;
+  }
+}
+
+.is-negative {
+  --bar-color: var(--nsd-chart-correction);
+}
+
+.bar__fill {
+  position: absolute;
+  width: calc(100% - 2px);
+  max-width: 24px;
+  border-radius: min(4px, 30%) min(4px, 30%) 0 0;
+  background: var(--bar-color);
+  transition:
+    bottom 300ms cubic-bezier(0.4, 0, 0.2, 1),
+    height 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  .is-active & {
+    filter: brightness(1.2);
+  }
+
+  .is-negative & {
+    border-radius: 0 0 min(4px, 30%) min(4px, 30%);
+  }
+
+  .is-zero & {
+    // Zero was measured: it gets a mark, unlike a day nobody looked at.
+    min-height: 2px;
+    border-radius: 0;
+    background: var(--nsd-text-weak);
+  }
+}
+
+.bar__label {
+  position: absolute;
+  top: calc(100% + 8px);
+  color: var(--nsd-chart-axis-text);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+
+  // Outer labels stay within the plot.
+  .bar:last-child > & {
+    right: 0;
+  }
+
+  .bar:first-child > & {
+    left: 0;
+  }
+}
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  margin-bottom: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--nsd-stroke-subdued);
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-low);
+  box-shadow: var(--nsd-shadow-md);
+  translate: -50%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tip--start {
+  translate: 0;
+}
+
+.tip--end {
+  translate: -100%;
+}
+
+.tip__value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nsd-text-strong);
+  font-weight: 600;
+}
+
+.tip__key {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--bar-color);
+}
+
+.tip__title {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.legend__swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--nsd-stroke-weak);
+  border-radius: var(--nsd-radius-xs);
+  @include hatching;
+}
