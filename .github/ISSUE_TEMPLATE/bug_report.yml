@@ -1,0 +1,44 @@
+name: Bug report
+description: The app fails or shows wrong figures.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security problems are reported privately: see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: account
+    attributes:
+      label: Tracked account
+      description: Optional. Only its public data is read; it helps reproduce a wrong figure.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Remove anything personal, such as your user folder name.

@@ -1,0 +1,9 @@
+/crates
+/src-tauri
+/target
+/dist
+/.angular
+/coverage
+/src/app/core/ipc/bindings
+package-lock.json
+*.md
