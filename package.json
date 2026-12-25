@@ -8,9 +8,10 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "eslint .",
-    "format": "prettier --write src public eslint.config.js angular.json package.json \"tsconfig*.json\"",
-    "format:check": "prettier --check src public eslint.config.js angular.json package.json \"tsconfig*.json\"",
-    "test:ci": "ng test --watch=false"
+    "format": "prettier --write src public scripts eslint.config.js angular.json package.json \"tsconfig*.json\"",
+    "format:check": "prettier --check src public scripts eslint.config.js angular.json package.json \"tsconfig*.json\"",
+    "test:ci": "ng test --watch=false",
+    "licenses": "node scripts/third-party-licenses.mjs"
   },
   "private": true,
   "packageManager": "npm@12.2.3",

@@ -21,7 +21,7 @@ Carte `chemin → scope` (Conventional Commits en français). Les tests prennent
 | `src/**` (autres), `public/**` | `ui` |
 | `docs/**`, `*.md` | `docs` |
 | `.github/workflows/**`, `.github/dependabot.yml` | `ci` (sans scope) |
-| `Cargo.toml`, `Cargo.lock`, `package*.json`, `angular.json`, `tsconfig*.json`, `rust-toolchain.toml` | `build` (sans scope) |
+| `scripts/**`, `Cargo.toml`, `Cargo.lock`, `package*.json`, `angular.json`, `tsconfig*.json`, `rust-toolchain.toml` | `build` (sans scope) |
 | Configuration restante (`deny.toml`, `.editorconfig`, `.gitattributes`, `.github/ISSUE_TEMPLATE/**`…) | `chore` (sans scope) |
 
 ## Standards de code
