@@ -1,0 +1,29 @@
+<app-page>
+  @if (dashboard.data(); as data) {
+    <app-account-hero [account]="data.account" [totals]="data.totals" [today]="data.today" />
+
+    @if (data.totals.mods === 0) {
+      <app-no-mods />
+    } @else {
+      <div class="layout">
+        <app-daily-summary-panel
+          class="layout__summary"
+          [latest]="data.today"
+          [firstDay]="firstDay()"
+        />
+        <app-recent-activity class="layout__activity" [items]="data.recentActivity" />
+        <app-history-chart
+          class="layout__chart"
+          [heading]="'chart.gains' | transloco"
+          [history]="data.history"
+          [monthly]="data.monthly"
+          [trackedSince]="data.today.firstDay"
+        />
+      </div>
+    }
+  } @else if (dashboard.error(); as error) {
+    <app-error-state [error]="error" (retry)="dashboard.load()" />
+  } @else {
+    <app-dashboard-skeleton />
+  }
+</app-page>

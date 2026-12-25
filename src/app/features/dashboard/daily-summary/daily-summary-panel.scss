@@ -1,0 +1,38 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.days__current {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  // Wide enough for most dates, so that the buttons stay under the pointer.
+  min-width: 150px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.days__date {
+  color: var(--nsd-text-subdued);
+}
+
+.view {
+  transition: opacity var(--nsd-transition);
+
+  // Delayed: a day that answers at once must not blink.
+  &.is-stale {
+    opacity: 0.5;
+    transition-delay: 200ms;
+  }
+}

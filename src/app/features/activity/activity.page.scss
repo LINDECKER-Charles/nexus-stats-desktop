@@ -1,0 +1,49 @@
+.filters {
+  margin-bottom: 24px;
+}
+
+.day + .day {
+  margin-top: 24px;
+}
+
+.day__title {
+  margin-bottom: 8px;
+  color: var(--nsd-text-subdued);
+}
+
+.rows {
+  overflow: hidden;
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-mid);
+}
+
+.row {
+  padding: 0 4px;
+  cursor: pointer;
+  transition: background-color var(--nsd-transition);
+
+  + .row {
+    border-top: 1px solid var(--nsd-stroke-weak);
+  }
+
+  &:hover {
+    background: var(--nsd-surface-translucent-low);
+  }
+}
+
+.more {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// Reaches up into the list, so that the next page is there before the end is.
+.more__sentinel {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 480px;
+  pointer-events: none;
+}

@@ -1,0 +1,134 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 16px;
+  min-height: 72px;
+  border-radius: var(--nsd-radius-sm);
+
+  @include mobile {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+  }
+}
+
+.media {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--nsd-radius-sm);
+
+  @include mobile {
+    grid-row: span 2;
+  }
+}
+
+.media__rank {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 2px;
+  background: var(--nsd-primary);
+  color: var(--nsd-text-inverted);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.media__picture {
+  width: 128px;
+
+  @include mobile {
+    width: 96px;
+  }
+}
+
+.names {
+  min-width: 0;
+}
+
+.names__game {
+  color: var(--nsd-info-strong);
+  @include body-sm;
+  @include truncate;
+}
+
+.names__title {
+  @include body-md;
+
+  font-weight: 600;
+  @include truncate;
+}
+
+.names__link {
+  color: var(--nsd-text-strong);
+
+  // The whole row opens the mod.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--nsd-radius-sm);
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--nsd-focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.gains {
+  display: flex;
+  gap: 16px;
+
+  @include mobile {
+    grid-column: 2;
+  }
+}
+
+.gain {
+  min-width: 88px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  @include mobile {
+    min-width: 0;
+    text-align: left;
+  }
+}
+
+.gain__change {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  color: var(--nsd-text-subdued);
+
+  @include mobile {
+    justify-content: flex-start;
+  }
+}
+
+.gain__delta {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: normal;
+}
+
+.gain__total {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}

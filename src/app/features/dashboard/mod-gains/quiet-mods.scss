@@ -1,0 +1,42 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: block;
+  padding-top: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+}
+
+.row__picture {
+  flex: none;
+  width: 48px;
+  border-radius: var(--nsd-radius-xs);
+}
+
+.row__name {
+  flex: 1;
+  min-width: 0;
+  @include body-md;
+  @include truncate;
+
+  &:hover {
+    color: var(--nsd-text-strong);
+    text-decoration: underline;
+  }
+}
+
+.row__total {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 72px;
+  color: var(--nsd-text-subdued);
+  font-variant-numeric: tabular-nums;
+  @include body-sm;
+}

@@ -1,0 +1,51 @@
+<app-panel size="sm" [heading]="'summary.title' | transloco">
+  <div panelActions class="days" role="group" [attr.aria-label]="'summary.changeDay' | transloco">
+    @if (navigation().latest; as latest) {
+      <button type="button" appButton="tertiary" size="sm" (click)="goTo(latest)">
+        {{ 'common.today' | transloco }}
+      </button>
+    }
+    <button
+      type="button"
+      appButton="secondary"
+      size="sm"
+      shape="icon"
+      [blocked]="navigation().previous === null"
+      [attr.aria-label]="'summary.previousDay' | transloco"
+      (click)="goTo(navigation().previous)"
+    >
+      <app-icon [path]="icons.previous" [size]="20" />
+    </button>
+    <p class="days__current" aria-live="polite">
+      @if (relativeDay(); as key) {
+        <span class="nsd-strong">{{ key | transloco }}</span>
+        <span class="days__date">{{ summary.day() | longDate }}</span>
+      } @else {
+        <span class="nsd-strong">{{ summary.day() | longDate }}</span>
+      }
+    </p>
+    <button
+      type="button"
+      appButton="secondary"
+      size="sm"
+      shape="icon"
+      [blocked]="navigation().next === null"
+      [attr.aria-label]="'summary.nextDay' | transloco"
+      (click)="goTo(navigation().next)"
+    >
+      <app-icon [path]="icons.next" [size]="20" />
+    </button>
+  </div>
+
+  @if (summary.status() === 'error' && summary.error(); as error) {
+    <app-error-state compact [error]="error" (retry)="goTo(summary.day())" />
+  } @else {
+    <app-daily-summary-view
+      class="view"
+      [class.is-stale]="summary.status() === 'loading'"
+      [attr.aria-busy]="summary.status() === 'loading'"
+      [summary]="shown()"
+      [firstDay]="firstDay() && shown().day === today()"
+    />
+  }
+</app-panel>

@@ -1,0 +1,36 @@
+.layout {
+  display: grid;
+  grid-template-areas:
+    'summary'
+    'chart'
+    'activity';
+  gap: 24px;
+
+  @media (width >= 1200px) {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    // The activity runs beside both blocks: its height must not stretch the first one.
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'summary activity'
+      'chart activity';
+    align-items: start;
+  }
+
+  @media (width >= 1461px) {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
+.layout__summary {
+  grid-area: summary;
+}
+
+.layout__activity {
+  grid-area: activity;
+}
+
+.layout__chart {
+  --nsd-chart-height: 240px;
+
+  grid-area: chart;
+}
