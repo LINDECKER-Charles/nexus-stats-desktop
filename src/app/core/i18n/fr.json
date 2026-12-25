@@ -132,7 +132,7 @@
     "total": "Total",
     "changeDay": "Parcourir les jours",
     "firstDayTitle": "Premier jour de suivi",
-    "firstDayMessage": "Nexus Mods ne partage pas les téléchargements des jours passés : les gains sont comptés à partir de maintenant. Les endorsements des 30 derniers jours sont déjà là.",
+    "firstDayMessage": "L’API de Nexus Mods ne donne pas les téléchargements des jours passés : les gains sont comptés à partir de maintenant. Les endorsements des 30 derniers jours sont déjà là.",
     "activeMods": "Mods actifs",
     "notObserved": "L’application n’a pas tourné ce jour-là : ses téléchargements sont inconnus.",
     "notObservedYet": "Les téléchargements n’ont pas encore été relevés aujourd’hui."
@@ -300,7 +300,7 @@
       "untrackRow": "Ne plus suivre ce compte",
       "untrackHint": "Efface toutes les statistiques enregistrées sur cet ordinateur.",
       "untrackTitle": "Ne plus suivre ce compte ?",
-      "untrackMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que l’activité et les alertes, seront effacées définitivement de cet ordinateur. Nexus Mods ne fournit pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés."
+      "untrackMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que l’activité et les alertes, seront effacées définitivement de cet ordinateur. L’API de Nexus Mods ne donne pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés."
     },
     "language": {
       "title": "Langue",
