@@ -28,6 +28,13 @@ describe('translations', () => {
     }
   });
 
+  // `SinglePassTranspiler` fills nothing else: the rest would reach the screen as is.
+  it('only uses flat placeholders', () => {
+    for (const [key, value] of [...english, ...french]) {
+      expect(value.replace(/{{\w+}}/g, ''), key).not.toMatch(/[{}]/);
+    }
+  });
+
   it('leaves nothing empty', () => {
     for (const [key, value] of [...english, ...french]) {
       expect(value.trim(), key).not.toBe('');
