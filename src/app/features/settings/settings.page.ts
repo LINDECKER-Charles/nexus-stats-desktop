@@ -1,0 +1,54 @@
+import { Component, inject } from '@angular/core';
+
+import { SessionStore } from '../../core/state/session.store';
+import { Page } from '../../shared/page/page';
+import { AboutPanel } from './about-panel';
+import { AccountPanel } from './account-panel';
+import { LanguagePanel } from './language-panel';
+import { NotificationsPanel } from './notifications-panel';
+import { SettingsEditor } from './settings-editor';
+import { SyncPanel } from './sync-panel';
+import { SystemPanel } from './system-panel';
+
+/** The session is loaded before the shell shows any page, so there is nothing to wait for. */
+@Component({
+  selector: 'app-settings-page',
+  imports: [
+    AboutPanel,
+    AccountPanel,
+    LanguagePanel,
+    NotificationsPanel,
+    Page,
+    SyncPanel,
+    SystemPanel,
+  ],
+  providers: [SettingsEditor],
+  template: `
+    <app-page narrow>
+      <div class="sections">
+        @if (session.account(); as account) {
+          <app-account-panel [account]="account" />
+        }
+        @if (editor.settings(); as settings) {
+          <app-language-panel [settings]="settings" />
+          <app-sync-panel [settings]="settings" />
+          <app-notifications-panel [settings]="settings" />
+          @if (session.isDesktop()) {
+            <app-system-panel [settings]="settings" />
+          }
+        }
+        <app-about-panel />
+      </div>
+    </app-page>
+  `,
+  styles: `
+    .sections {
+      display: grid;
+      gap: 32px;
+    }
+  `,
+})
+export class SettingsPage {
+  protected readonly session = inject(SessionStore);
+  protected readonly editor = inject(SettingsEditor);
+}
