@@ -1,0 +1,203 @@
+use jiff::civil::Date;
+use nexus_stats_core::Notice;
+use nexus_stats_core::domain::{
+    ActivityItem, ActivityKind, AlertTrigger, DailySummary, Metric, ModDayStats,
+};
+
+use crate::language::Language;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Message {
+    pub title: String,
+    pub body: String,
+}
+
+pub fn notice(language: Language, notice: &Notice) -> Message {
+    match notice {
+        Notice::Endorsements {
+            reference,
+            member_names,
+            total,
+        } => endorsements(language, &reference.name, member_names, *total),
+        Notice::Alert(item) => alert(language, item),
+    }
+}
+
+pub fn overflow(language: Language, count: usize) -> Message {
+    let count = count as u64;
+    let noun = if language.is_plural(count) {
+        language.pick("more updates", "autres nouveautés")
+    } else {
+        language.pick("more update", "autre nouveauté")
+    };
+    Message {
+        title: format!("{} {noun}", language.number(count)),
+        body: language
+            .pick(
+                "Open the app to see all the activity.",
+                "Ouvrez l'application pour voir toute l'activité.",
+            )
+            .to_owned(),
+    }
+}
+
+pub fn test(language: Language) -> Message {
+    Message {
+        title: "Nexus Stats Desktop".to_owned(),
+        body: language
+            .pick(
+                "Notifications work. Your mods can reach you.",
+                "Les notifications fonctionnent. Vos mods peuvent vous joindre.",
+            )
+            .to_owned(),
+    }
+}
+
+/// Sums up today, or yesterday when the computer was off at the time of the digest.
+pub fn digest(language: Language, summary: &DailySummary) -> Message {
+    let title = if summary.day == summary.last_day {
+        language.pick("Your mods today", "Vos mods aujourd'hui")
+    } else {
+        language.pick("Your mods yesterday", "Vos mods hier")
+    }
+    .to_owned();
+    if summary.totals.active_mods == 0 {
+        return Message {
+            title,
+            body: language
+                .pick(
+                    "No new download or endorsement.",
+                    "Aucun nouveau téléchargement ni endorsement.",
+                )
+                .to_owned(),
+        };
+    }
+    let since = summary
+        .downloads_since
+        .map_or_else(String::new, |day| format!(" {}", since(language, day)));
+    let mut body = format!(
+        "+{}{since}, +{}",
+        counted(
+            language,
+            Metric::Downloads,
+            unsigned(summary.totals.downloads)
+        ),
+        counted(
+            language,
+            Metric::Endorsements,
+            summary.totals.endorsements.into()
+        ),
+    );
+    if let Some(top) = summary.mods.first() {
+        body.push_str(&top_mod(language, top));
+    }
+    Message { title, body }
+}
+
+fn top_mod(language: Language, top: &ModDayStats) -> String {
+    let label = language.pick("Most active: ", "Le plus actif : ");
+    format!("\n{label}{}", top.reference.name)
+}
+
+fn endorsements(language: Language, mod_name: &str, members: &[String], total: u32) -> Message {
+    let who = match members {
+        [] => language.pick("Someone", "Quelqu'un").to_owned(),
+        [only] => only.clone(),
+        [first, second] => format!("{first} {} {second}", language.pick("and", "et")),
+        [first, others @ ..] => format!(
+            "{first} {} {}",
+            language.pick("and", "et"),
+            others_count(language, others.len() as u64)
+        ),
+    };
+    let verb = if members.len() > 1 {
+        language.pick("endorsed", "ont endorsé")
+    } else {
+        language.pick("endorsed", "a endorsé")
+    };
+    Message {
+        title: mod_name.to_owned(),
+        body: format!(
+            "{who} {verb} {} ({})",
+            language.pick("your mod", "votre mod"),
+            counted(language, Metric::Endorsements, total.into())
+        ),
+    }
+}
+
+fn others_count(language: Language, count: u64) -> String {
+    format!(
+        "{} {}",
+        language.number(count),
+        language.pick("others", "autres")
+    )
+}
+
+fn alert(language: Language, item: &ActivityItem) -> Message {
+    let body = match &item.kind {
+        ActivityKind::AlertTriggered {
+            trigger,
+            value,
+            since,
+        } => alert_body(language, trigger, *value, *since),
+        ActivityKind::Endorsement { member_name, .. } => member_name.clone(),
+        ActivityKind::ModPublished => language.pick("Published", "Publié").to_owned(),
+        ActivityKind::ModUpdated { version } => version.clone(),
+    };
+    Message {
+        title: item.reference.name.clone(),
+        body,
+    }
+}
+
+fn alert_body(
+    language: Language,
+    trigger: &AlertTrigger,
+    value: u64,
+    first_day: Option<Date>,
+) -> String {
+    match trigger {
+        AlertTrigger::DailyGain { metric, .. } => {
+            let gain = counted(language, *metric, value);
+            let period = first_day.map_or_else(
+                || language.pick("today", "aujourd'hui").to_owned(),
+                |day| since(language, day),
+            );
+            format!("+{gain} {period}")
+        }
+        AlertTrigger::TotalReached { metric, .. } | AlertTrigger::Milestone { metric } => {
+            format!(
+                "{} {}",
+                language.pick("Just reached", "Vient d'atteindre"),
+                counted(language, *metric, value)
+            )
+        }
+        AlertTrigger::NewEndorsement => language
+            .pick("New endorsement", "Nouvel endorsement")
+            .to_owned(),
+    }
+}
+
+fn since(language: Language, day: Date) -> String {
+    let day = day.strftime(language.pick("%Y-%m-%d", "%d/%m/%Y"));
+    format!("{} {day}", language.pick("since", "depuis le"))
+}
+
+fn counted(language: Language, metric: Metric, count: u64) -> String {
+    let plural = language.is_plural(count);
+    let noun = match (metric, plural) {
+        (Metric::Downloads, false) => language.pick("download", "téléchargement"),
+        (Metric::Downloads, true) => language.pick("downloads", "téléchargements"),
+        (Metric::Endorsements, false) => "endorsement",
+        (Metric::Endorsements, true) => "endorsements",
+    };
+    format!("{} {noun}", language.number(count))
+}
+
+/// Nexus Mods sometimes lowers a counter: a loss is not worth a "+-3".
+fn unsigned(gain: i64) -> u64 {
+    u64::try_from(gain).unwrap_or(0)
+}
+
+#[cfg(test)]
+pub mod tests;
