@@ -16,7 +16,7 @@
   display: flex;
   gap: 8px;
   // Room for half a label above the plot and for the dates below.
-  padding: 8px 0 28px;
+  padding: 8px 0 31px;
 }
 
 .axis {
@@ -94,7 +94,8 @@
 
 .bar__fill {
   position: absolute;
-  width: calc(100% - 2px);
+  // Hundreds of months leave less than two pixels to each bar.
+  width: max(1px, 100% - 2px);
   max-width: 24px;
   border-radius: min(4px, 30%) min(4px, 30%) 0 0;
   background: var(--bar-color);
@@ -110,6 +111,10 @@
     border-radius: 0 0 min(4px, 30%) min(4px, 30%);
   }
 
+  .is-estimated & {
+    opacity: 0.45;
+  }
+
   .is-zero & {
     // Zero was measured: it gets a mark, unlike a day nobody looked at.
     min-height: 2px;
@@ -118,15 +123,42 @@
   }
 }
 
+.marker {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--nsd-primary);
+  border-radius: var(--nsd-radius-full);
+  background: var(--nsd-primary);
+
+  .bar > & {
+    position: absolute;
+    top: calc(100% + 2px);
+  }
+}
+
+// Told apart by the shape, not by the colour.
+.marker--update {
+  border-radius: 1px;
+  background: none;
+  rotate: 45deg;
+}
+
 .bar__label {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 11px);
   color: var(--nsd-chart-axis-text);
   font-size: 12px;
   line-height: 16px;
   white-space: nowrap;
 
-  // Outer labels stay within the plot.
+  // Outer labels stay within the plot, and under their bar when it is wide enough.
+  .bar:last-child > &,
+  .bar:first-child > & {
+    min-width: 100%;
+    text-align: center;
+  }
+
   .bar:last-child > & {
     right: 0;
   }
@@ -146,17 +178,10 @@
   border-radius: var(--nsd-radius-sm);
   background: var(--nsd-surface-low);
   box-shadow: var(--nsd-shadow-md);
-  translate: -50%;
-  white-space: nowrap;
+  width: max-content;
+  // Shifted by as much as its bar is far along the plot, it never leaves the plot.
+  max-width: min(260px, 100%);
   pointer-events: none;
-}
-
-.tip--start {
-  translate: 0;
-}
-
-.tip--end {
-  translate: -100%;
 }
 
 .tip__value {
@@ -179,13 +204,25 @@
   @include body-sm;
 }
 
+.tip__note {
+  margin-top: 2px;
+  color: var(--nsd-text-moderate);
+  @include body-sm;
+}
+
 .legend {
   display: flex;
-  align-items: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   margin-top: 8px;
   color: var(--nsd-text-subdued);
   @include body-sm;
+}
+
+.legend__entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .legend__swatch {
@@ -194,4 +231,10 @@
   border: 1px solid var(--nsd-stroke-weak);
   border-radius: var(--nsd-radius-xs);
   @include hatching;
+}
+
+.legend__swatch--estimated {
+  border-color: transparent;
+  background: var(--bar-color);
+  opacity: 0.45;
 }

@@ -1,0 +1,27 @@
+:host {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nsd-field {
+  width: 152px;
+  height: 28px;
+  font-size: 14px;
+}
+
+.nsd-field-error {
+  margin: 0;
+}

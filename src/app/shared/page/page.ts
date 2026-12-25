@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, inject, input } from '@angular/core';
+import { booleanAttribute, Component, inject, input, viewChild } from '@angular/core';
 import {
   IonContent,
   IonRefresher,
@@ -51,9 +51,14 @@ import { SyncStore } from '../../core/state/sync.store';
 export class Page {
   protected readonly session = inject(SessionStore);
   private readonly sync = inject(SyncStore);
+  private readonly content = viewChild.required(IonContent);
 
   /** One 672 px column, for forms and settings. */
   readonly narrow = input(false, { transform: booleanAttribute });
+
+  scrollToTop(): Promise<void> {
+    return this.content().scrollToTop();
+  }
 
   protected async refresh(event: RefresherCustomEvent): Promise<void> {
     try {

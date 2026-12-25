@@ -1,0 +1,58 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 200px;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 12px 0;
+
+  @include compact {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.mod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+
+  @include compact {
+    grid-column: 1 / -1;
+  }
+}
+
+.mod__picture {
+  flex: none;
+  width: 56px;
+  border-radius: var(--nsd-radius-xs);
+}
+
+.mod__names {
+  display: grid;
+  min-width: 0;
+}
+
+.mod__name {
+  color: var(--nsd-text-strong);
+  @include body-md;
+  @include truncate;
+}
+
+.details,
+.figure__label {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.figure {
+  display: grid;
+  align-self: start;
+}
+
+.figure__value {
+  color: var(--nsd-text-strong);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

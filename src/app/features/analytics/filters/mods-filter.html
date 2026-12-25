@@ -1,0 +1,75 @@
+<button
+  #trigger
+  type="button"
+  class="trigger"
+  [class.is-set]="uids().length > 0"
+  [attr.popovertarget]="panelId"
+  [attr.aria-expanded]="menu.isOpen()"
+>
+  <app-icon [path]="icons.mods" />
+  <span class="trigger__value">
+    @if (uids().length === 0) {
+      {{ 'analytics.scope.chooseMods' | transloco }}
+    } @else {
+      {{ onlyMod()?.name ?? (uids().length | plural: 'units.mods') }}
+    }
+  </span>
+  <app-icon [path]="icons.open" />
+</button>
+
+<div
+  #menu="appDropdown"
+  role="dialog"
+  [appDropdown]="trigger"
+  [id]="panelId"
+  [attr.aria-label]="'analytics.scope.chooseMods' | transloco"
+  (beforetoggle)="onToggle($event)"
+>
+  <div class="search">
+    <input
+      #field
+      type="search"
+      class="nsd-field"
+      autocomplete="off"
+      spellcheck="false"
+      [attr.aria-label]="'mods.searchPlaceholder' | transloco"
+      [placeholder]="'mods.searchPlaceholder' | transloco"
+      [value]="search()"
+      (input)="search.set(field.value)"
+    />
+  </div>
+  <ul class="list">
+    @for (mod of matches(); track mod.uid) {
+      <li>
+        <label class="nsd-dropdown__item">
+          <input
+            type="checkbox"
+            class="check"
+            [checked]="draft().has(mod.uid)"
+            (change)="toggle(mod.uid)"
+          />
+          <span class="names">
+            <span>{{ mod.name }}</span>
+            <span class="names__game">{{ mod.gameName }}</span>
+          </span>
+        </label>
+      </li>
+    } @empty {
+      <li class="none">{{ 'empty.search.title' | transloco }}</li>
+    }
+  </ul>
+  <div class="actions">
+    <button
+      type="button"
+      appButton="tertiary"
+      size="sm"
+      [disabled]="draft().size === 0"
+      (click)="clear()"
+    >
+      {{ 'mods.resetFilters' | transloco }}
+    </button>
+    <button type="button" appButton="primary" size="sm">
+      {{ 'analytics.scope.apply' | transloco }}
+    </button>
+  </div>
+</div>

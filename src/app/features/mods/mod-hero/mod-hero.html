@@ -31,6 +31,15 @@
     </a>
     <a
       appButton="secondary"
+      routerLink="/analytics"
+      routerDirection="root"
+      [queryParams]="{ mod: mod().uid }"
+    >
+      <app-icon [path]="icons.analytics" />
+      {{ 'modDetail.analyse' | transloco }}
+    </a>
+    <a
+      appButton="secondary"
       routerLink="/alerts"
       routerDirection="root"
       [queryParams]="{ mod: mod().uid }"

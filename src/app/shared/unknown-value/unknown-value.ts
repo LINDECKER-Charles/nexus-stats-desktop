@@ -1,13 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-/** A figure nobody observed: a dash on screen, words for screen readers. */
+/** A figure that is not known: a dash on screen, words for screen readers and on hover. */
 @Component({
   selector: 'app-unknown-value',
   imports: [TranslocoPipe],
   template: `
-    <span aria-hidden="true">—</span>
-    <span class="nsd-sr-only">{{ 'common.notObserved' | transloco }}</span>
+    <span aria-hidden="true" [title]="reason()">—</span>
+    <span class="nsd-sr-only">{{ reason() || ('common.notObserved' | transloco) }}</span>
   `,
 })
-export class UnknownValue {}
+export class UnknownValue {
+  /** Nobody looked, unless told otherwise. */
+  readonly reason = input('');
+}

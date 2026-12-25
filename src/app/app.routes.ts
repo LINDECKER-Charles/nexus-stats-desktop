@@ -29,6 +29,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/mods/mod-detail.page').then((m) => m.ModDetailPage),
       },
       {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./features/analytics/analytics.page').then((m) => m.AnalyticsPage),
+      },
+      {
         path: 'activity',
         loadComponent: () =>
           import('./features/activity/activity.page').then((m) => m.ActivityPage),

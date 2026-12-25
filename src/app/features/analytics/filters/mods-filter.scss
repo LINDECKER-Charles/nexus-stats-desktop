@@ -1,0 +1,74 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.trigger {
+  @include button-reset;
+  @include hover-layer;
+  @include body-md;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 240px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-translucent-mid);
+  color: var(--nsd-text-moderate);
+
+  &:hover,
+  &.is-set {
+    color: var(--nsd-text-strong);
+  }
+}
+
+.trigger__value {
+  min-width: 0;
+  @include truncate;
+}
+
+.search {
+  padding: 6px 12px;
+}
+
+.list {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--nsd-primary);
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.names__game,
+.none {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.none {
+  padding: 12px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 6px;
+  border-top: 1px solid var(--nsd-stroke-weak);
+}

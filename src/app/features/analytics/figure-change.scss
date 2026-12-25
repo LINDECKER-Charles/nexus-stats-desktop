@@ -1,0 +1,19 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.change {
+  color: var(--nsd-text-moderate);
+  font-variant-numeric: tabular-nums;
+
+  &.is-up {
+    color: var(--nsd-success-strong);
+  }
+
+  &.is-down {
+    color: var(--nsd-danger-text);
+  }
+}

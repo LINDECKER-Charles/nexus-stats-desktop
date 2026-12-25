@@ -3,13 +3,21 @@ import { inject, Injectable } from '@angular/core';
 import { LanguageService } from '../i18n/language.service';
 import { Clock } from './clock';
 import {
+  formatHour,
   formatLongDate,
   formatMonth,
   formatRelative,
   formatShortDate,
   formatTime,
+  formatWeekday,
 } from './date-format';
-import { formatCompact, formatGain, formatNumber } from './number-format';
+import {
+  formatCompact,
+  formatDecimal,
+  formatGain,
+  formatNumber,
+  formatPercent,
+} from './number-format';
 
 /**
  * Formats in the active language. Every method reads signals, so calling it from a template or a
@@ -30,6 +38,24 @@ export class Formatter {
 
   gain(value: number): string {
     return formatGain(value, this.language.locale());
+  }
+
+  decimal(value: number, signed = false): string {
+    return formatDecimal(value, this.language.locale(), signed);
+  }
+
+  /** @param ratio 0.5 gives `50 %`. */
+  percent(ratio: number, signed = false): string {
+    return formatPercent(ratio, this.language.locale(), signed);
+  }
+
+  /** @param index From 0 for Monday. */
+  weekday(index: number, style: 'short' | 'long'): string {
+    return formatWeekday(index, style, this.language.locale());
+  }
+
+  hour(hour: number): string {
+    return formatHour(hour, this.language.locale());
   }
 
   longDate(value: string): string {

@@ -11,27 +11,22 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
-import { CompactNumberPipe, FullNumberPipe } from '../../core/format/format.pipes';
+import { Formatter } from '../../core/format/formatter';
+import { Translator } from '../../core/i18n/translator';
 import { type BarBox, barBox, barScale, labelledBars, levelOf } from './bar-scale';
-
-export interface ChartPoint {
-  /** Under the axis. */
-  readonly label: string;
-  /** In the tooltip and for screen readers. */
-  readonly title: string;
-  /** `null` when not observed, which is drawn differently from zero. */
-  readonly value: number | null;
-}
+import type { ChartPoint, ChartUnit } from './chart-point';
+import { ChartValuePipe } from './chart-value.pipe';
 
 const LABEL_WIDTH = 64;
+const MARKERS = ['release', 'update'] as const;
 
 /**
- * Single series of counts over time. A count corrected downwards draws a bar below zero. Bars are reachable with the arrow keys; pair the chart with
- * a table for the rest, as `HistoryChart` does.
+ * Single series of counts over time. A count corrected downwards draws a bar below zero. Bars are
+ * reachable with the arrow keys; `ChartView` pairs the chart with a table.
  */
 @Component({
   selector: 'app-bar-chart',
-  imports: [CompactNumberPipe, FullNumberPipe, TranslocoPipe],
+  imports: [ChartValuePipe, TranslocoPipe],
   templateUrl: './bar-chart.html',
   styleUrl: './bar-chart.scss',
   host: { '[style.--bar-color]': 'color()' },
@@ -41,7 +36,10 @@ export class BarChart {
   /** Names the chart for screen readers. */
   readonly label = input.required<string>();
   readonly color = input('var(--nsd-chart-downloads)');
+  readonly unit = input<ChartUnit>('count');
 
+  private readonly formatter = inject(Formatter);
+  private readonly translator = inject(Translator);
   private readonly plot = viewChild.required<ElementRef<HTMLElement>>('plot');
   private readonly width = signal(0);
   protected readonly active = signal<number | null>(null);
@@ -56,7 +54,18 @@ export class BarChart {
   protected readonly labelled = computed(() =>
     labelledBars(this.points().length, this.width(), LABEL_WIDTH),
   );
-  protected readonly hasGaps = computed(() => this.points().some((point) => point.value === null));
+  /** Why values are missing, each reason once. */
+  protected readonly gaps = computed(() => {
+    const missing = this.points().filter((point) => point.value === null);
+    const unseen = this.translator.translate('common.notObserved');
+    return [...new Set(missing.map((point) => point.unknown ?? unseen))].join(' · ');
+  });
+  protected readonly hasEstimates = computed(() =>
+    this.points().some((point) => point.estimated === true),
+  );
+  protected readonly markers = computed(() =>
+    MARKERS.filter((marker) => this.points().some((point) => point.marker === marker)),
+  );
   protected readonly activePoint = computed(() => {
     const index = this.active();
     return index === null ? null : (this.points()[index] ?? null);
@@ -69,8 +78,12 @@ export class BarChart {
   protected readonly tooltipLeft = computed(
     () => (((this.active() ?? 0) + 0.5) / this.points().length) * 100,
   );
+  private readonly lastFocused = signal(Infinity);
   /** Only one bar takes part in the tab order: the last one used, the most recent at first. */
-  protected readonly tabStop = signal<number | null>(null);
+  protected readonly tabStop = computed(() =>
+    // The next points may be fewer.
+    Math.min(this.lastFocused(), this.points().length - 1),
+  );
 
   constructor() {
     const destroyRef = inject(DestroyRef);
@@ -85,16 +98,18 @@ export class BarChart {
     });
   }
 
+  protected tickLabel(value: number): string {
+    return this.unit() === 'percent'
+      ? this.formatter.percent(value / 100)
+      : this.formatter.compact(value);
+  }
+
   protected level(value: number): number {
     return levelOf(value, this.scale());
   }
 
-  protected isTabStop(index: number): boolean {
-    return index === (this.tabStop() ?? this.points().length - 1);
-  }
-
   protected onFocus(index: number): void {
-    this.tabStop.set(index);
+    this.lastFocused.set(index);
     this.active.set(index);
   }
 

@@ -2,7 +2,7 @@ import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonRouterLinkWithHref } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiBellPlus, mdiEyeOff, mdiOpenInNew, mdiUpdate, mdiUpload } from '@mdi/js';
+import { mdiBellPlus, mdiChartLine, mdiEyeOff, mdiOpenInNew, mdiUpdate, mdiUpload } from '@mdi/js';
 
 import { LongDatePipe } from '../../../core/format/format.pipes';
 import type { ModOverview } from '../../../core/ipc/bindings/ModOverview';
@@ -32,6 +32,7 @@ export class ModHero {
   protected readonly icons = {
     adult: mdiEyeOff,
     alert: mdiBellPlus,
+    analytics: mdiChartLine,
     external: mdiOpenInNew,
     published: mdiUpload,
     updated: mdiUpdate,

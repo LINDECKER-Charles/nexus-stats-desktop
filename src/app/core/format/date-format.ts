@@ -23,6 +23,17 @@ export function formatTime(value: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(toDate(value));
 }
 
+/** 1 January 2024 was a Monday. */
+export function formatWeekday(index: number, style: 'short' | 'long', locale: string): string {
+  const date = new Date(2024, 0, 1 + index);
+  return new Intl.DateTimeFormat(locale, { weekday: style }).format(date);
+}
+
+/** `14 h` or `2 PM`. */
+export function formatHour(hour: number, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { hour: 'numeric' }).format(new Date(2024, 0, 1, hour));
+}
+
 const UNITS = [
   { unit: 'year', seconds: 31_536_000 },
   { unit: 'month', seconds: 2_592_000 },

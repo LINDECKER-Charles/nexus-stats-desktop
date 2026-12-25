@@ -1,0 +1,77 @@
+<app-page>
+  @if (hasNoMods()) {
+    <app-no-mods />
+  } @else {
+    @if (analytics.range(); as range) {
+      <app-analytics-filters
+        [query]="analytics.query()"
+        [range]="range"
+        (queryChange)="update($event)"
+      />
+    }
+    @if (analytics.data(); as data) {
+      <div
+        class="content"
+        [class.is-stale]="analytics.loading()"
+        [attr.aria-busy]="analytics.loading()"
+      >
+        <app-scope-heading [scope]="analytics.query().scope" (cleared)="showAll()" />
+        <app-coverage-notes [analytics]="data" />
+
+        @if (data.mods.length === 0) {
+          <app-panel>
+            <app-empty-state
+              [icon]="icons.search"
+              [heading]="'empty.analyticsScope.title' | transloco"
+              [message]="'empty.analyticsScope.message' | transloco"
+            >
+              <button type="button" appButton (click)="showAll()">
+                {{ 'mods.resetFilters' | transloco }}
+              </button>
+            </app-empty-state>
+          </app-panel>
+        } @else {
+          <app-analytics-summary [summary]="data.summary" [range]="data.range" />
+          <app-trend-panel
+            class="trend"
+            [heading]="'analytics.trend.title' | transloco"
+            [series]="data.series"
+            [metrics]="metrics"
+            [events]="data.events"
+          />
+          <app-mods-comparison
+            [mods]="data.mods"
+            [followedFrom]="data.coverage.downloadsFrom"
+            (chosen)="analyse($event)"
+          />
+          <div class="columns">
+            @if (data.mods.length > 1) {
+              <app-breakdown-panel [breakdowns]="data.breakdowns" />
+            }
+            <app-endorsers-panel [stats]="data.endorsers" [severalMods]="data.mods.length > 1" />
+          </div>
+          <app-timing-panel [timing]="data.timing" />
+          <app-updates-panel [updates]="data.updates" [total]="data.updatesTotal" />
+        }
+
+        <section class="account" aria-labelledby="analytics-account">
+          <div>
+            <h2 class="nsd-heading-sm" id="analytics-account">
+              {{ 'analytics.account.title' | transloco }}
+            </h2>
+            <p class="nsd-body-md nsd-subdued">{{ 'analytics.account.hint' | transloco }}</p>
+          </div>
+          <app-monthly-panel
+            [months]="data.account.monthly"
+            [loading]="data.account.monthlyLoading"
+          />
+          <app-account-counters [account]="data.account" [series]="data.series" />
+        </section>
+      </div>
+    } @else if (analytics.error(); as error) {
+      <app-error-state [error]="error" (retry)="analytics.load()" />
+    } @else {
+      <app-analytics-skeleton />
+    }
+  }
+</app-page>

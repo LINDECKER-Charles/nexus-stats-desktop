@@ -1,19 +1,17 @@
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiChartBar, mdiTable } from '@mdi/js';
+import { mdiChartBar } from '@mdi/js';
 
 import { FullNumberPipe } from '../../core/format/format.pipes';
 import { Formatter } from '../../core/format/formatter';
 import { Translator } from '../../core/i18n/translator';
 import type { DayPoint } from '../../core/ipc/bindings/DayPoint';
 import type { MonthPoint } from '../../core/ipc/bindings/MonthPoint';
-import { BarChart } from '../bar-chart/bar-chart';
-import { Button } from '../button/button';
+import { ChartView } from '../chart-view/chart-view';
+import { ChartViewToggle } from '../chart-view/chart-view-toggle';
 import { EmptyState } from '../empty-state/empty-state';
-import { Icon } from '../icon/icon';
 import { Panel } from '../panel/panel';
 import { type TabOption, Tabs } from '../tabs/tabs';
-import { Tooltip } from '../tooltip/tooltip';
 import {
   dailySeries,
   type HistoryMetric,
@@ -33,24 +31,14 @@ const COLORS: Readonly<Record<HistoryMetric, string>> = {
 /** Panel plotting daily gains, and monthly ones when the account provides them. */
 @Component({
   selector: 'app-history-chart',
-  imports: [
-    BarChart,
-    Button,
-    EmptyState,
-    FullNumberPipe,
-    Icon,
-    Panel,
-    Tabs,
-    Tooltip,
-    TranslocoPipe,
-  ],
+  imports: [ChartView, ChartViewToggle, EmptyState, FullNumberPipe, Panel, Tabs, TranslocoPipe],
   templateUrl: './history-chart.html',
   styleUrl: './history-chart.scss',
 })
 export class HistoryChart {
   private readonly formatter = inject(Formatter);
   private readonly translator = inject(Translator);
-  protected readonly icons = { chart: mdiChartBar, table: mdiTable };
+  protected readonly chartIcon = mdiChartBar;
 
   readonly heading = input.required<string>();
   readonly history = input.required<readonly DayPoint[]>();
@@ -90,7 +78,6 @@ export class HistoryChart {
       ? dailySeries(this.history(), this.metric(), this.labels)
       : monthlySeries(this.monthly(), this.metric(), this.labels),
   );
-  protected readonly newestFirst = computed(() => this.points().toReversed());
   protected readonly total = computed(() => seriesTotal(this.points()));
   /**
    * On the first day of tracking there is no gain to plot yet. Few observed days are not enough to

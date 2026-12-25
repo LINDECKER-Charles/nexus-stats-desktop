@@ -5,7 +5,7 @@ import { Delta } from '../delta/delta';
 import { Icon } from '../icon/icon';
 import { UnknownValue } from '../unknown-value/unknown-value';
 
-/** Labelled total with the change of the day. Lay several out in a `.nsd-tiles` container. */
+/** Labelled total with the change of the day. What is projected goes below. */
 @Component({
   selector: 'app-stat-tile',
   imports: [Delta, FullNumberPipe, Icon, UnknownValue],
@@ -15,9 +15,9 @@ import { UnknownValue } from '../unknown-value/unknown-value';
       <app-icon [path]="icon()" />
       <span class="tile__value">
         @if (value() === null) {
-          <app-unknown-value />
+          <app-unknown-value [reason]="unknown()" />
         } @else {
-          {{ value() | fullNumber }}
+          {{ text() || (value() | fullNumber) }}
         }
       </span>
       @if (delta() !== undefined) {
@@ -29,6 +29,7 @@ import { UnknownValue } from '../unknown-value/unknown-value';
         </span>
       }
     </p>
+    <ng-content />
   `,
   styleUrl: './stat-tile.scss',
   host: { '[class.is-headline]': "size() === 'lg'" },
@@ -38,6 +39,10 @@ export class StatTile {
   readonly icon = input.required<string>();
   /** `null` when unknown, which is not zero. */
   readonly value = input.required<number | null>();
+  /** Why the value is unknown, when it is not that nobody looked. */
+  readonly unknown = input('');
+  /** Written instead of the number, for a rate or an average. */
+  readonly text = input('');
   /** Omit it to hide the change; `null` shows it as unknown. */
   readonly delta = input<number | null | undefined>(undefined);
   /** Period of the change, such as "today". */

@@ -13,12 +13,29 @@ export interface ModSeed {
   readonly pace: number;
   /** Chance of an endorsement on a given day. */
   readonly appeal: number;
+  readonly oddities?: Oddities;
+}
+
+/** What makes the figures of a mod partly unknown. Everything is counted in days ago. */
+export interface Oddities {
+  /** Left the public list that day. */
+  readonly removed?: number;
+  /** Hidden between these two days, both included, and read again since. */
+  readonly hidden?: { readonly from: number; readonly to: number };
+  /** Published long before the application found it. */
+  readonly discovered?: number;
+  /** Its counter went down that day. */
+  readonly corrected?: number;
+  /** Updated that day, then as often. */
+  readonly updated?: { readonly from: number; readonly every?: number };
+  /** Its last endorsements could not be read. */
+  readonly unread?: boolean;
 }
 
 export const ACCOUNT_SEED = {
   memberId: 900100,
   name: 'LanternSmith',
-  uniqueDownloads: 186_420,
+  uniqueShare: 0.45,
   kudos: 312,
   profileViews: 14_876,
 } as const;

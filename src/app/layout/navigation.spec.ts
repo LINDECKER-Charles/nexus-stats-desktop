@@ -3,6 +3,7 @@ import { modUidIn, navigationItemFor } from './navigation';
 describe('navigation', () => {
   it('finds the entry owning a URL', () => {
     expect(navigationItemFor('/mods/42?from=summary')?.path).toBe('/mods');
+    expect(navigationItemFor('/analytics')?.path).toBe('/analytics');
     expect(navigationItemFor('/settings')?.path).toBe('/settings');
     expect(navigationItemFor('/alerts?mod=42')?.path).toBe('/alerts');
     expect(navigationItemFor('/onboarding')).toBeNull();

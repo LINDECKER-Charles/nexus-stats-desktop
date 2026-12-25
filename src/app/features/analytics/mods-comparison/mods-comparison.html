@@ -1,0 +1,108 @@
+<app-panel [heading]="'analytics.mods.title' | transloco">
+  <app-select-menu
+    panelActions
+    class="sort-menu"
+    [label]="'mods.sortBy' | transloco"
+    [icon]="icons.sort"
+    [options]="sortOptions()"
+    [(value)]="sort"
+  />
+
+  @if (mods().length > 1) {
+    <p class="hint nsd-body-sm nsd-subdued">{{ 'analytics.mods.hint' | transloco }}</p>
+  }
+  <div class="frame">
+    <table [class.is-by-name]="sort() === 'name'">
+      <thead>
+        <tr>
+          <th class="name" scope="col" [attr.aria-sort]="sort() === 'name' ? 'ascending' : null">
+            <button type="button" class="sort" (click)="sort.set('name')">
+              {{ 'summary.mod' | transloco }}
+              @if (sort() === 'name') {
+                <app-icon [path]="icons.ascending" />
+              }
+            </button>
+          </th>
+          @for (column of columns; track column.key) {
+            <th
+              class="number"
+              scope="col"
+              [attr.data-priority]="column.priority"
+              [class.is-sorted]="sort() === column.key"
+              [attr.aria-sort]="sort() === column.key ? 'descending' : null"
+            >
+              <button type="button" class="sort" (click)="sort.set(column.key)">
+                @if (sort() === column.key) {
+                  <app-icon [path]="icons.descending" />
+                }
+                {{ column.label | transloco }}
+              </button>
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of shown(); track row.mod.uid) {
+          <tr>
+            <th class="name" scope="row">
+              <div class="mod">
+                <app-mod-thumbnail class="mod__picture" [mod]="row.mod" />
+                <div class="mod__names">
+                  @if (mods().length > 1) {
+                    <button type="button" class="mod__link" (click)="chosen.emit(row.mod.uid)">
+                      {{ row.mod.name }}
+                    </button>
+                  } @else {
+                    <span class="mod__link">{{ row.mod.name }}</span>
+                  }
+                  <span class="mod__game">
+                    {{ row.archived ? ('analytics.mods.archived' | transloco) : row.mod.gameName }}
+                  </span>
+                </div>
+              </div>
+            </th>
+            @for (column of columns; track column.key) {
+              @let value = row[column.key];
+              <td
+                class="number"
+                [attr.data-priority]="column.priority"
+                [class.is-sorted]="sort() === column.key"
+              >
+                @if (value === null) {
+                  <app-unknown-value [reason]="whyUnknown(column.key)" />
+                } @else {
+                  @switch (column.kind) {
+                    @case ('gain') {
+                      <app-delta [value]="value" />
+                      @if (column.key === 'downloadsGained' && sinceOf(row); as since) {
+                        <span class="since">{{ since }}</span>
+                      }
+                    }
+                    @case ('percent') {
+                      {{ value | percent }}
+                    }
+                    @case ('average') {
+                      {{ value | decimal }}
+                    }
+                    @case ('days') {
+                      {{ value | plural: 'analytics.days' }}
+                    }
+                    @default {
+                      {{ value | fullNumber }}
+                    }
+                  }
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (hiddenCount() > 0) {
+    <button type="button" class="more" appButton="tertiary" size="sm" (click)="expand()">
+      {{ 'common.seeAll' | transloco }} (+{{ hiddenCount() | fullNumber }})
+    </button>
+  }
+</app-panel>

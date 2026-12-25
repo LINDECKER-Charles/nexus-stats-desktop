@@ -1,7 +1,7 @@
 import type { DayPoint } from '../../core/ipc/bindings/DayPoint';
 import type { Metric } from '../../core/ipc/bindings/Metric';
 import type { MonthPoint } from '../../core/ipc/bindings/MonthPoint';
-import type { ChartPoint } from '../bar-chart/bar-chart';
+import type { ChartPoint } from '../bar-chart/chart-point';
 
 export type HistoryRange = 'days' | 'months';
 export type HistoryMetric = Metric | 'uniqueDownloads';
