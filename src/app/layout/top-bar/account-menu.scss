@@ -1,0 +1,38 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  display: flex;
+  min-width: 0;
+}
+
+.account {
+  @include button-reset;
+  @include hover-layer;
+
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 4px;
+  border-radius: var(--nsd-radius-full);
+  color: var(--nsd-text-strong);
+}
+
+.account__name {
+  max-width: 160px;
+  padding-right: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  @include truncate;
+
+  @include compact {
+    display: none;
+  }
+}
+
+.account__heading {
+  padding: 6px 12px;
+  color: var(--nsd-text-subdued);
+  @include title(12px);
+  overflow-wrap: anywhere;
+}

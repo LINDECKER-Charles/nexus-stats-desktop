@@ -1,0 +1,14 @@
+@if (session.status() === 'error' && session.error(); as error) {
+  <app-error-state class="shell__error" [error]="error" (retry)="retry()" />
+} @else {
+  <div class="shell">
+    <app-sidebar />
+    <div class="shell__main">
+      <app-top-bar />
+      <app-sync-banner />
+      <!-- Ionic positions the outlet absolutely: this box gives it its place. -->
+      <div class="shell__outlet"><ion-router-outlet [animated]="false" /></div>
+      <app-tab-bar />
+    </div>
+  </div>
+}
