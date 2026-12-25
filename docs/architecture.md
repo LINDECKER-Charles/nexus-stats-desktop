@@ -55,7 +55,7 @@ honours the `Retry-After` of a rate limit, up to a day.
 
 ## How gains are computed
 
-**Downloads** are a counter that Nexus Mods exposes without history, so the app diffs its own
+**Downloads** are a counter that the API exposes without history, so the app diffs its own
 observations. Each mod has one row per observed local day, holding the counter when the day opened
 and when it was last seen. The opening value is the last one seen on a previous day, or the first
 observation ever for a mod the app discovers. A mod created since the last look opens at zero, so
