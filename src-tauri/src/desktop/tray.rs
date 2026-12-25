@@ -46,12 +46,13 @@ const fn has_host() -> bool {
 /// nothing shows up.
 #[cfg(target_os = "linux")]
 fn has_host() -> bool {
-    let is_registered = || -> zbus::Result<bool> {
-        let session = zbus::blocking::Connection::session()?;
-        let bus = zbus::blocking::fdo::DBusProxy::new(&session)?;
-        Ok(bus.name_has_owner("org.kde.StatusNotifierWatcher".try_into()?)?)
+    let is_registered = async || -> zbus::Result<bool> {
+        let session = zbus::Connection::session().await?;
+        let bus = zbus::fdo::DBusProxy::new(&session).await?;
+        let watcher = "org.kde.StatusNotifierWatcher".try_into()?;
+        Ok(bus.name_has_owner(watcher).await?)
     };
-    is_registered().unwrap_or_else(|error| {
+    tauri::async_runtime::block_on(is_registered()).unwrap_or_else(|error| {
         log::warn!("could not tell whether the desktop shows tray icons: {error}");
         false
     })
