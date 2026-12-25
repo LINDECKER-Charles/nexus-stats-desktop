@@ -18,12 +18,14 @@
     "yesterday": "Yesterday",
     "never": "Never",
     "clear": "Clear",
-    "notObserved": "Not observed"
+    "notObserved": "Not observed",
+    "unknown": "Unknown"
   },
   "nav": {
     "main": "Main navigation",
     "dashboard": "Dashboard",
     "mods": "Mods",
+    "analytics": "Analytics",
     "activity": "Activity",
     "alerts": "Alerts",
     "settings": "Settings",
@@ -89,7 +91,10 @@
     "downloads": "Downloads",
     "uniqueDownloads": "Unique downloads",
     "endorsements": "Endorsements",
-    "mods": "Mods"
+    "mods": "Mods",
+    "kudos": "Kudos",
+    "profileViews": "Profile views",
+    "uniqueShare": "Unique share"
   },
   "onboarding": {
     "accountLabel": "Username or profile link",
@@ -147,7 +152,12 @@
     "day": "Day",
     "month": "Month",
     "total": "Total over the period",
-    "gains": "Gains"
+    "gains": "Gains",
+    "estimated": "Estimate, spread over the days without a reading",
+    "markers": {
+      "release": "Mod published",
+      "update": "Mod updated"
+    }
   },
   "mods": {
     "searchPlaceholder": "Search a mod",
@@ -185,7 +195,199 @@
     "recentEndorsements": "Recent endorsements",
     "noEndorsements": "No endorsement yet",
     "createAlert": "Create an alert for this mod",
-    "viewOnNexus": "View on Nexus Mods"
+    "viewOnNexus": "View on Nexus Mods",
+    "analyse": "Analyse this mod"
+  },
+  "analytics": {
+    "range": "{{first}} to {{last}}",
+    "comparedRange": "compared with {{first}} to {{last}}",
+    "comparedRangeSoFar": "compared, today left out, with {{first}} to {{last}}",
+    "versus": "from {{value}} before",
+    "versusSoFar": "from {{value}} before, today left out",
+    "points": {
+      "one": "{{value}} point",
+      "other": "{{value}} points"
+    },
+    "incomparable": {
+      "notObserved": "The previous period was not read",
+      "firstReading": "Tracking started during the previous period",
+      "notCovered": "Endorsements of one of the two periods not all read",
+      "noCompleteDay": "No day is over yet to compare",
+      "tooRecent": "Too recent to compare",
+      "tooCloseToRelease": "Too close to the release of the mod to compare",
+      "notPublished": "Nothing was published in the previous period",
+      "withdrawn": "Removed during the period: no comparison",
+      "noGain": "No gain to compare",
+      "tooFew": "Not enough downloads to compare rates",
+      "noPreviousPeriod": "No previous period",
+      "incomplete": "One of the two periods is not fully known"
+    },
+    "unknown": {
+      "notObserved": "Not read over this period",
+      "firstReading": "Tracking starts here: no gain yet",
+      "notCovered": "Endorsements of that time not all read yet",
+      "noCompleteDay": "No day is over yet",
+      "tooRecent": "Too recent to compare",
+      "tooCloseToRelease": "Too close to the release of the mod to compare",
+      "notPublished": "Nothing was published at that time",
+      "withdrawn": "No longer public on those days",
+      "noGain": "No gain over this period",
+      "tooFew": "Not enough downloads for a rate",
+      "noPreviousPeriod": "No previous period",
+      "incomplete": "Some days are not known"
+    },
+    "gaps": {
+      "firstReading": "Start of tracking",
+      "notCovered": "Endorsements not read yet",
+      "notPublished": "Not published yet",
+      "withdrawn": "No longer public",
+      "tooFew": "Not enough downloads"
+    },
+    "tabs": {
+      "uniqueDownloads": "Unique",
+      "profileViews": "Views"
+    },
+    "days": {
+      "one": "{{count}} day",
+      "other": "{{count}} days"
+    },
+    "period": {
+      "label": "Period",
+      "days7": "7 days",
+      "days30": "30 days",
+      "days90": "90 days",
+      "year": "12 months",
+      "all": "All",
+      "custom": "Dates",
+      "first": "From",
+      "last": "To",
+      "invalid": {
+        "first": "Choose a first day between 2001 and today.",
+        "last": "Choose a last day that is not in the future.",
+        "order": "Choose a first day that does not come after the last one."
+      }
+    },
+    "scope": {
+      "all": "All mods",
+      "chooseMods": "Choose mods",
+      "apply": "Apply"
+    },
+    "coverage": {
+      "downloadsFrom": "Downloads are only known from {{date}}: Nexus Mods does not share those of past days.",
+      "downloadsSince": "The first reading of the period also counts downloads gained since {{date}}.",
+      "unobservedDays": {
+        "one": "{{count}} day without a reading: its downloads are counted in the next one.",
+        "other": "{{count}} days without a reading: their downloads are counted in the next one."
+      },
+      "readUntil": "Last synchronised on {{date}}: the rest of the period is not known yet.",
+      "withdrawnOn": "Nothing in this selection has been public since {{date}}: the figures stop the day before.",
+      "endorsementsFrom": "Endorsements are known from {{date}}.",
+      "endorsementsLoading": "Older endorsements are being read, a few at each synchronisation.",
+      "unreadMods": {
+        "one": "The endorsements of {{count}} mod are not all known: they are left out.",
+        "other": "The endorsements of {{count}} mods are not all known: they are left out."
+      }
+    },
+    "summary": {
+      "endorsementRate": "Endorsement rate",
+      "downloadsPerDay": "Downloads per day",
+      "measuredDays": {
+        "one": "Over {{count}} complete day",
+        "other": "Over {{count}} complete days"
+      },
+      "measuredSince": "With a share of a reading that goes back to {{date}}",
+      "bestDay": "Best day"
+    },
+    "trend": {
+      "title": "Evolution",
+      "mode": "Values",
+      "gain": "Gain",
+      "total": "Running total",
+      "since": "{{count}} counted since {{date}}",
+      "read": "{{count}} counted on these days",
+      "inProgress": "In progress",
+      "incomplete": "Partly known"
+    },
+    "granularity": {
+      "label": "Step",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month"
+    },
+    "events": {
+      "updated": "{{mod}} has been updated",
+      "more": {
+        "one": "and {{count}} other release or update",
+        "other": "and {{count}} other releases or updates"
+      }
+    },
+    "mods": {
+      "title": "Compare mods",
+      "downloadsGained": "Downloads gained",
+      "countedSince": "counted since {{date}}",
+      "knownSince": "known since {{date}}",
+      "endorsementsGained": "Endorsements gained",
+      "downloadsTotal": "Total downloads",
+      "totalShare": "Share of the total",
+      "endorsementsTotal": "Total endorsements",
+      "endorsementRate": "Endorsement rate",
+      "downloadsPerDay": "Per day since release",
+      "age": "Age",
+      "archived": "No longer public",
+      "hint": "Choose a mod to analyse it on its own."
+    },
+    "breakdown": {
+      "title": "Breakdown",
+      "label": "Split by",
+      "mod": "Mods",
+      "game": "Games",
+      "category": "Categories",
+      "others": {
+        "one": "{{count}} other",
+        "other": "{{count}} others"
+      }
+    },
+    "timing": {
+      "title": "When endorsements are given",
+      "tooFew": "Too few endorsements to tell a habit.",
+      "weekday": "By day of the week",
+      "hour": "By hour, in local time",
+      "hourColumn": "Hour"
+    },
+    "endorsers": {
+      "title": "Members who endorsed",
+      "members": "Distinct members",
+      "loyal": "On several mods",
+      "share": "{{share}} of members",
+      "top": "On the most mods",
+      "last": "Last endorsement",
+      "noLoyal": "No member endorsed several mods over this period."
+    },
+    "updates": {
+      "title": "Before and after updates",
+      "caution": "Average per day, over as many days on each side. This is a comparison: the update is not necessarily the cause.",
+      "days": {
+        "one": "{{count}} day on each side",
+        "other": "{{count}} days on each side"
+      },
+      "downloads": "Downloads per day",
+      "endorsements": "Endorsements per day",
+      "overlapping": "Another update took place during these days",
+      "showLatest": "Show the {{count}} most recent of {{total}}",
+      "cut": "The {{count}} most recent of {{total}} updates."
+    },
+    "account": {
+      "title": "Whole account",
+      "hint": "Nexus Mods only publishes these figures for the whole account: they do not follow the mods chosen.",
+      "counters": "Account counters over the period",
+      "gained": "over the period"
+    },
+    "monthly": {
+      "title": "Every month",
+      "none": "No month published by Nexus Mods yet",
+      "noneYet": "Months are being read, over the next synchronisations.",
+      "loading": "Older months are being read, over the next synchronisations."
+    }
   },
   "activity": {
     "title": "Activity",
@@ -372,6 +574,22 @@
     "firstSync": {
       "title": "Waiting for the first synchronisation",
       "message": "Your mods will appear as soon as Nexus Mods answers."
+    },
+    "breakdown": {
+      "title": "Nothing to split",
+      "message": "No gain of this kind is known over this period."
+    },
+    "updates": {
+      "title": "No update to compare",
+      "message": "No known update over this period."
+    },
+    "analyticsTrend": {
+      "title": "Nothing known over this period",
+      "message": "Choose a more recent period."
+    },
+    "analyticsScope": {
+      "title": "No mod in this selection",
+      "message": "The mods or the game chosen are no longer tracked."
     }
   },
   "errors": {
