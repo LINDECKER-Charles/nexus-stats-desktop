@@ -32,6 +32,8 @@ chaque journée et vous alerte quand il se passe quelque chose. Un pseudo suffit
 
 ## Installation
 
+> Aucune version n'est encore publiée. En attendant, [compilez-la vous-même](#développement).
+
 Téléchargez l'installeur de votre système depuis la page
 [Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) : Windows (`.exe`, `.msi`), macOS
 (`.dmg` universel) ou Linux (`.AppImage`, `.deb`, `.rpm`). Chaque release contient un fichier `SHA256SUMS`.
@@ -52,13 +54,8 @@ Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compil
 - L'application ne contacte que Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
   les images. Comme l'exige la politique de l'API, les requêtes indiquent le nom et la version de l'application.
 - Les liens cliqués s'ouvrent dans votre navigateur.
-- Les données sont dans `nexus-stats.db` (SQLite), dans le dossier de données de l'application :
 
-| Système | Dossier |
-|---|---|
-| Windows | `%APPDATA%\io.github.lindecker-charles.nexus-stats\` |
-| macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
-| Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
+Ce qui est enregistré, où, et comment l'effacer : [PRIVACY.md](PRIVACY.md) (en anglais).
 
 ## Développement
 
@@ -85,8 +82,9 @@ l'interface (`src`) est en Angular 22 et Ionic 9 et passe par un pont typé. Dé
 
 - Les mods masqués, non publiés ou modérés sont invisibles sans authentification : ils ne sont pas suivis.
 - Les téléchargements uniques ne sont publiés que pour le compte entier, pas par mod.
-- Nexus Mods ne fournit pas d'historique des téléchargements : il commence quand vous utilisez l'application. Après
+- L'API ne fournit pas d'historique des téléchargements : le vôtre commence quand vous utilisez l'application. Après
   plusieurs jours d'arrêt, le gain est compté sur le jour du retour.
+  [Pourquoi ne pas le lire sur le site](docs/adr/0003-stay-within-the-api.md) (en anglais).
 - La première synchronisation charge les 30 derniers jours d'endorsements.
 - Nexus Mods actualise ses compteurs par lots : un téléchargement peut mettre du temps à apparaître.
 - Sur les bureaux Linux sans zone de notification (GNOME sans extension), fermer la fenêtre quitte l'application au lieu
@@ -98,11 +96,18 @@ l'interface (`src`) est en Angular 22 et Ionic 9 et passe par un pont typé. Dé
 L'architecture est prête pour Android et iOS (métier indépendant de la coque, interface adaptative), mais aucune version
 mobile n'est livrée ni testée. La synchronisation en arrière-plan y demanderait sa propre implémentation.
 
-## Contribuer et sécurité
+## Documentation et communauté
 
-[Contribuer](CONTRIBUTING.md) · [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md) ·
-[Journal des changements](CHANGELOG.md)
+Le guide d'utilisation existe en français ; le reste est en anglais.
+
+- **Utiliser** : [guide d'utilisation](docs/user-guide.fr.md) · [confidentialité](PRIVACY.md) · [aide](SUPPORT.md)
+- **Participer** : [contribuer](CONTRIBUTING.md) · [guide de développement](docs/development.md) ·
+  [code de conduite](CODE_OF_CONDUCT.md) · [gouvernance](GOVERNANCE.md)
+- **Suivre** : [feuille de route](ROADMAP.md) · [journal des changements](CHANGELOG.md) ·
+  [politique de sécurité](SECURITY.md)
+
+Tout le reste est dans le [sommaire de la documentation](docs/README.md).
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Les installeurs contiennent les mentions des logiciels tiers qu'ils embarquent.

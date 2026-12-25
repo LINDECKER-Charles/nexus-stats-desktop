@@ -32,6 +32,8 @@ you when something happens. A username is all it needs: no API key, no login.
 
 ## Install
 
+> No version has been released yet. Until then, [build it yourself](#development).
+
 Download the installer for your system from the
 [Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) page: Windows (`.exe`, `.msi`), macOS
 (universal `.dmg`) or Linux (`.AppImage`, `.deb`, `.rpm`). Each release has a `SHA256SUMS` file.
@@ -51,13 +53,8 @@ Only do this for a file downloaded from this repository. If you would rather not
 - The app only talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
   API policy asks, requests carry the application name and version.
 - Links you click open in your browser.
-- Data is stored in `nexus-stats.db` (SQLite), in the application data folder:
 
-| System | Folder |
-|---|---|
-| Windows | `%APPDATA%\io.github.lindecker-charles.nexus-stats\` |
-| macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
-| Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
+What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).
 
 ## Development
 
@@ -83,8 +80,8 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
 
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not tracked.
 - Unique downloads are published for the whole account only, not per mod.
-- Download history does not exist on Nexus Mods: it starts when you start using the app. If the app was off for
-  several days, the gain is counted on the day it came back.
+- The API has no history of downloads: yours starts when you start using the app. If the app was off for several days,
+  the gain is counted on the day it came back. [Why not read it from the website](docs/adr/0003-stay-within-the-api.md).
 - The first synchronisation loads the last 30 days of endorsements.
 - Nexus Mods refreshes its counters in batches, so a download can take a while to show up.
 - On Linux desktops without tray icons (GNOME without an extension), closing the window quits the app instead of keeping
@@ -96,11 +93,15 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
 The architecture is ready for Android and iOS (domain independent from the shell, responsive UI), but no mobile
 version is delivered or tested. Background synchronisation would need its own implementation there.
 
-## Contributing and security
+## Documentation and community
 
-[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) ·
-[Changelog](CHANGELOG.md)
+- **Use it**: [user guide](docs/user-guide.md) · [privacy](PRIVACY.md) · [support](SUPPORT.md)
+- **Take part**: [contributing](CONTRIBUTING.md) · [development guide](docs/development.md) ·
+  [code of conduct](CODE_OF_CONDUCT.md) · [governance](GOVERNANCE.md)
+- **Follow it**: [roadmap](ROADMAP.md) · [changelog](CHANGELOG.md) · [security policy](SECURITY.md)
+
+Everything else is in the [documentation index](docs/README.md).
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The installers include the notices of the third-party software they contain.

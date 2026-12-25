@@ -1,0 +1,87 @@
+# User guide
+
+**English** | [Français](user-guide.fr.md)
+
+## First steps
+
+1. Install the app from the [Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) page. Your
+   system warns you that the publisher is unknown: the [README](../README.md#install) explains what to do.
+2. Type your Nexus Mods username, or paste the link of your profile. After a change of username, only the new one works.
+3. Check that it is the right account, then choose **Follow this account**.
+
+The first synchronisation reads your public mods and your recent endorsements. From then on, the app reads your figures
+every 30 minutes while it runs.
+
+## What each screen shows
+
+| Screen | Content |
+|---|---|
+| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary says what each mod did; the arrows go from day to day. |
+| **Mods** | Every public mod, as a grid or a table, with search, game filter and sorting. Open one for its history and latest endorsements. |
+| **Activity** | Endorsements, mods published or updated, triggered alerts. |
+| **Alerts** | Your alert rules. |
+| **Settings** | Account, language, interval, notifications, startup. |
+
+## Alerts
+
+An alert watches one mod or all of them. When it triggers, you get a system notification and an entry in the activity.
+
+| Type | Triggers |
+|---|---|
+| New endorsement | Each time a member endorses |
+| Gain in a day | When a day reaches the number of downloads or endorsements you chose, once a day per mod |
+| Total reached | When the total reaches your goal, once |
+| Milestones | At 10, 25, 50, 100, 250, 500, 1,000 and so on |
+
+Three alerts exist from the start, for all mods: new endorsements, download milestones and endorsement milestones.
+
+The **daily summary** is a separate notification, sent at 20:00 by default. Change the time or turn it off in the
+settings.
+
+## Get complete figures
+
+The Nexus Mods API does not give past downloads per day. The app works them out by comparing its own readings, so a day during
+which it did not run stays unknown.
+
+- Turn on **Open at startup**.
+- Leave **Keep running in the tray** on: closing the window then does not stop the readings.
+
+## How to read the figures
+
+| You see | It means |
+|---|---|
+| **—** | Unknown: the app did not read this figure. It is not zero. |
+| "Downloads counted since…" | The app was off for several days. The gain covers all of them. |
+| Endorsements on a day without downloads | Endorsements are dated by Nexus Mods, so they are known even when the app was off. |
+| A lower total | Nexus Mods corrected its counter, or a mod was hidden. |
+
+## Troubleshooting
+
+**The account is not found.** Check the spelling, or paste the link of the profile. If you changed your username, use the
+new one.
+
+**A mod is missing.** Hidden, unpublished or moderated mods are not public, so the app cannot see them.
+
+**The website shows a different number.** Nexus Mods refreshes its counters in batches. Wait for the next reading or
+choose **Synchronise now**.
+
+**No notification appears.** Use *Settings > Send a test*. If nothing shows up, allow notifications for the app in your
+system and check that no focus or do-not-disturb mode is on.
+
+**The app closes with its window on Linux.** Your desktop has no place for tray icons. On GNOME, an extension such as
+AppIndicator adds one.
+
+**Something else.** [Open an issue](../SUPPORT.md) and attach the log, after reading it:
+
+| System | Log folder |
+|---|---|
+| Windows | `%LOCALAPPDATA%\io.github.lindecker-charles.nexus-stats\logs\` |
+| macOS | `~/Library/Logs/io.github.lindecker-charles.nexus-stats/` |
+| Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/logs/` |
+
+## Back up, move, erase
+
+Quit the app from its tray icon first.
+
+- **Back up or move to another computer**: copy the data folder given in the [privacy page](../PRIVACY.md).
+- **Erase**: *Settings > Stop following this account*. Past daily downloads cannot be recovered afterwards.

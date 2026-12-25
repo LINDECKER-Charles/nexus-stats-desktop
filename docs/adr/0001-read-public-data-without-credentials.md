@@ -27,6 +27,8 @@ The app tracks an account from its username and never asks for a key or a passwo
 - Any public account can be tracked, not only one's own.
 - Hidden mods and per-mod unique downloads stay out of reach. They would need the SSO: a second
   `NexusApi` implementation sending the key, plus a slug from Nexus Mods.
+- The policy asks public applications to contact Nexus Mods support with a test build. Planned as the
+  last step before the first release.
 - The schema of the public API is not versioned. The client only requests the fields it uses and
   reports any GraphQL error instead of guessing.
 

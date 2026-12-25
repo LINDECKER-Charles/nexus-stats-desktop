@@ -1,0 +1,13 @@
+# Decision records
+
+One file per decision that is costly to change: its context, what was chosen, what was rejected and what follows.
+
+| # | Decision | Status |
+|---|---|---|
+| [1](0001-read-public-data-without-credentials.md) | Read public data without credentials | Accepted |
+| [2](0002-tauri-angular-ionic.md) | Tauri 2, Angular and Ionic on top of a Rust core | Accepted |
+| [3](0003-stay-within-the-api.md) | Read figures from the API only, never from the website | Accepted |
+
+To add one, copy the headings of an existing record (*Context*, *Decision*, *Alternatives*, *Consequences*), take the
+next number and list it here. A record is not rewritten when the decision changes: a new one replaces it, and the old
+one gets the status "Superseded by".

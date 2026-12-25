@@ -87,14 +87,16 @@ jobs:
         run: npm install --global "$(node -p "require('./package.json').packageManager")"
 
       - run: npm ci
+      - run: npm run licenses
 
+      # `tauri.release.conf.json` adds the license notices to the installers.
       - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         env:
           # Ad-hoc signature: Apple Silicon refuses to run unsigned code. Ignored elsewhere.
           APPLE_SIGNING_IDENTITY: "-"
         with:
           tauriScript: npx tauri
-          args: ${{ matrix.args }}
+          args: --config src-tauri/tauri.release.conf.json ${{ matrix.args }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
