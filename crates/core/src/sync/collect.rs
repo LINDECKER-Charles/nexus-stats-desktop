@@ -149,10 +149,8 @@ async fn fetch_one(
         Ok(endorsements) => Some((fetch.mod_uid, endorsements)),
         Err(error) => {
             limit.observe(&error);
-            log::warn!(
-                "could not fetch the endorsements of mod {}: {error}",
-                fetch.mod_uid
-            );
+            // The log is meant to be attached to public issues: it does not say which mod.
+            log::warn!("could not fetch the endorsements of a mod: {error}");
             None
         }
     }

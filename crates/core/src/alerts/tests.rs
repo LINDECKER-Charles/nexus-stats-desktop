@@ -184,14 +184,14 @@ fn only_enabled_rules_watching_the_mod_fire() {
         (Some("b"), true, false),
         (None, false, false),
     ];
-    for (mod_uid, enabled, expected) in cases {
+    for (case, (watched, enabled, expected)) in cases.into_iter().enumerate() {
         let rule = Rule {
-            mod_uid: mod_uid.map(str::to_owned),
+            mod_uid: watched.map(str::to_owned),
             enabled,
             ..rule(DOWNLOADS_MILESTONE)
         };
         let fired = !fire(&rule, &observation, &[]).is_empty();
-        assert_eq!(fired, expected, "{mod_uid:?} enabled={enabled}");
+        assert_eq!(fired, expected, "case {case}");
 
         let endorsement = Rule {
             trigger: AlertTrigger::NewEndorsement,
