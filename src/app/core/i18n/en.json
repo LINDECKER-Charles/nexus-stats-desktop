@@ -1,0 +1,423 @@
+{
+  "app": {
+    "name": "Nexus Stats Desktop",
+    "tagline": "Your Nexus Mods statistics, on your desktop"
+  },
+  "common": {
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "back": "Back",
+    "loading": "Loading…",
+    "seeAll": "See all",
+    "loadMore": "Load more",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "never": "Never",
+    "clear": "Clear",
+    "notObserved": "Not observed"
+  },
+  "nav": {
+    "main": "Main navigation",
+    "dashboard": "Dashboard",
+    "mods": "Mods",
+    "activity": "Activity",
+    "alerts": "Alerts",
+    "settings": "Settings",
+    "account": "Account",
+    "viewProfile": "View profile on Nexus Mods",
+    "home": "Home"
+  },
+  "units": {
+    "downloads": {
+      "one": "{{count}} download",
+      "other": "{{count}} downloads"
+    },
+    "uniqueDownloads": {
+      "one": "{{count}} unique download",
+      "other": "{{count}} unique downloads"
+    },
+    "mods": {
+      "one": "{{count}} mod",
+      "other": "{{count}} mods"
+    },
+    "newMods": {
+      "one": "{{count}} new mod",
+      "other": "{{count}} new mods"
+    },
+    "newEndorsements": {
+      "one": "{{count}} new endorsement",
+      "other": "{{count}} new endorsements"
+    },
+    "alertsTriggered": {
+      "one": "{{count}} alert triggered",
+      "other": "{{count}} alerts triggered"
+    },
+    "unread": {
+      "one": "{{count}} unread item",
+      "other": "{{count}} unread items"
+    },
+    "kudos": {
+      "one": "{{count}} kudos",
+      "other": "{{count}} kudos"
+    },
+    "profileViews": {
+      "one": "{{count}} profile view",
+      "other": "{{count}} profile views"
+    },
+    "minutes": {
+      "one": "{{count}} minute",
+      "other": "{{count}} minutes"
+    },
+    "hours": {
+      "one": "{{count}} hour",
+      "other": "{{count}} hours"
+    },
+    "unchangedMods": {
+      "one": "{{count}} mod with no change",
+      "other": "{{count}} mods with no change"
+    },
+    "newDownloads": {
+      "one": "{{count}} new download",
+      "other": "{{count}} new downloads"
+    }
+  },
+  "metrics": {
+    "downloads": "Downloads",
+    "uniqueDownloads": "Unique downloads",
+    "endorsements": "Endorsements",
+    "mods": "Mods"
+  },
+  "onboarding": {
+    "accountLabel": "Username or profile link",
+    "accountPlaceholder": "https://www.nexusmods.com/profile/…",
+    "accountInvalid": "Enter a username or the link of a Nexus Mods profile.",
+    "search": "Find account",
+    "found": "Is this the right account?",
+    "publicMods": "Public mods",
+    "noMod": "This account has no public mod yet. You can follow it now: its mods will appear once published.",
+    "confirm": "Follow this account",
+    "changeAccount": "Choose another account",
+    "firstSync": "First synchronisation in progress…",
+    "firstSyncHint": "It can take a few seconds for accounts with many mods.",
+    "privacy": "No API key, no password. Only public data is read, and everything stays on this computer.",
+    "disclaimer": "Unofficial app, not affiliated with Nexus Mods."
+  },
+  "sync": {
+    "now": "Synchronise now",
+    "running": "Synchronising…",
+    "lastSuccess": "Updated {{time}}",
+    "neverSynced": "Never synchronised",
+    "next": "Next synchronisation {{time}}",
+    "noChange": "Nothing new since last time",
+    "stale": "Showing the last saved data.",
+    "justNow": "Updated just now"
+  },
+  "dashboard": {
+    "recentActivity": "Recent activity",
+    "gainPeriod": "today"
+  },
+  "summary": {
+    "title": "Daily summary",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "downloadsSince": "Downloads counted since {{date}}: the app did not run in between.",
+    "versusPrevious": "Compared with the previous day",
+    "noPrevious": "No data for the previous day",
+    "quietDay": "No new downloads or endorsements.",
+    "mod": "Mod",
+    "total": "Total",
+    "changeDay": "Browse days",
+    "firstDayTitle": "First day of tracking",
+    "firstDayMessage": "Nexus Mods does not share past downloads per day: gains are counted from now on. Endorsements of the last 30 days are already here.",
+    "activeMods": "Active mods",
+    "notObserved": "The app did not run that day: its downloads are unknown.",
+    "notObservedYet": "Downloads have not been read yet today."
+  },
+  "chart": {
+    "metric": "Statistic",
+    "range": "Period",
+    "days": "{{count}} days",
+    "months": "12 months",
+    "asTable": "Show as a table",
+    "asChart": "Show as a chart",
+    "day": "Day",
+    "month": "Month",
+    "total": "Total over the period",
+    "gains": "Gains"
+  },
+  "mods": {
+    "searchPlaceholder": "Search a mod",
+    "allGames": "All games",
+    "game": "Game",
+    "sortBy": "Sort by",
+    "sort": {
+      "downloads": "Downloads",
+      "endorsements": "Endorsements",
+      "downloadsToday": "Downloads today",
+      "endorsementsToday": "Endorsements today",
+      "downloadsLast7Days": "Downloads, 7 days",
+      "endorsementsLast7Days": "Endorsements, 7 days",
+      "updatedAt": "Last updated",
+      "name": "Name"
+    },
+    "adult": "Adult content",
+    "uncategorised": "Uncategorised",
+    "version": "Version {{version}}",
+    "reveal": "Show",
+    "published": "Published",
+    "updated": "Updated",
+    "view": "Display",
+    "grid": "Grid",
+    "table": "Table",
+    "today": "Today",
+    "resetFilters": "Clear all",
+    "sevenDays": "7 days",
+    "total": "Total"
+  },
+  "modDetail": {
+    "title": "Mod details",
+    "publishedOn": "Published on {{date}}",
+    "updatedOn": "Updated on {{date}}",
+    "recentEndorsements": "Recent endorsements",
+    "noEndorsements": "No endorsement yet",
+    "createAlert": "Create an alert for this mod",
+    "viewOnNexus": "View on Nexus Mods"
+  },
+  "activity": {
+    "title": "Activity",
+    "intro": "Endorsements, mod updates and triggered alerts.",
+    "markAllRead": "Mark all as read",
+    "unread": "Unread",
+    "showAll": "Show everything",
+    "loadMoreFailed": "The next items could not be loaded.",
+    "filters": {
+      "all": "All",
+      "endorsements": "Endorsements",
+      "mods": "Mods",
+      "alerts": "Alerts"
+    },
+    "endorsed": "{{member}} endorsed {{mod}}",
+    "published": "{{mod}} has been published",
+    "updated": "{{mod}} updated to version {{version}}",
+    "alert": {
+      "newEndorsement": "New endorsement on {{mod}}",
+      "dailyGain": {
+        "downloads": "{{mod}}, downloads gained in a day: {{value}}",
+        "endorsements": "{{mod}}, endorsements gained in a day: {{value}}"
+      },
+      "totalReached": {
+        "downloads": "{{mod}}, total downloads reached: {{value}}",
+        "endorsements": "{{mod}}, total endorsements reached: {{value}}"
+      },
+      "milestone": {
+        "downloads": "{{mod}}, download milestone passed: {{value}}",
+        "endorsements": "{{mod}}, endorsement milestone passed: {{value}}"
+      },
+      "since": "Counted since {{date}}"
+    }
+  },
+  "alerts": {
+    "intro": "Get a notification when your mods reach what matters to you.",
+    "list": "My alerts",
+    "add": "New alert",
+    "edit": "Edit alert",
+    "scope": "Which mods?",
+    "allMods": "All mods",
+    "oneMod": "A single mod",
+    "chooseMod": "Choose a mod",
+    "changeMod": "Change",
+    "aMod": "a mod",
+    "condition": "Notify me on",
+    "metric": "Statistic",
+    "threshold": "Minimum gain in a day",
+    "target": "Total to reach",
+    "enabled": "Enabled",
+    "invalidNumber": "Enter a whole number above zero.",
+    "missingMod": "Choose the mod to watch.",
+    "preview": "You will be notified",
+    "previewIncomplete": "Complete the form to see the result.",
+    "create": "Create alert",
+    "created": "Alert created",
+    "saved": "Alert saved",
+    "deleted": "Alert deleted",
+    "deleteTitle": "Delete this alert?",
+    "deleteMessage": "“{{rule}}” will be deleted. This cannot be undone.",
+    "notificationsOff": "Notifications are turned off: alerts only show up in the activity.",
+    "openSettings": "Open settings",
+    "types": {
+      "newEndorsement": "New endorsement",
+      "dailyGain": "Gain in a day",
+      "totalReached": "Total reached",
+      "milestone": "Milestones"
+    },
+    "typeHints": {
+      "newEndorsement": "Each time a member endorses",
+      "dailyGain": "Past a daily threshold",
+      "totalReached": "When a goal is met",
+      "milestone": "10, 25, 50, 100, 250…"
+    },
+    "rules": {
+      "newEndorsement": "When {{mod}} receives an endorsement",
+      "dailyGain": {
+        "downloads": {
+          "one": "When {{mod}} gains at least {{count}} download in a day",
+          "other": "When {{mod}} gains at least {{count}} downloads in a day"
+        },
+        "endorsements": {
+          "one": "When {{mod}} gains at least {{count}} endorsement in a day",
+          "other": "When {{mod}} gains at least {{count}} endorsements in a day"
+        }
+      },
+      "totalReached": {
+        "downloads": {
+          "one": "When {{mod}} reaches {{count}} download in total",
+          "other": "When {{mod}} reaches {{count}} downloads in total"
+        },
+        "endorsements": {
+          "one": "When {{mod}} reaches {{count}} endorsement in total",
+          "other": "When {{mod}} reaches {{count}} endorsements in total"
+        }
+      },
+      "milestone": {
+        "downloads": "When {{mod}} passes a download milestone (10, 25, 50, 100, 250…)",
+        "endorsements": "When {{mod}} passes an endorsement milestone (10, 25, 50, 100, 250…)"
+      }
+    },
+    "form": {
+      "alreadyReached": "Already reached: this mod is at {{total}}."
+    }
+  },
+  "settings": {
+    "saved": "Settings saved",
+    "account": {
+      "title": "Account",
+      "viewProfile": "View profile",
+      "untrack": "Stop following",
+      "untrackRow": "Stop following this account",
+      "untrackHint": "Erases every statistic stored on this computer.",
+      "untrackTitle": "Stop following this account?",
+      "untrackMessage": "All the statistics recorded for {{name}}, along with the activity and alerts, will be permanently erased from this computer. Nexus Mods does not provide past downloads per day: they cannot be recovered."
+    },
+    "language": {
+      "title": "Language",
+      "label": "Display language",
+      "hint": "Also used for notifications.",
+      "system": "System language",
+      "en": "English",
+      "fr": "Français"
+    },
+    "sync": {
+      "title": "Synchronisation",
+      "interval": "Interval",
+      "intervalHint": "Time between two readings of your statistics on Nexus Mods.",
+      "last": "Last synchronisation",
+      "next": "Next synchronisation"
+    },
+    "notifications": {
+      "title": "Notifications",
+      "enabled": "System notifications",
+      "enabledHint": "For your alerts and the daily summary.",
+      "dailyDigest": "Daily summary",
+      "dailyDigestHint": "What each mod gained during the day, in one notification.",
+      "dailyDigestTime": "Summary time",
+      "test": "Send a test",
+      "testRow": "Check that notifications work",
+      "testHint": "If nothing appears, check the notification settings of your system.",
+      "testSent": "Test notification sent"
+    },
+    "system": {
+      "title": "System",
+      "launchAtStartup": "Open at startup",
+      "launchAtStartupHint": "Keeps the daily count complete.",
+      "closeToTray": "Keep running in the tray",
+      "closeToTrayHint": "Closing the window does not stop the synchronisation."
+    },
+    "about": {
+      "title": "About",
+      "version": "Version {{version}}",
+      "disclaimer": "Nexus Stats Desktop is an independent open source project. It is not affiliated with or endorsed by Nexus Mods.",
+      "license": "MIT license",
+      "sourceCode": "Source code"
+    }
+  },
+  "empty": {
+    "mods": {
+      "title": "No public mod yet",
+      "message": "Your mods will appear here once published on Nexus Mods."
+    },
+    "search": {
+      "title": "No matching mod",
+      "message": "Try another name or another game."
+    },
+    "activity": {
+      "title": "No activity yet",
+      "message": "New endorsements and updates will show up here."
+    },
+    "activityFiltered": {
+      "title": "Nothing here",
+      "message": "No activity of this kind has been recorded yet."
+    },
+    "alerts": {
+      "title": "No alert",
+      "message": "Create an alert to be notified of what matters to you."
+    },
+    "history": {
+      "title": "History is building up",
+      "message": "Download gains appear from the second day of tracking."
+    },
+    "firstSync": {
+      "title": "Waiting for the first synchronisation",
+      "message": "Your mods will appear as soon as Nexus Mods answers."
+    }
+  },
+  "errors": {
+    "accountNotFound": {
+      "title": "Account not found",
+      "message": "Check the username or the profile link."
+    },
+    "invalidInput": {
+      "title": "Invalid value",
+      "message": "Check what you entered and try again."
+    },
+    "modNotFound": {
+      "title": "Mod not found",
+      "message": "This mod is no longer tracked."
+    },
+    "network": {
+      "title": "No connection",
+      "message": "Check your internet connection."
+    },
+    "nexusUnavailable": {
+      "title": "Nexus Mods is unavailable",
+      "message": "Try again in a moment."
+    },
+    "notTracking": {
+      "title": "No account followed",
+      "message": "Choose an account first."
+    },
+    "rateLimited": {
+      "title": "Too many requests",
+      "message": "Nexus Mods asks to wait a moment before the next request."
+    },
+    "storage": {
+      "title": "Storage error",
+      "message": "Local data could not be read or written."
+    },
+    "syncInProgress": {
+      "title": "Already synchronising",
+      "message": "Wait for it to finish."
+    },
+    "system": {
+      "title": "Refused by your system",
+      "message": "Check what your system or its administrator allows this app to do."
+    },
+    "internal": {
+      "title": "Unexpected error",
+      "message": "Restart the app. If it happens again, please report it."
+    }
+  }
+}
