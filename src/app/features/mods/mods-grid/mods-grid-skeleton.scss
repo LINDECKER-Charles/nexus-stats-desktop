@@ -1,0 +1,21 @@
+.search {
+  margin-bottom: 24px;
+}
+
+.card {
+  height: 396px;
+  overflow: hidden;
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-mid);
+}
+
+.picture {
+  border-radius: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.lines {
+  display: grid;
+  gap: 14px;
+  padding: 14px 12px;
+}

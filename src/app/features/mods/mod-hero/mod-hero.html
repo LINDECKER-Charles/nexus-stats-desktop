@@ -1,0 +1,42 @@
+<app-backdrop [image]="mod().thumbnailUrl" />
+
+<app-mod-thumbnail class="picture" revealable [mod]="mod()" />
+
+<div class="text">
+  <p class="overline nsd-title-sm">
+    {{ mod().gameName }} · {{ mod().category ?? ('mods.uncategorised' | transloco) }}
+  </p>
+  <h2 class="name nsd-heading-lg">{{ mod().name }}</h2>
+  <p class="facts">
+    <span class="nsd-pill">{{ 'mods.version' | transloco: { version: mod().version } }}</span>
+    @if (mod().adultContent) {
+      <span class="nsd-pill nsd-pill--danger">
+        <app-icon [path]="icons.adult" />
+        {{ 'mods.adult' | transloco }}
+      </span>
+    }
+    <span class="fact">
+      <app-icon [path]="icons.updated" />
+      {{ 'modDetail.updatedOn' | transloco: { date: mod().updatedAt | longDate } }}
+    </span>
+    <span class="fact">
+      <app-icon [path]="icons.published" />
+      {{ 'modDetail.publishedOn' | transloco: { date: mod().createdAt | longDate } }}
+    </span>
+  </p>
+  <div class="actions">
+    <a appButton="primary" [appExternalLink]="mod().url">
+      <app-icon [path]="icons.external" />
+      {{ 'modDetail.viewOnNexus' | transloco }}
+    </a>
+    <a
+      appButton="secondary"
+      routerLink="/alerts"
+      routerDirection="root"
+      [queryParams]="{ mod: mod().uid }"
+    >
+      <app-icon [path]="icons.alert" />
+      {{ 'modDetail.createAlert' | transloco }}
+    </a>
+  </div>
+</div>

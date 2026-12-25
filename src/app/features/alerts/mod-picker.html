@@ -1,0 +1,64 @@
+<p class="nsd-label" [id]="labelId">{{ 'alerts.chooseMod' | transloco }}</p>
+
+@if (mods.status() === 'error' && mods.error(); as error) {
+  <app-error-state compact [error]="error" (retry)="mods.load()" />
+} @else if (mods.data(); as all) {
+  @if (all.length === 0) {
+    <p class="nsd-body-md nsd-subdued" tabindex="-1">{{ 'empty.mods.message' | transloco }}</p>
+  } @else if (selected(); as mod) {
+    <div class="chosen">
+      <app-mod-thumbnail class="thumbnail" [mod]="mod" />
+      <span class="names">
+        <span class="names__mod">{{ mod.name }}</span>
+        <span class="names__game">{{ mod.gameName }}</span>
+      </span>
+      <button #change type="button" appButton="secondary" size="sm" (click)="reopen()">
+        {{ 'alerts.changeMod' | transloco }}
+      </button>
+    </div>
+  } @else {
+    <app-search-field
+      [(value)]="search"
+      [label]="'mods.searchPlaceholder' | transloco"
+      (keydown.arrowdown)="enterList($event)"
+      (keydown.enter)="chooseOnly($event)"
+    />
+    @if (matches().length > 0) {
+      <div
+        #list
+        class="list"
+        role="listbox"
+        tabindex="0"
+        [class.is-invalid]="invalid()"
+        [attr.aria-labelledby]="labelId"
+        [attr.aria-describedby]="invalid() ? errorId() : null"
+        [attr.aria-activedescendant]="optionId(active())"
+        (keydown)="onKeydown($event)"
+      >
+        @for (mod of matches(); track mod.uid; let index = $index) {
+          <button
+            type="button"
+            role="option"
+            tabindex="-1"
+            class="option"
+            aria-selected="false"
+            [id]="optionId(index)"
+            [class.is-active]="index === active()"
+            (pointermove)="active.set(index)"
+            (click)="choose(mod.uid)"
+          >
+            <app-mod-thumbnail class="thumbnail" [mod]="mod" />
+            <span class="names">
+              <span class="names__mod">{{ mod.name }}</span>
+              <span class="names__game">{{ mod.gameName }}</span>
+            </span>
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="none" role="status">{{ 'empty.search.title' | transloco }}</p>
+    }
+  }
+} @else {
+  <app-skeleton height="36px" />
+}

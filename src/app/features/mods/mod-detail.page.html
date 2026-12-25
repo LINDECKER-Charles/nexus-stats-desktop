@@ -1,0 +1,55 @@
+<app-page>
+  @if (detail.data(); as mod) {
+    <app-mod-hero [mod]="mod.overview" />
+
+    <div class="tiles">
+      <app-stat-tile
+        size="lg"
+        [label]="'metrics.downloads' | transloco"
+        [icon]="icons.downloads"
+        [value]="mod.overview.downloads"
+        [delta]="mod.overview.downloadsToday"
+        [deltaLabel]="'dashboard.gainPeriod' | transloco"
+      />
+      <app-stat-tile
+        size="lg"
+        [label]="'metrics.endorsements' | transloco"
+        [icon]="icons.endorsements"
+        [value]="mod.overview.endorsements"
+        [delta]="mod.overview.endorsementsToday"
+        [deltaLabel]="'dashboard.gainPeriod' | transloco"
+      />
+      <app-stat-tile
+        size="lg"
+        [label]="'mods.sort.downloadsLast7Days' | transloco"
+        [icon]="icons.week"
+        [value]="mod.overview.downloadsLast7Days"
+      />
+      <app-stat-tile
+        size="lg"
+        [label]="'mods.sort.endorsementsLast7Days' | transloco"
+        [icon]="icons.week"
+        [value]="mod.overview.endorsementsLast7Days"
+      />
+    </div>
+
+    <div class="layout">
+      <app-history-chart
+        class="chart"
+        [heading]="'chart.gains' | transloco"
+        [history]="mod.history"
+        [trackedSince]="trackedSince()"
+      />
+      <app-mod-endorsements [endorsements]="mod.recentEndorsements" />
+    </div>
+  } @else if (detail.error(); as error) {
+    <app-error-state [error]="error" [retryable]="error.code !== 'modNotFound'" (retry)="load()" />
+    @if (error.code === 'modNotFound') {
+      <p class="back">
+        <a appButton="secondary" routerLink="/mods">{{ 'common.back' | transloco }}</a>
+      </p>
+    }
+  } @else {
+    <app-mod-detail-skeleton />
+  }
+</app-page>

@@ -1,0 +1,87 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.nsd-label {
+  padding: 0;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (width < 450px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--nsd-stroke-subdued);
+  border-radius: var(--nsd-radius-sm);
+  color: var(--nsd-text-moderate);
+  cursor: pointer;
+  transition:
+    background-color var(--nsd-transition),
+    border-color var(--nsd-transition);
+
+  &:hover {
+    border-color: var(--nsd-stroke-moderate);
+    background: var(--nsd-surface-translucent-low);
+  }
+
+  &:has(:checked) {
+    border-color: var(--nsd-stroke-strong);
+    background: var(--nsd-surface-translucent-low);
+    color: var(--nsd-text-strong);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--nsd-focus);
+    outline-offset: 2px;
+  }
+}
+
+.radio {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 2px 0;
+  border: 1px solid var(--nsd-stroke-strong);
+  border-radius: var(--nsd-radius-full);
+  background: var(--nsd-surface-low);
+  appearance: none;
+  cursor: inherit;
+
+  &:checked {
+    border-color: var(--nsd-primary);
+    background: radial-gradient(circle, var(--nsd-text-strong) 0 3px, var(--nsd-primary) 3.5px);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.option__text {
+  display: grid;
+  min-width: 0;
+}
+
+.option__hint {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}

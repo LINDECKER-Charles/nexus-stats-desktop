@@ -1,0 +1,156 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.frame {
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-low);
+  container-type: inline-size;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+th,
+td {
+  padding: 0 8px;
+  font-weight: 400;
+
+  &:first-child {
+    padding-left: 12px;
+  }
+
+  &:last-child {
+    padding-right: 24px;
+  }
+}
+
+thead {
+  color: var(--nsd-text-subdued);
+
+  tr:last-child {
+    border-bottom: 1px solid var(--nsd-stroke-weak);
+  }
+}
+
+.name {
+  width: 100%;
+  // Lets the name shrink and be cut instead of widening the table.
+  max-width: 0;
+  text-align: left;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+
+  // The endorsement columns stand apart from the download ones.
+  &:nth-child(5),
+  &:nth-child(8) {
+    padding-left: 16px;
+  }
+}
+
+.sort__metric {
+  --nsd-icon-size: 14px;
+}
+
+.sort {
+  @include button-reset;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  border-radius: var(--nsd-radius-xs);
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--nsd-text-moderate);
+  }
+
+  [aria-sort] > & {
+    color: var(--nsd-text-strong);
+  }
+}
+
+tbody tr {
+  position: relative;
+  height: 48px;
+  transition: background-color var(--nsd-transition);
+
+  &:hover {
+    background: var(--nsd-row-hover);
+  }
+
+  & + tr {
+    border-top: 1px solid var(--nsd-surface-translucent-low);
+  }
+}
+
+.is-sorted {
+  color: var(--nsd-text-moderate);
+}
+
+.mod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mod__picture {
+  flex: none;
+  width: 56px;
+  border-radius: var(--nsd-radius-xs);
+}
+
+.mod__names {
+  display: grid;
+  min-width: 0;
+}
+
+.mod__link {
+  color: var(--nsd-text-strong);
+  @include body-md;
+  @include truncate;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.mod__game {
+  @include truncate;
+}
+
+@container (width < 960px) {
+  .is-secondary {
+    display: none;
+  }
+}
+
+@container (width < 560px) {
+  .is-tertiary {
+    display: none;
+  }
+
+  .mod__picture {
+    width: 48px;
+  }
+
+  // Columns are hidden from the end: the last visible one takes over the outer margin.
+  .number:nth-child(4) {
+    padding-right: 12px;
+  }
+}

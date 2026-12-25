@@ -1,0 +1,74 @@
+<div class="frame">
+  <table>
+    <thead>
+      <tr>
+        <th class="name" scope="col" [attr.aria-sort]="ariaSort('name')">
+          <button type="button" class="sort" (click)="sortChange.emit('name')">
+            {{ 'summary.mod' | transloco }}
+            @if (sort() === 'name') {
+              <app-icon [path]="icons.ascending" />
+            }
+          </button>
+        </th>
+        @for (column of columns; track column.sort) {
+          <th
+            class="number"
+            scope="col"
+            [class.is-secondary]="column.priority === 3"
+            [class.is-tertiary]="column.priority === 2"
+            [attr.aria-sort]="ariaSort(column.sort)"
+          >
+            <button type="button" class="sort" (click)="sortChange.emit(column.sort)">
+              @if (sort() === column.sort) {
+                <app-icon [path]="icons.descending" />
+              }
+              <app-icon class="sort__metric" [path]="icons[column.metric]" />
+              <span aria-hidden="true">{{ column.label | transloco }}</span>
+              <span class="nsd-sr-only">{{ 'mods.sort.' + column.sort | transloco }}</span>
+            </button>
+          </th>
+        }
+        <th class="number is-secondary" scope="col" [attr.aria-sort]="ariaSort('updatedAt')">
+          <button type="button" class="sort" (click)="sortChange.emit('updatedAt')">
+            @if (sort() === 'updatedAt') {
+              <app-icon [path]="icons.descending" />
+            }
+            {{ 'mods.updated' | transloco }}
+          </button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (mod of mods(); track mod.uid) {
+        <tr>
+          <th class="name" scope="row">
+            <div class="mod">
+              <app-mod-thumbnail class="mod__picture" [mod]="mod" />
+              <div class="mod__names">
+                <a class="mod__link" [routerLink]="['/mods', mod.uid]">{{ mod.name }}</a>
+                <span class="mod__game">{{ mod.gameName }}</span>
+              </div>
+            </div>
+          </th>
+          @for (column of columns; track column.sort) {
+            <td
+              class="number"
+              [class.is-secondary]="column.priority === 3"
+              [class.is-tertiary]="column.priority === 2"
+              [class.is-sorted]="sort() === column.sort"
+            >
+              @if (column.kind === 'gain') {
+                <app-delta [value]="mod[column.sort]" />
+              } @else {
+                {{ mod[column.sort] | fullNumber }}
+              }
+            </td>
+          }
+          <td class="number is-secondary" [class.is-sorted]="sort() === 'updatedAt'">
+            <app-relative-time [value]="mod.updatedAt" />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,39 @@
+@if (rule().mod; as mod) {
+  <app-mod-thumbnail class="mark mark--mod" [mod]="mod" />
+} @else {
+  <span class="mark mark--all"><app-icon [path]="icon()" [size]="20" /></span>
+}
+<div class="text">
+  <p class="sentence">{{ sentence() }}</p>
+  <p class="scope">{{ rule().mod?.gameName ?? ('alerts.allMods' | transloco) }}</p>
+</div>
+<div class="actions">
+  <button
+    type="button"
+    appButton="tertiary"
+    size="sm"
+    shape="icon"
+    [appTooltip]="'common.edit' | transloco"
+    [attr.aria-label]="('common.edit' | transloco) + ', ' + sentence()"
+    (click)="edited.emit()"
+  >
+    <app-icon [path]="icons.edit" [size]="20" />
+  </button>
+  <button
+    type="button"
+    appButton="tertiary"
+    size="sm"
+    shape="icon"
+    [appTooltip]="'common.delete' | transloco"
+    [attr.aria-label]="('common.delete' | transloco) + ', ' + sentence()"
+    (click)="removed.emit()"
+  >
+    <app-icon [path]="icons.remove" [size]="20" />
+  </button>
+</div>
+<app-switch
+  class="switch"
+  [checked]="enabled()"
+  [label]="('alerts.enabled' | transloco) + ', ' + sentence()"
+  (toggled)="toggled.emit($event)"
+/>
