@@ -35,7 +35,7 @@ Types live in `crates/core/src/domain` and are generated in `src/app/core/ipc/bi
 `cargo test -p nexus-stats-core`. CI fails when the generated files are stale.
 
 Commands: `bootstrap`, `find_account`, `track_account`, `untrack_account`, `dashboard`,
-`daily_summary`, `mods`, `mod_detail`, `activity`, `mark_activity_read`, `alert_rules`,
+`daily_summary`, `mods`, `mod_detail`, `analytics`, `activity`, `mark_activity_read`, `alert_rules`,
 `save_alert_rule`, `delete_alert_rule`, `update_settings`, `send_test_notification`, `sync_now`.
 They reject with an `IpcError { code, message }`.
 
@@ -53,6 +53,22 @@ Events: `sync-status-changed` (`SyncStatus`) and `data-changed` (no payload).
 A failed synchronisation writes nothing. The scheduler retries with an exponential back-off and
 honours the `Retry-After` of a rate limit, up to a day.
 
+### Reading the past
+
+A successful synchronisation is followed by a separate task that completes the history: older
+months first (20 per request, the most Nexus Mods returns whatever is asked), then older
+endorsements, starting with the mod whose history is the shortest. It makes at most 20 requests per
+run, that is up to 2,000 endorsements, and stops at the first rate limit or network failure. Each
+answer is recorded in its own transaction with the cursor of the next one: an interruption loses at
+most the request in flight, and the next run resumes there. A mod that fails is left for the next
+run. The synchronisation itself never waits for this task, and does not start it when it met a rate
+limit itself.
+
+A cursor that is refused is dropped, and the history of that mod is read again from its most recent
+page. Refusals are counted per mod: the cursor is only dropped at the 1st, 2nd, 4th, 8th… in a row,
+so that a mod that always fails costs one request per run instead of the whole budget. A refusal
+cannot be told from an error of the server: a passing failure also costs a new reading.
+
 ## How gains are computed
 
 **Downloads** are a counter that the API exposes without history, so the app diffs its own
@@ -69,6 +85,41 @@ makes them accurate even for days the app did not run. The first synchronisation
 
 Days are the user's local calendar days; instants are stored in UTC.
 
+**Account counters** (unique downloads, kudos, profile views) are diffed the same way, from one row
+per observed day in `account_stats`.
+
+## Analytics
+
+`analytics` takes a period (last days, last year, everything, two dates) and a scope (all mods, a
+game, some mods), and returns the whole screen in one answer. `crates/core/src/queries/analytics`
+loads the rows of the period with a fixed number of indexed queries, whatever the number of days or
+mods, and computes everything in memory.
+
+- A figure is either known or carries the reason why it is not. The same goes for its comparison
+  with the previous period.
+- A comparison only covers days that are over, against as many days just before the period. The
+  figures displayed do count today, and the screen says that the comparison does not.
+- A percentage of change needs a base of 20, an endorsement rate 50 downloads, a habit 30
+  endorsements. Below, the difference or the reason is given instead.
+- A reading covers every day since the previous one of the same mod. Mods read on the same day may
+  start from different ones, so gains are kept apart by day and by origin: the bars of a chart
+  always add up to the gain of the period.
+- A reading that catches up several days is never the best day. Charts draw it spread over the days
+  it covers, marked as an estimate; the count actually read stays in the tooltip and the table.
+  Gains whose days are uncertain are ignored below 1% of the total: one small mod does not make a
+  whole account incomparable.
+- The average per day covers complete days: neither today nor the first day of tracking. When it
+  rests on a reading that started before the period, the screen says since when.
+- Days count from the first release of the selection to the day before its last mod was removed, and
+  no further than the last synchronisation. Others are not missing readings.
+- A mod whose endorsements are not all known, because its counter moved since or because it was
+  removed before they were read, is left out of every count of endorsements, and reported. It does
+  not hold back the day from which those of the other mods are known.
+- An update is judged on the same number of days on each side, 3 to 7. It is a comparison: nothing
+  says that the update is the cause. The 20 most recent ones are detailed, the others counted.
+- Months and account counters exist for the whole account only: they do not follow the scope. The
+  months do not follow the period either.
+
 ## Known limits
 
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not
@@ -76,6 +127,10 @@ Days are the user's local calendar days; instants are stored in UTC.
 - Unique downloads are published for the whole account only, not per mod.
 - Endorsements are read when the counter of a mod moves. One withdrawal and one new endorsement
   between two synchronisations cancel out: the new one shows up at the next move of the counter.
+- Downloads per day are unknown before the app started tracking the account, and Nexus Mods only
+  publishes past months for the whole account. Monthly figures per mod require signing in.
+- The endorsement history of a large account takes several synchronisations to be complete. The
+  analytics screen says from which day it is known. That of a mod removed meanwhile stays partial.
 - Nexus Mods refreshes its counters in batches: a download can take a while to show up.
 
 ## Decisions

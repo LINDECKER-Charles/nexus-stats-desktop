@@ -1,0 +1,57 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  --bar-color: var(--nsd-chart-downloads);
+
+  display: block;
+  min-width: 0;
+}
+
+.slices {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.is-endorsements {
+  --bar-color: var(--nsd-chart-endorsements);
+}
+
+.slice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 56px;
+  gap: 4px 8px;
+  font-variant-numeric: tabular-nums;
+  @include body-md;
+}
+
+.slice__label {
+  color: var(--nsd-text-strong);
+  @include truncate;
+}
+
+.slice__share {
+  color: var(--nsd-text-subdued);
+  text-align: right;
+}
+
+.slice__track {
+  grid-column: 1 / -1;
+}
+
+.slice__bar {
+  display: block;
+  min-width: 2px;
+  height: 6px;
+  border-radius: 0 3px 3px 0;
+  background: var(--bar-color);
+  transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.slice--others {
+  --bar-color: var(--nsd-text-weak);
+
+  .slice__label {
+    color: var(--nsd-text-moderate);
+  }
+}

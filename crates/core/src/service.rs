@@ -10,15 +10,15 @@ use crate::account_query::AccountQuery;
 use crate::clock::Clock;
 use crate::digest;
 use crate::domain::{
-    Account, ActivityFilter, ActivityPage, AlertRule, AlertRuleDraft, DailySummary, Dashboard,
-    ModDetail, ModOverview, Settings,
+    Account, ActivityFilter, ActivityPage, AlertRule, AlertRuleDraft, Analytics, AnalyticsQuery,
+    DailySummary, Dashboard, ModDetail, ModOverview, Settings,
 };
 use crate::error::{CoreError, CoreResult};
 use crate::nexus::NexusApi;
 use crate::queries;
 use crate::storage::activity::ActivityCursor;
 use crate::storage::{Database, account, activity, alerts, mods, settings};
-use crate::sync::{self, SyncOutcome};
+use crate::sync::{self, BackfillOutcome, SyncOutcome};
 use crate::validation;
 
 const ACTIVITY_PAGE: usize = 30;
@@ -30,7 +30,9 @@ pub struct StatsService {
     clock: Arc<dyn Clock>,
     /// Held for the whole duration of a synchronisation.
     sync_lock: Mutex<()>,
-    /// Interrupts the synchronisation of an account that is no longer tracked.
+    /// Apart from `sync_lock`: a synchronisation never waits for older statistics.
+    backfill_lock: Mutex<()>,
+    /// Interrupts the requests made for an account that is no longer tracked.
     tracking_changed: Notify,
 }
 
@@ -46,6 +48,7 @@ impl StatsService {
             api,
             clock,
             sync_lock: Mutex::default(),
+            backfill_lock: Mutex::default(),
             tracking_changed: Notify::new(),
         })
     }
@@ -116,6 +119,19 @@ impl StatsService {
         }
     }
 
+    /// Reads a few older statistics, unless a previous call is still at it. Meant to follow a
+    /// synchronisation that the server did not slow down.
+    pub async fn backfill(&self) -> CoreResult<BackfillOutcome> {
+        let Ok(_running) = self.backfill_lock.try_lock() else {
+            return Ok(BackfillOutcome::default());
+        };
+        let tracking_changed = self.tracking_changed.notified();
+        tokio::select! {
+            outcome = sync::backfill::run(&self.db, self.api.as_ref()) => outcome,
+            () = tracking_changed => Err(CoreError::NotTracking),
+        }
+    }
+
     pub async fn last_sync_at(&self) -> CoreResult<Option<Timestamp>> {
         self.db
             .read(|conn| Ok(account::find(conn)?.and_then(|tracking| tracking.last_sync_at)))
@@ -123,28 +139,26 @@ impl StatsService {
     }
 
     pub async fn dashboard(&self) -> CoreResult<Dashboard> {
-        let clock = Arc::clone(&self.clock);
-        self.db
-            .read(move |conn| queries::dashboard::load(conn, clock.as_ref()))
+        self.view(queries::dashboard::load).await
+    }
+
+    pub async fn analytics(&self, query: AnalyticsQuery) -> CoreResult<Analytics> {
+        self.view(move |conn, clock| queries::analytics::load(conn, clock, &query))
             .await
     }
 
     pub async fn daily_summary(&self, day: Date) -> CoreResult<DailySummary> {
-        let clock = Arc::clone(&self.clock);
-        self.read_tracked(move |conn| queries::summary::of_day(conn, clock.as_ref(), day))
+        self.view(move |conn, clock| queries::summary::of_day(conn, clock, day))
             .await
     }
 
     pub async fn mods(&self) -> CoreResult<Vec<ModOverview>> {
-        let clock = Arc::clone(&self.clock);
-        self.read_tracked(move |conn| queries::mods::list(conn, clock.as_ref()))
-            .await
+        self.view(queries::mods::list).await
     }
 
     pub async fn mod_detail(&self, uid: &str) -> CoreResult<ModDetail> {
-        let clock = Arc::clone(&self.clock);
         let uid = uid.to_owned();
-        self.read_tracked(move |conn| queries::mods::detail(conn, clock.as_ref(), &uid))
+        self.view(move |conn, clock| queries::mods::detail(conn, clock, &uid))
             .await
     }
 
@@ -220,21 +234,16 @@ impl StatsService {
 
     pub async fn update_settings(&self, settings: Settings) -> CoreResult<Settings> {
         validation::settings(&settings)?;
-        self.db
-            .write(move |tx| {
-                settings::save(tx, &settings)?;
-                Ok(settings)
-            })
-            .await
+        let save = move |tx: &Transaction<'_>| settings::save(tx, &settings).map(|()| settings);
+        self.db.write(save).await
     }
 
     /// Hands out the summary of today once its time has passed or, before that, the one of yesterday
     /// if the computer was off at that time. Each day is handed out once.
     pub async fn take_due_digest(&self) -> CoreResult<Option<DailySummary>> {
         let clock = Arc::clone(&self.clock);
-        self.db
-            .write(move |tx| digest::take_due(tx, clock.as_ref()))
-            .await
+        let take = move |tx: &Transaction<'_>| digest::take_due(tx, clock.as_ref());
+        self.db.write(take).await
     }
 
     /// Leaves the check made by the final transaction as the only protection.
@@ -248,6 +257,17 @@ impl StatsService {
     async fn interrupt_sync(&self) {
         self.tracking_changed.notify_waiters();
         drop(self.sync_lock.lock().await);
+    }
+
+    /// Reads what depends on the local calendar.
+    async fn view<T, F>(&self, query: F) -> CoreResult<T>
+    where
+        T: Send + 'static,
+        F: FnOnce(&Connection, &dyn Clock) -> CoreResult<T> + Send + 'static,
+    {
+        let clock = Arc::clone(&self.clock);
+        self.read_tracked(move |conn| query(conn, clock.as_ref()))
+            .await
     }
 
     async fn read_tracked<T, F>(&self, query: F) -> CoreResult<T>

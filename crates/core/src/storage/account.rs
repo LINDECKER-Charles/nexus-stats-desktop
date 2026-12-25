@@ -89,6 +89,7 @@ pub fn erase(conn: &Connection) -> CoreResult<()> {
          DELETE FROM activity;
          DELETE FROM mods;
          DELETE FROM monthly_downloads;
+         DELETE FROM account_stats;
          DELETE FROM account;",
     )?;
     Ok(())

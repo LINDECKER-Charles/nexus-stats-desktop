@@ -5,18 +5,17 @@ import type { ActivityKind } from '../../app/core/ipc/bindings/ActivityKind';
 import type { AlertRule } from '../../app/core/ipc/bindings/AlertRule';
 import type { Endorsement } from '../../app/core/ipc/bindings/Endorsement';
 import type { ModRef } from '../../app/core/ipc/bindings/ModRef';
-import type { MonthPoint } from '../../app/core/ipc/bindings/MonthPoint';
-import { avatar, thumbnail } from './artwork';
-import { ACCOUNT_SEED, MEMBER_NAMES, MOD_SEEDS, type ModSeed } from './catalog';
-import { between, pick, seededRandom } from './random';
+import { avatar, profileUrl, thumbnail } from './artwork';
+import { ACCOUNT_SEED, MOD_SEEDS, type ModSeed } from './catalog';
+import { EDGE_CASE_SEEDS } from './edge-cases';
+import { olderEndorsements, recentEndorsements, unknownEndorsements } from './endorsements';
+import { dailyGains, observedGains, UNOBSERVED_DAYS, UNOBSERVED_LATELY } from './gains';
+import { between, seededRandom } from './random';
 import type { Scenario } from './scenario';
 
-export const HISTORY_DAYS = 90;
-/** Days covered by the endorsement history loaded by the first synchronisation. */
-export const ENDORSEMENT_DAYS = 30;
+/** Days followed by the application, today included. */
+const TRACKED_DAYS = 220;
 const SEED = 20_240_601;
-/** Days ago on which the application was not running. */
-const UNOBSERVED_DAYS: readonly number[] = [9, 10, 23, 47];
 
 export interface FakeMod {
   readonly ref: ModRef;
@@ -25,21 +24,27 @@ export interface FakeMod {
   readonly updatedAt: string;
   downloads: number;
   endorsements: number;
-  /** Indexed by days ago; `null` when not observed. */
+  /** What it gained every day since its release, by days ago. Adds up to `downloads`. */
+  readonly dailyGains: number[];
+  /** What the application read, by days ago; `null` when it did not. */
   readonly downloadGains: (number | null)[];
-  /** Most recent first. */
+  /** Those of the last thirty days, most recent first. */
   readonly recentEndorsements: Endorsement[];
+  readonly olderEndorsements: Endorsement[];
 }
 
 export interface FakeWorld {
   readonly account: Account;
+  /** The public ones. */
   readonly mods: FakeMod[];
+  /** Those that left the public list. */
+  readonly removedMods: FakeMod[];
   /** Most recent first. */
   readonly activity: ActivityItem[];
   rules: AlertRule[];
-  readonly monthly: MonthPoint[];
   /** Days of download history, today included. */
   readonly observedDays: number;
+  readonly scenario: Scenario;
 }
 
 export function daysAgo(now: Date, days: number, hours = 0): Date {
@@ -49,32 +54,16 @@ export function daysAgo(now: Date, days: number, hours = 0): Date {
   return date;
 }
 
-export function profileUrl(name: string): string {
-  return `https://www.nexusmods.com/profile/${name}`;
-}
-
-export function fakeAccount(publicModCount: number): Account {
+function fakeAccount(publicModCount: number, downloads: number): Account {
   return {
     memberId: ACCOUNT_SEED.memberId,
     name: ACCOUNT_SEED.name,
     avatarUrl: avatar(ACCOUNT_SEED.name, 28),
     profileUrl: profileUrl(ACCOUNT_SEED.name),
     publicModCount,
-    uniqueDownloads: publicModCount === 0 ? 0 : ACCOUNT_SEED.uniqueDownloads,
+    uniqueDownloads: Math.round(downloads * ACCOUNT_SEED.uniqueShare),
     kudos: publicModCount === 0 ? 0 : ACCOUNT_SEED.kudos,
     profileViews: ACCOUNT_SEED.profileViews,
-  };
-}
-
-export function fakeEndorsement(random: () => number, endorsedAt: Date): Endorsement {
-  const index = between(random, 0, MEMBER_NAMES.length - 1);
-  const name = MEMBER_NAMES[index] ?? pick(random, MEMBER_NAMES);
-  return {
-    memberId: 500_000 + index,
-    memberName: name,
-    memberAvatarUrl: index % 4 === 0 ? null : avatar(name, (index * 47) % 360),
-    memberProfileUrl: profileUrl(name),
-    endorsedAt: endorsedAt.toISOString(),
   };
 }
 
@@ -87,51 +76,18 @@ export function endorsementActivity(endorsement: Endorsement): ActivityKind {
   };
 }
 
-function gains(random: () => number, seed: ModSeed, observedDays: number): (number | null)[] {
-  const result: (number | null)[] = [];
-  let carried = 0;
-  // Oldest first, so that an unobserved day carries its gain to the day the app came back.
-  for (let ago = HISTORY_DAYS - 1; ago >= 0; ago--) {
-    const gain = between(random, Math.round(seed.pace * 0.4), Math.round(seed.pace * 1.6));
-    if (ago >= observedDays || ago > seed.age) {
-      result[ago] = null;
-    } else if (UNOBSERVED_DAYS.includes(ago)) {
-      carried += gain;
-      result[ago] = null;
-    } else {
-      // The very first observation has nothing to be compared with.
-      result[ago] = ago === observedDays - 1 ? 0 : gain + carried;
-      carried = 0;
-    }
-  }
-  return result;
-}
-
-function endorsementsOf(random: () => number, seed: ModSeed, now: Date): Endorsement[] {
-  const result: Endorsement[] = [];
-  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const elapsedToday = now.getTime() - midnight.getTime();
-  for (let ago = 0; ago < Math.min(ENDORSEMENT_DAYS, seed.age); ago++) {
-    const count = random() < seed.appeal ? between(random, 1, seed.pace > 100 ? 4 : 2) : 0;
-    for (let index = 0; index < count; index++) {
-      const at = daysAgo(midnight, ago);
-      // Today's endorsements must not be in the future.
-      at.setTime(at.getTime() + random() * (ago === 0 ? elapsedToday : 86_000_000));
-      result.push(fakeEndorsement(random, at));
-    }
-  }
-  return result.sort((left, right) => right.endorsedAt.localeCompare(left.endorsedAt));
-}
-
 function fakeMod(
   random: () => number,
   seed: ModSeed,
   index: number,
   now: Date,
   observedDays: number,
+  unobserved: readonly number[],
 ): FakeMod {
   const uid = `${(7_000_000_000_000 + index * 4_294_967_296).toFixed(0)}00${index}`;
-  const recentEndorsements = endorsementsOf(random, seed, now);
+  const recent = recentEndorsements(random, seed, now);
+  const older = olderEndorsements(seededRandom(900 + index), seed, recent, now);
+  const gains = dailyGains(random, seededRandom(1_300 + index), seed);
   return {
     ref: {
       uid,
@@ -145,9 +101,11 @@ function fakeMod(
     createdAt: daysAgo(now, seed.age, 3).toISOString(),
     updatedAt: daysAgo(now, Math.min(seed.age, between(random, 1, 60)), 5).toISOString(),
     downloads: seed.downloads,
-    endorsements: recentEndorsements.length + Math.round(seed.downloads * 0.011),
-    downloadGains: gains(random, seed, observedDays),
-    recentEndorsements,
+    endorsements: recent.length + older.length + unknownEndorsements(seed),
+    dailyGains: gains,
+    downloadGains: observedGains(gains, seed, observedDays, unobserved),
+    recentEndorsements: recent,
+    olderEndorsements: older,
   };
 }
 
@@ -206,30 +164,27 @@ function defaultRules(mods: readonly FakeMod[]): AlertRule[] {
   return rules;
 }
 
-function monthly(random: () => number, now: Date): MonthPoint[] {
-  return Array.from({ length: 12 }, (_, index) => {
-    const date = new Date(now.getFullYear(), now.getMonth() - (11 - index), 1);
-    const downloads = 14_000 + index * 1_500 + between(random, 0, 4_000);
-    return {
-      year: date.getFullYear(),
-      month: date.getMonth() + 1,
-      downloads,
-      uniqueDownloads: Math.round(downloads * 0.62),
-    };
-  });
-}
+const SEEDS: Partial<Record<Scenario, readonly ModSeed[]>> = {
+  empty: [],
+  'edge-cases': EDGE_CASE_SEEDS,
+};
 
 export function createWorld(scenario: Scenario, now: Date): FakeWorld {
   const random = seededRandom(SEED);
-  const observedDays = scenario === 'first-day' ? 1 : HISTORY_DAYS;
-  const seeds = scenario === 'empty' ? [] : MOD_SEEDS;
-  const mods = seeds.map((seed, index) => fakeMod(random, seed, index, now, observedDays));
+  const observedDays = scenario === 'first-day' ? 1 : TRACKED_DAYS;
+  const unobserved = scenario === 'edge-cases' ? UNOBSERVED_LATELY : UNOBSERVED_DAYS;
+  const all = (SEEDS[scenario] ?? MOD_SEEDS).map((seed, index) =>
+    fakeMod(random, seed, index, now, observedDays, unobserved),
+  );
+  const mods = all.filter((mod) => mod.seed.oddities?.removed === undefined);
+  const downloads = all.reduce((total, mod) => total + mod.downloads, 0);
   return {
-    account: fakeAccount(mods.length),
+    account: fakeAccount(mods.length, downloads),
     mods,
+    removedMods: all.filter((mod) => !mods.includes(mod)),
     activity: scenario === 'first-day' ? [] : initialActivity(mods, now),
     rules: defaultRules(mods),
-    monthly: mods.length === 0 ? [] : monthly(random, now),
     observedDays,
+    scenario,
   };
 }

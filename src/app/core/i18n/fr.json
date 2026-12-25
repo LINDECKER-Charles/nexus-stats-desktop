@@ -18,12 +18,14 @@
     "yesterday": "Hier",
     "never": "Jamais",
     "clear": "Effacer",
-    "notObserved": "Non relevé"
+    "notObserved": "Non relevé",
+    "unknown": "Inconnu"
   },
   "nav": {
     "main": "Navigation principale",
     "dashboard": "Tableau de bord",
     "mods": "Mods",
+    "analytics": "Analytics",
     "activity": "Activité",
     "alerts": "Alertes",
     "settings": "Réglages",
@@ -89,7 +91,10 @@
     "downloads": "Téléchargements",
     "uniqueDownloads": "Téléchargements uniques",
     "endorsements": "Endorsements",
-    "mods": "Mods"
+    "mods": "Mods",
+    "kudos": "Kudos",
+    "profileViews": "Vues du profil",
+    "uniqueShare": "Part d’uniques"
   },
   "onboarding": {
     "accountLabel": "Pseudo ou lien de profil",
@@ -147,7 +152,12 @@
     "day": "Jour",
     "month": "Mois",
     "total": "Total sur la période",
-    "gains": "Gains"
+    "gains": "Gains",
+    "estimated": "Estimation, répartie sur les jours sans relevé",
+    "markers": {
+      "release": "Mod publié",
+      "update": "Mod mis à jour"
+    }
   },
   "mods": {
     "searchPlaceholder": "Rechercher un mod",
@@ -185,7 +195,199 @@
     "recentEndorsements": "Derniers endorsements",
     "noEndorsements": "Aucun endorsement pour l’instant",
     "createAlert": "Créer une alerte pour ce mod",
-    "viewOnNexus": "Voir sur Nexus Mods"
+    "viewOnNexus": "Voir sur Nexus Mods",
+    "analyse": "Analyser ce mod"
+  },
+  "analytics": {
+    "range": "{{first}} au {{last}}",
+    "comparedRange": "comparé à la période du {{first}} au {{last}}",
+    "comparedRangeSoFar": "comparé, hors aujourd’hui, à la période du {{first}} au {{last}}",
+    "versus": "contre {{value}} avant",
+    "versusSoFar": "contre {{value}} avant, hors aujourd’hui",
+    "points": {
+      "one": "{{value}} point",
+      "other": "{{value}} points"
+    },
+    "incomparable": {
+      "notObserved": "Aucun relevé sur la période précédente",
+      "firstReading": "Suivi commencé pendant la période précédente",
+      "notCovered": "Endorsements de l’une des deux périodes pas tous lus",
+      "noCompleteDay": "Aucune journée terminée à comparer",
+      "tooRecent": "Trop récent pour comparer",
+      "tooCloseToRelease": "Trop proche de la publication du mod pour comparer",
+      "notPublished": "Rien de publié à la période précédente",
+      "withdrawn": "Retiré pendant la période : pas de comparaison",
+      "noGain": "Aucun gain à comparer",
+      "tooFew": "Trop peu de téléchargements pour comparer les taux",
+      "noPreviousPeriod": "Pas de période précédente",
+      "incomplete": "L’une des deux périodes est mal connue"
+    },
+    "unknown": {
+      "notObserved": "Aucun relevé sur cette période",
+      "firstReading": "Début du suivi : pas encore de gain",
+      "notCovered": "Endorsements de cette période pas tous lus",
+      "noCompleteDay": "Aucune journée terminée pour l’instant",
+      "tooRecent": "Trop récent pour comparer",
+      "tooCloseToRelease": "Trop proche de la publication du mod pour comparer",
+      "notPublished": "Rien de publié à cette période",
+      "withdrawn": "N’était plus public pendant ces jours",
+      "noGain": "Aucun gain sur cette période",
+      "tooFew": "Trop peu de téléchargements pour un taux",
+      "noPreviousPeriod": "Pas de période précédente",
+      "incomplete": "Des jours manquent"
+    },
+    "gaps": {
+      "firstReading": "Début du suivi",
+      "notCovered": "Endorsements pas encore lus",
+      "notPublished": "Pas encore publié",
+      "withdrawn": "Plus public",
+      "tooFew": "Trop peu de téléchargements"
+    },
+    "tabs": {
+      "uniqueDownloads": "Uniques",
+      "profileViews": "Vues"
+    },
+    "days": {
+      "one": "{{count}} jour",
+      "other": "{{count}} jours"
+    },
+    "period": {
+      "label": "Période",
+      "days7": "7 jours",
+      "days30": "30 jours",
+      "days90": "90 jours",
+      "year": "12 mois",
+      "all": "Tout",
+      "custom": "Dates",
+      "first": "Du",
+      "last": "Au",
+      "invalid": {
+        "first": "Choisissez un premier jour entre 2001 et aujourd’hui.",
+        "last": "Choisissez un dernier jour qui ne soit pas dans le futur.",
+        "order": "Choisissez un premier jour qui ne vienne pas après le dernier."
+      }
+    },
+    "scope": {
+      "all": "Tous les mods",
+      "chooseMods": "Choisir des mods",
+      "apply": "Appliquer"
+    },
+    "coverage": {
+      "downloadsFrom": "Téléchargements connus à partir du {{date}} seulement : l’API de Nexus Mods ne donne pas ceux des jours passés.",
+      "downloadsSince": "Le premier relevé de la période compte aussi les téléchargements gagnés depuis le {{date}}.",
+      "unobservedDays": {
+        "one": "{{count}} jour sans relevé : ses téléchargements sont comptés dans le suivant.",
+        "other": "{{count}} jours sans relevé : leurs téléchargements sont comptés dans le suivant."
+      },
+      "readUntil": "Dernière synchronisation le {{date}} : la suite de la période n’est pas encore connue.",
+      "withdrawnOn": "Plus rien de public dans cette sélection depuis le {{date}} : les chiffres s’arrêtent la veille.",
+      "endorsementsFrom": "Endorsements connus à partir du {{date}}.",
+      "endorsementsLoading": "Les endorsements plus anciens se chargent, quelques-uns à chaque synchronisation.",
+      "unreadMods": {
+        "one": "Les endorsements de {{count}} mod ne sont pas tous connus : les siens ne sont pas comptés.",
+        "other": "Les endorsements de {{count}} mods ne sont pas tous connus : les leurs ne sont pas comptés."
+      }
+    },
+    "summary": {
+      "endorsementRate": "Taux d’endorsement",
+      "downloadsPerDay": "Téléchargements par jour",
+      "measuredDays": {
+        "one": "Sur {{count}} journée complète",
+        "other": "Sur {{count}} journées complètes"
+      },
+      "measuredSince": "Avec une part d’un relevé qui remonte au {{date}}",
+      "bestDay": "Meilleur jour"
+    },
+    "trend": {
+      "title": "Évolution",
+      "mode": "Valeurs",
+      "gain": "Gain",
+      "total": "Cumul",
+      "since": "{{count}} comptés depuis le {{date}}",
+      "read": "{{count}} comptés ces jours-là",
+      "inProgress": "En cours",
+      "incomplete": "Connu en partie"
+    },
+    "granularity": {
+      "label": "Pas",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois"
+    },
+    "events": {
+      "updated": "{{mod}} a été mis à jour",
+      "more": {
+        "one": "et {{count}} autre publication ou mise à jour",
+        "other": "et {{count}} autres publications ou mises à jour"
+      }
+    },
+    "mods": {
+      "title": "Comparer les mods",
+      "downloadsGained": "Téléchargements gagnés",
+      "countedSince": "compté depuis le {{date}}",
+      "knownSince": "connu depuis le {{date}}",
+      "endorsementsGained": "Endorsements gagnés",
+      "downloadsTotal": "Téléchargements au total",
+      "totalShare": "Part du total",
+      "endorsementsTotal": "Endorsements au total",
+      "endorsementRate": "Taux d’endorsement",
+      "downloadsPerDay": "Par jour depuis la publication",
+      "age": "Âge",
+      "archived": "N’est plus public",
+      "hint": "Choisissez un mod pour l’analyser seul."
+    },
+    "breakdown": {
+      "title": "Répartition",
+      "label": "Répartir par",
+      "mod": "Mods",
+      "game": "Jeux",
+      "category": "Catégories",
+      "others": {
+        "one": "{{count}} autre",
+        "other": "{{count}} autres"
+      }
+    },
+    "timing": {
+      "title": "Quand les endorsements arrivent",
+      "tooFew": "Trop peu d’endorsements pour dégager une habitude.",
+      "weekday": "Par jour de la semaine",
+      "hour": "Par heure, à l’heure locale",
+      "hourColumn": "Heure"
+    },
+    "endorsers": {
+      "title": "Membres ayant donné un endorsement",
+      "members": "Membres distincts",
+      "loyal": "Sur plusieurs mods",
+      "share": "{{share}} des membres",
+      "top": "Sur le plus de mods",
+      "last": "Dernier endorsement",
+      "noLoyal": "Aucun membre n’a donné d’endorsement à plusieurs mods sur cette période."
+    },
+    "updates": {
+      "title": "Avant et après les mises à jour",
+      "caution": "Moyenne par jour, sur autant de jours de chaque côté. C’est une comparaison : la mise à jour n’est pas forcément la cause.",
+      "days": {
+        "one": "{{count}} jour de chaque côté",
+        "other": "{{count}} jours de chaque côté"
+      },
+      "downloads": "Téléchargements par jour",
+      "endorsements": "Endorsements par jour",
+      "overlapping": "Une autre mise à jour a eu lieu pendant ces jours",
+      "showLatest": "Afficher les {{count}} plus récentes sur {{total}}",
+      "cut": "Les {{count}} plus récentes, sur {{total}} mises à jour."
+    },
+    "account": {
+      "title": "Compte entier",
+      "hint": "Nexus Mods ne publie ces chiffres que pour le compte entier : ils ne suivent pas les mods choisis.",
+      "counters": "Compteurs du compte sur la période",
+      "gained": "sur la période"
+    },
+    "monthly": {
+      "title": "Tous les mois",
+      "none": "Aucun mois publié par Nexus Mods pour l’instant",
+      "noneYet": "Les mois se chargent, au fil des synchronisations.",
+      "loading": "Les mois plus anciens se chargent, au fil des synchronisations."
+    }
   },
   "activity": {
     "title": "Activité",
@@ -372,6 +574,22 @@
     "firstSync": {
       "title": "En attente de la première synchronisation",
       "message": "Vos mods apparaîtront dès que Nexus Mods aura répondu."
+    },
+    "breakdown": {
+      "title": "Rien à répartir",
+      "message": "Aucun gain de ce type n’est connu sur cette période."
+    },
+    "updates": {
+      "title": "Aucune mise à jour à comparer",
+      "message": "Aucune mise à jour connue sur cette période."
+    },
+    "analyticsTrend": {
+      "title": "Rien de connu sur cette période",
+      "message": "Choisissez une période plus récente."
+    },
+    "analyticsScope": {
+      "title": "Aucun mod dans cette sélection",
+      "message": "Les mods ou le jeu choisis ne sont plus suivis."
     }
   },
   "errors": {

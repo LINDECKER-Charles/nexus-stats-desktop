@@ -18,6 +18,7 @@ every 30 minutes while it runs.
 |---|---|
 | **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary says what each mod did; the arrows go from day to day. |
 | **Mods** | Every public mod, as a grid or a table, with search, game filter and sorting. Open one for its history and latest endorsements. |
+| **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
 | **Activity** | Endorsements, mods published or updated, triggered alerts. |
 | **Alerts** | Your alert rules. |
 | **Settings** | Account, language, interval, notifications, startup. |
@@ -38,6 +39,26 @@ Three alerts exist from the start, for all mods: new endorsements, download mile
 The **daily summary** is a separate notification, sent at 20:00 by default. Change the time or turn it off in the
 settings.
 
+## Analyse your figures
+
+**Analytics** opens on all your mods. Pick a period, a game or **Choose mods**. Choosing a mod in the comparison table, or
+**Analyse this mod** on its page, shows it alone.
+
+| Panel | It answers |
+|---|---|
+| Key figures | How much, how fast, and is it better than the period just before? Today is left out of that comparison, because the day is not over. |
+| Evolution | When did it move? Marks under the bars show the mods published or updated. |
+| Compare the mods, Breakdown | Which mod, game or category brings the most? |
+| Endorsements | On which days and at what time do they arrive, and who endorsed several mods? |
+| Before and after updates | What was the average on each side of an update? It is a comparison, not a proof that the update is the cause. |
+| Whole account | Every month, unique downloads, kudos and profile views. Nexus Mods only publishes them for the account. |
+
+A percentage appears only when there are enough figures for it to mean something. Otherwise the screen says why. The table
+button of a chart gives its exact values.
+
+Older endorsements and months load little by little, after each synchronisation. Until then, the screen says from which day
+they are known.
+
 ## Get complete figures
 
 The Nexus Mods API does not give past downloads per day. The app works them out by comparing its own readings, so a day during
@@ -52,6 +73,7 @@ which it did not run stays unknown.
 |---|---|
 | **—** | Unknown: the app did not read this figure. It is not zero. |
 | "Downloads counted since…" | The app was off for several days. The gain covers all of them. |
+| A paler bar in Analytics | An estimate: the app was off, and the gain was spread evenly over those days. The total is exact. |
 | Endorsements on a day without downloads | Endorsements are dated by Nexus Mods, so they are known even when the app was off. |
 | A lower total | Nexus Mods corrected its counter, or a mod was hidden. |
 

@@ -6,15 +6,16 @@ use serde_json::{Value, json};
 
 use super::dto::{AccountData, EndorserEdge, EndorserPage, EndorsersData, ModsData, MonthlyData};
 use super::transport::Transport;
-use super::{EndorsementBatch, NexusApi, RemoteMod, queries};
-use crate::domain::{Account, MonthPoint};
+use super::{
+    EndorsementBatch, EndorsementPage, MONTHS_PER_PAGE, MonthlyPage, NexusApi, RemoteMod, queries,
+};
+use crate::domain::Account;
 use crate::error::{CoreError, CoreResult};
 
 const ENDPOINT: &str = "https://api.nexusmods.com/v2/graphql";
 /// Nexus Mods caps a page of mods at 80 nodes and a page of endorsers at 100.
 const MODS_PER_PAGE: usize = 80;
 const ENDORSERS_PER_PAGE: u32 = 100;
-const MONTHS: u32 = 12;
 /// Far above any real account: only stops a pagination that would never end.
 const MAX_PAGES: usize = 500;
 
@@ -92,23 +93,18 @@ impl NexusApi for NexusClient {
         ))
     }
 
-    async fn monthly_downloads(&self, member_id: u32) -> CoreResult<Vec<MonthPoint>> {
+    async fn monthly_downloads(&self, member_id: u32, page: u32) -> CoreResult<MonthlyPage> {
+        let variables = json!({ "id": member_id, "page": page, "count": MONTHS_PER_PAGE });
         let data: MonthlyData = self
             .transport
-            .query(
-                queries::MONTHLY_DOWNLOADS,
-                json!({ "id": member_id, "months": MONTHS }),
-            )
+            .query(queries::MONTHLY_DOWNLOADS, variables)
             .await?;
-        let mut months: Vec<MonthPoint> = data
-            .user
-            .map(|user| user.mod_analytics_by_month.nodes)
-            .unwrap_or_default()
-            .into_iter()
-            .map(MonthPoint::from)
-            .collect();
-        months.sort_by_key(|point| (point.year, point.month));
-        Ok(months)
+        // Nothing would be asked any more after an answer that passes for an empty history.
+        data.user
+            .map(|user| user.mod_analytics_by_month.into())
+            .ok_or_else(|| {
+                CoreError::NexusUnavailable("the months of an unknown member".to_owned())
+            })
     }
 
     async fn latest_endorsements(
@@ -140,6 +136,8 @@ impl NexusApi for NexusClient {
             }
             if batch.truncated || !page.page_info.has_previous_page {
                 batch.items.reverse();
+                // The page that was cut has to be read again from its beginning.
+                batch.history_cursor = before.filter(|_| batch.truncated);
                 return Ok(batch);
             }
             before = Some(next_cursor(page.page_info.start_cursor, before.as_deref())?);
@@ -169,11 +167,27 @@ impl NexusApi for NexusClient {
                     items,
                     cursor: Some(page.page_info.end_cursor.unwrap_or(after)),
                     truncated: false,
+                    history_cursor: None,
                 });
             }
             after = next_cursor(page.page_info.end_cursor, Some(&after))?;
         }
         Err(endless_pagination())
+    }
+
+    async fn endorsements_before(
+        &self,
+        mod_uid: &str,
+        cursor: Option<&str>,
+    ) -> CoreResult<EndorsementPage> {
+        let variables = json!({ "uid": mod_uid, "count": ENDORSERS_PER_PAGE, "before": cursor });
+        let page = self
+            .endorsers(queries::LATEST_ENDORSEMENTS, variables)
+            .await?;
+        if page.page_info.has_previous_page {
+            next_cursor(page.page_info.start_cursor.clone(), cursor)?;
+        }
+        Ok(page.into())
     }
 }
 

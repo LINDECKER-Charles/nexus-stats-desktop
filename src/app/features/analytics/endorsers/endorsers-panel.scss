@@ -1,0 +1,68 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.share {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+h3 {
+  margin: 16px 0 4px;
+  color: var(--nsd-text-subdued);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+
+  & + & {
+    border-top: 1px solid var(--nsd-stroke-weak);
+  }
+}
+
+.row__names {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.row__name {
+  color: var(--nsd-text-strong);
+  @include body-md;
+  @include truncate;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+}
+
+.row__time {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.row__count {
+  flex: none;
+  color: var(--nsd-text-moderate);
+  @include body-md;
+}
+
+.none {
+  margin-top: 16px;
+}

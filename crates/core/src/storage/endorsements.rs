@@ -10,10 +10,14 @@ use crate::error::CoreResult;
 use crate::nexus::{RemoteEndorsement, profile_url};
 
 /// Oldest instant from which the endorsements of a mod are all known.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Coverage {
     Everything,
-    From(Timestamp),
+    From {
+        instant: Timestamp,
+        /// Where to resume to read what is older. `None` starts from the latest endorsement.
+        history_cursor: Option<String>,
+    },
 }
 
 /// Returns `false` when the member had already endorsed the mod. Endorsing again after a withdrawal
@@ -57,7 +61,7 @@ pub fn mark_synced(
     mod_uid: &str,
     counter: u32,
     cursor: Option<&str>,
-    coverage: Option<Coverage>,
+    coverage: Option<&Coverage>,
 ) -> CoreResult<()> {
     conn.prepare_cached(
         "UPDATE mods
@@ -66,12 +70,18 @@ pub fn mark_synced(
     )?
     .execute((mod_uid, counter, cursor))?;
     if let Some(coverage) = coverage {
-        let from = match coverage {
-            Coverage::Everything => None,
-            Coverage::From(instant) => Some(instant.as_second()),
+        let (from, history_cursor) = match coverage {
+            Coverage::Everything => (None, None),
+            Coverage::From {
+                instant,
+                history_cursor,
+            } => (Some(instant.as_second()), history_cursor.as_deref()),
         };
-        conn.prepare_cached("UPDATE mods SET endorsements_covered_from = ?2 WHERE uid = ?1")?
-            .execute((mod_uid, from))?;
+        conn.prepare_cached(
+            "UPDATE mods SET endorsements_covered_from = ?2, endorsements_history_cursor = ?3
+             WHERE uid = ?1",
+        )?
+        .execute((mod_uid, from, history_cursor))?;
     }
     Ok(())
 }

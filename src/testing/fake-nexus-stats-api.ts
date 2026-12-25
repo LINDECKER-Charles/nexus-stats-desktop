@@ -5,6 +5,8 @@ import type { ActivityFilter } from '../app/core/ipc/bindings/ActivityFilter';
 import type { ActivityPage } from '../app/core/ipc/bindings/ActivityPage';
 import type { AlertRule } from '../app/core/ipc/bindings/AlertRule';
 import type { AlertRuleDraft } from '../app/core/ipc/bindings/AlertRuleDraft';
+import type { Analytics } from '../app/core/ipc/bindings/Analytics';
+import type { AnalyticsQuery } from '../app/core/ipc/bindings/AnalyticsQuery';
 import type { Bootstrap } from '../app/core/ipc/bindings/Bootstrap';
 import type { DailySummary } from '../app/core/ipc/bindings/DailySummary';
 import type { Dashboard } from '../app/core/ipc/bindings/Dashboard';
@@ -16,6 +18,7 @@ import type { Settings } from '../app/core/ipc/bindings/Settings';
 import type { SyncReport } from '../app/core/ipc/bindings/SyncReport';
 import type { SyncStatus } from '../app/core/ipc/bindings/SyncStatus';
 import { NexusStatsApi } from '../app/core/ipc/nexus-stats-api';
+import { analytics } from './fake/analytics/analytics';
 import * as queries from './fake/queries';
 import { seededRandom } from './fake/random';
 import type { Scenario } from './fake/scenario';
@@ -136,6 +139,10 @@ export class FakeNexusStatsApi extends NexusStatsApi {
       }
       return detail;
     });
+  }
+
+  override analytics(query: AnalyticsQuery): Promise<Analytics> {
+    return this.read(() => analytics(this.world, query, this.now()));
   }
 
   override activity(filter: ActivityFilter, cursor: string | null): Promise<ActivityPage> {

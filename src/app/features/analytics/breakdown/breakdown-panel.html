@@ -1,0 +1,48 @@
+<app-panel [heading]="'analytics.breakdown.title' | transloco">
+  <app-select-menu
+    panelActions
+    [label]="'chart.metric' | transloco"
+    [options]="measures()"
+    [(value)]="measure"
+  />
+
+  <app-tabs
+    [label]="'analytics.breakdown.label' | transloco"
+    [options]="dimensions()"
+    [(value)]="dimension"
+  />
+
+  <ul class="slices" [class.is-endorsements]="measure() === 'endorsementsGained'">
+    @for (slice of current()?.slices; track $index) {
+      <li class="slice">
+        <span class="slice__label">{{ slice.label ?? ('mods.uncategorised' | transloco) }}</span>
+        <span class="slice__value">{{ slice.value | fullNumber }}</span>
+        <span class="slice__share">{{ slice.share | percent }}</span>
+        <span class="slice__track" aria-hidden="true">
+          <span class="slice__bar" [style.width.%]="(slice.share / longest()) * 100"></span>
+        </span>
+      </li>
+    } @empty {
+      <li>
+        <app-empty-state
+          compact
+          [icon]="icon"
+          [heading]="'empty.breakdown.title' | transloco"
+          [message]="'empty.breakdown.message' | transloco"
+        />
+      </li>
+    }
+    @if (current()?.others; as others) {
+      <li class="slice slice--others">
+        <span class="slice__label">
+          {{ others.count | plural: 'analytics.breakdown.others' }}
+        </span>
+        <span class="slice__value">{{ others.value | fullNumber }}</span>
+        <span class="slice__share">{{ others.share | percent }}</span>
+        <span class="slice__track" aria-hidden="true">
+          <span class="slice__bar" [style.width.%]="(others.share / longest()) * 100"></span>
+        </span>
+      </li>
+    }
+  </ul>
+</app-panel>

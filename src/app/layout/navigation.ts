@@ -1,4 +1,4 @@
-import { mdiBell, mdiCog, mdiHistory, mdiPuzzle, mdiViewDashboard } from '@mdi/js';
+import { mdiBell, mdiChartLine, mdiCog, mdiHistory, mdiPuzzle, mdiViewDashboard } from '@mdi/js';
 
 import type { TranslationKey } from '../core/i18n/translation-key';
 
@@ -14,6 +14,7 @@ export interface NavigationItem {
 export const MAIN_NAVIGATION: readonly NavigationItem[] = [
   { path: '/dashboard', label: 'nav.dashboard', shortLabel: 'nav.home', icon: mdiViewDashboard },
   { path: '/mods', label: 'nav.mods', icon: mdiPuzzle },
+  { path: '/analytics', label: 'nav.analytics', icon: mdiChartLine },
   { path: '/activity', label: 'nav.activity', icon: mdiHistory, badge: 'unread' },
   { path: '/alerts', label: 'nav.alerts', icon: mdiBell },
 ];

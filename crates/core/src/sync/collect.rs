@@ -4,9 +4,9 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use futures_util::{StreamExt, stream};
 use jiff::Timestamp;
 
-use crate::domain::{Account, MonthPoint};
+use crate::domain::Account;
 use crate::error::{CoreError, CoreResult};
-use crate::nexus::{EndorsementBatch, NexusApi, RemoteMod};
+use crate::nexus::{EndorsementBatch, MonthlyPage, NexusApi, RemoteMod};
 use crate::storage::endorsements::Coverage;
 use crate::storage::mods::StoredMod;
 
@@ -16,11 +16,13 @@ const CONCURRENT_FETCHES: usize = 4;
 pub struct Snapshot {
     pub account: Account,
     pub mods: Vec<RemoteMod>,
-    /// `None` when the request failed: the stored months are kept.
-    pub monthly: Option<Vec<MonthPoint>>,
+    /// The latest months. `None` when the request failed: the stored ones are kept.
+    pub monthly: Option<MonthlyPage>,
     /// By mod, for those whose endorsements were due and could be fetched.
     pub endorsements: HashMap<String, FetchedEndorsements>,
-    /// Longest delay asked by the server while refusing the optional requests above.
+    /// The server refused some of the optional requests above, to be slowed down.
+    pub rate_limited: bool,
+    /// Longest delay it asked for, when it did.
     pub retry_after_secs: Option<u64>,
 }
 
@@ -37,7 +39,7 @@ pub async fn collect(
     backfill_from: Timestamp,
 ) -> CoreResult<Snapshot> {
     let main = async { tokio::try_join!(api.account_by_id(member_id), api.mods_of(member_id)) };
-    let (main, monthly) = tokio::join!(main, api.monthly_downloads(member_id));
+    let (main, monthly) = tokio::join!(main, api.monthly_downloads(member_id, 1));
     let (account, mods) = main?;
     let account = account.ok_or_else(|| CoreError::AccountNotFound(member_id.to_string()))?;
     if mods.is_empty() && !known.is_empty() && account.public_mod_count > 0 {
@@ -58,6 +60,7 @@ pub async fn collect(
         mods,
         monthly,
         endorsements,
+        rate_limited: limit.is_reached(),
         retry_after_secs: limit.retry_after_secs(),
     })
 }
@@ -165,7 +168,10 @@ async fn request(api: &dyn NexusApi, fetch: &Fetch) -> CoreResult<FetchedEndorse
         FetchFrom::Instant(since) => {
             let batch = api.latest_endorsements(&fetch.mod_uid, *since).await?;
             let coverage = if batch.truncated {
-                Coverage::From(*since)
+                Coverage::From {
+                    instant: *since,
+                    history_cursor: batch.history_cursor.clone(),
+                }
             } else {
                 Coverage::Everything
             };

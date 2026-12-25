@@ -1,6 +1,18 @@
-import { formatRelative, formatLongDate, formatTime } from './date-format';
+import {
+  formatHour,
+  formatLongDate,
+  formatRelative,
+  formatTime,
+  formatWeekday,
+} from './date-format';
 import { addDays, parseLocalDay, toLocalDay } from './local-day';
-import { formatCompact, formatGain, formatNumber } from './number-format';
+import {
+  formatCompact,
+  formatDecimal,
+  formatGain,
+  formatNumber,
+  formatPercent,
+} from './number-format';
 
 // Intl separates groups and units with non-breaking spaces.
 const plain = (text: string) => text.replace(/\s/g, ' ');
@@ -33,6 +45,44 @@ describe('numbers', () => {
     expect(formatGain(12, 'en-US')).toBe('+12');
     expect(formatGain(0, 'fr-FR')).toBe('0');
     expect(formatGain(-3, 'en-US')).toBe('-3');
+  });
+});
+
+describe('ratios and averages', () => {
+  it('keeps as many decimals as the size of a ratio deserves', () => {
+    expect(formatPercent(0.0123, 'en-US')).toBe('1.23%');
+    expect(formatPercent(0.4567, 'en-US')).toBe('45.7%');
+    expect(formatPercent(2.514, 'en-US')).toBe('251%');
+    expect(plain(formatPercent(0.0123, 'fr-FR'))).toBe('1,23 %');
+  });
+
+  it('signs a change', () => {
+    expect(formatPercent(0.5, 'en-US', true)).toBe('+50%');
+    expect(formatPercent(-0.05, 'en-US', true)).toBe('-5%');
+  });
+
+  it('writes averages with one decimal', () => {
+    expect(formatDecimal(12.345, 'fr-FR')).toBe('12,3');
+  });
+
+  it('does not write a little as nothing', () => {
+    expect(formatDecimal(0.03, 'fr-FR')).toBe('< 0,1');
+    expect(formatDecimal(0, 'fr-FR')).toBe('0');
+    expect(formatDecimal(-0.03, 'fr-FR')).toBe('0');
+    expect(plain(formatPercent(0.000_02, 'fr-FR'))).toBe('< 0,01 %');
+    expect(formatPercent(0, 'en-US')).toBe('0%');
+  });
+});
+
+describe('habits', () => {
+  it('starts weeks on Monday', () => {
+    expect(formatWeekday(0, 'long', 'en-US')).toBe('Monday');
+    expect(formatWeekday(6, 'long', 'fr-FR')).toBe('dimanche');
+  });
+
+  it('writes hours as each language does', () => {
+    expect(plain(formatHour(14, 'fr-FR'))).toBe('14 h');
+    expect(plain(formatHour(14, 'en-US'))).toBe('2 PM');
   });
 });
 

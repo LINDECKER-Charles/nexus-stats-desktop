@@ -25,3 +25,7 @@ export function thumbnail(name: string, hue: number): string {
 export function avatar(name: string, hue: number): string {
   return svgDataUri(96, 96, hue, initials(name));
 }
+
+export function profileUrl(name: string): string {
+  return `https://www.nexusmods.com/profile/${name}`;
+}

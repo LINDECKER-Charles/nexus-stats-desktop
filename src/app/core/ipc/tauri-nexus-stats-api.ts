@@ -9,6 +9,8 @@ import type { ActivityFilter } from './bindings/ActivityFilter';
 import type { ActivityPage } from './bindings/ActivityPage';
 import type { AlertRule } from './bindings/AlertRule';
 import type { AlertRuleDraft } from './bindings/AlertRuleDraft';
+import type { Analytics } from './bindings/Analytics';
+import type { AnalyticsQuery } from './bindings/AnalyticsQuery';
 import type { Bootstrap } from './bindings/Bootstrap';
 import type { DailySummary } from './bindings/DailySummary';
 import type { Dashboard } from './bindings/Dashboard';
@@ -62,6 +64,10 @@ export class TauriNexusStatsApi extends NexusStatsApi {
 
   override modDetail(uid: string): Promise<ModDetail> {
     return invoke('mod_detail', { uid });
+  }
+
+  override analytics(query: AnalyticsQuery): Promise<Analytics> {
+    return invoke('analytics', { query });
   }
 
   override activity(filter: ActivityFilter, cursor: string | null): Promise<ActivityPage> {

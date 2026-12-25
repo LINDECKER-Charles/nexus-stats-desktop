@@ -23,6 +23,8 @@ you when something happens. A username is all it needs: no API key, no login.
 - Set up from a username or a profile URL.
 - Dashboard: account totals, today's gains, recent history and monthly downloads.
 - Daily summary: what each mod gained, day by day.
+- Analytics over any period, for all mods, a game or a selection: trends, comparisons, breakdown, endorsement habits,
+  before and after each update.
 - Per-mod history and latest endorsements.
 - Activity feed: endorsements, mods published or updated, alerts.
 - Alert rules, for one mod or all of them: new endorsement, daily gain, total reached, milestones.
@@ -82,7 +84,7 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
 - Unique downloads are published for the whole account only, not per mod.
 - The API has no history of downloads: yours starts when you start using the app. If the app was off for several days,
   the gain is counted on the day it came back. [Why not read it from the website](docs/adr/0003-stay-within-the-api.md).
-- The first synchronisation loads the last 30 days of endorsements.
+- The first synchronisation loads the last 30 days of endorsements. Older ones follow, a few pages at a time.
 - Nexus Mods refreshes its counters in batches, so a download can take a while to show up.
 - On Linux desktops without tray icons (GNOME without an extension), closing the window quits the app instead of keeping
   it in the background.

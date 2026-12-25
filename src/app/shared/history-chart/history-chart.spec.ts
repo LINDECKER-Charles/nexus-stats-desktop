@@ -65,7 +65,7 @@ describe('HistoryChart', () => {
       ['0%', '25%'],
     ]);
 
-    root().querySelector<HTMLButtonElement>('.controls > button')?.click();
+    root().querySelector<HTMLButtonElement>('app-chart-view-toggle button')?.click();
     await fixture.whenStable();
     const cells = [...root().querySelectorAll('tbody td')].map((cell) =>
       cell.textContent.replace(/\D/g, ''),

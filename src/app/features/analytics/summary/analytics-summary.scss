@@ -1,0 +1,23 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (width >= 1200px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+// The first figure takes the whole line when the others go by two.
+app-stat-tile:first-child {
+  @media (width < 1200px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.detail {
+  color: var(--nsd-text-moderate);
+  @include body-sm;
+}

@@ -2,12 +2,12 @@
   <div class="axis" aria-hidden="true">
     @for (tick of scale().ticks; track tick) {
       <span class="axis__tick" [style.bottom.%]="level(tick)">
-        {{ tick | compactNumber }}
+        {{ tickLabel(tick) }}
       </span>
     }
     <!-- Stacked in one cell, these reserve the width of the widest label. -->
     @for (tick of scale().ticks; track tick) {
-      <span class="axis__sizer">{{ tick | compactNumber }}</span>
+      <span class="axis__sizer">{{ tickLabel(tick) }}</span>
     }
   </div>
 
@@ -29,13 +29,12 @@
           role="img"
           [class.is-active]="$index === active()"
           [class.is-missing]="point.value === null"
+          [class.is-estimated]="point.estimated"
           [class.is-zero]="point.value === 0"
           [class.is-negative]="(point.value ?? 0) < 0"
-          [attr.tabindex]="isTabStop($index) ? 0 : -1"
+          [attr.tabindex]="$index === tabStop() ? 0 : -1"
           [attr.aria-label]="
-            point.title +
-            ', ' +
-            (point.value === null ? ('common.notObserved' | transloco) : (point.value | fullNumber))
+            [point.title, point | chartValue: unit()].concat(point.notes ?? []).join(', ')
           "
           (pointerenter)="active.set($index)"
           (pointerdown)="active.set($index)"
@@ -48,6 +47,13 @@
             [style.bottom.%]="boxes()[$index]?.bottom"
             [style.height.%]="boxes()[$index]?.height"
           ></span>
+          @if (point.marker) {
+            <span
+              class="marker"
+              [class.marker--update]="point.marker === 'update'"
+              aria-hidden="true"
+            ></span>
+          }
           @if (labelled().has($index)) {
             <span class="bar__label" aria-hidden="true">{{ point.label }}</span>
           }
@@ -60,28 +66,44 @@
         class="tip"
         aria-hidden="true"
         [class.is-negative]="(point.value ?? 0) < 0"
-        [class.tip--start]="tooltipLeft() < 15"
-        [class.tip--end]="tooltipLeft() > 85"
         [style.left.%]="tooltipLeft()"
+        [style.translate]="-tooltipLeft() + '%'"
         [style.bottom.%]="tooltipBottom()"
       >
         <strong class="tip__value">
           @if (point.value !== null) {
             <span class="tip__key"></span>
           }
-          {{
-            point.value === null ? ('common.notObserved' | transloco) : (point.value | fullNumber)
-          }}
+          {{ point | chartValue: unit() }}
         </strong>
         <span class="tip__title">{{ point.title }}</span>
+        @for (note of point.notes; track $index) {
+          <span class="tip__note">{{ note }}</span>
+        }
       </div>
     }
   </div>
 </div>
 
-@if (hasGaps()) {
-  <p class="legend">
-    <span class="legend__swatch"></span>
-    {{ 'common.notObserved' | transloco }}
-  </p>
+@if (gaps() || hasEstimates() || markers().length > 0) {
+  <ul class="legend">
+    @if (gaps()) {
+      <li class="legend__entry">
+        <span class="legend__swatch"></span>
+        {{ gaps() }}
+      </li>
+    }
+    @if (hasEstimates()) {
+      <li class="legend__entry">
+        <span class="legend__swatch legend__swatch--estimated"></span>
+        {{ 'chart.estimated' | transloco }}
+      </li>
+    }
+    @for (marker of markers(); track marker) {
+      <li class="legend__entry">
+        <span class="marker" [class.marker--update]="marker === 'update'"></span>
+        {{ 'chart.markers.' + marker | transloco }}
+      </li>
+    }
+  </ul>
 }

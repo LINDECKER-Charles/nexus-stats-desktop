@@ -1,6 +1,7 @@
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks';
 
 import type { AlertRuleDraft } from './bindings/AlertRuleDraft';
+import type { AnalyticsQuery } from './bindings/AnalyticsQuery';
 import type { Settings } from './bindings/Settings';
 import { TauriNexusStatsApi } from './tauri-nexus-stats-api';
 
@@ -9,6 +10,7 @@ const draft: AlertRuleDraft = {
   trigger: { type: 'newEndorsement' },
   enabled: true,
 };
+const query: AnalyticsQuery = { period: { type: 'days', count: 30 }, scope: { type: 'all' } };
 const settings = { language: 'en' } as Settings;
 
 /** Name and arguments of each command, as declared in `src-tauri/src/commands.rs`. */
@@ -21,6 +23,7 @@ const CALLS: [string, unknown, (api: TauriNexusStatsApi) => Promise<unknown>][] 
   ['daily_summary', { day: '2026-03-15' }, (api) => api.dailySummary('2026-03-15')],
   ['mods', {}, (api) => api.mods()],
   ['mod_detail', { uid: 'u' }, (api) => api.modDetail('u')],
+  ['analytics', { query }, (api) => api.analytics(query)],
   ['activity', { filter: 'all', cursor: null }, (api) => api.activity('all', null)],
   ['mark_activity_read', {}, (api) => api.markActivityRead()],
   ['alert_rules', {}, (api) => api.alertRules()],

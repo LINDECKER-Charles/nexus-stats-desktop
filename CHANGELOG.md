@@ -12,6 +12,10 @@ First version, planned as 0.1.0.
 
 - Tracking of a Nexus Mods author from a username or profile URL, without key or login.
 - Dashboard, daily summary, per-mod history and activity feed.
+- Analytics of the whole account, a game or a selection of mods over any period: comparison with the
+  previous period, evolution by day, week or month, mods side by side, breakdown, endorsement
+  habits, members who endorsed, gains before and after updates, account counters and every month.
+- Endorsement and monthly history completed little by little after each synchronisation.
 - Alert rules: new endorsement, daily gain, total reached and milestones.
 - System notifications, daily digest, system tray and start with the system.
 - English and French.

@@ -39,6 +39,20 @@ export class GainPipe extends FormatPipe<number> implements PipeTransform {
   }
 }
 
+@Pipe({ name: 'decimal', pure: false })
+export class DecimalPipe extends FormatPipe<number> implements PipeTransform {
+  protected format(value: number): string {
+    return this.formatter.decimal(value);
+  }
+}
+
+@Pipe({ name: 'percent', pure: false })
+export class PercentPipe extends FormatPipe<number> implements PipeTransform {
+  protected format(ratio: number): string {
+    return this.formatter.percent(ratio);
+  }
+}
+
 @Pipe({ name: 'longDate', pure: false })
 export class LongDatePipe extends FormatPipe<string> implements PipeTransform {
   protected format(value: string): string {

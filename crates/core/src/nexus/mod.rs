@@ -8,6 +8,8 @@ use crate::error::CoreResult;
 
 mod client;
 #[cfg(test)]
+mod client_history_tests;
+#[cfg(test)]
 mod client_tests;
 mod dto;
 mod links;
@@ -51,6 +53,30 @@ pub struct EndorsementBatch {
     pub cursor: Option<String>,
     /// Older endorsements exist but were left out.
     pub truncated: bool,
+    /// Where `endorsements_before` resumes to read them. `None` starts from the latest one.
+    pub history_cursor: Option<String>,
+}
+
+/// One step back into the endorsements of a mod.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct EndorsementPage {
+    /// Oldest first.
+    pub items: Vec<RemoteEndorsement>,
+    /// Instant of the oldest endorsement of the page, including those of deleted accounts, which
+    /// are not in `items`.
+    pub oldest_at: Option<Timestamp>,
+    /// Resume point towards older endorsements. `None` when there are none.
+    pub older: Option<String>,
+}
+
+/// Nexus Mods silently serves 20 months at most, whatever is asked.
+pub const MONTHS_PER_PAGE: u32 = 20;
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MonthlyPage {
+    /// Oldest first.
+    pub months: Vec<MonthPoint>,
+    pub has_older: bool,
 }
 
 /// What the application needs from Nexus Mods. Implementations are read-only.
@@ -63,8 +89,8 @@ pub trait NexusApi: Send + Sync {
     /// Every public mod uploaded by the member.
     async fn mods_of(&self, member_id: u32) -> CoreResult<Vec<RemoteMod>>;
 
-    /// Account-wide downloads per month, oldest first, 12 months at most.
-    async fn monthly_downloads(&self, member_id: u32) -> CoreResult<Vec<MonthPoint>>;
+    /// Account-wide downloads per month. Page 1 holds the latest `MONTHS_PER_PAGE` months.
+    async fn monthly_downloads(&self, member_id: u32, page: u32) -> CoreResult<MonthlyPage>;
 
     /// Latest endorsements of a mod, going back to `since` at most.
     async fn latest_endorsements(
@@ -76,4 +102,11 @@ pub trait NexusApi: Send + Sync {
     /// Endorsements given after `cursor`.
     async fn endorsements_after(&self, mod_uid: &str, cursor: &str)
     -> CoreResult<EndorsementBatch>;
+
+    /// A single page of the endorsements given before `cursor`, or of the latest ones.
+    async fn endorsements_before(
+        &self,
+        mod_uid: &str,
+        cursor: Option<&str>,
+    ) -> CoreResult<EndorsementPage>;
 }

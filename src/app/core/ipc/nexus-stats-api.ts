@@ -5,6 +5,8 @@ import type { ActivityFilter } from './bindings/ActivityFilter';
 import type { ActivityPage } from './bindings/ActivityPage';
 import type { AlertRule } from './bindings/AlertRule';
 import type { AlertRuleDraft } from './bindings/AlertRuleDraft';
+import type { Analytics } from './bindings/Analytics';
+import type { AnalyticsQuery } from './bindings/AnalyticsQuery';
 import type { Bootstrap } from './bindings/Bootstrap';
 import type { DailySummary } from './bindings/DailySummary';
 import type { Dashboard } from './bindings/Dashboard';
@@ -40,6 +42,8 @@ export abstract class NexusStatsApi {
   abstract dailySummary(day: string): Promise<DailySummary>;
   abstract mods(): Promise<ModOverview[]>;
   abstract modDetail(uid: string): Promise<ModDetail>;
+  /** Figures of a period and of some mods, compared with the period before. */
+  abstract analytics(query: AnalyticsQuery): Promise<Analytics>;
 
   abstract activity(filter: ActivityFilter, cursor: string | null): Promise<ActivityPage>;
   abstract markActivityRead(): Promise<void>;

@@ -41,8 +41,8 @@ sequenceDiagram
 
 ## Work on the interface alone
 
-`npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`, `offline`
-or `first-day`. The sample data lives in `src/testing/fake` and never ships: a build that contained it would be a bug.
+`npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`, `offline`,
+`first-day` or `edge-cases`. The sample data lives in `src/testing/fake` and never ships: a build that contained it would be a bug.
 
 ## Read a real account from the command line
 

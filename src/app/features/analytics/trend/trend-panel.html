@@ -1,0 +1,42 @@
+<app-panel [heading]="heading()">
+  <div panelActions class="controls">
+    @if (granularityOptions().length > 1) {
+      <app-tabs
+        appearance="segmented"
+        [label]="'analytics.granularity.label' | transloco"
+        [options]="granularityOptions()"
+        [(value)]="granularity"
+      />
+    }
+    <app-tabs
+      appearance="segmented"
+      [label]="'analytics.trend.mode' | transloco"
+      [options]="modeOptions()"
+      [(value)]="mode"
+    />
+    <app-chart-view-toggle [(asTable)]="asTable" />
+  </div>
+
+  <app-tabs [label]="'chart.metric' | transloco" [options]="metricOptions()" [(value)]="metric" />
+
+  @if (nothingKnown()) {
+    <app-empty-state
+      compact
+      class="nothing"
+      [icon]="icon"
+      [heading]="nothing().heading | transloco"
+      [message]="nothing().message | transloco"
+    />
+  } @else {
+    <app-chart-view
+      newestFirst
+      class="chart"
+      [points]="points()"
+      [asTable]="asTable()"
+      [color]="color()"
+      [label]="heading() + ', ' + metricLabel()"
+      [rowHeading]="'analytics.granularity.' + granularity() | transloco"
+      [valueHeading]="metricLabel()"
+    />
+  }
+</app-panel>

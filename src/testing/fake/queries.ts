@@ -11,7 +11,9 @@ import type { DayTotals } from '../../app/core/ipc/bindings/DayTotals';
 import type { ModDayStats } from '../../app/core/ipc/bindings/ModDayStats';
 import type { ModDetail } from '../../app/core/ipc/bindings/ModDetail';
 import type { ModOverview } from '../../app/core/ipc/bindings/ModOverview';
-import { ENDORSEMENT_DAYS, type FakeMod, type FakeWorld } from './world';
+import { ENDORSEMENT_DAYS } from './endorsements';
+import { monthsOf } from './months';
+import type { FakeMod, FakeWorld } from './world';
 
 export const PAGE_SIZE = 20;
 
@@ -183,7 +185,7 @@ export function dashboard(world: FakeWorld, now: Date): Dashboard {
     },
     today: dailySummary(world, toLocalDay(now), now),
     history: history(world, world.mods, 30, now),
-    monthly: world.monthly,
+    monthly: monthsOf(world, now).slice(-12),
     recentActivity: world.activity.slice(0, 10),
     unreadActivity: unread(world),
   };

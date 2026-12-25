@@ -19,7 +19,9 @@ pub enum Notice {
 pub struct SyncOutcome {
     pub report: SyncReport,
     pub notices: Vec<Notice>,
-    /// Delay asked by the server when it refused part of the requests: the synchronisation
-    /// succeeded without them.
+    /// The server refused part of the requests, to be slowed down: the synchronisation succeeded
+    /// without them, and nothing else should be asked right after.
+    pub rate_limited: bool,
+    /// Delay it asked for, when it did.
     pub retry_after_secs: Option<u64>,
 }

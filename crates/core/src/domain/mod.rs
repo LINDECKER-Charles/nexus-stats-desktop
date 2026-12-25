@@ -4,6 +4,8 @@
 mod account;
 mod activity;
 mod alert;
+mod analytics;
+mod analytics_details;
 mod mods;
 #[cfg(test)]
 mod serialization_tests;
@@ -14,6 +16,8 @@ mod sync;
 pub use account::*;
 pub use activity::*;
 pub use alert::*;
+pub use analytics::*;
+pub use analytics_details::*;
 pub use mods::*;
 pub use settings::*;
 pub use stats::*;

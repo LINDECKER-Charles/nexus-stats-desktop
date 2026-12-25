@@ -118,7 +118,39 @@ impl SyncCoordinator {
         let outcome = outcome?;
         self.notify_data_changed();
         notifications::show_notices(&self.app, &settings, &outcome.notices);
+        if !outcome.rate_limited {
+            self.start_backfill();
+        }
         Ok(outcome.report)
+    }
+
+    /// Reads a little more of the past in its own task: the synchronisation is over for the user,
+    /// and the next one does not wait for it.
+    fn start_backfill(&self) {
+        let coordinator = self.clone();
+        tauri::async_runtime::spawn(async move {
+            match coordinator.stats.backfill().await {
+                Ok(outcome) => {
+                    if let Some(seconds) = outcome.retry_after_secs {
+                        coordinator.hold_back(seconds);
+                    }
+                    if outcome.recorded > 0 {
+                        coordinator.notify_data_changed();
+                    }
+                }
+                Err(CoreError::NotTracking) => {}
+                Err(error) => log::warn!("could not complete the history: {error}"),
+            }
+        });
+    }
+
+    fn hold_back(&self, retry_after_secs: u64) {
+        self.update(|progress| {
+            progress
+                .schedule
+                .hold_back(Timestamp::now(), retry_after_secs);
+            progress.status.next_sync_at = progress.schedule.next_at();
+        });
     }
 
     /// Applies a new interval without waiting for the next synchronisation.

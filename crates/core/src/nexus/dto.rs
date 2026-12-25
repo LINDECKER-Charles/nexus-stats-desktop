@@ -4,7 +4,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Deserializer, de};
 
 use super::links::profile_url;
-use super::{RemoteEndorsement, RemoteMod};
+use super::{EndorsementPage, MonthlyPage, RemoteEndorsement, RemoteMod};
 use crate::domain::{Account, MonthPoint};
 
 #[derive(Debug, Deserialize)]
@@ -125,12 +125,32 @@ pub struct MonthlyData {
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct MonthlyUser {
-    pub mod_analytics_by_month: MonthlyPage,
+    pub mod_analytics_by_month: MonthNodes,
 }
 
 #[derive(Debug, Deserialize)]
-pub struct MonthlyPage {
-    pub nodes: Vec<MonthNode>,
+#[serde(rename_all = "camelCase")]
+pub struct MonthNodes {
+    nodes: Vec<MonthNode>,
+    page_info: MonthPageInfo,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct MonthPageInfo {
+    /// Pages go from the latest month to the oldest.
+    has_next_page: bool,
+}
+
+impl From<MonthNodes> for MonthlyPage {
+    fn from(page: MonthNodes) -> Self {
+        let mut months: Vec<MonthPoint> = page.nodes.into_iter().map(MonthPoint::from).collect();
+        months.sort_by_key(|point| (point.year, point.month));
+        Self {
+            months,
+            has_older: page.page_info.has_next_page,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -166,6 +186,21 @@ pub struct EndorsersData {
 pub struct EndorserPage {
     pub edges: Vec<EndorserEdge>,
     pub page_info: PageInfo,
+}
+
+impl From<EndorserPage> for EndorsementPage {
+    fn from(page: EndorserPage) -> Self {
+        let info = page.page_info;
+        Self {
+            oldest_at: page.edges.iter().map(|edge| edge.endorsed_at).min(),
+            older: info.start_cursor.filter(|_| info.has_previous_page),
+            items: page
+                .edges
+                .into_iter()
+                .filter_map(EndorserEdge::into_endorsement)
+                .collect(),
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]

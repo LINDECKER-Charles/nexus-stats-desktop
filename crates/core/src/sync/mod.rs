@@ -1,5 +1,6 @@
 //! One synchronisation: read everything from Nexus Mods, then record it in a single transaction.
 
+pub mod backfill;
 mod change;
 mod collect;
 mod outcome;
@@ -13,6 +14,7 @@ use crate::error::{CoreError, CoreResult};
 use crate::nexus::NexusApi;
 use crate::storage::{Database, account, mods};
 
+pub use backfill::BackfillOutcome;
 pub use outcome::{Notice, SyncOutcome};
 
 /// Days of endorsement history loaded for a mod seen for the first time, today included.
