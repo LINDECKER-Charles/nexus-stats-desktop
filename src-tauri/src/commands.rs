@@ -3,8 +3,8 @@
 
 use jiff::civil::Date;
 use nexus_stats_core::domain::{
-    Account, ActivityFilter, ActivityPage, AlertRule, AlertRuleDraft, Bootstrap, DailySummary,
-    Dashboard, FormFactor, ModDetail, ModOverview, Settings, SyncReport,
+    Account, ActivityFilter, ActivityPage, AlertRule, AlertRuleDraft, Analytics, AnalyticsQuery,
+    Bootstrap, DailySummary, Dashboard, FormFactor, ModDetail, ModOverview, Settings, SyncReport,
 };
 use nexus_stats_core::error::{CoreError, IpcError};
 use tauri::ipc::Invoke;
@@ -25,6 +25,7 @@ pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         daily_summary,
         mods,
         mod_detail,
+        analytics,
         activity,
         mark_activity_read,
         alert_rules,
@@ -95,6 +96,11 @@ async fn mods(state: State<'_, AppState>) -> IpcResult<Vec<ModOverview>> {
 #[tauri::command]
 async fn mod_detail(state: State<'_, AppState>, uid: String) -> IpcResult<ModDetail> {
     Ok(state.services()?.stats.mod_detail(&uid).await?)
+}
+
+#[tauri::command]
+async fn analytics(state: State<'_, AppState>, query: AnalyticsQuery) -> IpcResult<Analytics> {
+    Ok(state.services()?.stats.analytics(query).await?)
 }
 
 #[tauri::command]

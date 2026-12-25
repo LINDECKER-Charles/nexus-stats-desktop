@@ -63,12 +63,24 @@ impl Schedule {
         }
     }
 
-    /// The server is obeyed up to a day, so that a bogus value cannot stop the app.
+    /// The server refused a request made between two synchronisations: the next one waits at least
+    /// as long as asked.
+    pub fn hold_back(&mut self, now: Timestamp, retry_after: u64) {
+        let planned = self.next_at.unwrap_or(now);
+        self.next_at = Some(planned.max(now + obeyed(retry_after)));
+        self.decided_at = Some(now);
+    }
+
     fn wait(&mut self, now: Timestamp, delay: Duration, retry_after: Option<u64>) {
-        let requested = Duration::from_secs(retry_after.unwrap_or(0)).min(MAX_RETRY_AFTER);
+        let requested = obeyed(retry_after.unwrap_or(0));
         self.next_at = Some(now + delay.max(requested));
         self.decided_at = Some(now);
     }
+}
+
+/// The server is obeyed up to a day, so that a bogus value cannot stop the app.
+fn obeyed(retry_after: u64) -> Duration {
+    Duration::from_secs(retry_after).min(MAX_RETRY_AFTER)
 }
 
 const fn minutes(count: u32) -> Duration {
@@ -102,6 +114,18 @@ mod tests {
 
         schedule.succeeded(at(120), 30, None);
         assert!(!schedule.is_due(at(121)));
+    }
+
+    #[test]
+    fn holding_back_only_ever_postpones() {
+        let mut schedule = Schedule::default();
+        schedule.succeeded(at(0), 30, None);
+        schedule.hold_back(at(1), 60);
+        assert_eq!(schedule.next_at(), Some(at(30)));
+        schedule.hold_back(at(1), 3_600);
+        assert_eq!(schedule.next_at(), Some(at(61)));
+        schedule.hold_back(at(1), u64::MAX);
+        assert_eq!(schedule.next_at(), Some(at(1 + 24 * 60)));
     }
 
     #[test]
