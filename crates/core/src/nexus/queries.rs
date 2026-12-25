@@ -29,10 +29,11 @@ pub const MODS_OF: &str = "query ModsOf($memberId: String!, $offset: Int!, $coun
   }
 }";
 
-pub const MONTHLY_DOWNLOADS: &str = "query MonthlyDownloads($id: Int!, $months: Int!) {
+pub const MONTHLY_DOWNLOADS: &str = "query MonthlyDownloads($id: Int!, $page: Int!, $count: Int!) {
   user(id: $id) {
-    modAnalyticsByMonth(page: 1, pageSize: $months) {
+    modAnalyticsByMonth(page: $page, pageSize: $count) {
       nodes { month year totalDownloads uniqueDownloads }
+      pageInfo { hasNextPage }
     }
   }
 }";

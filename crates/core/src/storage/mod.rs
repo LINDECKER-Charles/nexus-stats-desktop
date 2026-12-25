@@ -10,9 +10,11 @@ use rusqlite::{Connection, Transaction, TransactionBehavior};
 use crate::error::{CoreError, CoreResult};
 
 pub mod account;
+pub mod account_stats;
 pub mod activity;
 pub mod alerts;
 pub mod convert;
+pub mod endorsement_history;
 pub mod endorsements;
 mod migrations;
 pub mod mods;

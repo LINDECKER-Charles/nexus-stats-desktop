@@ -1,19 +1,18 @@
-use std::collections::{HashMap, HashSet};
-use std::sync::{Arc, Mutex, MutexGuard};
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
-use async_trait::async_trait;
 use jiff::Timestamp;
 use jiff::civil::{Date, Time};
 use jiff::tz::TimeZone;
 use tempfile::TempDir;
-use tokio::sync::Notify;
 
 use crate::clock::{Clock, start_of_day};
-use crate::domain::{Account, ActivityFilter, ActivityItem, MonthPoint};
-use crate::error::{CoreError, CoreResult};
-use crate::nexus::{EndorsementBatch, NexusApi, RemoteEndorsement, RemoteMod, profile_url};
+use crate::domain::{Account, ActivityFilter, ActivityItem};
+use crate::nexus::{RemoteMod, profile_url};
 use crate::service::StatsService;
 use crate::sync::SyncOutcome;
+
+pub use super::fake_api::{FakeNexusApi, Gate};
 
 pub const AUTHOR: u32 = 101;
 pub const OTHER_AUTHOR: u32 = 202;
@@ -53,151 +52,6 @@ impl Clock for FixedClock {
 
     fn start_of(&self, day: Date) -> Timestamp {
         start_of_day(self.zone.clone(), day)
-    }
-}
-
-#[derive(Default)]
-pub struct Remote {
-    pub accounts: HashMap<u32, Account>,
-    pub mods: Vec<RemoteMod>,
-    pub endorsements: HashMap<String, Vec<RemoteEndorsement>>,
-    pub monthly: Vec<MonthPoint>,
-    pub mods_error: Option<fn() -> CoreError>,
-    pub monthly_error: Option<fn() -> CoreError>,
-    pub endorser_errors: HashSet<String>,
-    /// Mods whose endorsements were requested, in order.
-    pub endorser_requests: Vec<String>,
-}
-
-impl Remote {
-    pub fn add_mod(&mut self, uid: &str, downloads: u64) -> &mut RemoteMod {
-        self.mods.push(remote_mod(uid, downloads));
-        self.mods.last_mut().unwrap()
-    }
-
-    pub fn get(&mut self, uid: &str) -> &mut RemoteMod {
-        self.mods.iter_mut().find(|item| item.uid == uid).unwrap()
-    }
-
-    /// Adds the endorsement to the list and to the counter.
-    pub fn endorse(&mut self, uid: &str, member_id: u32, when: &str) {
-        self.list_endorser(uid, member_id, when);
-        self.get(uid).endorsements += 1;
-    }
-
-    pub fn list_endorser(&mut self, uid: &str, member_id: u32, when: &str) {
-        self.endorsements
-            .entry(uid.to_owned())
-            .or_default()
-            .push(RemoteEndorsement {
-                member_id,
-                member_name: format!("Member {member_id}"),
-                member_avatar_url: None,
-                endorsed_at: at(when),
-            });
-    }
-}
-
-/// Nexus Mods as the tests want it to be.
-#[derive(Default)]
-pub struct FakeNexusApi {
-    remote: Mutex<Remote>,
-    /// When set, listing mods signals `entered` then waits for `leave`.
-    pub gate: Mutex<Option<Arc<Gate>>>,
-}
-
-#[derive(Default)]
-pub struct Gate {
-    pub entered: Notify,
-    pub leave: Notify,
-}
-
-impl FakeNexusApi {
-    pub fn remote(&self) -> MutexGuard<'_, Remote> {
-        self.remote.lock().unwrap()
-    }
-}
-
-#[async_trait]
-impl NexusApi for FakeNexusApi {
-    async fn account_by_name(&self, name: &str) -> CoreResult<Option<Account>> {
-        let remote = self.remote();
-        let mut accounts = remote.accounts.values();
-        Ok(accounts
-            .find(|account| account.name.eq_ignore_ascii_case(name))
-            .cloned())
-    }
-
-    async fn account_by_id(&self, member_id: u32) -> CoreResult<Option<Account>> {
-        Ok(self.remote().accounts.get(&member_id).cloned())
-    }
-
-    async fn mods_of(&self, _member_id: u32) -> CoreResult<Vec<RemoteMod>> {
-        let gate = self.gate.lock().unwrap().clone();
-        if let Some(gate) = gate {
-            gate.entered.notify_one();
-            gate.leave.notified().await;
-        }
-        let remote = self.remote();
-        remote
-            .mods_error
-            .map_or_else(|| Ok(remote.mods.clone()), |error| Err(error()))
-    }
-
-    async fn monthly_downloads(&self, _member_id: u32) -> CoreResult<Vec<MonthPoint>> {
-        let remote = self.remote();
-        remote
-            .monthly_error
-            .map_or_else(|| Ok(remote.monthly.clone()), |error| Err(error()))
-    }
-
-    async fn latest_endorsements(
-        &self,
-        mod_uid: &str,
-        since: Timestamp,
-    ) -> CoreResult<EndorsementBatch> {
-        let all = self.endorsers(mod_uid)?;
-        Ok(EndorsementBatch {
-            cursor: all.last().map(|item| item.endorsed_at.to_string()),
-            truncated: all.iter().any(|item| item.endorsed_at < since),
-            items: all
-                .into_iter()
-                .filter(|item| item.endorsed_at >= since)
-                .collect(),
-        })
-    }
-
-    async fn endorsements_after(
-        &self,
-        mod_uid: &str,
-        cursor: &str,
-    ) -> CoreResult<EndorsementBatch> {
-        let after = at(cursor);
-        let items: Vec<_> = self
-            .endorsers(mod_uid)?
-            .into_iter()
-            .filter(|item| item.endorsed_at > after)
-            .collect();
-        Ok(EndorsementBatch {
-            cursor: items.last().map(|item| item.endorsed_at.to_string()),
-            items,
-            truncated: false,
-        })
-    }
-}
-
-impl FakeNexusApi {
-    fn endorsers(&self, mod_uid: &str) -> CoreResult<Vec<RemoteEndorsement>> {
-        let mut remote = self.remote();
-        remote.endorser_requests.push(mod_uid.to_owned());
-        if remote.endorser_errors.contains(mod_uid) {
-            return Err(CoreError::NexusUnavailable("HTTP 502".to_owned()));
-        }
-        Ok(remote
-            .endorsements
-            .get(mod_uid)
-            .cloned()
-            .unwrap_or_default())
     }
 }
 

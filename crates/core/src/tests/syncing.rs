@@ -141,7 +141,7 @@ async fn keeps_the_monthly_downloads_when_they_cannot_be_refreshed() {
     world.api.remote().monthly = vec![month(3, 25)];
     world.sync_at(LATER).await;
     let monthly = world.service.dashboard().await.unwrap().monthly;
-    assert_eq!(monthly, [month(3, 25)]);
+    assert_eq!(monthly, [month(2, 10), month(3, 25)]);
 }
 
 fn uids(mods: Vec<ModOverview>) -> Vec<String> {
@@ -185,7 +185,9 @@ async fn a_hidden_mod_is_archived_then_comes_back_quietly() {
 #[tokio::test]
 async fn a_refusal_of_the_optional_requests_is_passed_on() {
     let world = World::tracking(FIRST, 100).await;
-    assert_eq!(world.sync_at(LATER).await.retry_after_secs, None);
+    let accepted = world.sync_at(LATER).await;
+    assert!(!accepted.rate_limited);
+    assert_eq!(accepted.retry_after_secs, None);
 
     world.api.remote().get("a").downloads = 130;
     world.api.remote().monthly_error = Some(|| CoreError::RateLimited {
@@ -193,5 +195,14 @@ async fn a_refusal_of_the_optional_requests_is_passed_on() {
     });
     let outcome = world.sync_at(LATER).await;
     assert_eq!(outcome.report.downloads_gained, 30);
+    assert!(outcome.rate_limited);
     assert_eq!(outcome.retry_after_secs, Some(3_600));
+
+    // The server does not always say how long to wait.
+    world.api.remote().monthly_error = Some(|| CoreError::RateLimited {
+        retry_after_secs: None,
+    });
+    let outcome = world.sync_at(LATER).await;
+    assert!(outcome.rate_limited);
+    assert_eq!(outcome.retry_after_secs, None);
 }

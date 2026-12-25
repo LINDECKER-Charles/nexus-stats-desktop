@@ -5,14 +5,14 @@ use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 use super::{EndorsementBatch, NexusApi, NexusClient};
 use crate::error::CoreError;
 
-const UID: &str = "7318624000001";
+pub(super) const UID: &str = "7318624000001";
 
 fn client(server: &MockServer) -> NexusClient {
     NexusClient::with_endpoint("1.2.3", &server.uri()).unwrap()
 }
 
 /// Answers every request with the same response.
-async fn answering(response: ResponseTemplate) -> (MockServer, NexusClient) {
+pub(super) async fn answering(response: ResponseTemplate) -> (MockServer, NexusClient) {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .respond_with(response)
@@ -22,11 +22,11 @@ async fn answering(response: ResponseTemplate) -> (MockServer, NexusClient) {
     (server, client)
 }
 
-fn data(data: &Value) -> ResponseTemplate {
+pub(super) fn data(data: &Value) -> ResponseTemplate {
     ResponseTemplate::new(200).set_body_json(json!({ "data": data }))
 }
 
-fn variables(request: &Request) -> Value {
+pub(super) fn variables(request: &Request) -> Value {
     let body: Value = serde_json::from_slice(&request.body).unwrap();
     body["variables"].clone()
 }
@@ -172,24 +172,9 @@ async fn an_account_can_have_no_mod() {
     assert!(client.mods_of(101).await.unwrap().is_empty());
 }
 
-#[tokio::test]
-async fn reads_monthly_downloads_oldest_first() {
-    let (_server, client) = answering(data(&json!({ "user": { "modAnalyticsByMonth": {
-        "nodes": [
-            { "month": 1, "year": 2026, "totalDownloads": "9007199254740993",
-              "uniqueDownloads": "12" },
-            { "month": 12, "year": 2025, "totalDownloads": "4", "uniqueDownloads": "3" }
-        ]
-    } } })))
-    .await;
-    let months = client.monthly_downloads(101).await.unwrap();
-    assert_eq!((months[0].year, months[0].month), (2025, 12));
-    assert_eq!(months[1].downloads, 9_007_199_254_740_993);
-}
-
 /// Serves endorsements given on the first days of January 2026, one a day and `size` per page.
 /// Cursors are indexes.
-async fn endorsed(count: usize, size: usize) -> (MockServer, NexusClient) {
+pub(super) async fn endorsed(count: usize, size: usize) -> (MockServer, NexusClient) {
     let server = MockServer::start().await;
     Mock::given(method("POST"))
         .respond_with(move |request: &Request| {

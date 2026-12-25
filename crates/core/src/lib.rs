@@ -25,4 +25,4 @@ mod tests;
 mod validation;
 
 pub use service::StatsService;
-pub use sync::{Notice, SyncOutcome};
+pub use sync::{BackfillOutcome, Notice, SyncOutcome};

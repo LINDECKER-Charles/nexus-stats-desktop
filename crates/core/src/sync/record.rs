@@ -17,7 +17,7 @@ use crate::storage::account::{self, Tracking};
 use crate::storage::endorsements::{self, Coverage};
 use crate::storage::mods::{self, StoredMod};
 use crate::storage::stats::{self, CounterObservation};
-use crate::storage::{activity, alerts as rule_store, monthly};
+use crate::storage::{account_stats, activity, alerts as rule_store, monthly};
 
 /// Writes a snapshot and tells what changed since the previous one.
 pub fn record(
@@ -39,21 +39,22 @@ pub fn record(
     };
 
     account::update_profile(tx, &snapshot.account)?;
+    account_stats::observe(tx, recorder.today, &snapshot.account)?;
     let mut changes = Vec::new();
     for remote in &snapshot.mods {
         let previous = known.get(&remote.uid);
-        let change = recorder.record_mod(remote, previous)?;
+        changes.extend(recorder.record_mod(remote, previous)?);
         recorder.record_endorsements(remote, previous, snapshot.endorsements.get(&remote.uid))?;
-        changes.extend(change);
     }
     let visible: HashSet<&str> = snapshot.mods.iter().map(|item| item.uid.as_str()).collect();
     mods::archive_missing(tx, &visible, recorder.today)?;
     if let Some(months) = &snapshot.monthly {
-        monthly::replace(tx, months)?;
+        monthly::refresh(tx, months)?;
     }
 
     let endorsed_today = endorsements::count_by_mod(tx, &clock.bounds_of(recorder.today))?;
     recorder.fire_alerts(&changes, &endorsed_today)?;
+    recorder.outcome.rate_limited = snapshot.rate_limited;
     recorder.outcome.retry_after_secs = snapshot.retry_after_secs;
     account::mark_synced(tx, recorder.now)?;
     Ok(recorder.outcome)
@@ -175,7 +176,7 @@ impl Recorder<'_> {
                     &remote.uid,
                     0,
                     None,
-                    Some(Coverage::Everything),
+                    Some(&Coverage::Everything),
                 )?;
             }
             return Ok(());
@@ -198,7 +199,7 @@ impl Recorder<'_> {
             &remote.uid,
             remote.endorsements,
             fetched.batch.cursor.as_deref(),
-            fetched.coverage,
+            fetched.coverage.as_ref(),
         )?;
         self.announce_endorsements(reference, newcomers, remote.endorsements);
         Ok(())
