@@ -1,0 +1,6 @@
+//! Read models: what the UI displays, computed from storage. Nothing here writes.
+
+pub mod dashboard;
+pub mod history;
+pub mod mods;
+pub mod summary;
