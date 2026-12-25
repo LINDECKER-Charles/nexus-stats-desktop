@@ -1,0 +1,108 @@
+# Nexus Stats Desktop
+
+[![CI](https://github.com/LINDECKER-Charles/nexus-stats-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/LINDECKER-Charles/nexus-stats-desktop/actions/workflows/ci.yml)
+[![Licence : MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/LINDECKER-Charles/nexus-stats-desktop)](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/latest)
+
+[English](README.md) | **Français**
+
+Une application de bureau qui suit les téléchargements et les endorsements des mods d'un auteur Nexus Mods, résume
+chaque journée et vous alerte quand il se passe quelque chose. Un pseudo suffit : ni clé d'API, ni connexion.
+
+> Projet non officiel. Ni affilié à Nexus Mods, ni approuvé ou sponsorisé par Nexus Mods ; les noms et marques
+> appartiennent à leurs propriétaires.
+
+![Tableau de bord](docs/screenshots/dashboard.png)
+
+| Mods | Alertes |
+|---|---|
+| ![Mods](docs/screenshots/mods.png) | ![Alertes](docs/screenshots/alerts.png) |
+
+## Fonctionnalités
+
+- Configuration à partir d'un pseudo ou d'une URL de profil.
+- Tableau de bord : totaux du compte, gains du jour, historique récent et téléchargements mensuels.
+- Résumé quotidien : ce que chaque mod a gagné, jour par jour.
+- Historique et derniers endorsements de chaque mod.
+- Fil d'activité : endorsements, mods publiés ou mis à jour, alertes.
+- Règles d'alerte, pour un mod ou pour tous : nouvel endorsement, gain sur la journée, total atteint, paliers.
+- Notifications système et résumé quotidien facultatif.
+- Actualisation automatique (toutes les 30 minutes par défaut), zone de notification, lancement au démarrage.
+- Français et anglais.
+
+## Installation
+
+Téléchargez l'installeur de votre système depuis la page
+[Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) : Windows (`.exe`, `.msi`), macOS
+(`.dmg` universel) ou Linux (`.AppImage`, `.deb`, `.rpm`). Chaque release contient un fichier `SHA256SUMS`.
+
+**Les installeurs ne sont pas signés par un éditeur enregistré** : votre système vous avertira.
+
+- **Windows** : SmartScreen affiche « Windows a protégé votre ordinateur » avec un éditeur inconnu. Choisissez
+  *Informations complémentaires*, puis *Exécuter quand même*.
+- **macOS** : l'application n'a qu'une signature ad hoc et n'est pas notarisée ; Gatekeeper refuse le premier lancement
+  faute de pouvoir vérifier le développeur. Ouvrez *Réglages Système > Confidentialité et sécurité*, puis choisissez
+  *Ouvrir quand même*.
+
+Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compilez-la vous-même](#développement).
+
+## Confidentialité
+
+- Tout reste sur votre ordinateur. Aucun compte, aucune clé, aucune télémétrie, aucun serveur à nous.
+- L'application ne contacte que Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
+  les images. Comme l'exige la politique de l'API, les requêtes indiquent le nom et la version de l'application.
+- Les liens cliqués s'ouvrent dans votre navigateur.
+- Les données sont dans `nexus-stats.db` (SQLite), dans le dossier de données de l'application :
+
+| Système | Dossier |
+|---|---|
+| Windows | `%APPDATA%\io.github.lindecker-charles.nexus-stats\` |
+| macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
+| Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
+
+## Développement
+
+Prérequis : Rust stable (1.95 ou plus), Node.js 22.22.2 ou plus, npm (version fixée dans `package.json`) et les
+[prérequis Tauri](https://v2.tauri.app/start/prerequisites/) de votre système.
+
+```sh
+npm ci
+npx tauri dev      # application de bureau avec rechargement à chaud
+npm start          # interface seule dans un navigateur, avec des données fictives
+npx tauri build    # installeurs
+```
+
+Tests et conventions : [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
+
+## Architecture
+
+Une crate Rust (`crates/core`) porte le métier : client Nexus Mods, stockage SQLite, synchronisation et règles
+d'alerte. Une coque Tauri 2 (`src-tauri`) ajoute la planification, la zone de notification et les notifications ;
+l'interface (`src`) est en Angular 22 et Ionic 9 et passe par un pont typé. Détails :
+[docs/architecture.md](docs/architecture.md).
+
+## Limites connues
+
+- Les mods masqués, non publiés ou modérés sont invisibles sans authentification : ils ne sont pas suivis.
+- Les téléchargements uniques ne sont publiés que pour le compte entier, pas par mod.
+- Nexus Mods ne fournit pas d'historique des téléchargements : il commence quand vous utilisez l'application. Après
+  plusieurs jours d'arrêt, le gain est compté sur le jour du retour.
+- La première synchronisation charge les 30 derniers jours d'endorsements.
+- Nexus Mods actualise ses compteurs par lots : un téléchargement peut mettre du temps à apparaître.
+- Sur les bureaux Linux sans zone de notification (GNOME sans extension), fermer la fenêtre quitte l'application au lieu
+  de la garder en arrière-plan.
+- L'API publique n'est pas versionnée : un changement côté Nexus Mods peut casser l'application jusqu'à sa mise à jour.
+
+## Mobile
+
+L'architecture est prête pour Android et iOS (métier indépendant de la coque, interface adaptative), mais aucune version
+mobile n'est livrée ni testée. La synchronisation en arrière-plan y demanderait sa propre implémentation.
+
+## Contribuer et sécurité
+
+[Contribuer](CONTRIBUTING.md) · [Code de conduite](CODE_OF_CONDUCT.md) · [Politique de sécurité](SECURITY.md) ·
+[Journal des changements](CHANGELOG.md)
+
+## Licence
+
+[MIT](LICENSE)
