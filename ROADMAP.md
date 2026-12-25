@@ -6,7 +6,10 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Before 0.1.0
 
 - Analytics tab: periods, comparisons, endorsement habits and effect of updates.
+- Several Nexus Mods profiles, each with its own figures and alerts.
 - Check the installed version on Windows, macOS and Linux.
+- Last step: contact Nexus Mods support, as their
+  [API policy](https://help.nexusmods.com/article/114-api-acceptable-use-policy) asks of public applications.
 
 ## Later
 
