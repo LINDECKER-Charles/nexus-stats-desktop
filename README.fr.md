@@ -23,6 +23,8 @@ chaque journée et vous alerte quand il se passe quelque chose. Un pseudo suffit
 - Configuration à partir d'un pseudo ou d'une URL de profil.
 - Tableau de bord : totaux du compte, gains du jour, historique récent et téléchargements mensuels.
 - Résumé quotidien : ce que chaque mod a gagné, jour par jour.
+- Analyse sur la période de votre choix, pour tous les mods, un jeu ou une sélection : évolution, comparaisons,
+  répartition, habitudes d'endorsement, avant et après chaque mise à jour.
 - Historique et derniers endorsements de chaque mod.
 - Fil d'activité : endorsements, mods publiés ou mis à jour, alertes.
 - Règles d'alerte, pour un mod ou pour tous : nouvel endorsement, gain sur la journée, total atteint, paliers.
@@ -85,7 +87,7 @@ l'interface (`src`) est en Angular 22 et Ionic 9 et passe par un pont typé. Dé
 - L'API ne fournit pas d'historique des téléchargements : le vôtre commence quand vous utilisez l'application. Après
   plusieurs jours d'arrêt, le gain est compté sur le jour du retour.
   [Pourquoi ne pas le lire sur le site](docs/adr/0003-stay-within-the-api.md) (en anglais).
-- La première synchronisation charge les 30 derniers jours d'endorsements.
+- La première synchronisation charge les 30 derniers jours d'endorsements. Les plus anciens suivent, par petits lots.
 - Nexus Mods actualise ses compteurs par lots : un téléchargement peut mettre du temps à apparaître.
 - Sur les bureaux Linux sans zone de notification (GNOME sans extension), fermer la fenêtre quitte l'application au lieu
   de la garder en arrière-plan.

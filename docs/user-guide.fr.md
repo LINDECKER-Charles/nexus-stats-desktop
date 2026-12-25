@@ -19,6 +19,7 @@ toutes les 30 minutes tant qu'elle tourne.
 |---|---|
 | **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour dit ce que chaque mod a fait ; les flèches passent d'un jour à l'autre. |
 | **Mods** | Tous les mods publics, en grille ou en tableau, avec recherche, filtre par jeu et tri. Ouvrez-en un pour son historique et ses derniers endorsements. |
+| **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
 | **Activité** | Endorsements, mods publiés ou mis à jour, alertes déclenchées. |
 | **Alertes** | Vos règles d'alerte. |
 | **Réglages** | Compte, langue, intervalle, notifications, démarrage. |
@@ -41,6 +42,26 @@ d'endorsements.
 Le **résumé quotidien** est une notification à part, envoyée à 20 h par défaut. Changez l'heure ou désactivez-le dans les
 réglages.
 
+## Analyser vos chiffres
+
+**Analytics** s'ouvre sur tous vos mods. Prenez une période, un jeu ou **Choisir des mods**. Choisir un mod dans le tableau
+comparatif, ou **Analyser ce mod** sur sa fiche, le montre seul.
+
+| Bloc | Il répond à |
+|---|---|
+| Chiffres clés | Combien, à quel rythme, et est-ce mieux que la période juste avant ? Aujourd'hui est exclu de cette comparaison, car la journée n'est pas finie. |
+| Évolution | Quand est-ce que ça a bougé ? Les repères sous les barres montrent les mods publiés ou mis à jour. |
+| Comparer les mods, Répartition | Quel mod, quel jeu ou quelle catégorie apporte le plus ? |
+| Endorsements | Quels jours et à quelle heure arrivent-ils, et qui en a donné à plusieurs mods ? |
+| Avant et après les mises à jour | Quelle était la moyenne de chaque côté d'une mise à jour ? C'est une comparaison : la mise à jour n'est pas forcément la cause. |
+| Compte entier | Tous les mois, les téléchargements uniques, les kudos et les vues du profil. Nexus Mods ne les publie que pour le compte. |
+
+Un pourcentage n'apparaît que s'il repose sur assez de chiffres pour avoir un sens. Sinon, l'écran dit pourquoi. Le bouton
+tableau d'un graphique donne ses valeurs exactes.
+
+Les endorsements et les mois plus anciens se chargent peu à peu, après chaque synchronisation. En attendant, l'écran dit
+depuis quel jour ils sont connus.
+
 ## Avoir des chiffres complets
 
 L'API de Nexus Mods ne donne pas les téléchargements passés jour par jour. L'application les calcule en comparant ses
@@ -55,6 +76,7 @@ propres relevés : un jour où elle n'a pas tourné reste donc inconnu.
 |---|---|
 | **—** | Inconnu : l'application n'a pas relevé ce chiffre. Ce n'est pas zéro. |
 | « Téléchargements comptés depuis le… » | L'application a été fermée plusieurs jours. Le gain les couvre tous. |
+| Une barre plus pâle dans Analytics | Une estimation : l'application était fermée, et le gain a été réparti également sur ces jours. Le total est exact. |
 | Des endorsements un jour sans téléchargements | Les endorsements sont datés par Nexus Mods : ils sont connus même quand l'application était fermée. |
 | Un total qui baisse | Nexus Mods a corrigé son compteur, ou un mod a été masqué. |
 
