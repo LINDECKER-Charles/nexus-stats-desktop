@@ -1,0 +1,58 @@
+{
+  "name": "nexus-stats-desktop",
+  "version": "0.1.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "ng test",
+    "lint": "eslint .",
+    "format": "prettier --write src public eslint.config.js angular.json package.json \"tsconfig*.json\"",
+    "format:check": "prettier --check src public eslint.config.js angular.json package.json \"tsconfig*.json\"",
+    "test:ci": "ng test --watch=false"
+  },
+  "private": true,
+  "packageManager": "npm@12.2.3",
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@fontsource-variable/inter": "^6.0.0",
+    "@ionic/angular": "^9.1.2",
+    "@jsverse/transloco": "^8.4.1",
+    "@mdi/js": "^7.4.47",
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-opener": "^2.7.3",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.0",
+    "@eslint/js": "^10.0.1",
+    "@tauri-apps/cli": "^2.13.1",
+    "angular-eslint": "^22.9.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "jsdom": "^31.0.0",
+    "prettier": "^3.8.1",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.0.0"
+  },
+  "description": "Track the downloads and endorsements of your Nexus Mods mods from your desktop.",
+  "license": "MIT",
+  "author": "Charles Lindecker",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LINDECKER-Charles/nexus-stats-desktop.git"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}
