@@ -1,0 +1,93 @@
+<app-modal-frame [heading]="(rule() ? 'alerts.edit' : 'alerts.add') | transloco" (closed)="close()">
+  <form class="form" novalidate [id]="formId" (submit)="submit($event)">
+    <app-radio-group
+      [legend]="'alerts.scope' | transloco"
+      [options]="scopes()"
+      [value]="form().scope"
+      (valueChange)="edit({ scope: $event })"
+    />
+    @if (form().scope === 'one') {
+      <div>
+        <app-mod-picker
+          [uid]="form().modUid"
+          [known]="rule()?.mod ?? null"
+          [invalid]="errors().mod !== undefined"
+          [errorId]="formId + '-mod-error'"
+          (uidChange)="edit({ modUid: $event })"
+        />
+        @if (errors().mod; as message) {
+          <p class="nsd-field-error" role="alert" [id]="formId + '-mod-error'">
+            {{ message | transloco }}
+          </p>
+        }
+      </div>
+    }
+
+    <app-radio-group
+      [legend]="'alerts.condition' | transloco"
+      [options]="types()"
+      [value]="form().type"
+      (valueChange)="edit({ type: $event })"
+    />
+    @if (withMetric()) {
+      <app-radio-group
+        [legend]="'alerts.metric' | transloco"
+        [options]="metrics()"
+        [value]="form().metric"
+        (valueChange)="edit({ metric: $event })"
+      />
+    }
+    @if (withTarget()) {
+      <div>
+        <label class="nsd-label" [attr.for]="formId + '-target'">
+          {{ (form().type === 'dailyGain' ? 'alerts.threshold' : 'alerts.target') | transloco }}
+        </label>
+        <input
+          #target
+          class="nsd-field target"
+          type="text"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="15"
+          [id]="formId + '-target'"
+          [value]="form().target"
+          [attr.aria-invalid]="errors().target ? true : null"
+          [attr.aria-describedby]="errors().target ? formId + '-target-error' : null"
+          (input)="edit({ target: target.value })"
+          (blur)="targetLeft.set(true)"
+        />
+        @if (errors().target; as message) {
+          <p class="nsd-field-error" role="alert" [id]="formId + '-target-error'">
+            {{ message | transloco: { total: currentTotal() } }}
+          </p>
+        }
+      </div>
+    }
+
+    <div class="preview">
+      <app-icon class="preview__icon" [path]="bell" [size]="20" />
+      <div>
+        <p class="preview__title nsd-title-xs">{{ 'alerts.preview' | transloco }}</p>
+        <p aria-live="polite" [class.nsd-strong]="sentence()">
+          {{ sentence() ?? ('alerts.previewIncomplete' | transloco) }}
+        </p>
+      </div>
+    </div>
+
+    @if (failureCode(); as code) {
+      <p class="nsd-field-error" role="alert">
+        {{ 'errors.' + code + '.title' | transloco }}.
+        {{ 'errors.' + code + '.message' | transloco }}
+      </p>
+    }
+  </form>
+
+  <ng-container modalFooter>
+    <button type="button" appButton="secondary" (click)="close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button type="submit" appButton="primary" [attr.form]="formId" [busy]="saving()">
+      {{ (rule() ? 'common.save' : 'alerts.create') | transloco }}
+    </button>
+  </ng-container>
+</app-modal-frame>

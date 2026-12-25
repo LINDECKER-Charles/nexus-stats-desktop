@@ -1,0 +1,51 @@
+<article class="card">
+  <div class="card__picture">
+    <app-mod-thumbnail class="card__thumbnail" revealable [mod]="mod()" />
+  </div>
+
+  <div class="card__body">
+    <h2 class="card__title">
+      <a class="card__link" [routerLink]="['/mods', mod().uid]">{{ mod().name }}</a>
+    </h2>
+    <p class="card__line">{{ mod().gameName }}</p>
+    <hr class="nsd-divider" />
+    <p class="card__line">{{ mod().category ?? ('mods.uncategorised' | transloco) }}</p>
+    <hr class="nsd-divider" />
+    <p class="card__dates">
+      <span class="card__meta">
+        <app-icon [path]="icons.updated" />
+        <span class="nsd-sr-only">{{ 'mods.sort.updatedAt' | transloco }}</span>
+        <app-relative-time [value]="mod().updatedAt" />
+      </span>
+      <span class="card__meta">
+        <app-icon [path]="icons.published" />
+        <span class="nsd-sr-only">{{ 'mods.published' | transloco }}</span>
+        {{ mod().createdAt | longDate }}
+      </span>
+    </p>
+    <hr class="nsd-divider" />
+    <dl class="card__today">
+      <div>
+        <dt>{{ 'mods.sort.downloadsToday' | transloco }}</dt>
+        <dd><app-delta [value]="mod().downloadsToday" /></dd>
+      </div>
+      <div>
+        <dt>{{ 'mods.sort.endorsementsToday' | transloco }}</dt>
+        <dd><app-delta [value]="mod().endorsementsToday" /></dd>
+      </div>
+    </dl>
+  </div>
+
+  <footer class="card__footer">
+    <span class="card__meta" [title]="mod().endorsements | fullNumber">
+      <app-icon [path]="icons.endorsements" />
+      <span class="nsd-sr-only">{{ 'metrics.endorsements' | transloco }}</span>
+      {{ mod().endorsements | compactNumber }}
+    </span>
+    <span class="card__meta" [title]="mod().downloads | fullNumber">
+      <app-icon [path]="icons.downloads" />
+      <span class="nsd-sr-only">{{ 'metrics.downloads' | transloco }}</span>
+      {{ mod().downloads | compactNumber }}
+    </span>
+  </footer>
+</article>

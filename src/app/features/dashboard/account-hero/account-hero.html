@@ -1,0 +1,47 @@
+<app-backdrop [image]="account().avatarUrl" />
+
+<div class="hero">
+  <app-avatar [src]="account().avatarUrl" [size]="72" />
+  <div class="hero__identity">
+    <h2 class="nsd-heading-lg nsd-truncate">{{ account().name }}</h2>
+    <p class="hero__facts nsd-title-sm">
+      <span>{{ account().kudos | plural: 'units.kudos' }}</span>
+      <span>{{ account().profileViews | plural: 'units.profileViews' }}</span>
+    </p>
+  </div>
+  <a appButton="secondary" [appExternalLink]="account().profileUrl">
+    <app-icon [path]="icons.external" />
+    {{ 'nav.viewProfile' | transloco }}
+  </a>
+</div>
+
+<div class="tiles">
+  <app-stat-tile
+    size="lg"
+    [label]="'metrics.downloads' | transloco"
+    [icon]="icons.downloads"
+    [value]="totals().downloads"
+    [delta]="downloadsToday()"
+    [deltaLabel]="'dashboard.gainPeriod' | transloco"
+  />
+  <app-stat-tile
+    size="lg"
+    [label]="'metrics.uniqueDownloads' | transloco"
+    [icon]="icons.uniqueDownloads"
+    [value]="totals().uniqueDownloads"
+  />
+  <app-stat-tile
+    size="lg"
+    [label]="'metrics.endorsements' | transloco"
+    [icon]="icons.endorsements"
+    [value]="totals().endorsements"
+    [delta]="today().totals.endorsements"
+    [deltaLabel]="'dashboard.gainPeriod' | transloco"
+  />
+  <app-stat-tile
+    size="lg"
+    [label]="'metrics.mods' | transloco"
+    [icon]="icons.mods"
+    [value]="totals().mods"
+  />
+</div>

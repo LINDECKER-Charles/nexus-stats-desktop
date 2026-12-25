@@ -1,0 +1,67 @@
+@if (firstDay()) {
+  <div class="notice">
+    <app-icon class="notice__icon" [path]="icons.info" [size]="20" />
+    <div>
+      <p class="nsd-semibold nsd-strong">{{ 'summary.firstDayTitle' | transloco }}</p>
+      <p>{{ 'summary.firstDayMessage' | transloco }}</p>
+    </div>
+  </div>
+}
+
+<div class="tiles">
+  <app-stat-tile
+    [label]="'metrics.downloads' | transloco"
+    [icon]="icons.downloads"
+    [value]="summary().observed ? summary().totals.downloads : null"
+    [delta]="change()?.downloads"
+  />
+  <app-stat-tile
+    [label]="'metrics.endorsements' | transloco"
+    [icon]="icons.endorsements"
+    [value]="summary().totals.endorsements"
+    [delta]="change()?.endorsements"
+  />
+  <app-stat-tile
+    [label]="'summary.activeMods' | transloco"
+    [icon]="icons.activeMods"
+    [value]="summary().observed ? summary().totals.activeMods : null"
+    [delta]="change()?.activeMods"
+  />
+</div>
+
+<p class="caption">
+  {{ caption() | transloco }}
+</p>
+
+@if (summary().downloadsSince; as since) {
+  <p class="since">
+    <app-icon [path]="icons.since" />
+    {{ 'summary.downloadsSince' | transloco: { date: since | longDate } }}
+  </p>
+}
+
+@if (ranked().length > 0) {
+  <ol class="ranking">
+    @for (mod of ranked(); track mod.mod.uid) {
+      <li><app-mod-gains [stats]="mod" [observed]="summary().observed" [rank]="$index + 1" /></li>
+    }
+  </ol>
+} @else if (summary().observed) {
+  <p class="quiet">{{ 'summary.quietDay' | transloco }}</p>
+}
+
+@if (hiddenCount() > 0) {
+  <button type="button" class="more" appButton="tertiary" size="sm" (click)="showAll()">
+    {{ 'common.seeAll' | transloco }} (+{{ hiddenCount() | fullNumber }})
+  </button>
+}
+
+@if (quiet().length > 0) {
+  <details class="unchanged">
+    <summary class="unchanged__toggle">
+      <app-icon class="unchanged__chevron" [path]="icons.expand" [size]="20" />
+      {{ quiet().length | plural: 'units.unchangedMods' }}
+    </summary>
+    <app-quiet-mods [mods]="quiet()" />
+  </details>
+}

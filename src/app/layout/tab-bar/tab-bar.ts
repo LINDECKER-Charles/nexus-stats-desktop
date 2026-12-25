@@ -1,0 +1,59 @@
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { IonRouterLinkWithHref } from '@ionic/angular';
+import { TranslocoPipe } from '@jsverse/transloco';
+
+import { PluralPipe } from '../../core/i18n/plural.pipe';
+import { UnreadStore } from '../../core/state/unread.store';
+import { CountBadge } from '../../shared/count-badge/count-badge';
+import { Icon } from '../../shared/icon/icon';
+import { MAIN_NAVIGATION, SETTINGS_NAVIGATION } from '../navigation';
+
+/** Navigation of phones and narrow windows. */
+@Component({
+  selector: 'app-tab-bar',
+  imports: [
+    CountBadge,
+    Icon,
+    IonRouterLinkWithHref,
+    PluralPipe,
+    RouterLink,
+    RouterLinkActive,
+    TranslocoPipe,
+  ],
+  template: `
+    <nav class="tabs" [attr.aria-label]="'nav.main' | transloco">
+      @for (item of items; track item.path) {
+        <a
+          class="tab"
+          routerLinkActive="is-active"
+          ariaCurrentWhenActive="page"
+          routerDirection="root"
+          [routerLink]="item.path"
+        >
+          <span class="tab__icon">
+            <app-icon [path]="item.icon" [size]="24" />
+            @if (item.badge === 'unread' && unread() > 0) {
+              <app-count-badge
+                class="tab__badge"
+                tone="accent"
+                aria-hidden="true"
+                [value]="unread()"
+                [max]="99"
+              />
+            }
+          </span>
+          <span class="tab__label">{{ item.shortLabel ?? item.label | transloco }}</span>
+          @if (item.badge === 'unread' && unread() > 0) {
+            <span class="nsd-sr-only">, {{ unread() | plural: 'units.unread' }}</span>
+          }
+        </a>
+      }
+    </nav>
+  `,
+  styleUrl: './tab-bar.scss',
+})
+export class TabBar {
+  protected readonly unread = inject(UnreadStore).count;
+  protected readonly items = [...MAIN_NAVIGATION, SETTINGS_NAVIGATION];
+}

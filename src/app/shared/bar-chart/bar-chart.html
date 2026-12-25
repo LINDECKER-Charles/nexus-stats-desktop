@@ -1,0 +1,87 @@
+<div class="chart" role="group" [attr.aria-label]="label()">
+  <div class="axis" aria-hidden="true">
+    @for (tick of scale().ticks; track tick) {
+      <span class="axis__tick" [style.bottom.%]="level(tick)">
+        {{ tick | compactNumber }}
+      </span>
+    }
+    <!-- Stacked in one cell, these reserve the width of the widest label. -->
+    @for (tick of scale().ticks; track tick) {
+      <span class="axis__sizer">{{ tick | compactNumber }}</span>
+    }
+  </div>
+
+  <div #plot class="plot" (pointerleave)="active.set(null)">
+    <div class="grid" aria-hidden="true">
+      @for (tick of scale().ticks; track tick) {
+        <span
+          class="grid__line"
+          [class.is-zero]="scale().min < 0 && tick === 0"
+          [style.bottom.%]="level(tick)"
+        ></span>
+      }
+    </div>
+
+    <div class="bars">
+      @for (point of points(); track $index) {
+        <div
+          class="bar"
+          role="img"
+          [class.is-active]="$index === active()"
+          [class.is-missing]="point.value === null"
+          [class.is-zero]="point.value === 0"
+          [class.is-negative]="(point.value ?? 0) < 0"
+          [attr.tabindex]="isTabStop($index) ? 0 : -1"
+          [attr.aria-label]="
+            point.title +
+            ', ' +
+            (point.value === null ? ('common.notObserved' | transloco) : (point.value | fullNumber))
+          "
+          (pointerenter)="active.set($index)"
+          (pointerdown)="active.set($index)"
+          (focus)="onFocus($index)"
+          (blur)="active.set(null)"
+          (keydown)="onKeydown($event, $index)"
+        >
+          <span
+            class="bar__fill"
+            [style.bottom.%]="boxes()[$index]?.bottom"
+            [style.height.%]="boxes()[$index]?.height"
+          ></span>
+          @if (labelled().has($index)) {
+            <span class="bar__label" aria-hidden="true">{{ point.label }}</span>
+          }
+        </div>
+      }
+    </div>
+
+    @if (activePoint(); as point) {
+      <div
+        class="tip"
+        aria-hidden="true"
+        [class.is-negative]="(point.value ?? 0) < 0"
+        [class.tip--start]="tooltipLeft() < 15"
+        [class.tip--end]="tooltipLeft() > 85"
+        [style.left.%]="tooltipLeft()"
+        [style.bottom.%]="tooltipBottom()"
+      >
+        <strong class="tip__value">
+          @if (point.value !== null) {
+            <span class="tip__key"></span>
+          }
+          {{
+            point.value === null ? ('common.notObserved' | transloco) : (point.value | fullNumber)
+          }}
+        </strong>
+        <span class="tip__title">{{ point.title }}</span>
+      </div>
+    }
+  </div>
+</div>
+
+@if (hasGaps()) {
+  <p class="legend">
+    <span class="legend__swatch"></span>
+    {{ 'common.notObserved' | transloco }}
+  </p>
+}

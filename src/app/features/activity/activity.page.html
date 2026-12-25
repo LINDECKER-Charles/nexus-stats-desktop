@@ -1,0 +1,94 @@
+<app-page>
+  <app-page-header [description]="'activity.intro' | transloco">
+    <button
+      type="button"
+      appButton="secondary"
+      size="sm"
+      [busy]="marking()"
+      [disabled]="unread() === 0"
+      (click)="markAllRead()"
+    >
+      <app-icon [path]="icons.read" />
+      {{ 'activity.markAllRead' | transloco }}
+    </button>
+  </app-page-header>
+
+  <app-tabs
+    class="filters"
+    [options]="filters()"
+    [value]="store.filter()"
+    [label]="'activity.title' | transloco"
+    (valueChange)="store.load($event)"
+  />
+
+  @if (store.status() === 'error' && store.error(); as error) {
+    <app-error-state [error]="error" (retry)="store.load()" />
+  } @else if (store.status() !== 'ready') {
+    <app-activity-skeleton />
+  } @else if (days().length === 0) {
+    <app-panel>
+      @if (store.filter() === 'all') {
+        <app-empty-state
+          [icon]="icons.empty"
+          [heading]="'empty.activity.title' | transloco"
+          [message]="'empty.activity.message' | transloco"
+        >
+          @if (sync.nextSyncAt(); as next) {
+            <p class="nsd-body-sm nsd-subdued">
+              {{ 'sync.next' | transloco: { time: next | relativeTime } }}
+            </p>
+          }
+        </app-empty-state>
+      } @else {
+        <app-empty-state
+          [icon]="icons.empty"
+          [heading]="'empty.activityFiltered.title' | transloco"
+          [message]="'empty.activityFiltered.message' | transloco"
+        >
+          <button type="button" appButton="secondary" (click)="store.load('all')">
+            {{ 'activity.showAll' | transloco }}
+          </button>
+        </app-empty-state>
+      }
+    </app-panel>
+  } @else {
+    @for (day of days(); track day.day) {
+      <section class="day" [attr.aria-labelledby]="'day-' + day.day">
+        <h2 class="day__title nsd-title-sm" [id]="'day-' + day.day">
+          @if (day.name; as name) {
+            {{ 'common.' + name | transloco }}
+          } @else {
+            {{ day.day | longDate }}
+          }
+        </h2>
+        <ul class="rows">
+          @for (item of day.items; track item.id) {
+            <li class="row" [appRowTarget]="['/mods', item.mod.uid]">
+              <app-activity-row [item]="item" />
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (store.hasMore()) {
+      <div class="more">
+        <span class="more__sentinel" [appNearEnd]="canLoadAlone()" (reached)="store.loadMore()">
+        </span>
+        @if (store.loadMoreError()) {
+          <p class="nsd-body-md nsd-subdued" role="alert">
+            {{ 'activity.loadMoreFailed' | transloco }}
+          </p>
+        }
+        <button
+          type="button"
+          appButton="secondary"
+          [busy]="store.loadingMore()"
+          (click)="store.loadMore()"
+        >
+          {{ (store.loadMoreError() ? 'common.retry' : 'common.loadMore') | transloco }}
+        </button>
+      </div>
+    }
+  }
+</app-page>

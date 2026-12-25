@@ -1,0 +1,37 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  position: relative;
+  display: block;
+}
+
+.nsd-field {
+  padding: 0 36px;
+}
+
+.search__icon {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  color: var(--nsd-text-translucent-moderate);
+  pointer-events: none;
+}
+
+.search__clear {
+  @include button-reset;
+
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--nsd-radius-xs);
+  color: var(--nsd-text-subdued);
+
+  &:hover {
+    color: var(--nsd-text-strong);
+  }
+}

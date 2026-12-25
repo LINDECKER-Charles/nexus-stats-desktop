@@ -1,0 +1,75 @@
+<app-panel [heading]="heading()">
+  <div panelActions class="controls">
+    @if (monthly().length > 0) {
+      <app-tabs
+        appearance="segmented"
+        [label]="'chart.range' | transloco"
+        [options]="ranges()"
+        [(value)]="range"
+      />
+    }
+    <button
+      type="button"
+      appButton="tertiary"
+      size="sm"
+      shape="icon"
+      [attr.aria-label]="(asTable() ? 'chart.asChart' : 'chart.asTable') | transloco"
+      [appTooltip]="(asTable() ? 'chart.asChart' : 'chart.asTable') | transloco"
+      (click)="asTable.set(!asTable())"
+    >
+      <app-icon [path]="asTable() ? icons.chart : icons.table" />
+    </button>
+  </div>
+
+  <app-tabs [label]="'chart.metric' | transloco" [options]="metrics()" [(value)]="metric" />
+
+  @if (!building()) {
+    <p class="total">
+      <span class="nsd-heading-sm">{{ total() | fullNumber }}</span>
+      <span class="nsd-body-sm nsd-subdued">{{ 'chart.total' | transloco }}</span>
+    </p>
+  }
+
+  @if (asTable()) {
+    <div class="table" tabindex="0" role="region" [attr.aria-label]="heading()">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              {{ (range() === 'days' ? 'chart.day' : 'chart.month') | transloco }}
+            </th>
+            <th scope="col">{{ metricLabel() }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (point of newestFirst(); track point.title) {
+            <tr>
+              <th scope="row">{{ point.title }}</th>
+              <td>
+                {{
+                  point.value === null
+                    ? ('common.notObserved' | transloco)
+                    : (point.value | fullNumber)
+                }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (building()) {
+    <app-empty-state
+      compact
+      class="building"
+      [icon]="icons.chart"
+      [heading]="'empty.history.title' | transloco"
+      [message]="'empty.history.message' | transloco"
+    />
+  } @else {
+    <app-bar-chart
+      [points]="points()"
+      [color]="color()"
+      [label]="heading() + ', ' + metricLabel()"
+    />
+  }
+</app-panel>

@@ -1,0 +1,104 @@
+// Values measured on nexusmods.com: see docs/design/nexus-design-reference.md.
+:root {
+  /* Surfaces */
+  --nsd-surface-base: #0f0f10;
+  --nsd-surface-low: #1d1d21;
+  --nsd-surface-mid: #29292e;
+  --nsd-surface-high: #3e3e47;
+  --nsd-surface-translucent-low: rgb(255 255 255 / 5%);
+  --nsd-surface-translucent-mid: rgb(255 255 255 / 10%);
+  --nsd-surface-translucent-high: rgb(255 255 255 / 20%);
+  --nsd-field: rgb(0 0 0 / 40%);
+  --nsd-scrim: rgb(0 0 0 / 60%);
+  --nsd-overlay-dark: rgb(0 0 0 / 50%);
+  --nsd-hover-overlay: rgb(255 255 255 / 20%);
+  --nsd-row-hover: rgb(255 255 255 / 3%);
+
+  /* Strokes */
+  --nsd-stroke-weak: rgb(255 255 255 / 10%);
+  --nsd-stroke-subdued: rgb(255 255 255 / 20%);
+  --nsd-stroke-moderate: rgb(255 255 255 / 30%);
+  --nsd-stroke-strong: rgb(255 255 255 / 60%);
+
+  /* Text */
+  --nsd-text-strong: #f4f4f5;
+  --nsd-text-moderate: #d4d4d8;
+  --nsd-text-subdued: #a1a1aa;
+  --nsd-text-weak: #71717a;
+  --nsd-text-inverted: #0f0f10;
+  --nsd-text-translucent-strong: rgb(255 255 255 / 95%);
+  --nsd-text-translucent-moderate: rgb(255 255 255 / 70%);
+  --nsd-text-translucent-subdued: rgb(255 255 255 / 50%);
+  --nsd-text-translucent-weak: rgb(255 255 255 / 40%);
+
+  /* Brand and roles */
+  --nsd-primary: #fb923c;
+  --nsd-primary-strong: #fdba74;
+  --nsd-primary-hover: #fca863;
+  --nsd-primary-pressed: #f97316;
+  --nsd-creator: #2dd4bf;
+  --nsd-creator-bg: rgb(13 148 136 / 20%);
+  --nsd-focus: #3b82f6;
+
+  /* States */
+  --nsd-info-weak: #1d4ed8;
+  --nsd-info-strong: #93c5fd;
+  --nsd-info-bg: #1e3a8a;
+  --nsd-success-moderate: #22c55e;
+  --nsd-success-strong: #86efac;
+  --nsd-success-bg: #14532d;
+  --nsd-warning-subdued: #facc15;
+  --nsd-warning-strong: #fef08a;
+  --nsd-warning-bg: #713f12;
+  --nsd-danger-moderate: #ef4444;
+  --nsd-danger-strong: #f87171;
+  /* Small text on raised surfaces, where the previous one misses AA. */
+  --nsd-danger-text: #fca5a5;
+  --nsd-danger-bg: #7f1d1d;
+  --nsd-danger-on-bg: #fecaca;
+  --nsd-neutral-pill: #52525b;
+
+  /* Charts */
+  --nsd-chart-downloads: #57a5cc;
+  --nsd-chart-endorsements: #90ed7d;
+  --nsd-chart-correction: #f87171;
+  --nsd-chart-grid: rgb(255 255 255 / 10%);
+  --nsd-chart-axis-text: #a1a1aa;
+
+  /* Typography */
+  --nsd-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape */
+  --nsd-radius-xs: 2px;
+  --nsd-radius-sm: 4px;
+  --nsd-radius-md: 6px;
+  --nsd-radius-lg: 8px;
+  --nsd-radius-xl: 12px;
+  --nsd-radius-full: 9999px;
+
+  /* Shadows */
+  --nsd-shadow-md: 0 6px 10px #00000024, 0 1px 18px #0000001f, 0 3px 5px #0003;
+  --nsd-shadow-lg: 0 9px 12px 1px #00000024, 0 3px 16px 2px #0000001f, 0 5px 6px #0003;
+  --nsd-shadow-xl: 0 24px 38px 3px #00000024, 0 9px 46px 8px #0000001f, 0 11px 15px #0003;
+
+  /* Layout */
+  --nsd-header-height: 56px;
+  --nsd-sidebar-width: 222px;
+  --nsd-content-max: 1268px;
+  --nsd-content-gutter: 16px;
+
+  /* Motion */
+  --nsd-transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  @media (width >= 450px) {
+    --nsd-content-gutter: 24px;
+  }
+
+  @media (width < 1024px) {
+    --nsd-sidebar-width: 64px;
+  }
+
+  @media (width >= 1281px) {
+    --nsd-content-gutter: 32px;
+  }
+}

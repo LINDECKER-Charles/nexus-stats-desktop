@@ -1,0 +1,78 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px 12px 12px;
+  @include body-md;
+}
+
+:host(.is-unread)::before {
+  content: '';
+  position: absolute;
+  inset: 8px auto 8px 0;
+  width: 2px;
+  border-radius: var(--nsd-radius-full);
+  background: var(--nsd-primary);
+}
+
+.row__mark {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+
+.row__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nsd-radius-full);
+  background: var(--nsd-surface-translucent-mid);
+  color: var(--nsd-text-moderate);
+}
+
+.row__badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: flex;
+  padding: 3px;
+  border-radius: var(--nsd-radius-full);
+  background: var(--nsd-surface-high);
+  color: var(--nsd-text-strong);
+}
+
+.row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.row__sentence {
+  color: var(--nsd-text-moderate);
+  overflow-wrap: anywhere;
+}
+
+.row__link {
+  color: var(--nsd-text-strong);
+  // Sets links apart from the sentence by more than their colour.
+  font-weight: 600;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.row__note {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.row__time {
+  flex: none;
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}

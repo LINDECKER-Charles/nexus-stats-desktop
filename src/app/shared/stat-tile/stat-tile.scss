@@ -1,0 +1,73 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  --nsd-icon-size: 20px;
+
+  display: grid;
+  flex: 1 1 212px;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 16px;
+  border-radius: var(--nsd-radius-lg);
+  background: var(--nsd-surface-translucent-low);
+  container-type: inline-size;
+}
+
+:host(.is-headline) {
+  gap: 4px;
+  padding: 16px;
+}
+
+.tile__label {
+  // 70% rather than the 50% of the site, which misses AA at this size.
+  color: var(--nsd-text-translucent-moderate);
+  @include title(10px);
+}
+
+.tile__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  color: var(--nsd-text-translucent-strong);
+}
+
+.tile__value {
+  font-weight: 600;
+
+  :host(.is-headline) & {
+    margin-left: 2px;
+    font-size: 24px;
+    line-height: 32px;
+  }
+}
+
+.tile__delta {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 4px;
+
+  // On its own line: next to a total in the millions it would wrap in some tiles only.
+  :host(.is-headline) & {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+.tile__period {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+// Two tiles side by side on a phone: a total in the millions needs the place of the icon.
+@container (width < 150px) {
+  .tile__line > app-icon {
+    display: none;
+  }
+
+  :host(.is-headline) .tile__value {
+    margin-left: 0;
+    font-size: 22px;
+  }
+}

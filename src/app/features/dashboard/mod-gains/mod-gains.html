@@ -1,0 +1,42 @@
+<div class="media">
+  <!-- The position of the list item already says the rank. -->
+  <span class="media__rank" aria-hidden="true">{{ rank() }}</span>
+  <app-mod-thumbnail class="media__picture" [mod]="stats().mod" />
+</div>
+
+<div class="names">
+  <p class="names__game">{{ stats().mod.gameName }}</p>
+  <h3 class="names__title">
+    <a class="names__link" [routerLink]="['/mods', stats().mod.uid]">{{ stats().mod.name }}</a>
+  </h3>
+</div>
+
+<dl class="gains">
+  <div class="gain">
+    <dt class="nsd-sr-only">{{ 'metrics.downloads' | transloco }}</dt>
+    <dd class="gain__change">
+      <app-icon [path]="icons.downloads" />
+      @if (observed()) {
+        <app-delta class="gain__delta" [value]="stats().downloadsGained" />
+      } @else {
+        <span class="gain__delta" aria-hidden="true">—</span>
+        <span class="nsd-sr-only">{{ 'common.notObserved' | transloco }}</span>
+      }
+    </dd>
+    <dd class="gain__total">
+      <span class="nsd-sr-only">{{ 'summary.total' | transloco }}</span>
+      {{ stats().downloadsTotal | fullNumber }}
+    </dd>
+  </div>
+  <div class="gain">
+    <dt class="nsd-sr-only">{{ 'metrics.endorsements' | transloco }}</dt>
+    <dd class="gain__change">
+      <app-icon [path]="icons.endorsements" />
+      <app-delta class="gain__delta" [value]="stats().endorsementsGained" />
+    </dd>
+    <dd class="gain__total">
+      <span class="nsd-sr-only">{{ 'summary.total' | transloco }}</span>
+      {{ stats().endorsementsTotal | fullNumber }}
+    </dd>
+  </div>
+</dl>

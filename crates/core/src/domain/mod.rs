@@ -1,0 +1,20 @@
+//! Types shared with the UI. Every type marked `#[ts(export)]` is generated in
+//! `src/app/core/ipc/bindings` by `cargo test`, so the front end never redeclares them.
+
+mod account;
+mod activity;
+mod alert;
+mod mods;
+#[cfg(test)]
+mod serialization_tests;
+mod settings;
+mod stats;
+mod sync;
+
+pub use account::*;
+pub use activity::*;
+pub use alert::*;
+pub use mods::*;
+pub use settings::*;
+pub use stats::*;
+pub use sync::*;

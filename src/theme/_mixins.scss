@@ -1,0 +1,89 @@
+$tablet: 768px;
+$desktop: 1024px;
+$wide: 1281px;
+
+@mixin mobile {
+  @media (width < #{$tablet}) {
+    @content;
+  }
+}
+
+@mixin compact {
+  @media (width < #{$desktop}) {
+    @content;
+  }
+}
+
+// Shared hover rule: fills never change, a translucent white layer fades in above them.
+@mixin hover-layer {
+  position: relative;
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--nsd-hover-overlay);
+    opacity: 0;
+    transition: opacity var(--nsd-transition);
+    pointer-events: none;
+  }
+
+  &:hover::before,
+  &:focus-visible::before,
+  &[aria-expanded='true']::before {
+    opacity: 1;
+  }
+
+  &:disabled::before,
+  &[aria-disabled='true']::before {
+    opacity: 0;
+  }
+}
+
+@mixin button-reset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin clamp($lines) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: $lines;
+}
+
+@mixin title($size) {
+  font-size: $size;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+@mixin body-sm {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.025em;
+}
+
+@mixin body-md {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: normal;
+}

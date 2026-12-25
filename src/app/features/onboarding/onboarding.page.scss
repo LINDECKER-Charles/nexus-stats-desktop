@@ -1,0 +1,52 @@
+.glow {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 366px;
+  background: linear-gradient(var(--nsd-surface-low), var(--nsd-surface-base));
+}
+
+.backdrop {
+  height: 366px;
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100%;
+  padding: calc(40px + var(--ion-safe-area-top, 0px)) var(--nsd-content-gutter)
+    calc(24px + var(--ion-safe-area-bottom, 0px));
+  text-align: center;
+}
+
+.main {
+  display: grid;
+  gap: 40px;
+  width: 100%;
+  max-width: 512px;
+  margin: auto;
+  padding-bottom: 40px;
+}
+
+.brand__logo {
+  display: block;
+  margin: 0 auto 24px;
+}
+
+.brand > .nsd-body-lg {
+  margin-top: 8px;
+}
+
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: -16px;
+  color: var(--nsd-text-subdued);
+  text-align: left;
+}
+
+.privacy__icon {
+  color: var(--nsd-success-strong);
+}

@@ -1,0 +1,41 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+
+  // Below that width the label would squeeze the title: the button and the banner remain.
+  @media (width < 600px) {
+    display: none;
+  }
+}
+
+.state__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--nsd-radius-full);
+  background: var(--nsd-text-weak);
+}
+
+.state__dot--fresh {
+  background: var(--nsd-success-moderate);
+}
+
+.state__dot--failed {
+  background: var(--nsd-warning-subdued);
+}
+
+.state__dot--busy {
+  background: var(--nsd-text-moderate);
+  animation: nsd-pulse 1s ease-in-out infinite;
+}

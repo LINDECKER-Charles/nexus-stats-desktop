@@ -1,0 +1,12 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
+  gap: 20px 24px;
+}
+
+.cell {
+  display: grid;
+  // Cards far below the fold are not laid out: long lists stay fluid.
+  content-visibility: auto;
+  contain-intrinsic-size: auto 400px;
+}

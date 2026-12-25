@@ -1,0 +1,32 @@
+<ion-content>
+  <div class="glow" aria-hidden="true"></div>
+  @if (account(); as found) {
+    <app-backdrop class="backdrop" [image]="found.avatarUrl" />
+  }
+
+  <div class="screen">
+    <div class="main">
+      @if (account(); as found) {
+        <app-account-preview
+          [account]="found"
+          [tracking]="tracking()"
+          [failureCode]="failureCode()"
+          (confirmed)="follow(found)"
+          (rejected)="startOver()"
+        />
+      } @else {
+        <div class="brand">
+          <img class="brand__logo" src="brand/logo.svg" alt="" width="80" height="80" />
+          <h1 class="nsd-heading-lg">{{ 'app.name' | transloco }}</h1>
+          <p class="nsd-body-lg">{{ 'app.tagline' | transloco }}</p>
+        </div>
+        <app-account-search (found)="preview($event)" />
+        <p class="privacy">
+          <app-icon class="privacy__icon" [path]="privacyIcon" [size]="20" />
+          {{ 'onboarding.privacy' | transloco }}
+        </p>
+      }
+    </div>
+    <p class="nsd-body-sm nsd-subdued">{{ 'onboarding.disclaimer' | transloco }}</p>
+  </div>
+</ion-content>

@@ -1,0 +1,35 @@
+<app-search-field
+  class="search"
+  [label]="'mods.searchPlaceholder' | transloco"
+  [value]="query().search"
+  (valueChange)="queryChange.emit({ search: $event })"
+/>
+
+<div class="controls">
+  <p class="count" role="status">{{ resultCount() | plural: 'units.mods' }}</p>
+  @if (games().length > 1) {
+    <app-select-menu
+      class="filter"
+      [icon]="icons.filter"
+      [label]="'mods.game' | transloco"
+      [options]="gameOptions()"
+      [value]="query().game"
+      (valueChange)="queryChange.emit({ game: $event })"
+    />
+  }
+  <app-select-menu
+    class="filter"
+    [icon]="icons.sort"
+    [label]="'mods.sortBy' | transloco"
+    [options]="sortOptions()"
+    [value]="query().sort"
+    (valueChange)="queryChange.emit({ sort: $event })"
+  />
+  <app-tabs
+    appearance="segmented"
+    [label]="'mods.view' | transloco"
+    [options]="viewOptions()"
+    [value]="view()"
+    (valueChange)="viewChange.emit($event)"
+  />
+</div>

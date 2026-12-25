@@ -1,0 +1,26 @@
+:host {
+  background: var(--nsd-surface-base);
+}
+
+.shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.shell__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.shell__outlet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.shell__error {
+  margin: auto;
+}

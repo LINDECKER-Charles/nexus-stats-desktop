@@ -1,0 +1,36 @@
+<div class="brand">
+  <img class="brand__logo" src="brand/logo.svg" alt="" width="32" height="32" />
+  <span class="brand__name">{{ 'app.name' | transloco }}</span>
+</div>
+
+<div class="nav">
+  @for (section of sections; track section.name) {
+    <ul class="nav__section">
+      @for (item of section.items; track item.path) {
+        <li>
+          <a
+            class="nav__item"
+            routerLinkActive="is-active"
+            ariaCurrentWhenActive="page"
+            routerDirection="root"
+            [routerLink]="item.path"
+            [attr.title]="item.label | transloco"
+          >
+            <app-icon [path]="item.icon" [size]="20" />
+            <span class="nav__label">{{ item.label | transloco }}</span>
+            @if (item.badge === 'unread' && unread() > 0) {
+              <app-count-badge
+                class="nav__badge"
+                tone="accent"
+                aria-hidden="true"
+                [value]="unread()"
+                [max]="99"
+              />
+              <span class="nsd-sr-only">, {{ unread() | plural: 'units.unread' }}</span>
+            }
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

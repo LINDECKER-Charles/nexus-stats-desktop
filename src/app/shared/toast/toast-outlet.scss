@@ -1,0 +1,70 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  position: fixed;
+  bottom: calc(24px + var(--ion-safe-area-bottom, 0px));
+  left: 50%;
+  // Above Ionic overlays, whose stacking starts at 20000.
+  z-index: 60000;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  translate: -50%;
+  pointer-events: none;
+
+  @include mobile {
+    bottom: calc(72px + var(--ion-safe-area-bottom, 0px));
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 448px;
+  padding: 8px 12px;
+  border-radius: var(--nsd-radius-lg);
+  background: var(--nsd-surface-high);
+  box-shadow: var(--nsd-shadow-lg);
+  color: var(--nsd-text-strong);
+  pointer-events: auto;
+  animation: toast-in 150ms ease-out;
+}
+
+.toast__message {
+  overflow-wrap: anywhere;
+}
+
+.toast--success .toast__icon {
+  color: var(--nsd-success-strong);
+}
+
+.toast--info .toast__icon {
+  color: var(--nsd-info-strong);
+}
+
+.toast--danger .toast__icon {
+  color: var(--nsd-danger-strong);
+}
+
+.toast__close {
+  @include button-reset;
+
+  display: flex;
+  margin: 2px 0;
+  border-radius: var(--nsd-radius-xs);
+  color: var(--nsd-text-subdued);
+
+  &:hover {
+    color: var(--nsd-text-strong);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}

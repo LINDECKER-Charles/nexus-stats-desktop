@@ -1,0 +1,42 @@
+<app-page>
+  @if (mods.data(); as all) {
+    @if (all.length === 0) {
+      <app-no-mods />
+    } @else {
+      <app-mods-toolbar
+        [query]="mods.query()"
+        [games]="mods.games()"
+        [resultCount]="mods.visibleMods().length"
+        [view]="preference.view()"
+        (queryChange)="mods.updateQuery($event)"
+        (viewChange)="preference.set($event)"
+      />
+
+      @if (mods.visibleMods().length === 0) {
+        <app-panel>
+          <app-empty-state
+            [icon]="icons.search"
+            [heading]="'empty.search.title' | transloco"
+            [message]="'empty.search.message' | transloco"
+          >
+            <button type="button" appButton (click)="resetFilters()">
+              {{ 'mods.resetFilters' | transloco }}
+            </button>
+          </app-empty-state>
+        </app-panel>
+      } @else if (preference.view() === 'grid') {
+        <app-mods-grid [mods]="mods.visibleMods()" />
+      } @else {
+        <app-mods-table
+          [mods]="mods.visibleMods()"
+          [sort]="mods.query().sort"
+          (sortChange)="mods.updateQuery({ sort: $event })"
+        />
+      }
+    }
+  } @else if (mods.error(); as error) {
+    <app-error-state [error]="error" (retry)="mods.load()" />
+  } @else {
+    <app-mods-grid-skeleton />
+  }
+</app-page>

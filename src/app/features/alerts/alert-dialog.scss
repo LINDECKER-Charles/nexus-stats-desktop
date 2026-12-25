@@ -1,0 +1,27 @@
+.form {
+  display: grid;
+  gap: 24px;
+}
+
+.target {
+  max-width: 192px;
+}
+
+.preview {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--nsd-radius-lg);
+  background: var(--nsd-surface-translucent-low);
+  overflow-wrap: anywhere;
+}
+
+.preview__icon {
+  margin-top: 8px;
+  color: var(--nsd-text-moderate);
+}
+
+.preview__title {
+  margin-bottom: 2px;
+  color: var(--nsd-text-translucent-moderate);
+}

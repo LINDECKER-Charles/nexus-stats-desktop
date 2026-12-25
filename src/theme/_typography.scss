@@ -1,0 +1,91 @@
+@use 'mixins' as *;
+
+.nsd-heading-lg,
+.nsd-heading-sm,
+.nsd-heading-xs {
+  color: var(--nsd-text-strong);
+  font-weight: 600;
+}
+
+.nsd-heading-lg {
+  font-size: 36px;
+  line-height: 40px;
+  letter-spacing: -0.025em;
+
+  @include mobile {
+    font-size: 30px;
+    line-height: 36px;
+    letter-spacing: normal;
+  }
+}
+
+.nsd-heading-sm {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.nsd-heading-xs {
+  font-size: 18px;
+  line-height: 28px;
+}
+
+.nsd-title-sm {
+  @include title(12px);
+}
+
+.nsd-title-xs {
+  @include title(10px);
+}
+
+.nsd-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.nsd-body-md {
+  @include body-md;
+}
+
+.nsd-body-sm {
+  @include body-sm;
+}
+
+.nsd-strong {
+  color: var(--nsd-text-strong);
+}
+
+.nsd-subdued {
+  color: var(--nsd-text-subdued);
+}
+
+.nsd-semibold {
+  font-weight: 600;
+}
+
+.nsd-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.nsd-truncate {
+  @include truncate;
+}
+
+.nsd-link {
+  color: var(--nsd-primary);
+  transition: color var(--nsd-transition);
+
+  &:hover {
+    color: var(--nsd-primary-strong);
+  }
+}
+
+.nsd-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

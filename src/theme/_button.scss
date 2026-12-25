@@ -1,0 +1,117 @@
+@use 'mixins' as *;
+
+.nsd-button {
+  @include button-reset;
+  @include hover-layer;
+
+  --nsd-icon-size: 20px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 96px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--nsd-radius-sm);
+  color: var(--nsd-text-moderate);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+  white-space: nowrap;
+  transition:
+    color var(--nsd-transition),
+    border-color var(--nsd-transition);
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    color: var(--nsd-text-strong);
+  }
+
+  &:disabled,
+  &[aria-disabled='true'] {
+    opacity: 0.4;
+  }
+}
+
+.nsd-button--sm {
+  --nsd-icon-size: 16px;
+
+  gap: 4px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.nsd-button--icon {
+  width: 36px;
+  min-width: 0;
+  padding: 0;
+
+  &.nsd-button--sm {
+    width: 28px;
+  }
+}
+
+.nsd-button--round {
+  --nsd-icon-size: 24px;
+
+  width: 40px;
+  min-width: 0;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--nsd-radius-full);
+}
+
+.nsd-button--primary {
+  background: var(--nsd-primary);
+  color: var(--nsd-text-inverted);
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    color: var(--nsd-text-inverted);
+  }
+}
+
+.nsd-button--secondary {
+  border-color: var(--nsd-stroke-moderate);
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    border-color: var(--nsd-stroke-strong);
+  }
+}
+
+.nsd-button--danger {
+  border-color: var(--nsd-danger-strong);
+  color: var(--nsd-danger-strong);
+
+  &:hover:not(:disabled, [aria-disabled='true']) {
+    color: var(--nsd-danger-on-bg);
+  }
+}
+
+.nsd-button--busy {
+  cursor: progress;
+
+  > app-icon {
+    display: none;
+  }
+
+  &::after {
+    content: '';
+    flex: none;
+    order: -1;
+    width: var(--nsd-icon-size);
+    height: var(--nsd-icon-size);
+    border: 2px solid currentcolor;
+    border-right-color: transparent;
+    border-radius: var(--nsd-radius-full);
+    animation: nsd-spin 800ms linear infinite;
+  }
+}
+
+@keyframes nsd-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

@@ -1,2 +1,106 @@
-# nexus-stats-desktop
+# Nexus Stats Desktop
 
+[![CI](https://github.com/LINDECKER-Charles/nexus-stats-desktop/actions/workflows/ci.yml/badge.svg)](https://github.com/LINDECKER-Charles/nexus-stats-desktop/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/LINDECKER-Charles/nexus-stats-desktop)](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/latest)
+
+**English** | [Français](README.fr.md)
+
+A desktop app that follows the downloads and endorsements of a Nexus Mods author's mods, sums up each day and alerts
+you when something happens. A username is all it needs: no API key, no login.
+
+> Unofficial project. Not affiliated with, endorsed by or sponsored by Nexus Mods; names and trademarks belong to
+> their owners.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+| Mods | Alerts |
+|---|---|
+| ![Mods](docs/screenshots/mods.png) | ![Alerts](docs/screenshots/alerts.png) |
+
+## Features
+
+- Set up from a username or a profile URL.
+- Dashboard: account totals, today's gains, recent history and monthly downloads.
+- Daily summary: what each mod gained, day by day.
+- Per-mod history and latest endorsements.
+- Activity feed: endorsements, mods published or updated, alerts.
+- Alert rules, for one mod or all of them: new endorsement, daily gain, total reached, milestones.
+- System notifications and an optional daily digest.
+- Automatic refresh (every 30 minutes by default), system tray, start with the system.
+- English and French.
+
+## Install
+
+Download the installer for your system from the
+[Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) page: Windows (`.exe`, `.msi`), macOS
+(universal `.dmg`) or Linux (`.AppImage`, `.deb`, `.rpm`). Each release has a `SHA256SUMS` file.
+
+**The installers are not signed by a registered publisher**, so your system will warn you:
+
+- **Windows**: SmartScreen shows "Windows protected your PC" with an unknown publisher. Choose *More info*, then
+  *Run anyway*.
+- **macOS**: the app is only ad-hoc signed and not notarized, so Gatekeeper refuses the first launch because it cannot
+  verify the developer. Open *System Settings > Privacy & Security* and choose *Open Anyway*.
+
+Only do this for a file downloaded from this repository. If you would rather not, [build it yourself](#development).
+
+## Privacy
+
+- Everything stays on your computer. There is no account, no key, no telemetry and no server of ours.
+- The app only talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
+  API policy asks, requests carry the application name and version.
+- Links you click open in your browser.
+- Data is stored in `nexus-stats.db` (SQLite), in the application data folder:
+
+| System | Folder |
+|---|---|
+| Windows | `%APPDATA%\io.github.lindecker-charles.nexus-stats\` |
+| macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
+| Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
+
+## Development
+
+Requirements: stable Rust (1.95 or newer), Node.js 22.22.2 or newer, npm (version pinned in `package.json`) and the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) of your system.
+
+```sh
+npm ci
+npx tauri dev      # desktop app with live reload
+npm start          # UI alone in a browser, on sample data
+npx tauri build    # installers
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the tests and conventions.
+
+## Architecture
+
+A Rust crate (`crates/core`) holds the domain: Nexus Mods client, SQLite storage, synchronisation and alert rules.
+A Tauri 2 shell (`src-tauri`) adds scheduling, tray and notifications; the UI (`src`) is Angular 22 with Ionic 9 and
+reaches them through a typed bridge. Details: [docs/architecture.md](docs/architecture.md).
+
+## Known limits
+
+- Hidden, unpublished and moderated mods are not visible without authentication, so they are not tracked.
+- Unique downloads are published for the whole account only, not per mod.
+- Download history does not exist on Nexus Mods: it starts when you start using the app. If the app was off for
+  several days, the gain is counted on the day it came back.
+- The first synchronisation loads the last 30 days of endorsements.
+- Nexus Mods refreshes its counters in batches, so a download can take a while to show up.
+- On Linux desktops without tray icons (GNOME without an extension), closing the window quits the app instead of keeping
+  it in the background.
+- The public API is not versioned: a change on Nexus Mods' side can break the app until it is updated.
+
+## Mobile
+
+The architecture is ready for Android and iOS (domain independent from the shell, responsive UI), but no mobile
+version is delivered or tested. Background synchronisation would need its own implementation there.
+
+## Contributing and security
+
+[Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) ·
+[Changelog](CHANGELOG.md)
+
+## License
+
+[MIT](LICENSE)

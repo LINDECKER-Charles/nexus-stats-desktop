@@ -1,0 +1,71 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.trigger {
+  @include button-reset;
+  @include body-md;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: var(--nsd-radius-sm);
+
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+
+.trigger--toolbar {
+  @include hover-layer;
+
+  height: 28px;
+  padding: 0 10px;
+  background: var(--nsd-surface-translucent-mid);
+  color: var(--nsd-text-moderate);
+
+  &:hover {
+    color: var(--nsd-text-strong);
+  }
+}
+
+.trigger--field {
+  width: 100%;
+  height: 36px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--nsd-stroke-subdued);
+  background: var(--nsd-field);
+  color: var(--nsd-text-strong);
+  font-size: 16px;
+  line-height: 24px;
+  transition:
+    background-color var(--nsd-transition),
+    border-color var(--nsd-transition);
+
+  &:hover:not(:disabled) {
+    border-color: var(--nsd-stroke-moderate);
+    background: var(--nsd-surface-translucent-low);
+  }
+
+  &[aria-expanded='true'] {
+    border-color: var(--nsd-stroke-strong);
+    background: var(--nsd-surface-translucent-mid);
+  }
+}
+
+.trigger__value {
+  flex: 1;
+  min-width: 0;
+  @include truncate;
+}
+
+.option__label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

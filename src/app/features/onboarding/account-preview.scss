@@ -1,0 +1,51 @@
+:host {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+}
+
+.identity {
+  max-width: 100%;
+}
+
+.question {
+  margin-bottom: 4px;
+}
+
+.name {
+  overflow-wrap: anywhere;
+
+  // Focused by script to announce the result: it is not a control.
+  &:focus {
+    outline: none;
+  }
+}
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+}
+
+.notice {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+
+  .nsd-button {
+    flex: 1 1 200px;
+  }
+}
+
+// Reserved, so that starting does not move the buttons.
+.progress {
+  min-height: 36px;
+}
