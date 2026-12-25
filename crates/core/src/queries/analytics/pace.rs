@@ -32,10 +32,16 @@ impl Readings {
     /// followed from its start.
     pub fn average(&self, range: DayRange) -> Option<Average> {
         let today = self.horizon.today;
+        let first = self
+            .starts_on(range)
+            .map_or(Some(range.first), |day| day.tomorrow().ok())?;
         let over = DayRange {
+            first,
             last: range.last.min(days::previous(today)),
-            ..range
         };
+        if over.first > over.last {
+            return None;
+        }
         let followed: Vec<(Reading, DayRange)> = self
             .since(over.first)
             .iter()

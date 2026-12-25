@@ -208,6 +208,7 @@ fn downloads_around(
                 day: day_column(row, "day")?,
                 gained: row.get("gained")?,
                 baseline: optional_day(row, "baseline")?,
+                is_release: false,
             });
     }
     Ok(readings

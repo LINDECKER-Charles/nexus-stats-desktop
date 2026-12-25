@@ -22,6 +22,9 @@ pub struct Reading {
     /// Last day read before this one. `None` when the counter was discovered that day, whose gain
     /// is then partial.
     pub baseline: Option<Date>,
+    /// First reading of a mod released meanwhile, whose baseline is the eve of its release: it
+    /// does not tell that the other counters were already followed.
+    pub is_release: bool,
 }
 
 impl Reading {
@@ -82,6 +85,7 @@ impl Readings {
                     day,
                     gained: before.map_or(0, |(_, before)| value - before),
                     baseline: before.map(|(day, _)| day),
+                    is_release: false,
                 }
             })
             .collect();
@@ -132,10 +136,12 @@ impl Readings {
     pub fn starts_on(&self, range: DayRange) -> Option<Date> {
         let rows = self.within(range);
         let first = rows.first()?.day;
-        let mut discovered = rows.iter().take_while(|row| row.day == first);
-        discovered
-            .all(|row| row.baseline.is_none())
-            .then_some(first)
+        let mut others = rows
+            .iter()
+            .take_while(|row| row.day == first && !row.is_release)
+            .peekable();
+        others.peek()?;
+        others.all(|row| row.baseline.is_none()).then_some(first)
     }
 
     /// Whether the total is what was gained during the range, no more and no less. A day in

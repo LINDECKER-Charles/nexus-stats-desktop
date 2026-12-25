@@ -79,6 +79,7 @@ impl Downloads {
                     day: day_column(row, "day")?,
                     gained: row.get("gained")?,
                     baseline: optional_day(row, "baseline")?,
+                    is_release: false,
                 };
                 Ok((reading, row.get::<_, i64>("mods")?))
             },
@@ -182,6 +183,7 @@ fn births(conn: &Connection, scope: &Scope) -> CoreResult<Vec<Birth>> {
                     day,
                     gained: row.get("gained")?,
                     baseline: Some(days::previous(item.created_on.min(day))),
+                    is_release: true,
                 },
             });
         }

@@ -209,3 +209,31 @@ async fn catch_ups_of_a_single_mod_keep_the_total() {
     assert_bars_keep_the_total(&analytics(&world, last_days(49)).await);
     assert_bars_keep_the_total(&analytics(&world, last_days(60)).await);
 }
+
+#[tokio::test]
+async fn a_release_on_the_first_day_does_not_date_the_tracking_back() {
+    let world = World::new("2026-03-08T20:00:00Z");
+    world.api.remote().add_mod("a", 1_000);
+    release(&world, "new", 3, "2026-03-08T19:00:00Z");
+    world.track_and_sync().await;
+
+    let first_day = analytics(&world, last_days(7)).await;
+    assert_eq!(first_day.coverage.downloads_from, Some(day("2026-03-08")));
+    assert_eq!(first_day.coverage.unobserved_days, 0);
+
+    follow(&world, "a", &[(9, 100)]).await;
+    let result = analytics(&world, last_days(7)).await;
+    assert_bars_keep_the_total(&result);
+    assert_eq!(result.summary.downloads.value, Some(103.0));
+    assert_eq!(result.coverage.downloads_from, Some(day("2026-03-08")));
+    assert_eq!(result.coverage.unobserved_days, 0);
+    assert_eq!(
+        result.summary.downloads_per_day.value, None,
+        "the 8th was not followed from its start, the 9th is not over"
+    );
+
+    follow(&world, "a", &[(10, 100)]).await;
+    let result = analytics(&world, last_days(7)).await;
+    assert_eq!(result.summary.downloads_per_day.value, Some(100.0));
+    assert_eq!(result.summary.measured_days, 1);
+}
