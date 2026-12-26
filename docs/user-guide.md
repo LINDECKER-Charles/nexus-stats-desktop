@@ -21,7 +21,21 @@ every 30 minutes while it runs.
 | **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
 | **Activity** | Endorsements, mods published or updated, triggered alerts. |
 | **Alerts** | Your alert rules. |
-| **Settings** | Account, language, interval, notifications, startup. |
+| **Settings** | Profiles, language, interval, notifications, startup. |
+
+## Follow several profiles
+
+Open the menu at the top right, on the name of the account.
+
+- **Add a profile** follows another account, up to ten. The button is in the settings too.
+- **Choose a profile** to see its figures. The number beside the others counts what you have not read yet.
+- **Stop following**, in the settings, erases everything recorded about that profile. The others are not touched.
+
+All the profiles are read in the background, even those that are not on screen. Each has its own alerts and activity.
+Language, interval and notification settings are shared.
+
+With several profiles, notifications start with the name of the one concerned. The daily summary stays a single
+notification, which lists those that gained something.
 
 ## Alerts
 
@@ -106,4 +120,4 @@ AppIndicator adds one.
 Quit the app from its tray icon first.
 
 - **Back up or move to another computer**: copy the data folder given in the [privacy page](../PRIVACY.md).
-- **Erase**: *Settings > Stop following this account*. Past daily downloads cannot be recovered afterwards.
+- **Erase**: *Settings > Profiles > Stop following*, for each profile. Past daily downloads cannot be recovered afterwards.

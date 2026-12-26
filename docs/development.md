@@ -9,11 +9,13 @@ Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the 
 |---|---|
 | `crates/core/src/domain` | Types shared with the interface |
 | `crates/core/src/nexus` | GraphQL client, behind the `NexusApi` trait |
+| `crates/core/src/profiles` | List of profiles: opening, adding, removing, taking over an earlier database |
+| `crates/core/src/scheduling` | Which profile is synchronised, and when |
 | `crates/core/src/sync` | Reading, comparing and recording a synchronisation |
 | `crates/core/src/storage` | Tables, one file each, and migrations |
 | `crates/core/src/queries` | What the screens read |
 | `crates/core/src/alerts` | Alert rules |
-| `src-tauri/src` | Commands, schedule, tray, notifications |
+| `src-tauri/src` | Commands, timer, tray, notifications |
 | `src/app/core` | Bridge to Rust, state stores, languages, formats |
 | `src/app/shared` | Components without business knowledge |
 | `src/app/features` | One folder per screen |
@@ -23,17 +25,22 @@ Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the 
 
 ```mermaid
 sequenceDiagram
-    participant S as Scheduler (src-tauri)
-    participant C as StatsService (crates/core)
+    participant S as Timer, events (src-tauri)
+    participant K as SyncCoordinator (crates/core)
+    participant C as StatsService of a profile
     participant N as Nexus Mods API
     participant D as SQLite
     participant U as Interface (src)
+    S->>K: tick
+    K->>K: which profile is due
+    K-->>S: status
     S->>U: sync-status-changed
-    S->>C: sync
+    K->>C: sync
     C->>N: account and public mods
     C->>N: new endorsements of the mods that moved
     C->>D: one transaction: counters, endorsements, activity, alerts
-    C-->>S: report and notices
+    C-->>K: report and notices
+    K-->>S: data changed, notices
     S->>S: system notifications
     S->>U: data-changed
     U->>C: reload the open screen
@@ -42,7 +49,8 @@ sequenceDiagram
 ## Work on the interface alone
 
 `npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`, `offline`,
-`first-day` or `edge-cases`. The sample data lives in `src/testing/fake` and never ships: a build that contained it would be a bug.
+`first-day`, `edge-cases` or `two-profiles`. The sample data lives in `src/testing/fake` and never ships: a build that
+contained it would be a bug.
 
 ## Read a real account from the command line
 
@@ -50,14 +58,16 @@ sequenceDiagram
 cargo run -p nexus-stats-core --example live_sync -- <username or profile URL>
 ```
 
-It uses the real API and a temporary database. Tests never do: they use `wiremock` or an in-memory `NexusApi`.
+It uses the real API and a temporary folder. Tests never do: they use `wiremock` or an in-memory `NexusApi`.
 
 ## Add a command
 
-1. Write the logic and its tests in `crates/core`, and expose it on `StatsService`.
+1. Write the logic and its tests in `crates/core`, and expose it on `StatsService`, or on `Profiles` when it is not
+   about one account.
 2. Put the types it returns in `crates/core/src/domain`, with `#[ts(export)]`.
 3. Run `cargo test -p nexus-stats-core` to generate the TypeScript types. Commit them.
-4. Declare the command in `src-tauri/src/commands.rs` and register it in `lib.rs`.
+4. Declare the command in `src-tauri/src/commands.rs` and register it in its `handler`. About
+   statistics, it takes the `member_id` of the profile.
 5. Add it to `NexusStatsApi`, `TauriNexusStatsApi` and its spec, and to `FakeNexusStatsApi`.
 6. List it in [architecture.md](architecture.md#ipc-contract).
 

@@ -22,7 +22,21 @@ toutes les 30 minutes tant qu'elle tourne.
 | **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
 | **Activité** | Endorsements, mods publiés ou mis à jour, alertes déclenchées. |
 | **Alertes** | Vos règles d'alerte. |
-| **Réglages** | Compte, langue, intervalle, notifications, démarrage. |
+| **Réglages** | Profils, langue, intervalle, notifications, démarrage. |
+
+## Suivre plusieurs profils
+
+Ouvrez le menu en haut à droite, sur le nom du compte.
+
+- **Ajouter un profil** suit un autre compte, dix au plus. Le bouton est aussi dans les réglages.
+- **Choisissez un profil** pour voir ses chiffres. Le nombre à côté des autres compte ce que vous n'avez pas encore lu.
+- **Ne plus suivre**, dans les réglages, efface tout ce qui a été enregistré sur ce profil. Les autres ne changent pas.
+
+Tous les profils sont relevés en arrière-plan, même ceux qui ne sont pas affichés. Chacun a ses alertes et son activité.
+La langue, l'intervalle et les réglages de notification sont communs.
+
+Avec plusieurs profils, les notifications commencent par le nom de celui qui est concerné. Le résumé quotidien reste une
+seule notification, qui liste ceux qui ont gagné quelque chose.
 
 ## Alertes
 
@@ -110,5 +124,5 @@ Quittez d'abord l'application depuis son icône dans la zone de notification.
 
 - **Sauvegarder ou changer d'ordinateur** : copiez le dossier de données indiqué dans la
   [page confidentialité](../PRIVACY.md).
-- **Effacer** : *Réglages > Ne plus suivre ce compte*. Les téléchargements passés jour par jour ne pourront pas être
+- **Effacer** : *Réglages > Profils > Ne plus suivre*, pour chaque profil. Les téléchargements passés jour par jour ne pourront pas être
   récupérés.

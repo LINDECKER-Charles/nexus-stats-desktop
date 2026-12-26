@@ -11,6 +11,8 @@ First version, planned as 0.1.0.
 ### Added
 
 - Tracking of a Nexus Mods author from a username or profile URL, without key or login.
+- Several profiles, up to ten, each with its own statistics, activity and alerts. All are kept up to
+  date in the background; the account menu switches from one to the other.
 - Dashboard, daily summary, per-mod history and activity feed.
 - Analytics of the whole account, a game or a selection of mods over any period: comparison with the
   previous period, evolution by day, week or month, mods side by side, breakdown, endorsement
