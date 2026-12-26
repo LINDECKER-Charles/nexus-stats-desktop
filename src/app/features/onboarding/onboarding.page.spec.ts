@@ -2,7 +2,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavController } from '@ionic/angular';
 
 import type { FakeNexusStatsApi } from '../../../testing/fake-nexus-stats-api';
-import { fakeApi, provideFakeApi } from '../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
 import { SessionStore } from '../../core/state/session.store';
@@ -57,7 +57,7 @@ describe('onboarding', () => {
   });
 
   it('asks to confirm the account found, then follows it', async () => {
-    const track = vi.spyOn(api, 'trackAccount');
+    const track = vi.spyOn(api, 'addProfile');
     await search('LanternSmith');
     expect(page.querySelector('h1')?.textContent).toBe('LanternSmith');
     expect(track).not.toHaveBeenCalled();
@@ -86,8 +86,22 @@ describe('onboarding', () => {
     expect(page.querySelector('input')?.hasAttribute('aria-invalid')).toBe(false);
   });
 
+  it('offers to show an account that is already followed', async () => {
+    await TestBed.inject(SessionStore).addProfile(FIRST_PROFILE);
+    fixture = TestBed.createComponent(OnboardingPage);
+    page = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    expect(button('Back').disabled).toBe(false);
+    await search('LanternSmith');
+    expect(page.textContent).toContain('You already follow this account.');
+    const sync = vi.spyOn(api, 'syncNow');
+    button('Show this profile').click();
+    await vi.waitFor(() => expect(navigateRoot).toHaveBeenCalledWith('/'));
+    expect(sync).not.toHaveBeenCalled();
+  });
+
   it('keeps the account on screen when following it fails', async () => {
-    vi.spyOn(api, 'trackAccount').mockRejectedValueOnce({ code: 'network', message: '' });
+    vi.spyOn(api, 'addProfile').mockRejectedValueOnce({ code: 'network', message: '' });
     await search('LanternSmith');
     button('Follow this account').click();
     await settle();

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { fakeApi, provideFakeApi } from '../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
 import { SessionStore } from '../../core/state/session.store';
@@ -24,7 +24,7 @@ async function render(modIndex?: number) {
   });
   await TestBed.inject(SessionStore).load();
   await TestBed.inject(LanguageService).init();
-  const uid = modIndex === undefined ? undefined : (await api.mods())[modIndex]?.uid;
+  const uid = modIndex === undefined ? undefined : (await api.mods(FIRST_PROFILE))[modIndex]?.uid;
   const fixture = TestBed.createComponent(AlertsPage);
   fixture.componentRef.setInput('mod', uid);
   fixture.componentInstance.ionViewWillEnter();
@@ -69,7 +69,9 @@ describe('alerts page', () => {
     const first = page.querySelector('[role=switch]');
     press('[role=switch]');
     await vi.waitFor(() => expect(first?.getAttribute('aria-checked')).toBe('false'));
-    await vi.waitFor(async () => expect((await api.alertRules())[0]?.enabled).toBe(false));
+    await vi.waitFor(async () =>
+      expect((await api.alertRules(FIRST_PROFILE))[0]?.enabled).toBe(false),
+    );
   });
 
   it('deletes a rule only once confirmed', async () => {

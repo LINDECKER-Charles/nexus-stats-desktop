@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 
 import { deferred } from '../../../testing/deferred';
-import { fakeApi, provideFakeApi } from '../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
 import type { AlertRule } from '../../core/ipc/bindings/AlertRule';
@@ -76,7 +76,7 @@ describe('alert dialog', () => {
     type('1 200');
     await submit();
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
-    expect(save).toHaveBeenCalledExactlyOnceWith(null, {
+    expect(save).toHaveBeenCalledExactlyOnceWith(FIRST_PROFILE, null, {
       modUid: mod.uid,
       trigger: { type: 'dailyGain', metric: 'downloads', threshold: 1_200 },
       enabled: true,
@@ -116,7 +116,7 @@ describe('alert dialog', () => {
     await submit();
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
     expect(save).toHaveBeenCalledOnce();
-    expect(save.mock.calls[0]).toMatchObject([4, { trigger, enabled: false }]);
+    expect(save.mock.calls[0]).toMatchObject([FIRST_PROFILE, 4, { trigger, enabled: false }]);
   });
 
   it('stays open with the reason when saving fails', async () => {

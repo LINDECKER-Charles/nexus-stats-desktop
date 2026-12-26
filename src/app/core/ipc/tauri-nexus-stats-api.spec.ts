@@ -11,27 +11,30 @@ const draft: AlertRuleDraft = {
   enabled: true,
 };
 const query: AnalyticsQuery = { period: { type: 'days', count: 30 }, scope: { type: 'all' } };
+const memberId = 7;
 const settings = { language: 'en' } as Settings;
 
 /** Name and arguments of each command, as declared in `src-tauri/src/commands.rs`. */
 const CALLS: [string, unknown, (api: TauriNexusStatsApi) => Promise<unknown>][] = [
   ['bootstrap', {}, (api) => api.bootstrap()],
   ['find_account', { query: 'x' }, (api) => api.findAccount('x')],
-  ['track_account', { memberId: 7 }, (api) => api.trackAccount(7)],
-  ['untrack_account', {}, (api) => api.untrackAccount()],
-  ['dashboard', {}, (api) => api.dashboard()],
-  ['daily_summary', { day: '2026-03-15' }, (api) => api.dailySummary('2026-03-15')],
-  ['mods', {}, (api) => api.mods()],
-  ['mod_detail', { uid: 'u' }, (api) => api.modDetail('u')],
-  ['analytics', { query }, (api) => api.analytics(query)],
-  ['activity', { filter: 'all', cursor: null }, (api) => api.activity('all', null)],
-  ['mark_activity_read', {}, (api) => api.markActivityRead()],
-  ['alert_rules', {}, (api) => api.alertRules()],
-  ['save_alert_rule', { id: null, draft }, (api) => api.saveAlertRule(null, draft)],
-  ['delete_alert_rule', { id: 3 }, (api) => api.deleteAlertRule(3)],
+  ['profiles', {}, (api) => api.profiles()],
+  ['add_profile', { memberId }, (api) => api.addProfile(7)],
+  ['activate_profile', { memberId }, (api) => api.activateProfile(7)],
+  ['remove_profile', { memberId }, (api) => api.removeProfile(7)],
+  ['dashboard', { memberId }, (api) => api.dashboard(7)],
+  ['daily_summary', { memberId, day: '2026-03-15' }, (api) => api.dailySummary(7, '2026-03-15')],
+  ['mods', { memberId }, (api) => api.mods(7)],
+  ['mod_detail', { memberId, uid: 'u' }, (api) => api.modDetail(7, 'u')],
+  ['analytics', { memberId, query }, (api) => api.analytics(7, query)],
+  ['activity', { memberId, filter: 'all', cursor: null }, (api) => api.activity(7, 'all', null)],
+  ['mark_activity_read', { memberId }, (api) => api.markActivityRead(7)],
+  ['alert_rules', { memberId }, (api) => api.alertRules(7)],
+  ['save_alert_rule', { memberId, id: null, draft }, (api) => api.saveAlertRule(7, null, draft)],
+  ['delete_alert_rule', { memberId, id: 3 }, (api) => api.deleteAlertRule(7, 3)],
   ['update_settings', { settings }, (api) => api.updateSettings(settings)],
   ['send_test_notification', {}, (api) => api.sendTestNotification()],
-  ['sync_now', {}, (api) => api.syncNow()],
+  ['sync_now', { memberId }, (api) => api.syncNow(7)],
 ];
 
 describe('TauriNexusStatsApi', () => {

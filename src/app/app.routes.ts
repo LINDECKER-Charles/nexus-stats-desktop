@@ -10,6 +10,12 @@ export const routes: Routes = [
       import('./features/onboarding/onboarding.page').then((m) => m.OnboardingPage),
   },
   {
+    path: 'add-profile',
+    canActivate: [requireAccount],
+    loadComponent: () =>
+      import('./features/onboarding/onboarding.page').then((m) => m.OnboardingPage),
+  },
+  {
     path: '',
     canActivate: [requireAccount],
     loadComponent: () => import('./layout/shell.page').then((m) => m.ShellPage),

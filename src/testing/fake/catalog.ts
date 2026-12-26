@@ -32,13 +32,21 @@ export interface Oddities {
   readonly unread?: boolean;
 }
 
-export const ACCOUNT_SEED = {
+export interface AccountSeed {
+  readonly memberId: number;
+  readonly name: string;
+  readonly uniqueShare: number;
+  readonly kudos: number;
+  readonly profileViews: number;
+}
+
+export const ACCOUNT_SEED: AccountSeed = {
   memberId: 900100,
   name: 'LanternSmith',
   uniqueShare: 0.45,
   kudos: 312,
   profileViews: 14_876,
-} as const;
+};
 
 export const MOD_SEEDS: readonly ModSeed[] = [
   {

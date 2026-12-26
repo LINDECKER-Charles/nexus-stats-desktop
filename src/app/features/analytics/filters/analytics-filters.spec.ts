@@ -5,12 +5,14 @@ import { provideI18n } from '../../../core/i18n/i18n.providers';
 import { LanguageService } from '../../../core/i18n/language.service';
 import type { AnalyticsQuery } from '../../../core/ipc/bindings/AnalyticsQuery';
 import { ModsStore } from '../../../core/state/mods.store';
+import { SessionStore } from '../../../core/state/session.store';
 import { AnalyticsFilters } from './analytics-filters';
 
 const ALL: AnalyticsQuery = { period: { type: 'days', count: 30 }, scope: { type: 'all' } };
 
 async function render(query: AnalyticsQuery = ALL) {
   TestBed.configureTestingModule({ providers: [provideFakeApi(fakeApi()), provideI18n()] });
+  await TestBed.inject(SessionStore).load();
   await TestBed.inject(LanguageService).init();
   const mods = TestBed.inject(ModsStore);
   await mods.load();

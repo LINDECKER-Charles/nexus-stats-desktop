@@ -1,0 +1,45 @@
+@if (account(); as owner) {
+  <button
+    #trigger
+    type="button"
+    class="account"
+    popovertarget="nsd-account-menu"
+    [attr.aria-label]="('nav.account' | transloco) + ': ' + owner.name"
+    [attr.aria-expanded]="menu.isOpen()"
+  >
+    <app-avatar [src]="owner.avatarUrl" />
+    <span class="account__name">{{ owner.name }}</span>
+  </button>
+
+  <div #menu="appDropdown" id="nsd-account-menu" dropdownAlign="end" [appDropdown]="trigger">
+    <p id="nsd-account-profiles" class="account__heading">{{ 'nav.profiles' | transloco }}</p>
+    <ul class="account__profiles" aria-labelledby="nsd-account-profiles">
+      @for (profile of session.profiles(); track profile.account.memberId) {
+        <li>
+          <app-profile-option [profile]="profile" (chosen)="show(profile.account)" />
+        </li>
+      }
+    </ul>
+    @if (session.canAddProfile()) {
+      <button type="button" class="nsd-dropdown__item" (click)="add()">
+        <app-icon [path]="icons.add" />
+        {{ 'nav.addProfile' | transloco }}
+      </button>
+    }
+    <div class="account__links">
+      <a class="nsd-dropdown__item" [appExternalLink]="owner.profileUrl">
+        <app-icon [path]="icons.external" />
+        {{ 'nav.viewProfile' | transloco }}
+      </a>
+      <a class="nsd-dropdown__item" routerLink="/settings" routerDirection="root">
+        <app-icon [path]="icons.settings" />
+        {{ 'nav.settings' | transloco }}
+      </a>
+    </div>
+  </div>
+  <p class="nsd-sr-only" role="status">
+    @if (announced(); as name) {
+      {{ 'nav.profileShown' | transloco: { name } }}
+    }
+  </p>
+}

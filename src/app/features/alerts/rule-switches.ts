@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 
 import type { AlertRule } from '../../core/ipc/bindings/AlertRule';
+import { ActiveProfile } from '../../core/state/active-profile';
 import { AlertsStore } from '../../core/state/alerts.store';
 import { Toasts } from '../../shared/toast/toasts';
 
@@ -11,6 +12,7 @@ import { Toasts } from '../../shared/toast/toasts';
 @Injectable()
 export class RuleSwitches {
   private readonly alerts = inject(AlertsStore);
+  private readonly profile = inject(ActiveProfile);
   private readonly toasts = inject(Toasts);
   private readonly wanted = signal<ReadonlyMap<number, boolean>>(new Map());
 
@@ -34,11 +36,15 @@ export class RuleSwitches {
     }
   }
 
-  /** Reads the rule again each time: it may have been edited or deleted meanwhile. */
+  /**
+   * Reads the rule again each time: it may have been edited or deleted meanwhile. Stops when the
+   * profile changes: another one has rules with the same ids.
+   */
   private async save(id: number): Promise<void> {
+    const memberId = this.profile.require();
     let saved: boolean | undefined;
     let rule = this.find(id);
-    while (rule && this.isOn(rule) !== saved) {
+    while (rule && this.isOn(rule) !== saved && this.profile.isActive(memberId)) {
       saved = this.isOn(rule);
       await this.alerts.setEnabled(rule, saved);
       rule = this.find(id);

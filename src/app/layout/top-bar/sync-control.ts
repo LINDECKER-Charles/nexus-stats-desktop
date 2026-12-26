@@ -6,6 +6,7 @@ import { Clock } from '../../core/format/clock';
 import { Formatter } from '../../core/format/formatter';
 import { Translator } from '../../core/i18n/translator';
 import type { SyncReport } from '../../core/ipc/bindings/SyncReport';
+import { ActiveProfile } from '../../core/state/active-profile';
 import { SyncStore } from '../../core/state/sync.store';
 import { Button } from '../../shared/button/button';
 import { Icon } from '../../shared/icon/icon';
@@ -40,6 +41,7 @@ const MINUTE_MS = 60_000;
 })
 export class SyncControl {
   protected readonly sync = inject(SyncStore);
+  private readonly profile = inject(ActiveProfile);
   private readonly clock = inject(Clock);
   private readonly formatter = inject(Formatter);
   private readonly translator = inject(Translator);
@@ -75,10 +77,18 @@ export class SyncControl {
   });
 
   protected async synchronise(): Promise<void> {
+    const memberId = this.profile.memberId();
+    // Figures of a profile that was left would be read as those of the one on screen.
+    const isStillShown = () => memberId === this.profile.memberId();
     try {
-      this.toasts.success(this.describe(await this.sync.syncNow()));
+      const report = await this.sync.syncNow();
+      if (isStillShown()) {
+        this.toasts.success(this.describe(report));
+      }
     } catch (error) {
-      this.toasts.showError(error);
+      if (isStillShown()) {
+        this.toasts.showError(error);
+      }
     }
   }
 

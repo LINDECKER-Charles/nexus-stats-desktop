@@ -12,7 +12,10 @@ async function render(lastSuccessAt: string | null): Promise<string> {
   vi.spyOn(api, 'bootstrap').mockResolvedValue({
     ...bootstrap,
     settings: { ...bootstrap.settings, language: 'en' },
-    sync: { ...bootstrap.sync, lastSuccessAt },
+    profiles: bootstrap.profiles.map((profile) => ({
+      ...profile,
+      sync: { ...profile.sync, lastSuccessAt },
+    })),
   });
   TestBed.configureTestingModule({ providers: [provideFakeApi(api), provideI18n()] });
   await TestBed.inject(SessionStore).load();

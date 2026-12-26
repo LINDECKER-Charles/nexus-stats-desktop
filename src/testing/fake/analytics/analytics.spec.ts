@@ -2,7 +2,7 @@ import { toLocalDay } from '../../../app/core/format/local-day';
 import type { Analytics } from '../../../app/core/ipc/bindings/Analytics';
 import type { AnalyticsPeriod } from '../../../app/core/ipc/bindings/AnalyticsPeriod';
 import type { AnalyticsScope } from '../../../app/core/ipc/bindings/AnalyticsScope';
-import { fakeApi } from '../../provide-fake-api';
+import { fakeApi, FIRST_PROFILE } from '../../provide-fake-api';
 import type { Scenario } from '../scenario';
 
 const NOW = new Date(2026, 2, 10, 15);
@@ -19,7 +19,8 @@ const ask = (
   scenario: Scenario,
   period: AnalyticsPeriod,
   scope: AnalyticsScope = { type: 'all' },
-): Promise<Analytics> => fakeApi({ scenario, now: () => NOW }).analytics({ period, scope });
+): Promise<Analytics> =>
+  fakeApi({ scenario, now: () => NOW }).analytics(FIRST_PROFILE, { period, scope });
 
 const sum = (values: readonly (number | null)[]) =>
   values.reduce<number>((total, value) => total + (value ?? 0), 0);

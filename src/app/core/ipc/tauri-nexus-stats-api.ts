@@ -14,11 +14,13 @@ import type { AnalyticsQuery } from './bindings/AnalyticsQuery';
 import type { Bootstrap } from './bindings/Bootstrap';
 import type { DailySummary } from './bindings/DailySummary';
 import type { Dashboard } from './bindings/Dashboard';
+import type { DataChanged } from './bindings/DataChanged';
 import type { ModDetail } from './bindings/ModDetail';
 import type { ModOverview } from './bindings/ModOverview';
+import type { Profile } from './bindings/Profile';
 import type { Settings } from './bindings/Settings';
 import type { SyncReport } from './bindings/SyncReport';
-import type { SyncStatus } from './bindings/SyncStatus';
+import type { SyncStatusChanged } from './bindings/SyncStatusChanged';
 import { NexusStatsApi } from './nexus-stats-api';
 
 function fromTauriEvent<T>(name: string): Observable<T> {
@@ -31,8 +33,8 @@ function fromTauriEvent<T>(name: string): Observable<T> {
 
 @Injectable()
 export class TauriNexusStatsApi extends NexusStatsApi {
-  override readonly syncStatus$ = fromTauriEvent<SyncStatus>('sync-status-changed');
-  override readonly dataChanged$ = fromTauriEvent<void>('data-changed');
+  override readonly syncStatus$ = fromTauriEvent<SyncStatusChanged>('sync-status-changed');
+  override readonly dataChanged$ = fromTauriEvent<DataChanged>('data-changed');
 
   override bootstrap(): Promise<Bootstrap> {
     return invoke('bootstrap');
@@ -42,52 +44,68 @@ export class TauriNexusStatsApi extends NexusStatsApi {
     return invoke('find_account', { query });
   }
 
-  override trackAccount(memberId: number): Promise<Account> {
-    return invoke('track_account', { memberId });
+  override profiles(): Promise<Profile[]> {
+    return invoke('profiles');
   }
 
-  override untrackAccount(): Promise<void> {
-    return invoke('untrack_account');
+  override addProfile(memberId: number): Promise<Profile[]> {
+    return invoke('add_profile', { memberId });
   }
 
-  override dashboard(): Promise<Dashboard> {
-    return invoke('dashboard');
+  override activateProfile(memberId: number): Promise<Profile[]> {
+    return invoke('activate_profile', { memberId });
   }
 
-  override dailySummary(day: string): Promise<DailySummary> {
-    return invoke('daily_summary', { day });
+  override removeProfile(memberId: number): Promise<Profile[]> {
+    return invoke('remove_profile', { memberId });
   }
 
-  override mods(): Promise<ModOverview[]> {
-    return invoke('mods');
+  override dashboard(memberId: number): Promise<Dashboard> {
+    return invoke('dashboard', { memberId });
   }
 
-  override modDetail(uid: string): Promise<ModDetail> {
-    return invoke('mod_detail', { uid });
+  override dailySummary(memberId: number, day: string): Promise<DailySummary> {
+    return invoke('daily_summary', { memberId, day });
   }
 
-  override analytics(query: AnalyticsQuery): Promise<Analytics> {
-    return invoke('analytics', { query });
+  override mods(memberId: number): Promise<ModOverview[]> {
+    return invoke('mods', { memberId });
   }
 
-  override activity(filter: ActivityFilter, cursor: string | null): Promise<ActivityPage> {
-    return invoke('activity', { filter, cursor });
+  override modDetail(memberId: number, uid: string): Promise<ModDetail> {
+    return invoke('mod_detail', { memberId, uid });
   }
 
-  override markActivityRead(): Promise<void> {
-    return invoke('mark_activity_read');
+  override analytics(memberId: number, query: AnalyticsQuery): Promise<Analytics> {
+    return invoke('analytics', { memberId, query });
   }
 
-  override alertRules(): Promise<AlertRule[]> {
-    return invoke('alert_rules');
+  override activity(
+    memberId: number,
+    filter: ActivityFilter,
+    cursor: string | null,
+  ): Promise<ActivityPage> {
+    return invoke('activity', { memberId, filter, cursor });
   }
 
-  override saveAlertRule(id: number | null, draft: AlertRuleDraft): Promise<AlertRule> {
-    return invoke('save_alert_rule', { id, draft });
+  override markActivityRead(memberId: number): Promise<void> {
+    return invoke('mark_activity_read', { memberId });
   }
 
-  override deleteAlertRule(id: number): Promise<void> {
-    return invoke('delete_alert_rule', { id });
+  override alertRules(memberId: number): Promise<AlertRule[]> {
+    return invoke('alert_rules', { memberId });
+  }
+
+  override saveAlertRule(
+    memberId: number,
+    id: number | null,
+    draft: AlertRuleDraft,
+  ): Promise<AlertRule> {
+    return invoke('save_alert_rule', { memberId, id, draft });
+  }
+
+  override deleteAlertRule(memberId: number, id: number): Promise<void> {
+    return invoke('delete_alert_rule', { memberId, id });
   }
 
   override updateSettings(settings: Settings): Promise<Settings> {
@@ -98,8 +116,8 @@ export class TauriNexusStatsApi extends NexusStatsApi {
     return invoke('send_test_notification');
   }
 
-  override syncNow(): Promise<SyncReport> {
-    return invoke('sync_now');
+  override syncNow(memberId: number): Promise<SyncReport> {
+    return invoke('sync_now', { memberId });
   }
 
   override openExternal(url: string): Promise<void> {

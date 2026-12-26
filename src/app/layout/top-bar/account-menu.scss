@@ -36,3 +36,15 @@
   @include title(12px);
   overflow-wrap: anywhere;
 }
+
+.account__profiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account__links {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--nsd-stroke-weak);
+}

@@ -1,5 +1,5 @@
 import { mount, textOf } from '../../../testing/mount';
-import { fakeApi } from '../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE } from '../../../testing/provide-fake-api';
 import type { Analytics } from '../../core/ipc/bindings/Analytics';
 import type { AnalyticsMonth } from '../../core/ipc/bindings/AnalyticsMonth';
 import type { AnalyticsScope } from '../../core/ipc/bindings/AnalyticsScope';
@@ -15,7 +15,7 @@ import { UpdatesPanel } from './updates/updates-panel';
 const api = fakeApi({ now: () => new Date(2026, 2, 10, 15) });
 
 const last = (count: number, scope: AnalyticsScope = { type: 'all' }): Promise<Analytics> =>
-  api.analytics({ period: { type: 'days', count }, scope });
+  api.analytics(FIRST_PROFILE, { period: { type: 'days', count }, scope });
 
 const click = (root: HTMLElement, label: string) => {
   const buttons = [...root.querySelectorAll('button')];

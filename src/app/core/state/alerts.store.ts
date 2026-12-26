@@ -4,12 +4,16 @@ import type { AlertRule } from '../ipc/bindings/AlertRule';
 import type { AlertRuleDraft } from '../ipc/bindings/AlertRuleDraft';
 import { rejectingWithIpcError } from '../ipc/ipc-error';
 import { NexusStatsApi } from '../ipc/nexus-stats-api';
+import { ActiveProfile } from './active-profile';
 import { apiResource } from './api-resource';
 
 @Injectable({ providedIn: 'root' })
 export class AlertsStore {
   private readonly api = inject(NexusStatsApi);
-  private readonly resource = apiResource<null, AlertRule[]>(() => this.api.alertRules());
+  private readonly profile = inject(ActiveProfile);
+  private readonly resource = apiResource<null, AlertRule[]>((memberId) =>
+    this.api.alertRules(memberId),
+  );
   private readonly pendingCommands = signal(0);
 
   readonly state = this.resource.state;
@@ -28,7 +32,7 @@ export class AlertsStore {
 
   /** @param id `null` to create a rule. */
   save(id: number | null, draft: AlertRuleDraft): Promise<AlertRule> {
-    return this.command(() => this.api.saveAlertRule(id, draft));
+    return this.command((memberId) => this.api.saveAlertRule(memberId, id, draft));
   }
 
   setEnabled(rule: AlertRule, enabled: boolean): Promise<AlertRule> {
@@ -37,16 +41,19 @@ export class AlertsStore {
   }
 
   remove(id: number): Promise<void> {
-    return this.command(() => this.api.deleteAlertRule(id));
+    return this.command((memberId) => this.api.deleteAlertRule(memberId, id));
   }
 
-  private async command<T>(run: () => Promise<T>): Promise<T> {
+  private async command<T>(run: (memberId: number) => Promise<T>): Promise<T> {
+    const memberId = this.profile.require();
     this.pendingCommands.update((count) => count + 1);
     try {
-      return await rejectingWithIpcError(run);
+      return await rejectingWithIpcError(() => run(memberId));
     } finally {
       // Also on failure: a toggle must fall back to what is really stored.
-      await this.resource.refresh();
+      if (this.profile.isActive(memberId)) {
+        await this.resource.refresh();
+      }
       this.pendingCommands.update((count) => count - 1);
     }
   }

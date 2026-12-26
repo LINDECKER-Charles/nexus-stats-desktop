@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { fakeApi, provideFakeApi } from '../../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../../testing/provide-fake-api';
 import { provideI18n } from '../../../core/i18n/i18n.providers';
 import { LanguageService } from '../../../core/i18n/language.service';
 import type { ModSort } from '../../../core/state/mod-sorting';
@@ -14,7 +14,7 @@ describe('ModsTable', () => {
       providers: [provideFakeApi(api), provideI18n(), provideRouter([])],
     });
     await TestBed.inject(LanguageService).init();
-    const mods = await api.mods();
+    const mods = await api.mods(FIRST_PROFILE);
     const fixture = TestBed.createComponent(ModsTable);
     fixture.componentRef.setInput('mods', mods);
     fixture.componentRef.setInput('sort', 'downloads');

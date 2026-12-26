@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import type { MockInstance } from 'vitest';
 
 import type { FakeNexusStatsApi } from '../../../../testing/fake-nexus-stats-api';
-import { fakeApi, provideFakeApi } from '../../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../../testing/provide-fake-api';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { provideI18n } from '../../../core/i18n/i18n.providers';
 import { SessionStore } from '../../../core/state/session.store';
@@ -23,7 +23,7 @@ describe('DailySummaryPanel', () => {
     await session.load();
     await session.updateSettings({ language: 'en' });
     await TestBed.inject(LanguageService).init();
-    const { today } = await api.dashboard();
+    const { today } = await api.dashboard(FIRST_PROFILE);
     fixture = TestBed.createComponent(DailySummaryPanel);
     fixture.componentRef.setInput('latest', today);
     await fixture.whenStable();

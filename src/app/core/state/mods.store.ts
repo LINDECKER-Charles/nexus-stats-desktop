@@ -3,14 +3,16 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import type { ModOverview } from '../ipc/bindings/ModOverview';
 import { NexusStatsApi } from '../ipc/nexus-stats-api';
-import { AccountEvents } from './account-events';
+import { ActiveProfile } from './active-profile';
 import { apiResource } from './api-resource';
 import { DEFAULT_MOD_QUERY, type ModQuery, queryMods } from './mod-sorting';
 
 @Injectable({ providedIn: 'root' })
 export class ModsStore {
   private readonly api = inject(NexusStatsApi);
-  private readonly resource = apiResource<null, ModOverview[]>(() => this.api.mods());
+  private readonly resource = apiResource<null, ModOverview[]>((memberId) =>
+    this.api.mods(memberId),
+  );
   private readonly criteria = signal<ModQuery>(DEFAULT_MOD_QUERY);
 
   readonly state = this.resource.state;
@@ -26,8 +28,8 @@ export class ModsStore {
   );
 
   constructor() {
-    // A game filter of the previous account could hide every mod of the next one.
-    inject(AccountEvents)
+    // A game filter of the previous profile could hide every mod of the next one.
+    inject(ActiveProfile)
       .changed$.pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.criteria.set(DEFAULT_MOD_QUERY);

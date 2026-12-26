@@ -5,7 +5,7 @@ import type { Analytics } from '../ipc/bindings/Analytics';
 import type { AnalyticsQuery } from '../ipc/bindings/AnalyticsQuery';
 import type { ModRef } from '../ipc/bindings/ModRef';
 import { NexusStatsApi } from '../ipc/nexus-stats-api';
-import { AccountEvents } from './account-events';
+import { ActiveProfile } from './active-profile';
 import { apiResource } from './api-resource';
 import { ModsStore } from './mods.store';
 import type { ResourceState } from './resource';
@@ -32,8 +32,8 @@ export class AnalyticsStore {
   private readonly api = inject(NexusStatsApi);
   private readonly mods = inject(ModsStore);
   // Keyed by text: two equal queries are the same request.
-  private readonly resource = apiResource<string, Analytics>((key) =>
-    this.api.analytics(JSON.parse(key) as AnalyticsQuery),
+  private readonly resource = apiResource<string, Analytics>((memberId, key) =>
+    this.api.analytics(memberId, JSON.parse(key) as AnalyticsQuery),
   );
   private readonly criteria = signal(DEFAULT_QUERY);
 
@@ -53,13 +53,13 @@ export class AnalyticsStore {
   readonly range = computed(() => this.shown().lastKnown?.range ?? null);
 
   constructor() {
-    // The mods of the previous account mean nothing for the next one.
-    inject(AccountEvents)
+    // The mods of the previous profile mean nothing for the next one.
+    inject(ActiveProfile)
       .changed$.pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.criteria.set(DEFAULT_QUERY);
         // Computed only when read: without this, a page opened later would start from the figures
-        // of the previous account.
+        // of the previous profile.
         this.shown.set(NOTHING);
       });
   }
