@@ -30,6 +30,9 @@
     "alerts": "Alerts",
     "settings": "Settings",
     "account": "Account",
+    "profiles": "Profiles",
+    "addProfile": "Add a profile",
+    "profileShown": "Showing the profile {{name}}",
     "viewProfile": "View profile on Nexus Mods",
     "home": "Home"
   },
@@ -97,14 +100,18 @@
     "uniqueShare": "Unique share"
   },
   "onboarding": {
+    "addTitle": "Follow another account",
+    "addHint": "Each profile keeps its own statistics, activity and alerts.",
     "accountLabel": "Username or profile link",
     "accountPlaceholder": "https://www.nexusmods.com/profile/…",
     "accountInvalid": "Enter a username or the link of a Nexus Mods profile.",
     "search": "Find account",
     "found": "Is this the right account?",
+    "alreadyFollowed": "You already follow this account.",
     "publicMods": "Public mods",
     "noMod": "This account has no public mod yet. You can follow it now: its mods will appear once published.",
     "confirm": "Follow this account",
+    "show": "Show this profile",
     "changeAccount": "Choose another account",
     "firstSync": "First synchronisation in progress…",
     "firstSyncHint": "It can take a few seconds for accounts with many mods.",
@@ -495,14 +502,21 @@
   },
   "settings": {
     "saved": "Settings saved",
-    "account": {
-      "title": "Account",
-      "viewProfile": "View profile",
-      "untrack": "Stop following",
-      "untrackRow": "Stop following this account",
-      "untrackHint": "Erases every statistic stored on this computer.",
-      "untrackTitle": "Stop following this account?",
-      "untrackMessage": "All the statistics recorded for {{name}}, along with the activity and alerts, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered."
+    "profiles": {
+      "title": "Profiles",
+      "add": "Add a profile",
+      "addRow": "Follow another account",
+      "addHint": "It is kept up to date in the background, even when another one is on screen.",
+      "limitHint": "You follow {{limit}} profiles, which is the maximum. Stop following one to add another.",
+      "shown": "On screen",
+      "show": "Show",
+      "showNamed": "Show {{name}}",
+      "viewProfile": "View the profile of {{name}} on Nexus Mods",
+      "remove": "Stop following",
+      "removeNamed": "Stop following {{name}}",
+      "removeTitle": "Stop following {{name}}?",
+      "removeMessage": "All the statistics recorded for {{name}}, along with its activity and alerts, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered. Your settings and your other profiles are kept.",
+      "removed": "{{name}} is no longer followed"
     },
     "language": {
       "title": "Language",
@@ -632,6 +646,10 @@
     "system": {
       "title": "Refused by your system",
       "message": "Check what your system or its administrator allows this app to do."
+    },
+    "tooManyProfiles": {
+      "title": "Too many profiles",
+      "message": "Stop following a profile before adding another."
     },
     "internal": {
       "title": "Unexpected error",

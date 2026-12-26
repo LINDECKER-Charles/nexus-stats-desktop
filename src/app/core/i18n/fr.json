@@ -30,6 +30,9 @@
     "alerts": "Alertes",
     "settings": "Réglages",
     "account": "Compte",
+    "profiles": "Profils",
+    "addProfile": "Ajouter un profil",
+    "profileShown": "Profil affiché : {{name}}",
     "viewProfile": "Voir le profil sur Nexus Mods",
     "home": "Accueil"
   },
@@ -97,14 +100,18 @@
     "uniqueShare": "Part d’uniques"
   },
   "onboarding": {
+    "addTitle": "Suivre un autre compte",
+    "addHint": "Chaque profil garde ses propres statistiques, activité et alertes.",
     "accountLabel": "Pseudo ou lien de profil",
     "accountPlaceholder": "https://www.nexusmods.com/profile/…",
     "accountInvalid": "Saisissez un pseudo ou le lien d’un profil Nexus Mods.",
     "search": "Rechercher",
     "found": "Est-ce le bon compte ?",
+    "alreadyFollowed": "Vous suivez déjà ce compte.",
     "publicMods": "Mods publics",
     "noMod": "Ce compte n’a pas encore de mod public. Vous pouvez déjà le suivre : ses mods apparaîtront une fois publiés.",
     "confirm": "Suivre ce compte",
+    "show": "Afficher ce profil",
     "changeAccount": "Choisir un autre compte",
     "firstSync": "Première synchronisation en cours…",
     "firstSyncHint": "Cela peut prendre quelques secondes pour un compte avec beaucoup de mods.",
@@ -495,14 +502,21 @@
   },
   "settings": {
     "saved": "Réglages enregistrés",
-    "account": {
-      "title": "Compte",
-      "viewProfile": "Voir le profil",
-      "untrack": "Ne plus suivre",
-      "untrackRow": "Ne plus suivre ce compte",
-      "untrackHint": "Efface toutes les statistiques enregistrées sur cet ordinateur.",
-      "untrackTitle": "Ne plus suivre ce compte ?",
-      "untrackMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que l’activité et les alertes, seront effacées définitivement de cet ordinateur. L’API de Nexus Mods ne donne pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés."
+    "profiles": {
+      "title": "Profils",
+      "add": "Ajouter un profil",
+      "addRow": "Suivre un autre compte",
+      "addHint": "Il est tenu à jour en arrière-plan, même quand un autre est affiché.",
+      "limitHint": "Vous suivez {{limit}} profils, c’est le maximum. Arrêtez d’en suivre un pour en ajouter un autre.",
+      "shown": "Affiché",
+      "show": "Afficher",
+      "showNamed": "Afficher {{name}}",
+      "viewProfile": "Voir le profil de {{name}} sur Nexus Mods",
+      "remove": "Ne plus suivre",
+      "removeNamed": "Ne plus suivre {{name}}",
+      "removeTitle": "Ne plus suivre {{name}} ?",
+      "removeMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que son activité et ses alertes, seront effacées définitivement de cet ordinateur. L’API de Nexus Mods ne donne pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés. Vos réglages et vos autres profils sont conservés.",
+      "removed": "{{name}} n’est plus suivi"
     },
     "language": {
       "title": "Langue",
@@ -632,6 +646,10 @@
     "system": {
       "title": "Refusé par votre système",
       "message": "Vérifiez ce que votre système ou son administrateur autorise pour cette application."
+    },
+    "tooManyProfiles": {
+      "title": "Trop de profils",
+      "message": "Arrêtez de suivre un profil avant d’en ajouter un autre."
     },
     "internal": {
       "title": "Erreur inattendue",
