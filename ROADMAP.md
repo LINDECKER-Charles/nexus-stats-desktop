@@ -6,7 +6,7 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Next
 
 - Try the installed version on macOS and Linux.
-- Contact Nexus Mods support, as their
+- Follow up on the answer of Nexus Mods support, contacted on 2026-12-26 as their
   [API policy](https://help.nexusmods.com/article/114-api-acceptable-use-policy) asks of public applications.
 
 ## Later
