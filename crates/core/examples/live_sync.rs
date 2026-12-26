@@ -1,4 +1,4 @@
-//! Synchronises a real account into a temporary database and prints what came back.
+//! Synchronises a real account into a temporary folder and prints what came back.
 //!
 //! `cargo run -p nexus-stats-core --example live_sync -- <username or profile URL>`
 
@@ -6,9 +6,9 @@ use std::error::Error;
 use std::sync::Arc;
 use std::time::Instant;
 
-use nexus_stats_core::StatsService;
 use nexus_stats_core::clock::SystemClock;
 use nexus_stats_core::nexus::NexusClient;
+use nexus_stats_core::{Profiles, StatsService};
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn Error>> {
@@ -16,14 +16,15 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .nth(1)
         .ok_or("usage: live_sync <username or profile URL>")?;
     let directory = tempfile::tempdir()?;
-    let service = StatsService::open(
-        &directory.path().join("live.db"),
+    let profiles = Profiles::open(
+        directory.path(),
         Arc::new(NexusClient::new(env!("CARGO_PKG_VERSION"))?),
         Arc::new(SystemClock),
     )?;
 
-    let account = service.find_account(&query).await?;
-    service.track_account(account.member_id).await?;
+    let account = profiles.find_account(&query).await?;
+    profiles.add(account.member_id).await?;
+    let service = profiles.service(account.member_id)?;
     for run in ["first", "second"] {
         let started = Instant::now();
         let outcome = service.sync().await?;

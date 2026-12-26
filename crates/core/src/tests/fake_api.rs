@@ -20,9 +20,15 @@ pub const HISTORY_PAGE: usize = 3;
 pub struct Remote {
     pub accounts: HashMap<u32, Account>,
     pub mods: Vec<RemoteMod>,
+    /// Author of a mod, by uid. The others belong to every account.
+    pub owners: HashMap<String, u32>,
     pub endorsements: HashMap<String, Vec<RemoteEndorsement>>,
     pub monthly: Vec<MonthPoint>,
     pub mods_error: Option<fn() -> CoreError>,
+    /// Refuses the mods of one account only.
+    pub mods_errors: HashMap<u32, fn() -> CoreError>,
+    /// Accounts whose mods were requested, in order: one entry per synchronisation.
+    pub mods_requests: Vec<u32>,
     pub monthly_error: Option<fn() -> CoreError>,
     /// Pages of months requested, in order.
     pub monthly_requests: Vec<u32>,
@@ -39,6 +45,17 @@ impl Remote {
     pub fn add_mod(&mut self, uid: &str, downloads: u64) -> &mut RemoteMod {
         self.mods.push(remote_mod(uid, downloads));
         self.mods.last_mut().unwrap()
+    }
+
+    pub fn add_mod_of(&mut self, member_id: u32, uid: &str, downloads: u64) -> &mut RemoteMod {
+        self.owners.insert(uid.to_owned(), member_id);
+        self.add_mod(uid, downloads)
+    }
+
+    fn mods_of(&self, member_id: u32) -> Vec<RemoteMod> {
+        let is_theirs = |uid: &str| self.owners.get(uid).is_none_or(|owner| *owner == member_id);
+        let mods = self.mods.iter().filter(|item| is_theirs(&item.uid));
+        mods.cloned().collect()
     }
 
     pub fn get(&mut self, uid: &str) -> &mut RemoteMod {
@@ -98,16 +115,19 @@ impl NexusApi for FakeNexusApi {
         Ok(self.remote().accounts.get(&member_id).cloned())
     }
 
-    async fn mods_of(&self, _member_id: u32) -> CoreResult<Vec<RemoteMod>> {
+    async fn mods_of(&self, member_id: u32) -> CoreResult<Vec<RemoteMod>> {
+        self.remote().mods_requests.push(member_id);
         let gate = self.gate.lock().unwrap().clone();
         if let Some(gate) = gate {
             gate.entered.notify_one();
             gate.leave.notified().await;
         }
         let remote = self.remote();
-        remote
-            .mods_error
-            .map_or_else(|| Ok(remote.mods.clone()), |error| Err(error()))
+        let error = remote.mods_errors.get(&member_id).copied();
+        match error.or(remote.mods_error) {
+            Some(error) => Err(error()),
+            None => Ok(remote.mods_of(member_id)),
+        }
     }
 
     async fn monthly_downloads(&self, _member_id: u32, page: u32) -> CoreResult<MonthlyPage> {

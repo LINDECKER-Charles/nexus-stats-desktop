@@ -9,6 +9,7 @@ use crate::sync::BackfillOutcome;
 const NOW: &str = "2026-03-10T12:00:00Z";
 const PER_DAY: usize = 4;
 const DAYS: usize = 80;
+const BUDGET: u32 = 20;
 
 /// Months counted from January 2020, oldest first.
 fn months(count: i32) -> Vec<MonthPoint> {
@@ -71,7 +72,7 @@ async fn the_history_is_exact_after_every_run() {
     assert_eq!(known, 30);
 
     let mut runs = 0;
-    while world.service.backfill().await.unwrap().recorded > 0 {
+    while world.service.backfill(BUDGET).await.unwrap().recorded > 0 {
         let now_known = exact_days(&history(&world, "a").await);
         assert!(now_known >= known, "the history never shrinks");
         known = now_known;
@@ -86,18 +87,22 @@ async fn the_history_is_exact_after_every_run() {
 async fn a_failure_loses_nothing_and_does_not_restart() {
     let world = endorsed_for_long("a");
     world.track_and_sync().await;
-    world.service.backfill().await.unwrap();
-    world.service.backfill().await.unwrap();
+    world.service.backfill(BUDGET).await.unwrap();
+    world.service.backfill(BUDGET).await.unwrap();
     let known = exact_days(&history(&world, "a").await);
     let requests = world.api.remote().endorser_requests.len();
 
     world.api.remote().history_error = Some(|| CoreError::Network("timeout".to_owned()));
-    let failed = world.service.backfill().await.unwrap();
-    assert_eq!(failed, BackfillOutcome::default());
+    let failed = world.service.backfill(BUDGET).await.unwrap();
+    let expected = BackfillOutcome {
+        requests: 1,
+        ..BackfillOutcome::default()
+    };
+    assert_eq!(failed, expected);
     assert_eq!(exact_days(&history(&world, "a").await), known);
 
     world.api.remote().history_error = None;
-    while world.service.backfill().await.unwrap().recorded > 0 {}
+    while world.service.backfill(BUDGET).await.unwrap().recorded > 0 {}
     assert_eq!(exact_days(&history(&world, "a").await), 90);
     let total = world.api.remote().endorser_requests.len() - requests + 40;
     assert_eq!(total, (DAYS * PER_DAY).div_ceil(HISTORY_PAGE));
@@ -110,9 +115,14 @@ async fn a_refusal_ends_the_run_and_passes_the_delay_on() {
     world.api.remote().history_error = Some(|| CoreError::RateLimited {
         retry_after_secs: Some(900),
     });
-    let outcome = world.service.backfill().await.unwrap();
-    assert_eq!(outcome.recorded, 0);
-    assert_eq!(outcome.retry_after_secs, Some(900));
+    let outcome = world.service.backfill(BUDGET).await.unwrap();
+    let expected = BackfillOutcome {
+        requests: 1,
+        recorded: 0,
+        rate_limited: true,
+        retry_after_secs: Some(900),
+    };
+    assert_eq!(outcome, expected);
 }
 
 #[tokio::test]
@@ -126,13 +136,13 @@ async fn a_mod_that_fails_does_not_hold_the_others_back() {
     }
     world.track_and_sync().await;
     world.api.remote().endorser_errors.insert("a".to_owned());
-    while world.service.backfill().await.unwrap().recorded > 0 {}
+    while world.service.backfill(BUDGET).await.unwrap().recorded > 0 {}
     assert_eq!(exact_days(&history(&world, "b").await), 90);
     let known = |history: Vec<DayPoint>| history[0].endorsements;
     assert_eq!(known(history(&world, "a").await), None);
 
     world.api.remote().endorser_errors.clear();
-    world.service.backfill().await.unwrap();
+    world.service.backfill(BUDGET).await.unwrap();
     assert_eq!(known(history(&world, "a").await), Some(0));
 }
 
@@ -146,7 +156,7 @@ async fn the_past_is_not_news_but_a_new_endorsement_still_is() {
         .api
         .remote()
         .endorse("a", 9_999, "2026-03-10T12:10:00Z");
-    world.service.backfill().await.unwrap();
+    world.service.backfill(BUDGET).await.unwrap();
     assert_eq!(world.feed(ActivityFilter::Endorsements).await, before);
 
     let outcome = world.sync_at("2026-03-10T12:30:00Z").await;
@@ -160,8 +170,8 @@ async fn every_month_is_read_once() {
     world.api.remote().add_mod("a", 1);
     world.api.remote().monthly = months(74);
     world.track_and_sync().await;
-    assert_eq!(world.service.backfill().await.unwrap().recorded, 3);
-    assert_eq!(world.service.backfill().await.unwrap().recorded, 0);
+    assert_eq!(world.service.backfill(BUDGET).await.unwrap().recorded, 3);
+    assert_eq!(world.service.backfill(BUDGET).await.unwrap().recorded, 0);
     assert_eq!(world.api.remote().monthly_requests, [1, 2, 3, 4]);
 
     let monthly = world.service.dashboard().await.unwrap().monthly;
@@ -173,7 +183,7 @@ async fn nothing_is_written_for_an_account_that_was_replaced() {
     let world = endorsed_for_long("a");
     world.track_and_sync().await;
     world.service.track_account(OTHER_AUTHOR).await.unwrap();
-    assert_eq!(world.service.backfill().await.unwrap().recorded, 1);
+    assert_eq!(world.service.backfill(BUDGET).await.unwrap().recorded, 1);
     world.service.track_account(AUTHOR).await.unwrap();
     assert!(world.service.mods().await.unwrap().is_empty());
 }
@@ -182,16 +192,16 @@ async fn nothing_is_written_for_an_account_that_was_replaced() {
 async fn a_refused_cursor_restarts_from_the_latest_endorsement() {
     let world = endorsed_for_long("a");
     world.track_and_sync().await;
-    world.service.backfill().await.unwrap();
+    world.service.backfill(BUDGET).await.unwrap();
     let known = exact_days(&history(&world, "a").await);
     world.api.remote().cursor_refusals = 1;
-    let refused = world.service.backfill().await.unwrap();
+    let refused = world.service.backfill(BUDGET).await.unwrap();
     assert_eq!(refused.recorded, 0, "left alone until the next run");
     assert_eq!(exact_days(&history(&world, "a").await), known);
 
     world.api.remote().cursor_refusals = 0;
     world.api.remote().endorser_requests.clear();
-    while world.service.backfill().await.unwrap().recorded > 0 {}
+    while world.service.backfill(BUDGET).await.unwrap().recorded > 0 {}
     assert_eq!(exact_days(&history(&world, "a").await), 90);
     let requests = world.api.remote().endorser_requests.len();
     assert_eq!(requests, (DAYS * PER_DAY).div_ceil(HISTORY_PAGE));
@@ -204,7 +214,7 @@ async fn cursors_refused_for_ever_cost_little() {
     world.api.remote().cursor_refusals = u32::MAX;
     world.api.remote().endorser_requests.clear();
     for _ in 0..64 {
-        world.service.backfill().await.unwrap();
+        world.service.backfill(BUDGET).await.unwrap();
     }
     let requests = world.api.remote().endorser_requests.len();
     assert!(requests <= 64 + 8, "{requests} requests in 64 runs");
@@ -212,7 +222,7 @@ async fn cursors_refused_for_ever_cost_little() {
     // Not given up for all that.
     world.api.remote().cursor_refusals = 0;
     for _ in 0..70 {
-        world.service.backfill().await.unwrap();
+        world.service.backfill(BUDGET).await.unwrap();
     }
     assert_eq!(exact_days(&history(&world, "a").await), 90);
 }
@@ -222,9 +232,9 @@ async fn months_are_read_again_after_an_empty_answer() {
     let world = World::new(NOW);
     world.api.remote().add_mod("a", 1);
     world.track_and_sync().await;
-    assert_eq!(world.service.backfill().await.unwrap().recorded, 0);
+    assert_eq!(world.service.backfill(BUDGET).await.unwrap().recorded, 0);
     world.api.remote().monthly = months(45);
     world.sync_at("2026-03-10T13:00:00Z").await;
-    assert_eq!(world.service.backfill().await.unwrap().recorded, 2);
-    assert_eq!(world.service.backfill().await.unwrap().recorded, 0);
+    assert_eq!(world.service.backfill(BUDGET).await.unwrap().recorded, 2);
+    assert_eq!(world.service.backfill(BUDGET).await.unwrap().recorded, 0);
 }

@@ -61,7 +61,7 @@ async fn removed_before_its_history_is_read() -> World {
     world.track_and_sync().await;
     world.api.remote().mods.pop();
     world.sync_at("2026-03-10T13:00:00Z").await;
-    while world.service.backfill().await.unwrap().recorded > 0 {}
+    while world.service.backfill(20).await.unwrap().recorded > 0 {}
     world
 }
 

@@ -1,7 +1,7 @@
 //! Domain logic of Nexus Stats Desktop.
 //!
 //! This crate knows nothing about Tauri: everything platform-specific (windows, notifications,
-//! tray, scheduling) lives in the application crate, so the same core runs on desktop and mobile.
+//! tray, timers) lives in the application crate, so the same core runs on desktop and mobile.
 
 #![cfg_attr(
     test,
@@ -16,7 +16,9 @@ mod digest;
 pub mod domain;
 pub mod error;
 pub mod nexus;
+mod profiles;
 mod queries;
+mod scheduling;
 mod service;
 mod storage;
 mod sync;
@@ -24,5 +26,7 @@ mod sync;
 mod tests;
 mod validation;
 
+pub use profiles::{MAX_PROFILES, ProfileDigest, Profiles};
+pub use scheduling::{SyncCoordinator, SyncObserver};
 pub use service::StatsService;
 pub use sync::{BackfillOutcome, Notice, SyncOutcome};

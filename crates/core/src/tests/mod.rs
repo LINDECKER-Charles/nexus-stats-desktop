@@ -1,9 +1,12 @@
-//! Behaviour of `StatsService` on synthetic data: every name and identifier is made up.
+//! Behaviour of `StatsService`, `Profiles` and `SyncCoordinator` on synthetic data: every name and identifier is made up.
 
 mod fake_api;
+mod left_aside;
+mod profile_support;
 mod support;
 
 mod accounts;
+mod adopting;
 mod alerting;
 mod analytics;
 mod analytics_comparison;
@@ -16,4 +19,7 @@ mod digest;
 mod endorsing;
 mod feed;
 mod gains;
+mod profiles;
+mod removing;
+mod scheduling;
 mod syncing;

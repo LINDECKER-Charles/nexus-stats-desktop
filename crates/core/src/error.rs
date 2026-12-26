@@ -16,6 +16,7 @@ pub enum ErrorCode {
     Storage,
     SyncInProgress,
     System,
+    TooManyProfiles,
     Internal,
 }
 
@@ -42,6 +43,8 @@ pub enum CoreError {
     /// The operating system refused something: starting with it, showing a notification.
     #[error("refused by the system: {0}")]
     System(String),
+    #[error("no more than {0} profiles can be followed")]
+    TooManyProfiles(usize),
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -61,6 +64,7 @@ impl CoreError {
             Self::Storage(_) => ErrorCode::Storage,
             Self::SyncInProgress => ErrorCode::SyncInProgress,
             Self::System(_) => ErrorCode::System,
+            Self::TooManyProfiles(_) => ErrorCode::TooManyProfiles,
             Self::Internal(_) => ErrorCode::Internal,
         }
     }

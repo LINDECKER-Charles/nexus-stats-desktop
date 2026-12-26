@@ -1,31 +1,13 @@
 use std::sync::Arc;
 
 use super::support::{AUTHOR, Gate, OTHER_AUTHOR, World, day};
-use crate::domain::{ActivityFilter, AlertRuleDraft, AlertTrigger, LanguagePreference, Settings};
+use crate::domain::{ActivityFilter, AlertRuleDraft, AlertTrigger, Settings};
 use crate::error::CoreError;
 
 const NOW: &str = "2026-03-10T12:00:00Z";
 
 #[tokio::test]
-async fn finds_an_account_by_name_or_address() {
-    let world = World::new(NOW);
-    for query in [
-        " some author ",
-        "https://www.nexusmods.com/profile/Some%20Author/mods",
-        "nexusmods.com/users/101",
-    ] {
-        let found = world.service.find_account(query).await.unwrap();
-        assert_eq!(found.member_id, AUTHOR, "{query}");
-    }
-    let unknown = world.service.find_account("Nobody").await;
-    assert!(matches!(unknown, Err(CoreError::AccountNotFound(_))));
-    let invalid = world.service.find_account("  ").await;
-    assert!(matches!(invalid, Err(CoreError::InvalidInput(_))));
-    assert_eq!(world.service.account().await.unwrap(), None);
-}
-
-#[tokio::test]
-async fn needs_an_account_for_everything_but_settings() {
+async fn needs_an_account_for_everything() {
     let world = World::new(NOW);
     let service = &world.service;
     let draft = AlertRuleDraft {
@@ -52,8 +34,8 @@ async fn needs_an_account_for_everything_but_settings() {
         );
     }
     assert_eq!(service.last_sync_at().await.unwrap(), None);
-    assert_eq!(service.take_due_digest().await.unwrap(), None);
-    assert_eq!(service.settings().await.unwrap(), Settings::default());
+    let digest = service.take_due_digest(&Settings::default()).await;
+    assert_eq!(digest.unwrap(), None);
 }
 
 #[tokio::test]
@@ -95,15 +77,6 @@ async fn tracking_the_same_account_again_keeps_its_data() {
 #[tokio::test]
 async fn tracking_another_account_starts_from_scratch() {
     let world = World::tracking(NOW, 100).await;
-    let settings = Settings {
-        language: LanguagePreference::Fr,
-        ..Settings::default()
-    };
-    world
-        .service
-        .update_settings(settings.clone())
-        .await
-        .unwrap();
     let rules = world.service.alert_rules().await.unwrap();
     world.service.delete_alert_rule(rules[0].id).await.unwrap();
 
@@ -114,11 +87,10 @@ async fn tracking_another_account_starts_from_scratch() {
     assert!(world.service.mods().await.unwrap().is_empty());
     assert_eq!(world.service.last_sync_at().await.unwrap(), None);
     assert_eq!(world.service.alert_rules().await.unwrap().len(), 3);
-    assert_eq!(world.service.settings().await.unwrap(), settings);
 }
 
 #[tokio::test]
-async fn untracking_erases_everything_but_the_settings() {
+async fn untracking_erases_everything() {
     let world = World::tracking(NOW, 100).await;
     world.service.untrack_account().await.unwrap();
     assert_eq!(world.service.account().await.unwrap(), None);

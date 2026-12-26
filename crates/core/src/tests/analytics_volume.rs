@@ -1,5 +1,6 @@
 //! Figures that must agree with each other whatever the volume, and the time they take.
 
+use std::path::Path;
 use std::time::Instant;
 
 use jiff::Timestamp;
@@ -11,7 +12,7 @@ use super::support::{account, at, day};
 use crate::clock::{Clock, start_of_day};
 use crate::domain::{Analytics, AnalyticsPeriod, AnalyticsQuery, AnalyticsScope};
 use crate::queries;
-use crate::storage::{self, Database};
+use crate::storage::{self, Database, Schema};
 
 struct Noon;
 
@@ -103,10 +104,14 @@ fn assert_consistent(result: &Analytics) {
     }
 }
 
+fn open(database: &Path) -> Database {
+    Database::new(storage::connect(database, Schema::Profile).unwrap())
+}
+
 #[tokio::test]
 async fn every_part_adds_up() {
     let directory = tempfile::tempdir().unwrap();
-    let db = Database::open(&directory.path().join("test.db")).unwrap();
+    let db = open(&directory.path().join("test.db"));
     db.write(|tx| {
         fill(tx, 12, 200, 900);
         Ok(())
@@ -144,7 +149,7 @@ async fn every_part_adds_up() {
 #[ignore = "measures time on a large history"]
 async fn a_large_history_loads_quickly() {
     let directory = tempfile::tempdir().unwrap();
-    let db = Database::open(&directory.path().join("test.db")).unwrap();
+    let db = open(&directory.path().join("test.db"));
     db.write(|tx| {
         fill(tx, 300, 730, 50_000);
         Ok(())
