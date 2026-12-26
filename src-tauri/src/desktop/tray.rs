@@ -93,13 +93,10 @@ fn run_menu_item(app: &AppHandle, id: &str) {
 }
 
 fn refresh(app: &AppHandle) {
-    let coordinator = app
+    let runner = app
         .try_state::<AppState>()
         .and_then(|state| Some(state.services().ok()?.sync.clone()));
-    if let Some(coordinator) = coordinator {
-        tauri::async_runtime::spawn(async move {
-            // The outcome is already logged and published by `run`.
-            let _ = coordinator.run().await;
-        });
+    if let Some(runner) = runner {
+        tauri::async_runtime::spawn(async move { runner.run_all().await });
     }
 }

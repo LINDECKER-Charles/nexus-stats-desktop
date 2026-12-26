@@ -29,7 +29,7 @@ pub fn plugins(builder: tauri::Builder<Wry>) -> tauri::Builder<Wry> {
 pub fn setup(app: &tauri::App, state: &AppState) {
     let preference = state
         .services()
-        .map(|services| services.settings.get())
+        .map(|services| services.profiles.settings())
         .unwrap_or_default()
         .language;
     if let Err(error) = tray::create(app.handle(), Language::resolve(preference)) {
@@ -49,7 +49,7 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
     let app = window.app_handle();
     let close_to_tray = app
         .try_state::<AppState>()
-        .and_then(|state| Some(state.services().ok()?.settings.get().close_to_tray))
+        .and_then(|state| Some(state.services().ok()?.profiles.settings().close_to_tray))
         .unwrap_or(false);
     if close_to_tray && tray::is_visible(app) {
         api.prevent_close();

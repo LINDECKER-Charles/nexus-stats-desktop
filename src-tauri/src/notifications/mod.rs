@@ -1,7 +1,7 @@
 mod messages;
 
-use nexus_stats_core::Notice;
-use nexus_stats_core::domain::{DailySummary, Settings};
+use nexus_stats_core::domain::Settings;
+use nexus_stats_core::{Notice, ProfileDigest};
 use tauri::AppHandle;
 use tauri_plugin_notification::NotificationExt;
 
@@ -11,20 +11,35 @@ use messages::Message;
 /// Beyond this, a synchronisation ends with a single "and N more" instead of a pile of toasts.
 const MAX_PER_SYNC: usize = 4;
 
-pub fn show_notices(app: &AppHandle, settings: &Settings, notices: &[Notice]) {
+/// `profile` is the name to show when several are followed.
+pub fn show_notices(
+    app: &AppHandle,
+    settings: &Settings,
+    profile: Option<&str>,
+    notices: &[Notice],
+) {
     if !settings.notifications_enabled {
         return;
     }
     let language = Language::resolve(settings.language);
     for message in batch(language, notices) {
-        send(app, &message);
+        send(app, &message.about(profile));
     }
 }
 
-pub fn show_digest(app: &AppHandle, settings: &Settings, summary: &DailySummary) {
-    if settings.notifications_enabled {
-        let language = Language::resolve(settings.language);
-        send(app, &messages::digest(language, summary));
+/// `several` tells whether profiles have to be named.
+pub fn show_digests(
+    app: &AppHandle,
+    settings: &Settings,
+    digests: &[ProfileDigest],
+    several: bool,
+) {
+    if !settings.notifications_enabled {
+        return;
+    }
+    let language = Language::resolve(settings.language);
+    for message in messages::digests::sum_up(language, digests, several) {
+        send(app, &message);
     }
 }
 
@@ -88,6 +103,15 @@ mod tests {
     fn shows_every_notice_when_there_are_few() {
         let notices = vec![endorsements(&["Ada"], 1); MAX_PER_SYNC];
         assert_eq!(batch(Language::En, &notices).len(), MAX_PER_SYNC);
+    }
+
+    #[test]
+    fn a_profile_is_named_in_the_title_only_when_asked() {
+        let message = messages::notice(Language::En, &endorsements(&["Ada"], 1));
+        assert_eq!(message.clone().about(None), message);
+        let named = message.clone().about(Some("Some Author"));
+        assert_eq!(named.title, "Some Author · Better Lanterns");
+        assert_eq!(named.body, message.body);
     }
 
     #[test]
