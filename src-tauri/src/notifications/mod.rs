@@ -27,18 +27,18 @@ pub fn show_notices(
     }
 }
 
-/// `several` tells whether profiles have to be named.
+/// `followed` tells whether profiles have to be named: how many there are, those left out included.
 pub fn show_digests(
     app: &AppHandle,
     settings: &Settings,
     digests: &[ProfileDigest],
-    several: bool,
+    followed: usize,
 ) {
     if !settings.notifications_enabled {
         return;
     }
     let language = Language::resolve(settings.language);
-    for message in messages::digests::sum_up(language, digests, several) {
+    for message in messages::digests::sum_up(language, digests, followed) {
         send(app, &message);
     }
 }

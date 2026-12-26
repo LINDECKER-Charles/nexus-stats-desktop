@@ -4,11 +4,11 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use nexus_stats_core::clock::Clock;
-use nexus_stats_core::domain::{DataChanged, SyncReport, SyncStatus, SyncStatusChanged};
+use nexus_stats_core::domain::{Account, DataChanged, SyncReport, SyncStatus, SyncStatusChanged};
 use nexus_stats_core::error::CoreResult;
 use nexus_stats_core::{Notice, Profiles, SyncCoordinator, SyncObserver};
 use tauri::{AppHandle, Emitter};
-use tokio::time::MissedTickBehavior;
+use tokio::time::{Interval, MissedTickBehavior};
 
 use crate::notifications;
 
@@ -48,10 +48,24 @@ impl SyncRunner {
         self.coordinator.status(member_id)
     }
 
+    pub async fn find_account(&self, query: &str) -> CoreResult<Account> {
+        self.coordinator.find_account(query).await
+    }
+
+    pub async fn add(&self, member_id: u32) -> CoreResult<()> {
+        self.coordinator.add(member_id).await
+    }
+
     pub async fn run(&self, member_id: u32) -> CoreResult<SyncReport> {
         let report = self.coordinator.sync(member_id).await?;
         self.complete_history();
         Ok(report)
+    }
+
+    /// Synchronises without waiting for the outcome, which is published.
+    pub fn start(&self, member_id: u32) {
+        let runner = self.clone();
+        tauri::async_runtime::spawn(async move { runner.run(member_id).await });
     }
 
     pub async fn run_all(&self) {
@@ -75,14 +89,21 @@ impl SyncRunner {
     pub fn start_scheduler(&self) {
         let runner = self.clone();
         tauri::async_runtime::spawn(async move {
-            let mut ticks = tokio::time::interval(TICK);
-            ticks.set_missed_tick_behavior(MissedTickBehavior::Delay);
+            let mut ticks = ticks();
             loop {
                 ticks.tick().await;
                 if runner.coordinator.sync_due().await {
                     runner.complete_history();
                 }
-                runner.announcer.show_digests().await;
+            }
+        });
+        // Apart: when the network is down, a round of synchronisations lasts for minutes.
+        let announcer = Arc::clone(&self.announcer);
+        tauri::async_runtime::spawn(async move {
+            let mut ticks = ticks();
+            loop {
+                ticks.tick().await;
+                announcer.show_digests().await;
             }
         });
     }
@@ -95,12 +116,18 @@ impl SyncRunner {
     }
 }
 
+fn ticks() -> Interval {
+    let mut ticks = tokio::time::interval(TICK);
+    ticks.set_missed_tick_behavior(MissedTickBehavior::Delay);
+    ticks
+}
+
 impl Announcer {
     async fn show_digests(&self) {
         let digests = self.profiles.take_due_digests().await;
         if !digests.is_empty() {
-            let several = self.profiles.list().len() > 1;
-            notifications::show_digests(&self.app, &self.profiles.settings(), &digests, several);
+            let followed = self.profiles.list().len();
+            notifications::show_digests(&self.app, &self.profiles.settings(), &digests, followed);
         }
     }
 

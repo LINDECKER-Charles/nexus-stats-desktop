@@ -21,8 +21,8 @@ type IpcResult<T> = Result<T, IpcError>;
 
 /// Every command about statistics names its profile, instead of using the one on screen: an answer
 /// or a change never lands under another one.
-fn service(state: &State<'_, AppState>, member_id: u32) -> IpcResult<Arc<StatsService>> {
-    Ok(state.services()?.profiles.service(member_id)?)
+async fn service(state: &State<'_, AppState>, member_id: u32) -> IpcResult<Arc<StatsService>> {
+    Ok(state.services()?.profiles.service(member_id).await?)
 }
 
 pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
@@ -67,20 +67,21 @@ async fn bootstrap(app: AppHandle, state: State<'_, AppState>) -> IpcResult<Boot
 
 #[tauri::command]
 async fn find_account(state: State<'_, AppState>, query: String) -> IpcResult<Account> {
-    Ok(state.services()?.profiles.find_account(&query).await?)
+    Ok(state.services()?.sync.find_account(&query).await?)
 }
 
-/// Follows an account and shows it. The first synchronisation may fail without cancelling the
-/// addition: the failure is published in the synchronisation status and the scheduler retries.
+/// Follows an account and shows it. The first synchronisation goes on after the answer: it may last,
+/// or fail without cancelling the addition. Its status is published, and the scheduler retries.
 #[tauri::command]
 async fn add_profile(state: State<'_, AppState>, member_id: u32) -> IpcResult<Vec<Profile>> {
     let services = state.services()?;
     let is_new = !services.profiles.members().contains(&member_id);
-    services.profiles.add(member_id).await?;
-    if is_new && services.sync.run(member_id).await.is_err() {
-        services.sync.notify_data_changed(member_id);
+    services.sync.add(member_id).await?;
+    let profiles = services.profile_list().await;
+    if is_new {
+        services.sync.start(member_id);
     }
-    Ok(services.profile_list().await)
+    Ok(profiles)
 }
 
 #[tauri::command]
@@ -105,7 +106,7 @@ async fn profiles(state: State<'_, AppState>) -> IpcResult<Vec<Profile>> {
 
 #[tauri::command]
 async fn dashboard(state: State<'_, AppState>, member_id: u32) -> IpcResult<Dashboard> {
-    Ok(service(&state, member_id)?.dashboard().await?)
+    Ok(service(&state, member_id).await?.dashboard().await?)
 }
 
 #[tauri::command]
@@ -114,12 +115,12 @@ async fn daily_summary(
     member_id: u32,
     day: Date,
 ) -> IpcResult<DailySummary> {
-    Ok(service(&state, member_id)?.daily_summary(day).await?)
+    Ok(service(&state, member_id).await?.daily_summary(day).await?)
 }
 
 #[tauri::command]
 async fn mods(state: State<'_, AppState>, member_id: u32) -> IpcResult<Vec<ModOverview>> {
-    Ok(service(&state, member_id)?.mods().await?)
+    Ok(service(&state, member_id).await?.mods().await?)
 }
 
 #[tauri::command]
@@ -128,7 +129,7 @@ async fn mod_detail(
     member_id: u32,
     uid: String,
 ) -> IpcResult<ModDetail> {
-    Ok(service(&state, member_id)?.mod_detail(&uid).await?)
+    Ok(service(&state, member_id).await?.mod_detail(&uid).await?)
 }
 
 #[tauri::command]
@@ -137,7 +138,7 @@ async fn analytics(
     member_id: u32,
     query: AnalyticsQuery,
 ) -> IpcResult<Analytics> {
-    Ok(service(&state, member_id)?.analytics(query).await?)
+    Ok(service(&state, member_id).await?.analytics(query).await?)
 }
 
 #[tauri::command]
@@ -147,19 +148,25 @@ async fn activity(
     filter: ActivityFilter,
     cursor: Option<String>,
 ) -> IpcResult<ActivityPage> {
-    Ok(service(&state, member_id)?.activity(filter, cursor).await?)
+    Ok(service(&state, member_id)
+        .await?
+        .activity(filter, cursor)
+        .await?)
 }
 
 #[tauri::command]
 async fn mark_activity_read(state: State<'_, AppState>, member_id: u32) -> IpcResult<()> {
-    service(&state, member_id)?.mark_activity_read().await?;
+    service(&state, member_id)
+        .await?
+        .mark_activity_read()
+        .await?;
     state.services()?.sync.notify_data_changed(member_id);
     Ok(())
 }
 
 #[tauri::command]
 async fn alert_rules(state: State<'_, AppState>, member_id: u32) -> IpcResult<Vec<AlertRule>> {
-    Ok(service(&state, member_id)?.alert_rules().await?)
+    Ok(service(&state, member_id).await?.alert_rules().await?)
 }
 
 #[tauri::command]
@@ -169,14 +176,18 @@ async fn save_alert_rule(
     id: Option<i64>,
     draft: AlertRuleDraft,
 ) -> IpcResult<AlertRule> {
-    Ok(service(&state, member_id)?
+    Ok(service(&state, member_id)
+        .await?
         .save_alert_rule(id, draft)
         .await?)
 }
 
 #[tauri::command]
 async fn delete_alert_rule(state: State<'_, AppState>, member_id: u32, id: i64) -> IpcResult<()> {
-    Ok(service(&state, member_id)?.delete_alert_rule(id).await?)
+    Ok(service(&state, member_id)
+        .await?
+        .delete_alert_rule(id)
+        .await?)
 }
 
 #[tauri::command]

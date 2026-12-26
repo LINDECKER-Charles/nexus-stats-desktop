@@ -18,7 +18,7 @@ impl Services {
     pub async fn profile_list(&self) -> Vec<Profile> {
         let mut list = Vec::new();
         for profile in self.profiles.list() {
-            let unread = match profile.service() {
+            let unread = match self.profiles.service(profile.account.member_id).await {
                 Ok(service) => service.unread_activity().await,
                 Err(error) => Err(error),
             };
