@@ -6,7 +6,9 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
-First version, planned as 0.1.0.
+## [0.1.0] - 2026-12-26
+
+First version.
 
 ### Added
 
@@ -23,3 +25,6 @@ First version, planned as 0.1.0.
 - English and French.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
+
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/tag/v0.1.0
