@@ -20,14 +20,20 @@ pub fn list(conn: &Connection) -> CoreResult<Vec<StoredProfile>> {
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
-/// Adds a profile and shows it. Its files are no longer to be erased.
+/// Adds a profile and shows it.
 pub fn insert(conn: &Connection, account: &Account) -> CoreResult<()> {
+    register(conn, account)?;
+    activate(conn, account.member_id)
+}
+
+/// Adds a profile without showing it. Its files are no longer to be erased.
+pub fn register(conn: &Connection, account: &Account) -> CoreResult<()> {
     forget_erasure(conn, account.member_id)?;
     conn.execute(
         "INSERT INTO profiles (member_id, account, active) VALUES (:member_id, :account, 0)",
         named_params! { ":member_id": account.member_id, ":account": to_json(account)? },
     )?;
-    activate(conn, account.member_id)
+    Ok(())
 }
 
 pub fn update_account(conn: &Connection, account: &Account) -> CoreResult<()> {
@@ -56,6 +62,11 @@ pub fn activate(conn: &Connection, member_id: u32) -> CoreResult<()> {
 pub fn remove(conn: &Connection, member_id: u32) -> CoreResult<()> {
     require_erasure(conn, member_id)?;
     conn.execute("DELETE FROM profiles WHERE member_id = ?1", [member_id])?;
+    show_one(conn)
+}
+
+/// Shows the first profile when none is on screen.
+pub fn show_one(conn: &Connection) -> CoreResult<()> {
     conn.execute(
         "UPDATE profiles SET active = 1
          WHERE position = (SELECT MIN(position) FROM profiles)

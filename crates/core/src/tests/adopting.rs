@@ -76,7 +76,7 @@ async fn assert_adopted(profiles: &Profiles) {
     assert_eq!(profiles.members(), [AUTHOR]);
     assert_eq!(active(profiles), Some(AUTHOR));
     assert_eq!(profiles.settings(), former_settings());
-    let service = profiles.service(AUTHOR).unwrap();
+    let service = profiles.service(AUTHOR).await.unwrap();
     assert_eq!(figures(&service).await, expected().await);
 }
 
@@ -100,6 +100,7 @@ async fn an_interruption_after_any_step_loses_and_repeats_nothing() {
         assert_eq!(
             profiles
                 .service(AUTHOR)
+                .await
                 .unwrap()
                 .last_sync_at()
                 .await
@@ -126,6 +127,7 @@ async fn the_history_goes_on_where_it_stopped() {
     assert_eq!((report.downloads_gained, report.new_mods), (80, 0));
     let today = profiles
         .service(AUTHOR)
+        .await
         .unwrap()
         .dashboard()
         .await
@@ -155,7 +157,12 @@ async fn readings_still_in_the_journal_are_kept() {
     .unwrap();
 
     let profiles = killed.open();
-    let detail = profiles.service(AUTHOR).unwrap().mod_detail("a").await;
+    let detail = profiles
+        .service(AUTHOR)
+        .await
+        .unwrap()
+        .mod_detail("a")
+        .await;
     assert_eq!(detail.unwrap().overview.downloads, 6_000);
     drop(profiles);
     assert_eq!(killed.stored(), ADOPTED);
@@ -233,6 +240,7 @@ async fn the_very_first_schema_is_adopted_too() {
     assert!(
         profiles
             .service(AUTHOR)
+            .await
             .unwrap()
             .mods()
             .await

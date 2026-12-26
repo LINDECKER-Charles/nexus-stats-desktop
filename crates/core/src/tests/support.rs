@@ -139,8 +139,14 @@ impl World {
         world
     }
 
+    /// Follows an account that Nexus Mods knows.
+    pub async fn track(&self, member_id: u32) {
+        let known = self.api.remote().accounts[&member_id].clone();
+        self.service.track(known).await.unwrap();
+    }
+
     pub async fn track_and_sync(&self) {
-        self.service.track_account(AUTHOR).await.unwrap();
+        self.track(AUTHOR).await;
         self.service.sync().await.unwrap();
     }
 

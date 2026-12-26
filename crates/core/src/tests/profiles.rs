@@ -1,7 +1,10 @@
 //! Several profiles side by side.
 
+use std::sync::Arc;
+use std::time::Duration;
+
 use super::profile_support::{Installation, NOW, active};
-use super::support::{AUTHOR, OTHER_AUTHOR, account};
+use super::support::{AUTHOR, Gate, OTHER_AUTHOR, account};
 use crate::domain::{
     ActivityFilter, AlertRuleDraft, AlertTrigger, AnalyticsPeriod, AnalyticsQuery, AnalyticsScope,
     LanguagePreference, Metric, Settings,
@@ -40,8 +43,8 @@ async fn nothing_recorded_for_one_profile_reaches_another() {
     for member_id in [AUTHOR, OTHER_AUTHOR] {
         profiles.sync(member_id).await.unwrap();
     }
-    let first = profiles.service(AUTHOR).unwrap();
-    let second = profiles.service(OTHER_AUTHOR).unwrap();
+    let first = profiles.service(AUTHOR).await.unwrap();
+    let second = profiles.service(OTHER_AUTHOR).await.unwrap();
     let draft = AlertRuleDraft {
         mod_uid: None,
         trigger: AlertTrigger::DailyGain {
@@ -122,7 +125,10 @@ async fn adding_a_known_account_only_shows_it() {
     profiles.add(AUTHOR).await.unwrap();
     assert_eq!(profiles.members(), [AUTHOR, OTHER_AUTHOR]);
     assert_eq!(active(&profiles), Some(AUTHOR));
-    assert_eq!(mods_of(&profiles.service(AUTHOR).unwrap()).await, ["a"]);
+    assert_eq!(
+        mods_of(&profiles.service(AUTHOR).await.unwrap()).await,
+        ["a"]
+    );
 }
 
 #[tokio::test]
@@ -219,7 +225,7 @@ async fn a_profile_that_cannot_be_read_does_not_hold_the_others_back() {
 
     let profiles = installation.open();
     let error = profiles.sync(AUTHOR).await;
-    assert!(matches!(error, Err(CoreError::Storage(_))));
+    assert!(matches!(error, Err(CoreError::Damaged(_))));
     profiles.sync(OTHER_AUTHOR).await.unwrap();
     assert_eq!(profiles.list()[0].account.name, "Some Author");
 
@@ -230,7 +236,31 @@ async fn a_profile_that_cannot_be_read_does_not_hold_the_others_back() {
     // A missing file is not replaced by an empty one.
     std::fs::remove_file(installation.files().profile(OTHER_AUTHOR)).unwrap();
     let profiles = installation.open();
-    let missing = profiles.service(OTHER_AUTHOR);
+    let missing = profiles.service(OTHER_AUTHOR).await;
     assert!(matches!(missing, Err(CoreError::Storage(_))));
     assert!(!installation.files().profile(OTHER_AUTHOR).exists());
+}
+
+#[tokio::test]
+async fn an_addition_that_waits_for_the_network_holds_nothing_back() {
+    let installation = Installation::new(NOW);
+    let profiles = Arc::new(installation.with_two_profiles().await);
+    let gate = Arc::new(Gate::default());
+    *installation.api.account_gate.lock().unwrap() = Some(Arc::clone(&gate));
+    let newcomer = account(303, "New Author");
+    installation.api.remote().accounts.insert(303, newcomer);
+    let adding = Arc::clone(&profiles);
+    let addition = tokio::spawn(async move { adding.add(303).await });
+    gate.entered.notified().await;
+
+    let changes = async {
+        profiles.activate(AUTHOR).await.unwrap();
+        profiles.remove(OTHER_AUTHOR).await.unwrap();
+    };
+    let patience = Duration::from_secs(5);
+    tokio::time::timeout(patience, changes).await.unwrap();
+    gate.leave.notify_one();
+    addition.await.unwrap().unwrap();
+    assert_eq!(profiles.members(), [AUTHOR, 303]);
+    assert_eq!(active(&profiles), Some(303));
 }

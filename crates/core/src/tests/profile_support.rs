@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
 use tempfile::TempDir;
@@ -51,6 +51,25 @@ impl Installation {
         let profiles = self.open();
         for member_id in [AUTHOR, OTHER_AUTHOR] {
             profiles.add(member_id).await.unwrap();
+        }
+        profiles
+    }
+
+    pub fn path(&self) -> &Path {
+        self.directory.path()
+    }
+
+    /// That many accounts followed, numbered from 1, with a mod each: `m1` for the first.
+    pub async fn with_authors(&self, count: u32) -> Profiles {
+        let profiles = self.open();
+        for id in 1..=count {
+            {
+                let mut remote = self.api.remote();
+                let author = account(id, &format!("Author {id}"));
+                remote.accounts.insert(id, author);
+                remote.add_mod_of(id, &format!("m{id}"), 10);
+            }
+            profiles.add(id).await.unwrap();
         }
         profiles
     }

@@ -1,7 +1,6 @@
 use std::sync::{Arc, PoisonError, RwLock};
 
 use crate::domain::Account;
-use crate::error::{CoreError, CoreResult};
 use crate::service::StatsService;
 
 #[derive(Clone)]
@@ -10,26 +9,8 @@ pub struct Followed {
     pub account: Account,
     /// Whether it is the one on screen.
     pub active: bool,
-    service: Result<Arc<StatsService>, String>,
-}
-
-impl Followed {
-    pub(super) fn new(
-        account: Account,
-        active: bool,
-        service: CoreResult<Arc<StatsService>>,
-    ) -> Self {
-        Self {
-            account,
-            active,
-            service: service.map_err(|error| error.to_string()),
-        }
-    }
-
-    /// A profile that cannot be opened is still listed: the others go on, and it can be removed.
-    pub fn service(&self) -> CoreResult<Arc<StatsService>> {
-        self.service.clone().map_err(CoreError::Storage)
-    }
+    /// `None` until it is needed, and as long as its database cannot be opened.
+    pub(super) service: Option<Arc<StatsService>>,
 }
 
 /// Copy in memory of the list of profiles, with their open databases.
@@ -57,6 +38,16 @@ impl Roster {
 
     pub fn remove(&self, member_id: u32) {
         self.change(|list| list.retain(|profile| profile.account.member_id != member_id));
+    }
+
+    pub fn opened(&self, member_id: u32, service: &Arc<StatsService>) {
+        self.change(|list| {
+            for profile in list {
+                if profile.account.member_id == member_id {
+                    profile.service = Some(Arc::clone(service));
+                }
+            }
+        });
     }
 
     pub fn activate(&self, member_id: Option<u32>) {

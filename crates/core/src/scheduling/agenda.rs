@@ -60,15 +60,29 @@ impl Agenda {
         self.server.is_due(now)
     }
 
+    /// Rank to give to `was_attempted_since` later. A synchronisation that is running counts as one
+    /// to come: its answer will be as fresh.
+    pub fn latest_attempt(&self) -> u64 {
+        let is_running = self.profiles.values().any(|it| it.status.running);
+        self.attempts - u64::from(is_running)
+    }
+
+    pub fn was_attempted_since(&self, member_id: u32, rank: u64) -> bool {
+        self.profiles
+            .get(&member_id)
+            .is_some_and(|progress| progress.last_attempt > rank)
+    }
+
     /// The due profile that has waited the longest since its last attempt, so that one that keeps
-    /// failing, or the first of the list, never goes before the others twice.
-    pub fn next_due(&self, now: Timestamp) -> Option<u32> {
+    /// failing, or the first of the list, never goes before the others twice. Leaves out those that
+    /// were attempted since `rank`.
+    pub fn next_due(&self, now: Timestamp, rank: u64) -> Option<u32> {
         if !self.accepts_requests(now) {
             return None;
         }
         self.profiles
             .iter()
-            .filter(|(_, progress)| progress.schedule.is_due(now))
+            .filter(|(_, progress)| progress.schedule.is_due(now) && progress.last_attempt <= rank)
             .min_by_key(|(_, progress)| progress.last_attempt)
             .map(|(member_id, _)| *member_id)
     }
@@ -124,9 +138,12 @@ impl Agenda {
         self.server.refused(now, interval_minutes, retry_after);
     }
 
-    /// Nexus Mods answered everything it was asked.
-    pub fn accepted(&mut self) {
-        self.server = Schedule::default();
+    /// Nexus Mods answered everything it was asked. A wait it asked for still runs to its end: the
+    /// request may have left before, or have been insisted on by the user.
+    pub fn accepted(&mut self, now: Timestamp) {
+        if self.server.is_due(now) {
+            self.server = Schedule::default();
+        }
     }
 
     pub fn set_interval(&mut self, now: Timestamp, interval_minutes: u32) {

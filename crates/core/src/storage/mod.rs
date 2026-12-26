@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use rusqlite::{Connection, Transaction, TransactionBehavior};
+use rusqlite::{Connection, ErrorCode, Transaction, TransactionBehavior};
 
 use crate::error::{CoreError, CoreResult};
 
@@ -25,6 +25,10 @@ pub mod stats;
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// Opening a profile gives up sooner: ten that are locked must not keep the window from showing up.
+/// It is tried again whenever the profile is needed.
+pub const OPENING_TIMEOUT: Duration = Duration::from_millis(100);
+
 /// What a database holds, and how much a crash may cost it.
 #[derive(Debug, Clone, Copy)]
 pub enum Schema {
@@ -36,16 +40,17 @@ pub enum Schema {
 }
 
 pub fn connect(path: &Path, schema: Schema) -> CoreResult<Connection> {
-    let (migrations, synchronous) = match schema {
-        Schema::Profile => (migrations::PROFILE, "NORMAL"),
-        Schema::Application => (migrations::APPLICATION, "FULL"),
+    let (migrations, synchronous, patience) = match schema {
+        Schema::Profile => (migrations::PROFILE, "NORMAL", OPENING_TIMEOUT),
+        Schema::Application => (migrations::APPLICATION, "FULL", BUSY_TIMEOUT),
     };
     let mut conn = Connection::open(path)?;
-    conn.busy_timeout(BUSY_TIMEOUT)?;
+    conn.busy_timeout(patience)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "synchronous", synchronous)?;
     conn.pragma_update(None, "foreign_keys", true)?;
     migrations::apply(&mut conn, migrations)?;
+    conn.busy_timeout(BUSY_TIMEOUT)?;
     Ok(conn)
 }
 
@@ -114,6 +119,11 @@ impl Database {
 
 impl From<rusqlite::Error> for CoreError {
     fn from(error: rusqlite::Error) -> Self {
-        Self::Storage(error.to_string())
+        match error.sqlite_error_code() {
+            Some(ErrorCode::NotADatabase | ErrorCode::DatabaseCorrupt) => {
+                Self::Damaged(error.to_string())
+            }
+            _ => Self::Storage(error.to_string()),
+        }
     }
 }

@@ -38,6 +38,9 @@ pub enum CoreError {
     RateLimited { retry_after_secs: Option<u64> },
     #[error("storage error: {0}")]
     Storage(String),
+    /// The file is not a database, or no longer a complete one: trying again is useless.
+    #[error("damaged database: {0}")]
+    Damaged(String),
     #[error("a synchronisation is already running")]
     SyncInProgress,
     /// The operating system refused something: starting with it, showing a notification.
@@ -61,7 +64,7 @@ impl CoreError {
             Self::NexusUnavailable(_) => ErrorCode::NexusUnavailable,
             Self::NotTracking => ErrorCode::NotTracking,
             Self::RateLimited { .. } => ErrorCode::RateLimited,
-            Self::Storage(_) => ErrorCode::Storage,
+            Self::Storage(_) | Self::Damaged(_) => ErrorCode::Storage,
             Self::SyncInProgress => ErrorCode::SyncInProgress,
             Self::System(_) => ErrorCode::System,
             Self::TooManyProfiles(_) => ErrorCode::TooManyProfiles,

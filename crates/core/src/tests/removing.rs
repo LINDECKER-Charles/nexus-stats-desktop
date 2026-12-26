@@ -14,7 +14,7 @@ async fn erases_the_files_and_shows_another_profile() {
     profiles.remove(OTHER_AUTHOR).await.unwrap();
     assert_eq!(profiles.members(), [AUTHOR]);
     assert_eq!(active(&profiles), Some(AUTHOR));
-    let gone = profiles.service(OTHER_AUTHOR).map(drop);
+    let gone = profiles.service(OTHER_AUTHOR).await.map(drop);
     assert!(matches!(gone, Err(CoreError::NotTracking)));
     let again = profiles.remove(OTHER_AUTHOR).await;
     assert!(matches!(again, Err(CoreError::NotTracking)));
@@ -44,7 +44,7 @@ async fn a_synchronisation_in_flight_is_interrupted() {
     let coordinator = Arc::clone(&running.coordinator);
     let sync = tokio::spawn(async move { coordinator.sync(OTHER_AUTHOR).await });
     gate.entered.notified().await;
-    let late = running.profiles.service(OTHER_AUTHOR).unwrap();
+    let late = running.profiles.service(OTHER_AUTHOR).await.unwrap();
 
     // The answer of Nexus Mods never comes: nothing waits for it.
     running.profiles.remove(OTHER_AUTHOR).await.unwrap();
@@ -71,14 +71,14 @@ async fn following_it_again_starts_from_scratch() {
     let installation = Installation::new(NOW);
     let profiles = installation.with_two_profiles().await;
     profiles.sync(AUTHOR).await.unwrap();
-    let rules = profiles.service(AUTHOR).unwrap().alert_rules().await;
+    let rules = profiles.service(AUTHOR).await.unwrap().alert_rules().await;
     let first = rules.unwrap()[0].id;
-    let service = profiles.service(AUTHOR).unwrap();
+    let service = profiles.service(AUTHOR).await.unwrap();
     service.delete_alert_rule(first).await.unwrap();
 
     profiles.remove(AUTHOR).await.unwrap();
     profiles.add(AUTHOR).await.unwrap();
-    let service = profiles.service(AUTHOR).unwrap();
+    let service = profiles.service(AUTHOR).await.unwrap();
     assert!(service.mods().await.unwrap().is_empty());
     assert_eq!(service.alert_rules().await.unwrap().len(), 3);
     assert_eq!(service.last_sync_at().await.unwrap(), None);
@@ -126,7 +126,7 @@ async fn a_file_held_by_another_program_does_not_bring_its_content_back() {
     assert!(database.exists());
 
     profiles.add(AUTHOR).await.unwrap();
-    let service = profiles.service(AUTHOR).unwrap();
+    let service = profiles.service(AUTHOR).await.unwrap();
     assert!(service.mods().await.unwrap().is_empty());
     assert_eq!(mods(&holder), 0);
     drop((holder, service, profiles));
@@ -134,7 +134,7 @@ async fn a_file_held_by_another_program_does_not_bring_its_content_back() {
     // Followed again: it is no longer to be erased.
     let profiles = installation.open();
     assert_eq!(profiles.members(), [OTHER_AUTHOR, AUTHOR]);
-    assert!(profiles.service(AUTHOR).is_ok());
+    assert!(profiles.service(AUTHOR).await.is_ok());
 }
 
 #[tokio::test]

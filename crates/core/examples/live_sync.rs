@@ -24,7 +24,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
 
     let account = profiles.find_account(&query).await?;
     profiles.add(account.member_id).await?;
-    let service = profiles.service(account.member_id)?;
+    let service = profiles.service(account.member_id).await?;
     for run in ["first", "second"] {
         let started = Instant::now();
         let outcome = service.sync().await?;

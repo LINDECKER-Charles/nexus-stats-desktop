@@ -182,9 +182,9 @@ async fn every_month_is_read_once() {
 async fn nothing_is_written_for_an_account_that_was_replaced() {
     let world = endorsed_for_long("a");
     world.track_and_sync().await;
-    world.service.track_account(OTHER_AUTHOR).await.unwrap();
+    world.track(OTHER_AUTHOR).await;
     assert_eq!(world.service.backfill(BUDGET).await.unwrap().recorded, 1);
-    world.service.track_account(AUTHOR).await.unwrap();
+    world.track(AUTHOR).await;
     assert!(world.service.mods().await.unwrap().is_empty());
 }
 

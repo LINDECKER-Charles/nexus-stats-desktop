@@ -16,7 +16,13 @@ async fn a_former_database_never_replaces_a_profile() {
 
         let profiles = installation.open();
         assert_eq!(profiles.members(), [followed]);
-        let mods = profiles.service(followed).unwrap().mods().await.unwrap();
+        let mods = profiles
+            .service(followed)
+            .await
+            .unwrap()
+            .mods()
+            .await
+            .unwrap();
         assert!(mods.is_empty());
         assert_eq!(
             std::fs::read(installation.files().former()).unwrap(),
@@ -64,4 +70,19 @@ async fn a_profile_whose_former_database_is_in_use_is_not_removed() {
     profiles.remove(AUTHOR).await.unwrap();
     drop(profiles);
     assert!(installation.open().list().is_empty());
+}
+
+/// It can neither be adopted nor bring anything back.
+#[tokio::test]
+async fn a_damaged_former_database_is_in_nobody_s_way() {
+    let installation = Installation::new(NOW);
+    let damaged = vec![7_u8; 8_192];
+    std::fs::write(installation.files().former(), &damaged).unwrap();
+    let profiles = installation.open();
+    profiles.add(AUTHOR).await.unwrap();
+    profiles.remove(AUTHOR).await.unwrap();
+    drop(profiles);
+    assert!(installation.open().list().is_empty());
+    let kept = std::fs::read(installation.files().former()).unwrap();
+    assert_eq!(kept, damaged);
 }

@@ -19,6 +19,8 @@ pub const HISTORY_PAGE: usize = 3;
 #[derive(Default)]
 pub struct Remote {
     pub accounts: HashMap<u32, Account>,
+    /// Refuses every search for an account.
+    pub accounts_error: Option<fn() -> CoreError>,
     pub mods: Vec<RemoteMod>,
     /// Author of a mod, by uid. The others belong to every account.
     pub owners: HashMap<String, u32>,
@@ -87,12 +89,23 @@ pub struct FakeNexusApi {
     remote: Mutex<Remote>,
     /// When set, listing mods signals `entered` then waits for `leave`.
     pub gate: Mutex<Option<Arc<Gate>>>,
+    /// Same, for looking up an account and for reading older endorsements.
+    pub account_gate: Mutex<Option<Arc<Gate>>>,
+    pub history_gate: Mutex<Option<Arc<Gate>>>,
 }
 
 #[derive(Default)]
 pub struct Gate {
     pub entered: Notify,
     pub leave: Notify,
+}
+
+async fn pass(gate: &Mutex<Option<Arc<Gate>>>) {
+    let gate = gate.lock().unwrap().clone();
+    if let Some(gate) = gate {
+        gate.entered.notify_one();
+        gate.leave.notified().await;
+    }
 }
 
 impl FakeNexusApi {
@@ -105,6 +118,9 @@ impl FakeNexusApi {
 impl NexusApi for FakeNexusApi {
     async fn account_by_name(&self, name: &str) -> CoreResult<Option<Account>> {
         let remote = self.remote();
+        if let Some(error) = remote.accounts_error {
+            return Err(error());
+        }
         let mut accounts = remote.accounts.values();
         Ok(accounts
             .find(|account| account.name.eq_ignore_ascii_case(name))
@@ -112,16 +128,17 @@ impl NexusApi for FakeNexusApi {
     }
 
     async fn account_by_id(&self, member_id: u32) -> CoreResult<Option<Account>> {
-        Ok(self.remote().accounts.get(&member_id).cloned())
+        pass(&self.account_gate).await;
+        let remote = self.remote();
+        if let Some(error) = remote.accounts_error {
+            return Err(error());
+        }
+        Ok(remote.accounts.get(&member_id).cloned())
     }
 
     async fn mods_of(&self, member_id: u32) -> CoreResult<Vec<RemoteMod>> {
         self.remote().mods_requests.push(member_id);
-        let gate = self.gate.lock().unwrap().clone();
-        if let Some(gate) = gate {
-            gate.entered.notify_one();
-            gate.leave.notified().await;
-        }
+        pass(&self.gate).await;
         let remote = self.remote();
         let error = remote.mods_errors.get(&member_id).copied();
         match error.or(remote.mods_error) {
@@ -190,6 +207,7 @@ impl NexusApi for FakeNexusApi {
         mod_uid: &str,
         cursor: Option<&str>,
     ) -> CoreResult<EndorsementPage> {
+        pass(&self.history_gate).await;
         if let Some(error) = self.remote().history_error {
             return Err(error());
         }

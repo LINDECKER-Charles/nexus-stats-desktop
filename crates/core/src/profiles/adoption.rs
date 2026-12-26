@@ -45,7 +45,9 @@ pub fn next_step(app: &Connection, files: &DataFiles) -> CoreResult<Option<Step>
         log::warn!("a former database is left aside: profiles are already followed");
         return Ok(None);
     }
-    let former = read(files)?;
+    let Some(former) = read_undamaged(files)? else {
+        return Ok(None);
+    };
     let missing_settings = former.settings.is_some() && settings::find(app)?.is_none();
     let Some(member_id) = former.account.as_ref().map(|account| account.member_id) else {
         return Ok(Some(if missing_settings {
@@ -54,6 +56,11 @@ pub fn next_step(app: &Connection, files: &DataFiles) -> CoreResult<Option<Step>
             Step::Discard
         }));
     };
+    if profiles::erasures(app)?.contains(&member_id) {
+        // Registering it would keep the content that was to disappear.
+        log::warn!("a former database is left aside until the files of its profile are erased");
+        return Ok(None);
+    }
     if followed.is_empty() {
         return Ok(Some(Step::Register(former)));
     }
@@ -79,12 +86,16 @@ pub fn apply(app: &mut Connection, files: &DataFiles, step: Step) -> CoreResult<
 }
 
 /// Erases the database left by an older version for this account, when there is one: it would bring
-/// the profile back.
+/// the profile back. Fails while another program uses it; a damaged one will never be adopted.
 pub fn erase_former_of(files: &DataFiles, member_id: u32) -> CoreResult<()> {
     if !files.former().exists() {
         return Ok(());
     }
-    let owner = read(files)?.account.map(|account| account.member_id);
+    let former = match read(files) {
+        Err(CoreError::Damaged(_)) => return Ok(()),
+        outcome => outcome?,
+    };
+    let owner = former.account.map(|account| account.member_id);
     if owner == Some(member_id) {
         files::erase(&files.former())?;
     }
@@ -106,6 +117,17 @@ fn register(app: &mut Connection, former: &Former) -> CoreResult<()> {
 
 /// Leaves a single, complete file behind: after a brutal stop the latest readings are still in the
 /// journal beside it, and moving the database alone would lose them.
+/// `None` when it is damaged: nothing can be taken from it, and it must not prevent the start.
+fn read_undamaged(files: &DataFiles) -> CoreResult<Option<Former>> {
+    match read(files) {
+        Err(CoreError::Damaged(error)) => {
+            log::error!("a former database is left aside, as it cannot be read: {error}");
+            Ok(None)
+        }
+        outcome => outcome.map(Some),
+    }
+}
+
 fn read(files: &DataFiles) -> CoreResult<Former> {
     let conn = Connection::open(files.former())?;
     let mode: String =

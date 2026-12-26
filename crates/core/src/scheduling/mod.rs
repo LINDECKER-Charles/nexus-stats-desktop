@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use tokio::sync::Mutex as AsyncMutex;
 
 use crate::clock::Clock;
-use crate::domain::{SyncReport, SyncStatus};
+use crate::domain::{Account, SyncReport, SyncStatus};
 use crate::error::{CoreError, CoreResult};
 use crate::profiles::Profiles;
 use crate::sync::{Notice, SyncOutcome};
@@ -35,17 +35,12 @@ pub struct SyncCoordinator {
     observer: Arc<dyn SyncObserver>,
     /// Held for the whole duration of a synchronisation.
     running: AsyncMutex<()>,
+    /// Held while every profile is synchronised at the request of the user.
+    refreshing: AsyncMutex<()>,
     /// Held while older statistics are read: a synchronisation does not wait for them.
     completing: AsyncMutex<()>,
     agenda: Mutex<Agenda>,
     allowance: Mutex<Allowance>,
-}
-
-/// Who wanted a synchronisation.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Origin {
-    User,
-    Schedule,
 }
 
 impl SyncCoordinator {
@@ -55,18 +50,22 @@ impl SyncCoordinator {
         observer: Arc<dyn SyncObserver>,
     ) -> Self {
         let mut agenda = Agenda::default();
-        for profile in profiles.list() {
-            let last_sync_at = match profile.service() {
-                Ok(service) => service.last_sync_at().await.unwrap_or(None),
-                Err(_) => None,
+        for member_id in profiles.members() {
+            let last_sync_at = match profiles.service(member_id).await {
+                Ok(service) => service.last_sync_at().await,
+                Err(error) => Err(error),
             };
-            agenda.add(profile.account.member_id, last_sync_at);
+            if let Err(error) = &last_sync_at {
+                log::error!("the database of a profile could not be opened: {error}");
+            }
+            agenda.add(member_id, last_sync_at.unwrap_or(None));
         }
         Self {
             profiles,
             clock,
             observer,
             running: AsyncMutex::default(),
+            refreshing: AsyncMutex::default(),
             completing: AsyncMutex::default(),
             agenda: Mutex::new(agenda),
             allowance: Mutex::default(),
@@ -77,6 +76,16 @@ impl SyncCoordinator {
         self.agenda().status(member_id)
     }
 
+    /// Looks up an account. A limit met here counts for every synchronisation.
+    pub async fn find_account(&self, query: &str) -> CoreResult<Account> {
+        self.heed(self.profiles.find_account(query).await)
+    }
+
+    /// Follows an account, see `Profiles::add`. A limit met here counts for every synchronisation.
+    pub async fn add(&self, member_id: u32) -> CoreResult<()> {
+        self.heed(self.profiles.add(member_id).await)
+    }
+
     /// Synchronises a profile at the request of the user. Waits for the one of another profile, that
     /// the user knows nothing about; fails with `SyncInProgress` when it is already its turn.
     pub async fn sync(&self, member_id: u32) -> CoreResult<SyncReport> {
@@ -84,36 +93,49 @@ impl SyncCoordinator {
             return Err(CoreError::SyncInProgress);
         }
         let _running = self.running.lock().await;
-        // New to the agenda when it was just added.
-        self.agenda().add(member_id, None);
-        let outcome = self.run(member_id, Origin::User).await?;
+        let outcome = self.run(member_id).await?;
+        self.allowance().renew(self.clock.now());
         Ok(outcome.report)
     }
 
-    /// Synchronises every profile that is due, one after the other. Tells whether one succeeded.
+    /// Synchronises every profile that is due, once each. Tells whether one succeeded.
     pub async fn sync_due(&self) -> bool {
+        let rank = self.agenda().latest_attempt();
         let mut succeeded = false;
-        loop {
-            // The user goes first: what remains is due at the next call.
-            let Ok(_running) = self.running.try_lock() else {
-                break;
-            };
-            let due = self.agenda().next_due(self.clock.now());
+        // The user goes first: what remains is due at the next call.
+        while let Ok(_running) = self.running.try_lock() {
+            let due = self.agenda().next_due(self.clock.now(), rank);
             let Some(member_id) = due else {
                 break;
             };
-            // The outcome is already logged and published.
-            succeeded |= self.run(member_id, Origin::Schedule).await.is_ok();
+            // A failure is already logged and published.
+            if self.run(member_id).await.is_ok() {
+                succeeded = true;
+                let interval = self.profiles.settings().sync_interval_minutes;
+                self.allowance().renew_if_due(self.clock.now(), interval);
+            }
         }
         succeeded
     }
 
-    /// Synchronises every profile without waiting for its time. Stops at the first rate limit.
+    /// Synchronises every profile without waiting for its time, but for those that were meanwhile.
+    /// Asked again while it runs, it does nothing more. Stops at the first rate limit.
     pub async fn sync_all(&self) -> bool {
+        let Ok(_refreshing) = self.refreshing.try_lock() else {
+            return false;
+        };
+        let rank = self.agenda().latest_attempt();
         let mut succeeded = false;
-        let members = self.profiles.members();
-        for member_id in members {
-            succeeded |= self.sync(member_id).await.is_ok();
+        for member_id in self.profiles.members() {
+            let _running = self.running.lock().await;
+            if self.agenda().was_attempted_since(member_id, rank) {
+                continue;
+            }
+            if self.run(member_id).await.is_ok() && !succeeded {
+                succeeded = true;
+                // Once for the whole request, however many profiles there are.
+                self.allowance().renew(self.clock.now());
+            }
             if !self.agenda().accepts_requests(self.clock.now()) {
                 break;
             }
@@ -157,7 +179,7 @@ impl SyncCoordinator {
 
     /// Requests made for the older statistics of a profile.
     async fn backfill(&self, member_id: u32, budget: u32) -> u32 {
-        let outcome = match self.profiles.service(member_id) {
+        let outcome = match self.profiles.service(member_id).await {
             Ok(service) => service.backfill(budget).await,
             Err(error) => Err(error),
         };
@@ -181,12 +203,14 @@ impl SyncCoordinator {
     }
 
     /// `running` is held by the caller.
-    async fn run(&self, member_id: u32, origin: Origin) -> CoreResult<SyncOutcome> {
+    async fn run(&self, member_id: u32) -> CoreResult<SyncOutcome> {
+        // New to the agenda when it was just added.
+        self.agenda().add(member_id, None);
         self.agenda().started(member_id);
         self.publish(member_id);
         let outcome = self.profiles.sync(member_id).await;
         match &outcome {
-            Ok(outcome) => self.succeeded(member_id, origin, outcome),
+            Ok(outcome) => self.succeeded(member_id, outcome),
             // Removed meanwhile.
             Err(CoreError::NotTracking) => {
                 self.agenda().remove(member_id);
@@ -203,7 +227,7 @@ impl SyncCoordinator {
         outcome
     }
 
-    fn succeeded(&self, member_id: u32, origin: Origin, outcome: &SyncOutcome) {
+    fn succeeded(&self, member_id: u32, outcome: &SyncOutcome) {
         let now = self.clock.now();
         let interval = self.profiles.settings().sync_interval_minutes;
         self.agenda()
@@ -212,17 +236,20 @@ impl SyncCoordinator {
             self.agenda()
                 .refused(now, interval, outcome.retry_after_secs);
         } else {
-            self.agenda().accepted();
-        }
-        match origin {
-            Origin::User => self.allowance().renew(now),
-            Origin::Schedule => self.allowance().renew_if_due(now, interval),
+            self.agenda().accepted(now);
         }
         self.publish_all();
         self.observer.data_changed(member_id);
         if !outcome.notices.is_empty() {
             self.observer.found(member_id, &outcome.notices);
         }
+    }
+
+    fn heed<T>(&self, answer: CoreResult<T>) -> CoreResult<T> {
+        if let Err(CoreError::RateLimited { retry_after_secs }) = &answer {
+            self.refused(*retry_after_secs);
+        }
+        answer
     }
 
     fn refused(&self, retry_after_secs: Option<u64>) {

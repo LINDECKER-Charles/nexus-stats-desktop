@@ -15,12 +15,9 @@ use crate::domain::{
 use crate::error::{CoreError, CoreResult};
 use crate::nexus::NexusApi;
 use crate::queries;
-use crate::storage::activity::ActivityCursor;
 use crate::storage::{self, Database, Schema, account, activity, alerts, mods};
 use crate::sync::{self, BackfillOutcome, SyncOutcome};
 use crate::validation;
-
-const ACTIVITY_PAGE: usize = 30;
 
 /// Everything about one account, in a database of its own. It knows nothing of the other profiles:
 /// see `Profiles`.
@@ -43,14 +40,36 @@ impl StatsService {
         api: Arc<dyn NexusApi>,
         clock: Arc<dyn Clock>,
     ) -> CoreResult<Self> {
-        Ok(Self {
-            db: Database::new(storage::connect(database, Schema::Profile)?),
+        let conn = storage::connect(database, Schema::Profile)?;
+        Ok(Self::on(conn, api, clock))
+    }
+
+    /// Opens the database of a known account, which is put back when it is missing: a power cut may
+    /// undo the last changes.
+    pub fn open_for(
+        account: &Account,
+        database: &Path,
+        api: Arc<dyn NexusApi>,
+        clock: Arc<dyn Clock>,
+    ) -> CoreResult<Self> {
+        let mut conn = storage::connect(database, Schema::Profile)?;
+        if account::find(&conn)?.is_none() {
+            let tx = conn.transaction()?;
+            start_tracking(&tx, account)?;
+            tx.commit()?;
+        }
+        Ok(Self::on(conn, api, clock))
+    }
+
+    fn on(conn: Connection, api: Arc<dyn NexusApi>, clock: Arc<dyn Clock>) -> Self {
+        Self {
+            db: Database::new(conn),
             api,
             clock,
             sync_lock: Mutex::default(),
             backfill_lock: Mutex::default(),
             tracking_changed: Notify::new(),
-        })
+        }
     }
 
     pub async fn account(&self) -> CoreResult<Option<Account>> {
@@ -61,13 +80,7 @@ impl StatsService {
 
     /// Replaces the tracked account. Data of a different account is erased; statistics stay empty
     /// until the next `sync`.
-    pub async fn track_account(&self, member_id: u32) -> CoreResult<Account> {
-        let account = self
-            .api
-            .account_by_id(member_id)
-            .await?
-            .ok_or_else(|| CoreError::AccountNotFound(member_id.to_string()))?;
-        let tracked = account.clone();
+    pub async fn track(&self, account: Account) -> CoreResult<()> {
         let replaced = self
             .db
             .write(move |tx| {
@@ -77,15 +90,14 @@ impl StatsService {
                     return Ok(false);
                 }
                 account::erase(tx)?;
-                account::insert(tx, &account)?;
-                alerts::insert_defaults(tx)?;
+                start_tracking(tx, &account)?;
                 Ok(true)
             })
             .await?;
         if replaced {
             self.interrupt_sync().await;
         }
-        Ok(tracked)
+        Ok(())
     }
 
     /// Erases the account and everything derived from it. Settings are kept.
@@ -158,22 +170,8 @@ impl StatsService {
         filter: ActivityFilter,
         cursor: Option<String>,
     ) -> CoreResult<ActivityPage> {
-        self.read_tracked(move |conn| {
-            let after = cursor.as_deref().map(ActivityCursor::parse).transpose()?;
-            // One more than displayed, to know whether another page follows.
-            let mut items = activity::list(conn, filter, after, ACTIVITY_PAGE + 1)?;
-            let has_more = items.len() > ACTIVITY_PAGE;
-            items.truncate(ACTIVITY_PAGE);
-            Ok(ActivityPage {
-                next_cursor: items
-                    .last()
-                    .filter(|_| has_more)
-                    .map(|last| ActivityCursor::after(last).encode()),
-                unread: activity::count_unread(conn)?,
-                items,
-            })
-        })
-        .await
+        self.read_tracked(move |conn| queries::activity::page(conn, filter, cursor.as_deref()))
+            .await
     }
 
     pub async fn unread_activity(&self) -> CoreResult<u32> {
@@ -289,4 +287,9 @@ impl StatsService {
             })
             .await
     }
+}
+
+fn start_tracking(tx: &Transaction<'_>, account: &Account) -> CoreResult<()> {
+    account::insert(tx, account)?;
+    alerts::insert_defaults(tx)
 }

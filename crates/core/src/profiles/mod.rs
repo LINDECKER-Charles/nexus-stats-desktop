@@ -5,6 +5,7 @@
 pub(crate) mod adoption;
 mod changes;
 pub(crate) mod files;
+mod recovery;
 mod roster;
 
 use std::path::Path;
@@ -18,7 +19,7 @@ use crate::domain::{Account, DailySummary, Settings};
 use crate::error::{CoreError, CoreResult};
 use crate::nexus::NexusApi;
 use crate::service::StatsService;
-use crate::storage::{self, Database, Schema, profiles, settings};
+use crate::storage::{Database, profiles, settings};
 use crate::sync::SyncOutcome;
 use crate::validation;
 use changes::finish_erasures;
@@ -38,8 +39,10 @@ pub struct Profiles {
     /// Read synchronously by window events and notifications, hence this copy of what is stored.
     settings: RwLock<Settings>,
     roster: Roster,
-    /// Held while the list changes: one addition or removal at a time.
+    /// Held while the list changes, never during a request: one addition or removal at a time.
     changes: Mutex<()>,
+    /// Held while a database is opened or closed: a file has one connection, and none once erased.
+    opening: Mutex<()>,
 }
 
 /// Summary of the day of a profile, to be shown by a notification.
@@ -50,16 +53,18 @@ pub struct ProfileDigest {
 }
 
 impl Profiles {
-    /// Opens every profile. Finishes first what an earlier run left halfway.
+    /// Reads the list of profiles, after finishing what an earlier run left halfway. Their databases
+    /// are only opened when needed: one that is out of reach delays nothing.
     pub fn open(
         directory: &Path,
         api: Arc<dyn NexusApi>,
         clock: Arc<dyn Clock>,
     ) -> CoreResult<Self> {
         let files = DataFiles::prepare(directory)?;
-        let mut app = storage::connect(&files.application(), Schema::Application)?;
-        adoption::run(&mut app, &files)?;
+        let mut app = recovery::open_application(&files)?;
         finish_erasures(&app, &files)?;
+        recovery::list_again(&mut app, &files)?;
+        adoption::run(&mut app, &files)?;
         let settings = settings::load(&app)?;
         let stored = profiles::list(&app)?;
         let profiles = Self {
@@ -70,15 +75,14 @@ impl Profiles {
             settings: RwLock::new(settings),
             roster: Roster::default(),
             changes: Mutex::default(),
+            opening: Mutex::default(),
         };
         for profile in stored {
-            let service = profiles.open_existing(profile.account.member_id);
-            if let Err(error) = &service {
-                log::error!("the database of a profile could not be opened: {error}");
-            }
-            profiles
-                .roster
-                .push(Followed::new(profile.account, profile.active, service));
+            profiles.roster.push(Followed {
+                account: profile.account,
+                active: profile.active,
+                service: None,
+            });
         }
         Ok(profiles)
     }
@@ -107,11 +111,21 @@ impl Profiles {
 
     /// Statistics of one profile. Callers name it rather than relying on the active one, so that an
     /// answer or a change never lands under another profile. Fails with `NotTracking` once removed.
-    pub fn service(&self, member_id: u32) -> CoreResult<Arc<StatsService>> {
-        self.roster
-            .find(member_id)
-            .ok_or(CoreError::NotTracking)?
-            .service()
+    /// Opens its database when it is not, and tries again each time if it is out of reach.
+    pub async fn service(&self, member_id: u32) -> CoreResult<Arc<StatsService>> {
+        let find = || self.roster.find(member_id).ok_or(CoreError::NotTracking);
+        if let Some(service) = find()?.service {
+            return Ok(service);
+        }
+        let _opening = self.opening.lock().await;
+        // Opened, or removed, while waiting.
+        let profile = find()?;
+        if let Some(service) = profile.service {
+            return Ok(service);
+        }
+        let service = self.open_service(profile.account, false).await?;
+        self.roster.opened(member_id, &service);
+        Ok(service)
     }
 
     /// Name to put on a notification: `None` when there is nothing to tell apart.
@@ -124,15 +138,11 @@ impl Profiles {
 
     /// Synchronises a profile, and remembers its name and avatar.
     pub async fn sync(&self, member_id: u32) -> CoreResult<SyncOutcome> {
-        let service = self.service(member_id)?;
+        let service = self.service(member_id).await?;
         let outcome = service.sync().await?;
-        if let Some(account) = service.account().await?
-            && self
-                .roster
-                .find(member_id)
-                .is_some_and(|known| known.account != account)
-        {
-            self.remember(account).await?;
+        // What was found is recorded: it must be told, whatever happens to the list.
+        if let Err(error) = self.remember(&service).await {
+            log::warn!("the identity of a profile is left for its next synchronisation: {error}");
         }
         Ok(outcome)
     }
@@ -160,10 +170,11 @@ impl Profiles {
         let settings = self.settings();
         let mut digests = Vec::new();
         for profile in self.list() {
-            let Ok(service) = profile.service() else {
-                continue;
+            let digest = match self.service(profile.account.member_id).await {
+                Ok(service) => service.take_due_digest(&settings).await,
+                Err(error) => Err(error),
             };
-            match service.take_due_digest(&settings).await {
+            match digest {
                 Ok(Some(summary)) => digests.push(ProfileDigest {
                     profile_name: profile.account.name,
                     summary,
@@ -175,21 +186,29 @@ impl Profiles {
         digests
     }
 
-    /// A missing file is reported rather than replaced by an empty one: it may only be elsewhere.
-    fn open_existing(&self, member_id: u32) -> CoreResult<Arc<StatsService>> {
-        if self.files.profile(member_id).exists() {
-            self.open_service(member_id)
-        } else {
-            Err(CoreError::Storage("the file is missing".to_owned()))
+    /// Unless it is new, a missing file is reported rather than replaced by an empty one: it may only
+    /// be elsewhere.
+    async fn open_service(&self, account: Account, is_new: bool) -> CoreResult<Arc<StatsService>> {
+        let database = self.files.profile(account.member_id);
+        let (api, clock) = (Arc::clone(&self.api), Arc::clone(&self.clock));
+        files::blocking(move || {
+            if !is_new && !database.exists() {
+                return Err(CoreError::Storage("the file is missing".to_owned()));
+            }
+            StatsService::open_for(&account, &database, api, clock).map(Arc::new)
+        })
+        .await
+    }
+
+    /// Keeps the name and the avatar last seen on the list.
+    async fn remember(&self, service: &StatsService) -> CoreResult<()> {
+        let Some(account) = service.account().await? else {
+            return Ok(());
+        };
+        let known = self.roster.find(account.member_id);
+        if known.is_none_or(|known| known.account == account) {
+            return Ok(());
         }
-    }
-
-    fn open_service(&self, member_id: u32) -> CoreResult<Arc<StatsService>> {
-        let database = self.files.profile(member_id);
-        StatsService::open(&database, Arc::clone(&self.api), Arc::clone(&self.clock)).map(Arc::new)
-    }
-
-    async fn remember(&self, account: Account) -> CoreResult<()> {
         let stored = account.clone();
         self.app
             .write(move |tx| profiles::update_account(tx, &stored))

@@ -48,6 +48,40 @@ impl DataFiles {
             .join(PROFILES)
             .join(format!("{member_id}.db"))
     }
+
+    /// Members whose database is there.
+    pub fn stored_profiles(&self) -> CoreResult<Vec<u32>> {
+        let mut members = Vec::new();
+        for entry in fs::read_dir(self.directory.join(PROFILES))? {
+            let path = entry?.path();
+            let is_database = path.extension().is_some_and(|extension| extension == "db");
+            let name = path.file_stem().and_then(|stem| stem.to_str());
+            if let Some(member_id) = name.filter(|_| is_database).and_then(|id| id.parse().ok()) {
+                members.push(member_id);
+            }
+        }
+        members.sort_unstable();
+        Ok(members)
+    }
+}
+
+/// Renames a database that cannot be read, with what goes with it, and tells its new place.
+pub fn set_aside(database: &Path) -> CoreResult<PathBuf> {
+    let mut index = 1;
+    let mut aside = database.with_extension("damaged-1.db");
+    while aside.exists() {
+        index += 1;
+        aside = database.with_extension(format!("damaged-{index}.db"));
+    }
+    // First what `SQLite` would read with the database that takes this place.
+    for companion in COMPANIONS {
+        let from = beside(database, companion);
+        if from.exists() {
+            patiently(|| fs::rename(&from, beside(&aside, companion)))?;
+        }
+    }
+    patiently(|| fs::rename(database, &aside))?;
+    Ok(aside)
 }
 
 /// Moves a closed database. Refuses to replace another one.
@@ -95,4 +129,13 @@ impl From<io::Error> for CoreError {
     fn from(error: io::Error) -> Self {
         Self::Storage(error.to_string())
     }
+}
+
+/// Runs what waits for the disk away from the async runtime.
+pub async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> CoreResult<T> + Send + 'static,
+) -> CoreResult<T> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|error| CoreError::Internal(format!("file task failed: {error}")))?
 }
