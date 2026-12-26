@@ -27,7 +27,8 @@ every 30 minutes while it runs.
 
 Open the menu at the top right, on the name of the account.
 
-- **Add a profile** follows another account, up to ten. The button is in the settings too.
+- **Add a profile** follows another account, up to ten. The button is in the settings too. Its dashboard opens at once
+  and fills in after the first synchronisation.
 - **Choose a profile** to see its figures. The number beside the others counts what you have not read yet.
 - **Stop following**, in the settings, erases everything recorded about that profile. The others are not touched.
 

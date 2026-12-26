@@ -59,20 +59,35 @@ Up to ten accounts are followed side by side ([decision record 4](adr/0004-one-d
 `Profiles` owns the list, and opens, adds and removes them. `app.db` always changes first and files
 follow, so that an interruption is resumed at the next start:
 
+- **Starting** erases the files marked as "to erase", then puts back on the list every
+  `profiles/*.db` that is missing from it: each names its own account. A damaged `app.db` is renamed
+  `app.damaged-1.db` and replaced; its profiles come back this way, its settings do not. Neither do the marks: a removed
+  profile whose file resisted until then comes back too.
 - **Adding** marks the files of the profile as "to erase", creates them, then lifts the mark in the
-  transaction that puts the profile on the list.
+  transaction that puts the profile on the list. A file that is already there without the mark holds
+  a history that cannot be read again: it is resumed.
 - **Removing** takes the profile off the list and marks its files in one transaction. The running
   synchronisation is interrupted, the database closed, the files erased. A file that resists, as an
-  open one does on Windows, is erased at the next start; the profile never comes back.
+  open one does on Windows, is erased at the next start; the profile never comes back. Only an
+  earlier database of the same account that is in use prevents the removal.
 - **A `nexus-stats.db`** left by a version that followed one account becomes the database of its
   profile: settings and profile are copied to `app.db` in one transaction, then the file is moved.
   The next step is deduced from what is on the disk. It never replaces the database of a profile.
   One left there by an older version started again is ignored, and erased with its profile.
-- A database that cannot be opened leaves its profile on the list, in error. The others go on.
+- **Opening** the database of a profile waits until something is asked of it, and is tried again each
+  time. One that is out of reach leaves its profile on the list, in error; the others go on. An
+  account missing from its own database, after a power cut, is written again from the list.
 
 In the UI, `ActiveProfile` holds the profile on screen. Every request names it. When it changes, the
-stores are emptied and the pages built again: each loads once. An answer or an event of another
-profile is ignored, except to count its unread activity.
+stores are emptied and the pages built again: each loads once. Dialogs close and messages go away.
+An answer or an event of another profile is ignored, except to count its unread activity. A command
+names the profile that was on screen when its form was opened, since two profiles have alerts with the
+same numbers. Changes of profile are made one after the other: the core and the screen end on the
+last one asked for. An addition waits for the network, so it holds nothing back: the list is read
+again once it is made.
+
+`add_profile` answers as soon as the account is on the list. Its dashboard opens at once and waits
+for the first synchronisation, which goes on in the background and may fail like any other.
 
 ## How a synchronisation works
 
@@ -90,21 +105,26 @@ honours the `Retry-After` of a rate limit, up to a day.
 
 `SyncCoordinator` runs one synchronisation at a time. Each profile has its own schedule and its own
 back-off: one that fails does not delay the others. Among those that are due, the one whose last
-attempt is the oldest goes first. A rate limit concerns the computer, not an account: it stops every
-automatic request, history included, until the delay is over. The shell only provides the timer, and
-turns what it is told into events and notifications.
+attempt is the oldest goes first, once per tick. A rate limit concerns the computer, not an account:
+it stops every automatic request, history included, until the delay is over, even if another
+synchronisation succeeds meanwhile. One met while looking for an account counts as well.
+
+*Refresh now* reads every profile once: asked again while it runs, it does nothing more, and it skips
+a profile that was read in the meantime. The shell only provides the timers, one for the
+synchronisations and one for the daily summary, and turns what it is told into events and
+notifications.
 
 ### Reading the past
 
-A successful synchronisation is followed by a separate task that completes the history: older
-months first (20 per request, the most Nexus Mods returns whatever is asked), then older
-endorsements, starting with the mod whose history is the shortest. All the profiles share 20 requests
-per interval, that is up to 2,000 endorsements, split evenly; what a complete profile does not use
-goes to the others. It stops at the first rate limit, and leaves a profile at the first network failure. Each
-answer is recorded in its own transaction with the cursor of the next one: an interruption loses at
-most the request in flight, and the next run resumes there. A mod that fails is left for the next
-run. The synchronisation itself never waits for this task, and does not start it when it met a rate
-limit itself.
+A successful synchronisation is followed by a separate task that completes the history: older months
+first (20 per request, the most Nexus Mods returns whatever is asked), then older endorsements,
+starting with the mod whose history is the shortest. All the profiles share 20 requests per
+interval, that is up to 2,000 endorsements, split evenly; what a complete profile does not use goes
+to the others, and refreshing them all renews them once. It stops at the first rate limit, and
+leaves a profile at the first network failure. Each answer is recorded in its own transaction with
+the cursor of the next one: an interruption loses at most the request in flight, and the next run
+resumes there. A mod that fails is left for the next run. The synchronisation itself never waits for
+this task, and does not start it when it met a rate limit itself.
 
 A cursor that is refused is dropped, and the history of that mod is read again from its most recent
 page. Refusals are counted per mod: the cursor is only dropped at the 1st, 2nd, 4th, 8th… in a row,

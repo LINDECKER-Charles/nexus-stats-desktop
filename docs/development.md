@@ -9,7 +9,7 @@ Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the 
 |---|---|
 | `crates/core/src/domain` | Types shared with the interface |
 | `crates/core/src/nexus` | GraphQL client, behind the `NexusApi` trait |
-| `crates/core/src/profiles` | List of profiles: opening, adding, removing, taking over an earlier database |
+| `crates/core/src/profiles` | List of profiles: opening, adding, removing, finding it again, taking over an earlier database |
 | `crates/core/src/scheduling` | Which profile is synchronised, and when |
 | `crates/core/src/sync` | Reading, comparing and recording a synchronisation |
 | `crates/core/src/storage` | Tables, one file each, and migrations |
@@ -49,7 +49,8 @@ sequenceDiagram
 ## Work on the interface alone
 
 `npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`, `offline`,
-`first-day`, `edge-cases` or `two-profiles`. The sample data lives in `src/testing/fake` and never ships: a build that
+`first-day`, `edge-cases`, `two-profiles` or `ten-profiles`, where the last one cannot be read. The accounts to search
+for are `LanternSmith` and `PewterHeron`. The sample data lives in `src/testing/fake` and never ships: a build that
 contained it would be a bug.
 
 ## Read a real account from the command line

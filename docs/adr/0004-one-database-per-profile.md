@@ -17,6 +17,8 @@ downloads cannot be read again.
   single account.
 - `app.db` holds what is shared: the list of profiles, the one on screen and the settings. It changes before the files
   do, and keeps track of those still to erase.
+- That list is only an index. Each file names its own account, so a list that is lost is built again from the files. A
+  file is erased when its erasure was asked for, and in no other case.
 - The former `nexus-stats.db` becomes the file of its profile. It is moved, not copied.
 - One synchronisation runs at a time. The rate limit and the requests for older statistics are shared.
 - Ten profiles at most.
@@ -33,8 +35,11 @@ downloads cannot be read again.
 ## Consequences
 
 - Isolation does not depend on the queries. Erasing a profile is deleting its files.
-- A damaged file only affects its profile.
+- A damaged file only affects its profile. A damaged `app.db` is renamed, never deleted: the profiles come back, the
+  settings return to their defaults.
+- A file placed by hand in `profiles` is followed from the next start.
 - No transaction spans `app.db` and a profile. Each operation is ordered so that an interruption can be resumed, and is
   tested that way.
 - Windows refuses to delete an open file. Databases are closed first, and what resists is erased at the next start.
+- Databases are opened when they are needed: a locked one neither delays the start nor stays out of reach.
 - With many profiles, the history of each one takes longer to complete.

@@ -20,7 +20,8 @@ SQLite files, in the application data folder:
   - the account and its public mods, with their counters read over time;
   - the endorsements received: public name, member number, avatar address and time;
   - the activity feed and your alerts;
-- `app.db`: the list of those accounts and your settings.
+- `app.db`: the list of those accounts and your settings. If it gets damaged, the app keeps it under the name
+  `app.damaged-1.db` and starts a new one.
 
 A `nexus-stats.db` file left by an earlier version becomes the file of its account at the first start.
 
