@@ -113,8 +113,7 @@
     "confirm": "Suivre ce compte",
     "show": "Afficher ce profil",
     "changeAccount": "Choisir un autre compte",
-    "firstSync": "Première synchronisation en cours…",
-    "firstSyncHint": "Cela peut prendre quelques secondes pour un compte avec beaucoup de mods.",
+    "adding": "Ajout du compte…",
     "privacy": "Ni clé API, ni mot de passe. Seules les données publiques sont lues, et tout reste sur cet ordinateur.",
     "disclaimer": "Application non officielle, non affiliée à Nexus Mods."
   },
@@ -515,7 +514,9 @@
       "remove": "Ne plus suivre",
       "removeNamed": "Ne plus suivre {{name}}",
       "removeTitle": "Ne plus suivre {{name}} ?",
-      "removeMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que son activité et ses alertes, seront effacées définitivement de cet ordinateur. L’API de Nexus Mods ne donne pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés. Vos réglages et vos autres profils sont conservés.",
+      "removeMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que son activité et ses alertes, seront effacées définitivement de cet ordinateur. L’API de Nexus Mods ne donne pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés.",
+      "kept": "Vos réglages sont conservés.",
+      "keptWithOthers": "Vos réglages et vos autres profils sont conservés.",
       "removed": "{{name}} n’est plus suivi"
     },
     "language": {
@@ -617,7 +618,7 @@
     },
     "modNotFound": {
       "title": "Mod introuvable",
-      "message": "Ce mod n’est plus suivi."
+      "message": "Ce mod n’appartient pas à ce profil ou n’est plus suivi."
     },
     "network": {
       "title": "Pas de connexion",
@@ -628,8 +629,8 @@
       "message": "Réessayez dans un instant."
     },
     "notTracking": {
-      "title": "Aucun compte suivi",
-      "message": "Choisissez d’abord un compte."
+      "title": "Ce profil n’est plus suivi",
+      "message": "Choisissez-en un autre dans le menu du compte."
     },
     "rateLimited": {
       "title": "Trop de requêtes",

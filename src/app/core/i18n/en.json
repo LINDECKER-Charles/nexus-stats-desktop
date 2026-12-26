@@ -113,8 +113,7 @@
     "confirm": "Follow this account",
     "show": "Show this profile",
     "changeAccount": "Choose another account",
-    "firstSync": "First synchronisation in progress…",
-    "firstSyncHint": "It can take a few seconds for accounts with many mods.",
+    "adding": "Adding the account…",
     "privacy": "No API key, no password. Only public data is read, and everything stays on this computer.",
     "disclaimer": "Unofficial app, not affiliated with Nexus Mods."
   },
@@ -515,7 +514,9 @@
       "remove": "Stop following",
       "removeNamed": "Stop following {{name}}",
       "removeTitle": "Stop following {{name}}?",
-      "removeMessage": "All the statistics recorded for {{name}}, along with its activity and alerts, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered. Your settings and your other profiles are kept.",
+      "removeMessage": "All the statistics recorded for {{name}}, along with its activity and alerts, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered.",
+      "kept": "Your settings are kept.",
+      "keptWithOthers": "Your settings and your other profiles are kept.",
       "removed": "{{name}} is no longer followed"
     },
     "language": {
@@ -617,7 +618,7 @@
     },
     "modNotFound": {
       "title": "Mod not found",
-      "message": "This mod is no longer tracked."
+      "message": "This mod does not belong to this profile, or is no longer tracked."
     },
     "network": {
       "title": "No connection",
@@ -628,8 +629,8 @@
       "message": "Try again in a moment."
     },
     "notTracking": {
-      "title": "No account followed",
-      "message": "Choose an account first."
+      "title": "This profile is no longer followed",
+      "message": "Choose another one from the account menu."
     },
     "rateLimited": {
       "title": "Too many requests",
