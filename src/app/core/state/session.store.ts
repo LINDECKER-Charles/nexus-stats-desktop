@@ -1,5 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { merge } from 'rxjs';
 
 import type { Account } from '../ipc/bindings/Account';
 import type { Bootstrap } from '../ipc/bindings/Bootstrap';
@@ -15,8 +16,12 @@ export class SessionStore {
   private readonly api = inject(NexusStatsApi);
   private readonly active = inject(ActiveProfile);
   private readonly bootstrap = new Resource<null, Bootstrap>(() => this.api.bootstrap());
+  /** Last change asked for. They run one at a time: the core and the screen end on the same. */
+  private changes: Promise<void> = Promise.resolve();
   /** List being read again, if any. */
   private refreshing: symbol | null = null;
+  /** Counts the events: a list asked for before one of them may already be out of date. */
+  private events = 0;
 
   readonly state = this.bootstrap.state;
   readonly status = this.bootstrap.status;
@@ -35,6 +40,9 @@ export class SessionStore {
   readonly isDesktop = computed(() => this.bootstrap.data()?.formFactor !== 'mobile');
 
   constructor() {
+    merge(this.api.dataChanged$, this.api.syncStatus$)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.events++);
     // Whichever profile changed: the menu counts the unread activity of the others.
     this.api.dataChanged$.pipe(takeUntilDestroyed()).subscribe(() => void this.refreshProfiles());
   }
@@ -49,13 +57,19 @@ export class SessionStore {
     return rejectingWithIpcError(() => this.api.findAccount(query));
   }
 
-  /** Follows an account and shows it. One that is already followed is only shown. */
-  addProfile(memberId: number): Promise<void> {
-    return this.changeProfiles(() => this.api.addProfile(memberId));
+  /** Follows an account and shows it, before its first synchronisation. */
+  async addProfile(memberId: number): Promise<void> {
+    // It waits for the network, which must not hold the other changes back. The list is read in
+    // turn: the one it answers may be older than a change made meanwhile.
+    await rejectingWithIpcError(() => this.api.addProfile(memberId));
+    await this.changeProfiles(() => this.api.profiles());
   }
 
+  /** Does nothing when it is already shown once the changes asked for before are made. */
   activateProfile(memberId: number): Promise<void> {
-    return this.changeProfiles(() => this.api.activateProfile(memberId));
+    return this.changeProfiles(() =>
+      this.active.isActive(memberId) ? null : this.api.activateProfile(memberId),
+    );
   }
 
   /** Another profile is shown when it was the active one. */
@@ -84,13 +98,24 @@ export class SessionStore {
     return rejectingWithIpcError(() => this.api.openExternal(url));
   }
 
-  private async changeProfiles(change: () => Promise<Profile[]>): Promise<void> {
-    const profiles = await rejectingWithIpcError(change);
+  /** @param change gives the new list, or `null` when there is nothing to do. */
+  private changeProfiles(change: () => Promise<Profile[]> | null): Promise<void> {
+    const made = this.changes.then(() => this.apply(change));
+    this.changes = made.catch(() => undefined);
+    return made;
+  }
+
+  private async apply(change: () => Promise<Profile[]> | null): Promise<void> {
+    const { events } = this;
+    const profiles = await rejectingWithIpcError(async () => change());
+    if (!profiles) {
+      return;
+    }
     // Asked before the change, its answer could bring the previous profile back.
     const interrupted = this.refreshing !== null;
     this.refreshing = null;
     this.show(profiles);
-    if (interrupted) {
+    if (interrupted || events !== this.events) {
       void this.refreshProfiles();
     }
   }
@@ -98,10 +123,14 @@ export class SessionStore {
   private async refreshProfiles(): Promise<void> {
     const request = Symbol('profiles');
     this.refreshing = request;
+    const { events } = this;
     try {
       const profiles = await this.api.profiles();
       if (this.refreshing === request) {
         this.show(profiles);
+        if (events !== this.events) {
+          void this.refreshProfiles();
+        }
       }
     } catch {
       // The list on screen stays: every page already says when nothing can be read.

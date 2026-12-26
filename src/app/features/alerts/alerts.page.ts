@@ -2,6 +2,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   DOCUMENT,
   effect,
   ElementRef,
@@ -18,6 +19,7 @@ import { mdiBell, mdiBellOff, mdiPlus } from '@mdi/js';
 
 import { Translator } from '../../core/i18n/translator';
 import type { AlertRule } from '../../core/ipc/bindings/AlertRule';
+import { ActiveProfile } from '../../core/state/active-profile';
 import { AlertsStore } from '../../core/state/alerts.store';
 import { ModsStore } from '../../core/state/mods.store';
 import { SessionStore } from '../../core/state/session.store';
@@ -57,12 +59,14 @@ import { RuleSwitches } from './rule-switches';
   styleUrl: './alerts.page.scss',
 })
 export class AlertsPage implements ViewWillEnter {
+  private readonly profile = inject(ActiveProfile);
   private readonly mods = inject(ModsStore);
   private readonly dialogs = inject(Dialogs);
   private readonly toasts = inject(Toasts);
   private readonly translator = inject(Translator);
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly addButton = viewChild<unknown, ElementRef<HTMLElement>>('add', {
     read: ElementRef,
@@ -98,6 +102,7 @@ export class AlertsPage implements ViewWillEnter {
     await this.dialogs.open(AlertDialog, {
       label: this.translator.translate(rule ? 'alerts.edit' : 'alerts.add'),
       inputs: {
+        memberId: this.profile.require(),
         rule: rule && { ...rule, enabled: this.switches.isOn(rule) },
         modUid: modUid ?? null,
       },
@@ -106,6 +111,8 @@ export class AlertsPage implements ViewWillEnter {
   }
 
   protected async remove(rule: AlertRule): Promise<void> {
+    const memberId = this.profile.require();
+    const toasts = this.toasts.ofProfile();
     const confirmed = await this.dialogs.confirm({
       heading: this.translator.translate('alerts.deleteTitle'),
       message: this.translator.translate('alerts.deleteMessage', {
@@ -118,23 +125,30 @@ export class AlertsPage implements ViewWillEnter {
       return;
     }
     try {
-      await this.alerts.remove(rule.id);
-      this.toasts.success(this.translator.translate('alerts.deleted'));
+      await this.alerts.remove(memberId, rule.id);
+      toasts.success(this.translator.translate('alerts.deleted'));
       this.keepFocus();
     } catch (error) {
-      this.toasts.showError(error);
+      toasts.showError(error);
     }
   }
 
   private async openFormFor(uid: string): Promise<void> {
     // Consumed, so that coming back to this page does not open the form again.
     await this.router.navigate(['/alerts'], { replaceUrl: true });
+    if (this.destroyRef.destroyed) {
+      return;
+    }
     const known = this.mods.data()?.some((mod) => mod.uid === uid);
     await this.openForm(null, known ? uid : undefined);
   }
 
   /** The button that had the focus may be gone with its row or with the empty state. */
   private keepFocus(): void {
+    // The whole page is gone when the profile changed.
+    if (this.destroyRef.destroyed) {
+      return;
+    }
     afterNextRender(
       {
         read: () => {

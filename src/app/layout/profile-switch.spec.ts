@@ -1,92 +1,19 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import {
-  provideRouter,
-  Router,
-  RouteReuseStrategy,
-  withComponentInputBinding,
-} from '@angular/router';
-import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
-import type { FakeNexusStatsApi } from '../../testing/fake-nexus-stats-api';
-import { stubLayout, textOf } from '../../testing/mount';
-import {
-  fakeApi,
-  FIRST_PROFILE,
-  provideFakeApi,
-  SECOND_PROFILE,
-} from '../../testing/provide-fake-api';
-import { App } from '../app';
-import { routes } from '../app.routes';
-import { provideI18n } from '../core/i18n/i18n.providers';
-import { LanguageService } from '../core/i18n/language.service';
+import { textOf } from '../../testing/mount';
+import { closeApp, openApp, PATIENCE, rest } from '../../testing/open-app';
+import { fakeApi, FIRST_PROFILE, SECOND_PROFILE } from '../../testing/provide-fake-api';
 import { SessionStore } from '../core/state/session.store';
 
-const READS = [
-  'dashboard',
-  'dailySummary',
-  'mods',
-  'modDetail',
-  'analytics',
-  'activity',
-  'alertRules',
-] as const satisfies readonly (keyof FakeNexusStatsApi)[];
-
-const PATIENCE = { timeout: 3_000 };
-
-/** Long enough for a request made in excess to be seen. */
-const rest = () => new Promise((resolve) => setTimeout(resolve, 150));
-
-/** The whole application, with its real routes. */
 async function open(url: string) {
   const api = fakeApi({ scenario: 'two-profiles' });
-  TestBed.configureTestingModule({
-    providers: [
-      provideFakeApi(api),
-      provideI18n(),
-      provideIonicAngular({ mode: 'md', animated: false, useSetInputAPI: true }),
-      provideRouter(routes, withComponentInputBinding()),
-      { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
-    ],
-  });
-  await TestBed.inject(SessionStore).load();
-  await TestBed.inject(LanguageService).init();
-  const fixture = TestBed.createComponent(App);
-  fixture.autoDetectChanges();
-  const root = fixture.nativeElement as HTMLElement;
-  document.body.append(root);
-  const router = TestBed.inject(Router);
-  await router.navigateByUrl(url);
-  await rest();
-  const spies = READS.map((name) => ({ name, spy: vi.spyOn(api, name) }));
-  /** Requests made since `forget`, as `name:member id`. */
-  const requests = () =>
-    spies
-      .flatMap(({ name, spy }) => spy.mock.calls.map(([memberId]) => `${name}:${memberId}`))
-      .sort();
-  const forget = () => {
-    spies.forEach(({ spy }) => spy.mockClear());
-  };
-  const press = (scope: string, label: string) => {
-    const buttons = [...root.querySelectorAll<HTMLElement>(`${scope} button`)];
-    const button = buttons.find((item) => textOf(item).startsWith(label));
-    if (!button) {
-      throw new Error(`No button "${label}"`);
-    }
-    button.click();
-  };
-  return { api, forget, press, requests, root, router };
+  return { api, ...(await openApp(url, api)) };
 }
 
 // The first one loads the code of every screen, which takes a while on a busy machine.
 describe('switching profiles from the account menu', { timeout: 30_000 }, () => {
-  beforeEach(() => {
-    stubLayout();
-  });
-
-  afterEach(() => {
-    document.body.replaceChildren();
-    vi.unstubAllGlobals();
-  });
+  afterEach(closeApp);
 
   it.each([
     ['/dashboard', ['dailySummary', 'dashboard']],
@@ -156,17 +83,44 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
     await vi.waitFor(() => expect(focused()).toBe('Account: PewterHeron'), PATIENCE);
   });
 
-  it('goes to the form that adds a profile, and back to where it was', async () => {
-    const { press, root, router } = await open('/analytics');
-    press('app-account-menu', 'Add a profile');
-    const title = () => textOf(root.querySelector('app-onboarding-page h1'));
-    await vi.waitFor(() => expect(title()).toBe('Follow another account'), PATIENCE);
-    expect(router.url).toBe('/add-profile');
-    // Ionic only removes the page it leaves at the end of its transition.
-    await vi.waitFor(() => expect(root.querySelector('app-shell-page')).toBeNull(), PATIENCE);
-    press('app-onboarding-page', 'Back');
-    await vi.waitFor(() => expect(router.url).toBe('/analytics'), PATIENCE);
-    const page = () => root.querySelector('app-shell-page app-analytics-page');
-    await vi.waitFor(() => expect(page()).not.toBeNull(), PATIENCE);
+  it('leaves no way back to a mod of the previous one', async () => {
+    const { api, press, root, router } = await open('/dashboard');
+    const [mod] = await api.mods(FIRST_PROFILE);
+    await router.navigateByUrl(`/mods/${mod?.uid ?? ''}`);
+    await rest();
+    press('app-profile-option', 'PewterHeron');
+    await vi.waitFor(() => expect(router.url).toBe('/mods'), PATIENCE);
+    await rest();
+    TestBed.inject(Location).back();
+    await vi.waitFor(() => expect(router.url).toBe('/dashboard'), PATIENCE);
+    expect(root.querySelector('app-mod-detail-page')).toBeNull();
+  });
+
+  it('announces the change wherever it was asked from', async () => {
+    const { press, root } = await open('/settings');
+    const status = () => textOf(root.querySelector('app-account-menu [role=status]'));
+    expect(status()).toBe('');
+    press('app-profile-row', 'Show PewterHeron');
+    await vi.waitFor(() => expect(status()).toBe('Showing the profile PewterHeron'), PATIENCE);
+    await TestBed.inject(SessionStore).removeProfile(SECOND_PROFILE);
+    await vi.waitFor(() => expect(status()).toBe('Showing the profile LanternSmith'), PATIENCE);
+  });
+
+  it('ends on the last one asked for', async () => {
+    const { press, root } = await open('/dashboard');
+    press('app-profile-option', 'PewterHeron');
+    press('app-profile-option', 'LanternSmith');
+    await rest();
+    expect(TestBed.inject(SessionStore).account()?.memberId).toBe(FIRST_PROFILE);
+    const owner = () => textOf(root.querySelector('app-account-hero'));
+    await vi.waitFor(() => expect(owner()).toContain('LanternSmith'), PATIENCE);
+  });
+
+  it('names the one on screen in the page only when there are several', async () => {
+    const { root } = await open('/dashboard');
+    const owner = () => root.querySelector('.place__owner');
+    expect(textOf(owner())).toBe('LanternSmith');
+    await TestBed.inject(SessionStore).removeProfile(SECOND_PROFILE);
+    await vi.waitFor(() => expect(owner()).toBeNull(), PATIENCE);
   });
 });

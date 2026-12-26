@@ -1,10 +1,11 @@
 import {
+  afterNextRender,
   afterRenderEffect,
   Component,
   DOCUMENT,
   ElementRef,
   inject,
-  signal,
+  linkedSignal,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -49,10 +50,24 @@ export class AccountMenu {
   protected readonly account = this.session.account;
   protected readonly icons = { add: mdiAccountPlus, external: mdiOpenInNew, settings: mdiCog };
 
-  /** Name of the profile just chosen, for screen readers: the page changes around the menu. */
-  protected readonly announced = signal('');
+  /**
+   * Name of the profile that replaced another one, for screen readers: the page changes around the
+   * menu, wherever the change was asked from.
+   */
+  protected readonly announced = linkedSignal<Account | null, string>({
+    source: this.account,
+    computation: (account, previous) =>
+      !previous || previous.source?.memberId === account?.memberId
+        ? (previous?.value ?? '')
+        : (account?.name ?? ''),
+  });
 
   constructor() {
+    afterNextRender(() => {
+      if (this.navigation.takeReturn()) {
+        this.trigger()?.nativeElement.focus();
+      }
+    });
     let shown: number | undefined;
     afterRenderEffect(() => {
       const memberId = this.account()?.memberId;
@@ -65,14 +80,9 @@ export class AccountMenu {
     });
   }
 
-  protected async show({ memberId, name }: Account): Promise<void> {
-    if (memberId === this.account()?.memberId) {
-      return;
-    }
-    this.announced.set('');
+  protected async show({ memberId }: Account): Promise<void> {
     try {
       await this.navigation.show(memberId);
-      this.announced.set(name);
     } catch (error) {
       this.toasts.showError(error);
     }

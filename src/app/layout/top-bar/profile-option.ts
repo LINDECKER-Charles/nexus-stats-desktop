@@ -20,7 +20,7 @@ import { Icon } from '../../shared/icon/icon';
       (click)="chosen.emit()"
     >
       <app-avatar [src]="profile().account.avatarUrl" [size]="24" />
-      <span class="name">{{ profile().account.name }}</span>
+      <span class="name" [title]="profile().account.name">{{ profile().account.name }}</span>
       @if (profile().active) {
         <app-icon class="active" [path]="icons.active" />
       } @else if (profile().unreadActivity === null) {
@@ -43,7 +43,8 @@ import { Icon } from '../../shared/icon/icon';
     .name {
       flex: 1;
       min-width: 0;
-      @include truncate;
+      overflow-wrap: anywhere;
+      @include clamp(2);
     }
 
     [aria-current] .name {

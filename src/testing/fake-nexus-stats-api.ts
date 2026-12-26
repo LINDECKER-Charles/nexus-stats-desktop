@@ -45,6 +45,8 @@ const DEFAULT_SETTINGS: Settings = {
   closeToTray: true,
 };
 
+const DAMAGED = fail('storage', 'storage error: the database is damaged');
+
 /** In-memory `NexusStatsApi` with synthetic data, for the browser and the tests. */
 export class FakeNexusStatsApi extends NexusStatsApi {
   private readonly statuses = new Subject<SyncStatusChanged>();
@@ -55,6 +57,9 @@ export class FakeNexusStatsApi extends NexusStatsApi {
   private readonly random = seededRandom(7);
   private readonly followed: FakeProfiles;
   private settings = DEFAULT_SETTINGS;
+  private nextFailure: IpcError | null = null;
+  /** Last synchronisation asked for. */
+  private syncing: Promise<unknown> = Promise.resolve();
 
   override readonly syncStatus$ = this.statuses.asObservable();
   override readonly dataChanged$ = this.changes.asObservable();
@@ -80,17 +85,7 @@ export class FakeNexusStatsApi extends NexusStatsApi {
   override findAccount(query: string): Promise<Account> {
     return this.answer(() => {
       this.requireNetwork();
-      const name = query
-        .trim()
-        .replace(/^https?:\/\/(www\.|next\.)?nexusmods\.com\/(profile|users)\//i, '')
-        .replace(/[/?#].*$/, '');
-      if (!/^[\p{L}\p{N} _.-]{3,}$/u.test(name)) {
-        throw fail('invalidInput', `not a username or a profile URL: ${query}`);
-      }
-      if (/unknown|nobody/i.test(name)) {
-        throw fail('accountNotFound', `no Nexus Mods account matches '${name}'`);
-      }
-      return this.followed.search(name).account;
+      return this.followed.search(query).account;
     });
   }
 
@@ -98,15 +93,15 @@ export class FakeNexusStatsApi extends NexusStatsApi {
     return this.answer(() => this.followed.list());
   }
 
-  override async addProfile(memberId: number): Promise<Profile[]> {
-    const isNew = await this.answer(() => {
+  override addProfile(memberId: number): Promise<Profile[]> {
+    return this.answer(() => {
       this.requireNetwork();
-      return this.followed.add(memberId);
+      if (this.followed.add(memberId)) {
+        // Goes on after the answer, and may fail without cancelling the addition.
+        this.syncNow(memberId).catch(() => undefined);
+      }
+      return this.followed.list();
     });
-    if (isNew) {
-      await this.syncNow(memberId);
-    }
-    return this.followed.list();
   }
 
   override activateProfile(memberId: number): Promise<Profile[]> {
@@ -204,15 +199,26 @@ export class FakeNexusStatsApi extends NexusStatsApi {
     if (profile.status.running) {
       throw fail('syncInProgress', 'a synchronisation is already running');
     }
+    // One at a time: the others wait for their turn.
+    const turn = this.syncing.then(() => this.synchronise(memberId, profile));
+    this.syncing = turn.catch(() => undefined);
+    return turn;
+  }
+
+  private async synchronise(memberId: number, profile: FakeProfile): Promise<SyncReport> {
     this.publish(profile, { ...profile.status, running: true });
     await this.wait(this.latency * 5);
     if (this.followed.find(memberId) !== profile) {
       throw fail('notTracking', `profile ${memberId} is no longer followed`);
     }
-    const error = this.syncFailure();
+    const error = this.nextFailure ?? this.syncFailure() ?? (profile.unreadable ? DAMAGED : null);
+    this.nextFailure = null;
     if (error) {
       this.publish(profile, { ...profile.status, running: false, lastError: error });
       throw error;
+    }
+    if (profile.status.lastSuccessAt === null) {
+      profile.world = this.followed.author(memberId);
     }
     const report = simulateSync(profile.world, this.random, this.now());
     this.publish(profile, this.successStatus());
@@ -223,6 +229,11 @@ export class FakeNexusStatsApi extends NexusStatsApi {
   override openExternal(url: string): Promise<void> {
     window.open(url, '_blank', 'noopener');
     return Promise.resolve();
+  }
+
+  /** Whatever the scenario, for the tests. */
+  failNextSync(error: IpcError): void {
+    this.nextFailure = error;
   }
 
   private initialStatus(): SyncStatus {
@@ -278,7 +289,11 @@ export class FakeNexusStatsApi extends NexusStatsApi {
       if (this.scenario === 'error') {
         throw fail('storage', 'storage error: the database is locked');
       }
-      return produce(this.followed.get(memberId).world);
+      const { unreadable, world } = this.followed.get(memberId);
+      if (unreadable) {
+        throw DAMAGED;
+      }
+      return produce(world);
     });
   }
 }

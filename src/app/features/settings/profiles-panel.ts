@@ -33,7 +33,8 @@ import { SettingRow } from './setting-row';
           <li>
             <app-profile-row
               [profile]="profile"
-              [removing]="removing() === profile.account.memberId"
+              [alone]="session.profiles().length === 1"
+              [removing]="removing().includes(profile.account.memberId)"
               (shown)="show(profile.account)"
               (removed)="remove(profile.account)"
             />
@@ -91,8 +92,8 @@ export class ProfilesPanel {
   });
   protected readonly session = inject(SessionStore);
 
-  /** Member id of the profile being removed. */
-  protected readonly removing = signal<number | null>(null);
+  /** Member ids of the profiles being removed. */
+  protected readonly removing = signal<readonly number[]>([]);
 
   protected add(): void {
     void this.profiles.add();
@@ -111,14 +112,14 @@ export class ProfilesPanel {
   protected async remove({ memberId, name }: Account): Promise<void> {
     const confirmed = await this.dialogs.confirm({
       heading: this.translator.translate('settings.profiles.removeTitle', { name }),
-      message: this.translator.translate('settings.profiles.removeMessage', { name }),
+      message: this.describeRemoval(name),
       confirmLabel: this.translator.translate('settings.profiles.remove'),
       tone: 'danger',
     });
     if (!confirmed) {
       return;
     }
-    this.removing.set(memberId);
+    this.removing.update((members) => [...members, memberId]);
     try {
       await this.session.removeProfile(memberId);
       this.toasts.success(this.translator.translate('settings.profiles.removed', { name }));
@@ -126,8 +127,15 @@ export class ProfilesPanel {
     } catch (error) {
       this.toasts.showError(error);
     } finally {
-      this.removing.set(null);
+      this.removing.update((members) => members.filter((member) => member !== memberId));
     }
+  }
+
+  private describeRemoval(name: string): string {
+    const hasOthers = this.session.profiles().length > 1;
+    const kept = hasOthers ? 'settings.profiles.keptWithOthers' : 'settings.profiles.kept';
+    const erased = this.translator.translate('settings.profiles.removeMessage', { name });
+    return `${erased} ${this.translator.translate(kept)}`;
   }
 
   private async leaveOrKeepFocus(): Promise<void> {

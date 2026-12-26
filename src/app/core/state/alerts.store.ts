@@ -30,25 +30,26 @@ export class AlertsStore {
     return this.resource.refresh();
   }
 
+  // The caller names the profile that it showed: every one has rules with the same ids.
+
   /** @param id `null` to create a rule. */
-  save(id: number | null, draft: AlertRuleDraft): Promise<AlertRule> {
-    return this.command((memberId) => this.api.saveAlertRule(memberId, id, draft));
+  save(memberId: number, id: number | null, draft: AlertRuleDraft): Promise<AlertRule> {
+    return this.command(memberId, () => this.api.saveAlertRule(memberId, id, draft));
   }
 
-  setEnabled(rule: AlertRule, enabled: boolean): Promise<AlertRule> {
+  setEnabled(memberId: number, rule: AlertRule, enabled: boolean): Promise<AlertRule> {
     const draft = { modUid: rule.mod?.uid ?? null, trigger: rule.trigger, enabled };
-    return this.save(rule.id, draft);
+    return this.save(memberId, rule.id, draft);
   }
 
-  remove(id: number): Promise<void> {
-    return this.command((memberId) => this.api.deleteAlertRule(memberId, id));
+  remove(memberId: number, id: number): Promise<void> {
+    return this.command(memberId, () => this.api.deleteAlertRule(memberId, id));
   }
 
-  private async command<T>(run: (memberId: number) => Promise<T>): Promise<T> {
-    const memberId = this.profile.require();
+  private async command<T>(memberId: number, run: () => Promise<T>): Promise<T> {
     this.pendingCommands.update((count) => count + 1);
     try {
-      return await rejectingWithIpcError(() => run(memberId));
+      return await rejectingWithIpcError(run);
     } finally {
       // Also on failure: a toggle must fall back to what is really stored.
       if (this.profile.isActive(memberId)) {

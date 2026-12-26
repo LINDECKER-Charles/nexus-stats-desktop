@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ModalController } from '@ionic/angular';
 
 import { type Deferred, deferred } from '../../../testing/deferred';
+import { ActiveProfile } from '../../core/state/active-profile';
 import { DialogRef } from './dialog-ref';
 import { Dialogs } from './dialogs';
 
@@ -55,6 +56,21 @@ describe('dialogs', () => {
     await Promise.resolve();
     opened[0]?.dismiss();
     await expect(next).resolves.toBe(false);
+  });
+
+  it('closes with the profile it was opened under', async () => {
+    const { dialogs, opened } = setup();
+    const profile = TestBed.inject(ActiveProfile);
+    profile.set(1);
+    const confirmed = dialogs.confirm(OPTIONS);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(opened[0]?.dismiss).not.toHaveBeenCalled();
+    profile.set(2);
+    await expect(confirmed).resolves.toBe(false);
+
+    const tooLate = dialogs.confirm(OPTIONS);
+    profile.set(1);
+    await expect(tooLate).resolves.toBe(false);
   });
 
   it('never closes the dialog of someone else', async () => {

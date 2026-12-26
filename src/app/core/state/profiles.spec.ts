@@ -91,7 +91,7 @@ describe('switching profiles', () => {
     await api.syncNow(SECOND_PROFILE);
     await flush();
     expect(dashboard).not.toHaveBeenCalled();
-    expect(sync.status()).toBe(status);
+    expect(sync.status()).toEqual(status);
     expect(profiles).toHaveBeenCalledOnce();
     expect(session.unread()).toBe(5);
     expect(session.profiles()[1]?.unreadActivity).toBe(6);
@@ -123,7 +123,7 @@ describe('switching profiles', () => {
     if (!rule) {
       throw new Error('No rule');
     }
-    const saved = alerts.setEnabled(rule, false);
+    const saved = alerts.setEnabled(FIRST_PROFILE, rule, false);
     await session.activateProfile(SECOND_PROFILE);
     await alerts.load();
     answer.resolve(rule);

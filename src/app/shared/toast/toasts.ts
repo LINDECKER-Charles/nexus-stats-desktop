@@ -1,7 +1,9 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { Translator } from '../../core/i18n/translator';
 import { toIpcError } from '../../core/ipc/ipc-error';
+import { ActiveProfile } from '../../core/state/active-profile';
 
 export type ToastTone = 'success' | 'info' | 'danger';
 
@@ -18,10 +20,19 @@ const MAX_VISIBLE = 3;
 @Injectable({ providedIn: 'root' })
 export class Toasts {
   private readonly translator = inject(Translator);
+  private readonly profile = inject(ActiveProfile);
   private readonly stack = signal<readonly Toast[]>([]);
   private nextId = 0;
 
   readonly visible = this.stack.asReadonly();
+
+  constructor() {
+    // Read under another profile, they would seem to be about it. What is said of the change itself
+    // comes after it.
+    this.profile.changed$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.stack.set([]);
+    });
+  }
 
   /** @param message already translated. */
   show(message: string, tone: ToastTone = 'info'): void {
@@ -42,6 +53,27 @@ export class Toasts {
     const title = this.translator.translate(`errors.${code}.title`);
     const message = this.translator.translate(`errors.${code}.message`);
     this.show(`${title}. ${message}`, 'danger');
+  }
+
+  /**
+   * For what an action does to the profile now on screen: says nothing once another one is shown.
+   * To be called before the action.
+   */
+  ofProfile(): Pick<Toasts, 'success' | 'showError'> {
+    const memberId = untracked(this.profile.memberId);
+    const isStillShown = () => memberId === untracked(this.profile.memberId);
+    return {
+      success: (message) => {
+        if (isStillShown()) {
+          this.success(message);
+        }
+      },
+      showError: (error) => {
+        if (isStillShown()) {
+          this.showError(error);
+        }
+      },
+    };
   }
 
   dismiss(id: number): void {

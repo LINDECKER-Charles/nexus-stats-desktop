@@ -20,7 +20,7 @@
     size="lg"
     [label]="'metrics.downloads' | transloco"
     [icon]="icons.downloads"
-    [value]="totals().downloads"
+    [value]="counts().downloads"
     [delta]="downloadsToday()"
     [deltaLabel]="'dashboard.gainPeriod' | transloco"
   />
@@ -34,14 +34,14 @@
     size="lg"
     [label]="'metrics.endorsements' | transloco"
     [icon]="icons.endorsements"
-    [value]="totals().endorsements"
-    [delta]="today().totals.endorsements"
+    [value]="counts().endorsements"
+    [delta]="endorsementsToday()"
     [deltaLabel]="'dashboard.gainPeriod' | transloco"
   />
   <app-stat-tile
     size="lg"
     [label]="'metrics.mods' | transloco"
     [icon]="icons.mods"
-    [value]="totals().mods"
+    [value]="counts().mods"
   />
 </div>

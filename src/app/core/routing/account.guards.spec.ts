@@ -40,5 +40,8 @@ describe('route guards', { timeout: 30_000 }, () => {
 
   it('keeps the shell reachable when the session failed to load', async () => {
     expect(await visit('/welcome', false, true)).toBe('/dashboard');
+    TestBed.resetTestingModule();
+    // It is the shell that shows the error.
+    expect(await visit('/add-profile', false, true)).toBe('/dashboard');
   });
 });

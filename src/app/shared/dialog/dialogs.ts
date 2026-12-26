@@ -1,6 +1,7 @@
 import { inject, Injectable, Injector, type Type } from '@angular/core';
 import { ModalController } from '@ionic/angular';
 
+import { ActiveProfile } from '../../core/state/active-profile';
 import { ConfirmDialog, type ConfirmTone } from './confirm-dialog';
 import { DialogRef } from './dialog-ref';
 
@@ -24,6 +25,7 @@ export interface DialogOptions {
 export class Dialogs {
   private readonly modals = inject(ModalController);
   private readonly injector = inject(Injector);
+  private readonly profile = inject(ActiveProfile);
   private busy = false;
 
   /**
@@ -31,7 +33,7 @@ export class Dialogs {
    * result, with `DialogRef.close(result)`; `undefined` when the user backed out.
    *
    * One dialog at a time: a request made meanwhile, such as the second click of a double click, is
-   * ignored and gives `undefined`.
+   * ignored and gives `undefined`. It closes with the profile it was opened under.
    */
   async open<R>(component: Type<unknown>, options: DialogOptions): Promise<R | undefined> {
     if (this.busy) {
@@ -55,6 +57,7 @@ export class Dialogs {
   }
 
   private async show<R>(component: Type<unknown>, options: DialogOptions): Promise<R | undefined> {
+    const memberId = this.profile.memberId();
     const dialog = new DialogRef((result) => void modal.dismiss(result));
     const modal = await this.modals.create({
       component,
@@ -68,6 +71,16 @@ export class Dialogs {
     });
     const dismissed = modal.onDidDismiss<R>();
     await modal.present();
-    return (await dismissed).data;
+    if (memberId !== this.profile.memberId()) {
+      dialog.close();
+    }
+    const change = this.profile.changed$.subscribe(() => {
+      dialog.close();
+    });
+    try {
+      return (await dismissed).data;
+    } finally {
+      change.unsubscribe();
+    }
   }
 }

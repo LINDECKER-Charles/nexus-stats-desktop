@@ -10,6 +10,17 @@ export const SECOND_ACCOUNT_SEED: AccountSeed = {
   profileViews: 1_930,
 };
 
+/** Followed as well by `ten-profiles`. Their names are as long as one can be. */
+export const OTHER_ACCOUNT_SEEDS: readonly AccountSeed[] = [3, 4, 5, 6, 7, 8, 9, 10].map(
+  (rank) => ({
+    memberId: 900_000 + rank * 100,
+    name: `KeeperOfTheSunkenNorthernArchive_Shelf${rank}`,
+    uniqueShare: 0.5,
+    kudos: rank,
+    profileViews: 100 * rank,
+  }),
+);
+
 export const SECOND_MOD_SEEDS: readonly ModSeed[] = [
   {
     name: 'Saltmarsh Ferry Lines',

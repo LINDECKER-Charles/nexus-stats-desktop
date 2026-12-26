@@ -78,11 +78,12 @@ export class ActivityPage implements ViewWillEnter {
   }
 
   protected async markAllRead(): Promise<void> {
+    const toasts = this.toasts.ofProfile();
     this.marking.set(true);
     try {
       await this.store.markAllRead();
     } catch (error) {
-      this.toasts.showError(error);
+      toasts.showError(error);
     } finally {
       this.marking.set(false);
     }

@@ -7,6 +7,7 @@ export const SCENARIOS = [
   'first-day',
   'edge-cases',
   'two-profiles',
+  'ten-profiles',
 ] as const;
 
 export type Scenario = (typeof SCENARIOS)[number];

@@ -22,6 +22,7 @@ export class RuleSwitches {
 
   /** Never rejects: a failure is shown to the user. */
   async set(id: number, enabled: boolean): Promise<void> {
+    const toasts = this.toasts.ofProfile();
     const saving = this.wanted().has(id);
     this.wanted.update((wanted) => new Map(wanted).set(id, enabled));
     if (saving) {
@@ -30,7 +31,7 @@ export class RuleSwitches {
     try {
       await this.save(id);
     } catch (error) {
-      this.toasts.showError(error);
+      toasts.showError(error);
     } finally {
       this.wanted.update((wanted) => new Map([...wanted].filter(([key]) => key !== id)));
     }
@@ -46,7 +47,7 @@ export class RuleSwitches {
     let rule = this.find(id);
     while (rule && this.isOn(rule) !== saved && this.profile.isActive(memberId)) {
       saved = this.isOn(rule);
-      await this.alerts.setEnabled(rule, saved);
+      await this.alerts.setEnabled(memberId, rule, saved);
       rule = this.find(id);
     }
   }

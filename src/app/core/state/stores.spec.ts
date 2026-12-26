@@ -157,15 +157,15 @@ describe('stores', () => {
     const store = TestBed.inject(AlertsStore);
     await store.load();
     const count = store.data()?.length ?? 0;
-    const rule = await store.save(null, {
+    const rule = await store.save(FIRST_PROFILE, null, {
       modUid: null,
       trigger: { type: 'newEndorsement' },
       enabled: true,
     });
     expect(store.data()).toHaveLength(count + 1);
-    await store.setEnabled(rule, false);
+    await store.setEnabled(FIRST_PROFILE, rule, false);
     expect(store.data()?.find((item) => item.id === rule.id)?.enabled).toBe(false);
-    await store.remove(rule.id);
+    await store.remove(FIRST_PROFILE, rule.id);
     expect(store.data()).toHaveLength(count);
     expect(store.saving()).toBe(false);
   });

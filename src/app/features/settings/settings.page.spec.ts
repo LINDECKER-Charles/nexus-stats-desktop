@@ -124,6 +124,24 @@ describe('settings', () => {
     page.remove();
   });
 
+  it('does not offer to show a profile that is being removed', async () => {
+    const { api, page, press } = await render('desktop', 'two-profiles');
+    vi.spyOn(api, 'removeProfile').mockReturnValue(deferred<never>().promise);
+    confirm.mockResolvedValue(true);
+    await press('Stop following PewterHeron');
+    expect(confirm.mock.calls[0]?.[0].message).toContain('and your other profiles are kept');
+    const show = page.querySelector<HTMLButtonElement>('[aria-label="Show PewterHeron"]');
+    expect(show?.disabled).toBe(true);
+  });
+
+  it('does not speak of other profiles when there is only one', async () => {
+    const { page, press } = await render();
+    confirm.mockResolvedValue(false);
+    await press('Stop following LanternSmith');
+    expect(confirm.mock.calls[0]?.[0].message).toMatch(/Your settings are kept\.$/);
+    expect(textOf(page.querySelector('app-profile-row'))).not.toContain('On screen');
+  });
+
   it('opens the dashboard of the profile to show', async () => {
     const { press } = await render('desktop', 'two-profiles');
     await press('Show PewterHeron');

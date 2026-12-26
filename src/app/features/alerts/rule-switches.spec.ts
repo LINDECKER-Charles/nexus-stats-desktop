@@ -2,7 +2,12 @@ import { TestBed } from '@angular/core/testing';
 
 import { deferred } from '../../../testing/deferred';
 import type { Scenario } from '../../../testing/fake/scenario';
-import { fakeApi, provideFakeApi, SECOND_PROFILE } from '../../../testing/provide-fake-api';
+import {
+  fakeApi,
+  FIRST_PROFILE,
+  provideFakeApi,
+  SECOND_PROFILE,
+} from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import type { AlertRule } from '../../core/ipc/bindings/AlertRule';
 import { AlertsStore } from '../../core/state/alerts.store';
@@ -92,9 +97,20 @@ describe('rule switches', () => {
     const stored = rule(1);
     const saved = switches.set(1, false);
     void switches.set(1, true);
-    await alerts.remove(1);
+    await alerts.remove(FIRST_PROFILE, 1);
     answer.resolve(stored);
     await saved;
     expect(save).toHaveBeenCalledOnce();
+  });
+
+  it('does not blame the next profile for a failure', async () => {
+    const { save, switches, toasts } = await setup('two-profiles');
+    const answer = deferred<AlertRule>();
+    save.mockReturnValueOnce(answer.promise);
+    const saved = switches.set(1, false);
+    await TestBed.inject(SessionStore).activateProfile(SECOND_PROFILE);
+    answer.reject({ code: 'storage', message: '' });
+    await saved;
+    expect(toasts.visible()).toEqual([]);
   });
 });

@@ -23,7 +23,9 @@ import { Icon } from '../../shared/icon/icon';
       </p>
     </div>
     <div class="actions">
-      @if (profile().active) {
+      @if (alone()) {
+        <!-- Nothing else could be shown. -->
+      } @else if (profile().active) {
         <span class="shown nsd-body-sm">
           <app-icon [path]="icons.shown" [size]="16" />
           {{ 'settings.profiles.shown' | transloco }}
@@ -33,6 +35,7 @@ import { Icon } from '../../shared/icon/icon';
           type="button"
           appButton="secondary"
           size="sm"
+          [disabled]="removing()"
           [attr.aria-label]="'settings.profiles.showNamed' | transloco: { name: account().name }"
           (click)="shown.emit()"
         >
@@ -101,6 +104,8 @@ export class ProfileRow {
   protected readonly icons = { shown: mdiCheck, external: mdiOpenInNew };
 
   readonly profile = input.required<Profile>();
+  /** The only one followed. */
+  readonly alone = input(false);
   readonly removing = input(false);
   readonly shown = output();
   readonly removed = output();

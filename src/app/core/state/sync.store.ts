@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, linkedSignal, signal, untracked } from '@angular/core';
+import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import type { SyncReport } from '../ipc/bindings/SyncReport';
@@ -14,11 +14,10 @@ export class SyncStore {
   private readonly api = inject(NexusStatsApi);
   private readonly profile = inject(ActiveProfile);
   private readonly session = inject(SessionStore);
-  /** What the session knew when the profile was shown, then what was announced since. */
-  private readonly latest = linkedSignal<number | null, SyncStatus | null>({
-    source: this.profile.memberId,
-    computation: () => untracked(this.session.profile)?.sync ?? null,
-  });
+  /** What the list of profiles said when it was last read, then what was announced since. */
+  private readonly latest = linkedSignal<SyncStatus | null>(
+    () => this.session.profile()?.sync ?? null,
+  );
   /** Profiles whose synchronisation was asked for here, and is not over. */
   private readonly requesting = signal<readonly number[]>([]);
 

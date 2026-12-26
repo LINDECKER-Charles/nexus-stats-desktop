@@ -6,13 +6,7 @@
 
   <div class="screen">
     @if (adding) {
-      <button
-        type="button"
-        class="back"
-        appButton="tertiary"
-        [disabled]="tracking()"
-        (click)="leave()"
-      >
+      <button type="button" class="back" appButton="tertiary" (click)="leave()">
         <app-icon [path]="icons.back" />
         {{ 'common.back' | transloco }}
       </button>

@@ -69,6 +69,8 @@ export class AlertDialog {
   protected readonly bell = mdiBell;
   protected readonly formId = `nsd-alert-form-${nextId++}`;
 
+  /** Profile that the rule belongs to: another one may be on screen when it is saved. */
+  readonly memberId = input.required<number>();
   /** `null` to create a rule. */
   readonly rule = input<AlertRule | null>(null);
   /** Mod chosen beforehand for a new rule. */
@@ -148,27 +150,22 @@ export class AlertDialog {
     if (this.saving()) {
       return;
     }
+    const toasts = this.toasts.ofProfile();
     this.saving.set(true);
     this.failureCode.set(null);
     try {
-      await this.alerts.save(this.rule()?.id ?? null, result.draft);
-      this.toasts.success(
-        this.translator.translate(this.rule() ? 'alerts.saved' : 'alerts.created'),
-      );
+      await this.alerts.save(this.memberId(), this.rule()?.id ?? null, result.draft);
+      toasts.success(this.translator.translate(this.rule() ? 'alerts.saved' : 'alerts.created'));
       this.dialog.close();
     } catch (error) {
-      this.showFailure(error);
+      // The dialog may have been left with Escape while the rule was being saved.
+      if (this.destroyRef.destroyed) {
+        toasts.showError(error);
+      } else {
+        this.failureCode.set(toIpcError(error).code);
+      }
     } finally {
       this.saving.set(false);
-    }
-  }
-
-  /** The dialog may have been left with Escape while the rule was being saved. */
-  private showFailure(error: unknown): void {
-    if (this.destroyRef.destroyed) {
-      this.toasts.showError(error);
-    } else {
-      this.failureCode.set(toIpcError(error).code);
     }
   }
 

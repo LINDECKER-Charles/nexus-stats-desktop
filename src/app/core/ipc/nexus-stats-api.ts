@@ -41,8 +41,8 @@ export abstract class NexusStatsApi {
   /** In the order they were added. */
   abstract profiles(): Promise<Profile[]>;
   /**
-   * Follows an account, shows it and runs its first synchronisation. An account that is already
-   * followed is only shown.
+   * Follows an account and shows it. Its first synchronisation goes on after the answer, and tells
+   * its outcome like any other. An account that is already followed is only shown.
    */
   abstract addProfile(memberId: number): Promise<Profile[]>;
   abstract activateProfile(memberId: number): Promise<Profile[]>;

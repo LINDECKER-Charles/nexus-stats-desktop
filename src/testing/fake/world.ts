@@ -12,7 +12,7 @@ import { olderEndorsements, recentEndorsements, unknownEndorsements } from './en
 import { dailyGains, observedGains, UNOBSERVED_DAYS, UNOBSERVED_LATELY } from './gains';
 import { between, seededRandom } from './random';
 import type { Scenario } from './scenario';
-import { SECOND_ACCOUNT_SEED, SECOND_MOD_SEEDS } from './second-account';
+import { OTHER_ACCOUNT_SEEDS, SECOND_ACCOUNT_SEED, SECOND_MOD_SEEDS } from './second-account';
 
 /** Days followed by the application, today included. */
 const TRACKED_DAYS = 220;
@@ -180,6 +180,18 @@ export function createWorld(scenario: Scenario, now: Date): FakeWorld {
 
 export function createSecondWorld(scenario: Scenario, now: Date): FakeWorld {
   return worldOf(SECOND_ACCOUNT_SEED, SECOND_MOD_SEEDS, SECOND_ACCOUNT_INDEX, scenario, now);
+}
+
+/** @param index in `OTHER_ACCOUNT_SEEDS`. */
+export function createOtherWorld(index: number, scenario: Scenario, now: Date): FakeWorld {
+  const account = OTHER_ACCOUNT_SEEDS[index] ?? SECOND_ACCOUNT_SEED;
+  const firstIndex = SECOND_ACCOUNT_INDEX + (index + 1) * SECOND_MOD_SEEDS.length;
+  return worldOf(account, SECOND_MOD_SEEDS, firstIndex, scenario, now);
+}
+
+/** What is known of an account that was just added: nothing but its public figures. */
+export function beforeFirstSync(world: FakeWorld): FakeWorld {
+  return { ...world, mods: [], removedMods: [], activity: [], rules: defaultRules([]) };
 }
 
 function worldOf(

@@ -1,14 +1,19 @@
 <div class="place">
-  @if (section(); as current) {
-    @if (modCrumb(); as crumb) {
-      <a class="place__parent" routerLink="/mods" routerDirection="back">
-        {{ current.label | transloco }}
-      </a>
-      <app-icon class="place__separator" [path]="separator" [size]="20" />
-      <h1 class="place__title">{{ crumb.name ?? ('modDetail.title' | transloco) }}</h1>
-    } @else {
-      <h1 class="place__title">{{ current.label | transloco }}</h1>
+  <div class="place__path">
+    @if (section(); as current) {
+      @if (modCrumb(); as crumb) {
+        <a class="place__parent" routerLink="/mods" routerDirection="back">
+          {{ current.label | transloco }}
+        </a>
+        <app-icon class="place__separator" [path]="separator" [size]="20" />
+        <h1 class="place__title">{{ crumb.name ?? ('modDetail.title' | transloco) }}</h1>
+      } @else {
+        <h1 class="place__title">{{ current.label | transloco }}</h1>
+      }
     }
+  </div>
+  @if (owner(); as name) {
+    <p class="place__owner">{{ name }}</p>
   }
 </div>
 

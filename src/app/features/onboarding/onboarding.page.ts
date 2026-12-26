@@ -7,7 +7,12 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { IonContent, NavController, type ViewDidEnter, type ViewWillEnter } from '@ionic/angular';
+import {
+  IonContent,
+  type ViewDidEnter,
+  type ViewWillEnter,
+  type ViewWillLeave,
+} from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { mdiArrowLeft, mdiShieldCheck } from '@mdi/js';
 
@@ -19,6 +24,7 @@ import { SessionStore } from '../../core/state/session.store';
 import { Backdrop } from '../../shared/backdrop/backdrop';
 import { Button } from '../../shared/button/button';
 import { Icon } from '../../shared/icon/icon';
+import { Toasts } from '../../shared/toast/toasts';
 import { AccountPreview } from './account-preview';
 import { AccountSearch } from './account-search';
 
@@ -29,16 +35,16 @@ import { AccountSearch } from './account-search';
   templateUrl: './onboarding.page.html',
   styleUrl: './onboarding.page.scss',
 })
-export class OnboardingPage implements ViewWillEnter, ViewDidEnter {
+export class OnboardingPage implements ViewWillEnter, ViewDidEnter, ViewWillLeave {
   private readonly session = inject(SessionStore);
-  private readonly navigation = inject(NavController);
   private readonly profiles = inject(ProfileNavigation);
+  private readonly toasts = inject(Toasts);
   private readonly injector = inject(Injector);
   private readonly searchForm = viewChild(AccountSearch);
   private readonly previewCard = viewChild(AccountPreview);
   protected readonly icons = { back: mdiArrowLeft, privacy: mdiShieldCheck };
 
-  /** Decided on arrival: the new account is on the list before its first synchronisation ends. */
+  /** Decided on arrival: the new account is on the list before this screen is left. */
   protected readonly adding = this.session.account() !== null;
 
   protected readonly account = signal<Account | null>(null);
@@ -50,14 +56,20 @@ export class OnboardingPage implements ViewWillEnter, ViewDidEnter {
   );
   protected readonly tracking = signal(false);
   protected readonly failureCode = signal<ErrorCode | null>(null);
+  private left = false;
 
   ionViewWillEnter(): void {
+    this.left = false;
     this.account.set(null);
     this.failureCode.set(null);
   }
 
   ionViewDidEnter(): void {
     this.searchForm()?.focus();
+  }
+
+  ionViewWillLeave(): void {
+    this.left = true;
   }
 
   protected preview(account: Account): void {
@@ -72,7 +84,9 @@ export class OnboardingPage implements ViewWillEnter, ViewDidEnter {
   }
 
   protected leave(): void {
-    void this.profiles.cancelAdding();
+    this.left = true;
+    // The account may be shown by the time the page left before is open again.
+    void (this.tracking() ? this.profiles.finishAdding() : this.profiles.cancelAdding());
   }
 
   protected async follow(account: Account): Promise<void> {
@@ -80,10 +94,15 @@ export class OnboardingPage implements ViewWillEnter, ViewDidEnter {
     this.tracking.set(true);
     try {
       await this.session.addProfile(account.memberId);
-      // As a root: nothing kept from the previous profile may come back.
-      await this.navigation.navigateRoot('/');
+      if (!this.left) {
+        await this.profiles.finishAdding();
+      }
     } catch (error) {
-      this.failureCode.set(toIpcError(error).code);
+      if (this.left) {
+        this.toasts.showError(error);
+      } else {
+        this.failureCode.set(toIpcError(error).code);
+      }
     } finally {
       this.tracking.set(false);
     }
