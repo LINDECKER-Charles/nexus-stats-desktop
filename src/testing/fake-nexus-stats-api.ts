@@ -10,20 +10,23 @@ import type { AnalyticsQuery } from '../app/core/ipc/bindings/AnalyticsQuery';
 import type { Bootstrap } from '../app/core/ipc/bindings/Bootstrap';
 import type { DailySummary } from '../app/core/ipc/bindings/DailySummary';
 import type { Dashboard } from '../app/core/ipc/bindings/Dashboard';
-import type { ErrorCode } from '../app/core/ipc/bindings/ErrorCode';
+import type { DataChanged } from '../app/core/ipc/bindings/DataChanged';
 import type { IpcError } from '../app/core/ipc/bindings/IpcError';
 import type { ModDetail } from '../app/core/ipc/bindings/ModDetail';
 import type { ModOverview } from '../app/core/ipc/bindings/ModOverview';
+import type { Profile } from '../app/core/ipc/bindings/Profile';
 import type { Settings } from '../app/core/ipc/bindings/Settings';
 import type { SyncReport } from '../app/core/ipc/bindings/SyncReport';
 import type { SyncStatus } from '../app/core/ipc/bindings/SyncStatus';
+import type { SyncStatusChanged } from '../app/core/ipc/bindings/SyncStatusChanged';
 import { NexusStatsApi } from '../app/core/ipc/nexus-stats-api';
 import { analytics } from './fake/analytics/analytics';
+import { fail, type FakeProfile, FakeProfiles, PROFILE_LIMIT } from './fake/profiles';
 import * as queries from './fake/queries';
 import { seededRandom } from './fake/random';
 import type { Scenario } from './fake/scenario';
 import { simulateSync } from './fake/simulation';
-import { createWorld, type FakeWorld } from './fake/world';
+import type { FakeWorld } from './fake/world';
 
 export interface FakeOptions {
   readonly scenario?: Scenario;
@@ -42,23 +45,21 @@ const DEFAULT_SETTINGS: Settings = {
   closeToTray: true,
 };
 
-// The bridge rejects with a plain IpcError object, so the double does too.
-function fail(code: ErrorCode, message: string): IpcError {
-  return { code, message };
-}
+const DAMAGED = fail('storage', 'storage error: the database is damaged');
 
 /** In-memory `NexusStatsApi` with synthetic data, for the browser and the tests. */
 export class FakeNexusStatsApi extends NexusStatsApi {
-  private readonly statuses = new Subject<SyncStatus>();
-  private readonly changes = new Subject<void>();
+  private readonly statuses = new Subject<SyncStatusChanged>();
+  private readonly changes = new Subject<DataChanged>();
   private readonly scenario: Scenario;
   private readonly latency: number;
   private readonly now: () => Date;
   private readonly random = seededRandom(7);
-  private readonly world: FakeWorld;
+  private readonly followed: FakeProfiles;
   private settings = DEFAULT_SETTINGS;
-  private tracking: boolean;
-  private status: SyncStatus;
+  private nextFailure: IpcError | null = null;
+  /** Last synchronisation asked for. */
+  private syncing: Promise<unknown> = Promise.resolve();
 
   override readonly syncStatus$ = this.statuses.asObservable();
   override readonly dataChanged$ = this.changes.asObservable();
@@ -68,72 +69,70 @@ export class FakeNexusStatsApi extends NexusStatsApi {
     this.scenario = scenario;
     this.latency = latency;
     this.now = now;
-    this.world = createWorld(scenario, now());
-    this.tracking = scenario !== 'onboarding';
-    this.status = this.initialStatus();
+    this.followed = new FakeProfiles(scenario, now, () => this.initialStatus());
   }
 
   override bootstrap(): Promise<Bootstrap> {
     return this.answer(() => ({
       appVersion: '0.1.0-dev',
       formFactor: 'desktop',
-      account: this.tracking ? this.world.account : null,
+      profiles: this.followed.list(),
+      profileLimit: PROFILE_LIMIT,
       settings: this.settings,
-      sync: this.status,
     }));
   }
 
   override findAccount(query: string): Promise<Account> {
     return this.answer(() => {
       this.requireNetwork();
-      const name = query
-        .trim()
-        .replace(/^https?:\/\/(www\.|next\.)?nexusmods\.com\/(profile|users)\//i, '')
-        .replace(/[/?#].*$/, '');
-      if (!/^[\p{L}\p{N} _.-]{3,}$/u.test(name)) {
-        throw fail('invalidInput', `not a username or a profile URL: ${query}`);
-      }
-      if (/unknown|nobody/i.test(name)) {
-        throw fail('accountNotFound', `no Nexus Mods account matches '${name}'`);
-      }
-      return this.world.account;
+      return this.followed.search(query).account;
     });
   }
 
-  override async trackAccount(memberId: number): Promise<Account> {
-    await this.answer(() => {
-      this.requireNetwork();
-      if (memberId !== this.world.account.memberId) {
-        throw fail('accountNotFound', `no Nexus Mods account has the id ${memberId}`);
-      }
-      this.tracking = true;
-    });
-    await this.syncNow();
-    return this.world.account;
+  override profiles(): Promise<Profile[]> {
+    return this.answer(() => this.followed.list());
   }
 
-  override untrackAccount(): Promise<void> {
+  override addProfile(memberId: number): Promise<Profile[]> {
     return this.answer(() => {
-      this.tracking = false;
-      this.changes.next();
+      this.requireNetwork();
+      if (this.followed.add(memberId)) {
+        // Goes on after the answer, and may fail without cancelling the addition.
+        this.syncNow(memberId).catch(() => undefined);
+      }
+      return this.followed.list();
     });
   }
 
-  override dashboard(): Promise<Dashboard> {
-    return this.read(() => queries.dashboard(this.world, this.now()));
+  override activateProfile(memberId: number): Promise<Profile[]> {
+    return this.answer(() => {
+      this.followed.activate(memberId);
+      return this.followed.list();
+    });
   }
 
-  override dailySummary(day: string): Promise<DailySummary> {
-    return this.read(() => queries.dailySummary(this.world, day, this.now()));
+  override removeProfile(memberId: number): Promise<Profile[]> {
+    return this.answer(() => {
+      this.followed.remove(memberId);
+      return this.followed.list();
+    });
   }
 
-  override mods(): Promise<ModOverview[]> {
-    return this.read(() => queries.modOverviews(this.world, this.now()));
+  override dashboard(memberId: number): Promise<Dashboard> {
+    return this.read(memberId, (world) => queries.dashboard(world, this.now()));
   }
 
-  override modDetail(uid: string): Promise<ModDetail> {
-    return this.read(() => {
-      const detail = queries.modDetail(this.world, uid, this.now());
+  override dailySummary(memberId: number, day: string): Promise<DailySummary> {
+    return this.read(memberId, (world) => queries.dailySummary(world, day, this.now()));
+  }
+
+  override mods(memberId: number): Promise<ModOverview[]> {
+    return this.read(memberId, (world) => queries.modOverviews(world, this.now()));
+  }
+
+  override modDetail(memberId: number, uid: string): Promise<ModDetail> {
+    return this.read(memberId, (world) => {
+      const detail = queries.modDetail(world, uid, this.now());
       if (!detail) {
         throw fail('modNotFound', `mod ${uid} is not tracked`);
       }
@@ -141,46 +140,42 @@ export class FakeNexusStatsApi extends NexusStatsApi {
     });
   }
 
-  override analytics(query: AnalyticsQuery): Promise<Analytics> {
-    return this.read(() => analytics(this.world, query, this.now()));
+  override analytics(memberId: number, query: AnalyticsQuery): Promise<Analytics> {
+    return this.read(memberId, (world) => analytics(world, query, this.now()));
   }
 
-  override activity(filter: ActivityFilter, cursor: string | null): Promise<ActivityPage> {
-    return this.read(() => queries.activityPage(this.world, filter, cursor));
+  override activity(
+    memberId: number,
+    filter: ActivityFilter,
+    cursor: string | null,
+  ): Promise<ActivityPage> {
+    return this.read(memberId, (world) => queries.activityPage(world, filter, cursor));
   }
 
-  override markActivityRead(): Promise<void> {
-    return this.read(() => {
-      this.world.activity.forEach((item, index) => {
-        this.world.activity[index] = { ...item, read: true };
+  override markActivityRead(memberId: number): Promise<void> {
+    return this.read(memberId, (world) => {
+      world.activity.forEach((item, index) => {
+        world.activity[index] = { ...item, read: true };
       });
-      this.changes.next();
+      this.changes.next({ memberId });
     });
   }
 
-  override alertRules(): Promise<AlertRule[]> {
-    return this.read(() => this.world.rules);
+  override alertRules(memberId: number): Promise<AlertRule[]> {
+    return this.read(memberId, (world) => world.rules);
   }
 
-  override saveAlertRule(id: number | null, draft: AlertRuleDraft): Promise<AlertRule> {
-    return this.read(() => {
-      const rule: AlertRule = {
-        id: id ?? Math.max(0, ...this.world.rules.map((existing) => existing.id)) + 1,
-        mod: this.world.mods.find((mod) => mod.ref.uid === draft.modUid)?.ref ?? null,
-        trigger: draft.trigger,
-        enabled: draft.enabled,
-      };
-      this.world.rules =
-        id === null
-          ? [...this.world.rules, rule]
-          : this.world.rules.map((existing) => (existing.id === id ? rule : existing));
-      return rule;
-    });
+  override saveAlertRule(
+    memberId: number,
+    id: number | null,
+    draft: AlertRuleDraft,
+  ): Promise<AlertRule> {
+    return this.read(memberId, (world) => queries.saveRule(world, id, draft));
   }
 
-  override deleteAlertRule(id: number): Promise<void> {
-    return this.read(() => {
-      this.world.rules = this.world.rules.filter((rule) => rule.id !== id);
+  override deleteAlertRule(memberId: number, id: number): Promise<void> {
+    return this.read(memberId, (world) => {
+      world.rules = world.rules.filter((rule) => rule.id !== id);
     });
   }
 
@@ -199,26 +194,46 @@ export class FakeNexusStatsApi extends NexusStatsApi {
     return this.answer(() => undefined);
   }
 
-  override async syncNow(): Promise<SyncReport> {
-    if (this.status.running) {
+  override async syncNow(memberId: number): Promise<SyncReport> {
+    const profile = this.followed.get(memberId);
+    if (profile.status.running) {
       throw fail('syncInProgress', 'a synchronisation is already running');
     }
-    this.publish({ ...this.status, running: true });
+    // One at a time: the others wait for their turn.
+    const turn = this.syncing.then(() => this.synchronise(memberId, profile));
+    this.syncing = turn.catch(() => undefined);
+    return turn;
+  }
+
+  private async synchronise(memberId: number, profile: FakeProfile): Promise<SyncReport> {
+    this.publish(profile, { ...profile.status, running: true });
     await this.wait(this.latency * 5);
-    const error = this.syncFailure();
+    if (this.followed.find(memberId) !== profile) {
+      throw fail('notTracking', `profile ${memberId} is no longer followed`);
+    }
+    const error = this.nextFailure ?? this.syncFailure() ?? (profile.unreadable ? DAMAGED : null);
+    this.nextFailure = null;
     if (error) {
-      this.publish({ ...this.status, running: false, lastError: error });
+      this.publish(profile, { ...profile.status, running: false, lastError: error });
       throw error;
     }
-    const report = simulateSync(this.world, this.random, this.now());
-    this.publish(this.successStatus());
-    this.changes.next();
+    if (profile.status.lastSuccessAt === null) {
+      profile.world = this.followed.author(memberId);
+    }
+    const report = simulateSync(profile.world, this.random, this.now());
+    this.publish(profile, this.successStatus());
+    this.changes.next({ memberId });
     return report;
   }
 
   override openExternal(url: string): Promise<void> {
     window.open(url, '_blank', 'noopener');
     return Promise.resolve();
+  }
+
+  /** Whatever the scenario, for the tests. */
+  failNextSync(error: IpcError): void {
+    this.nextFailure = error;
   }
 
   private initialStatus(): SyncStatus {
@@ -246,9 +261,9 @@ export class FakeNexusStatsApi extends NexusStatsApi {
       : null;
   }
 
-  private publish(status: SyncStatus): void {
-    this.status = status;
-    this.statuses.next(status);
+  private publish(profile: FakeProfile, status: SyncStatus): void {
+    profile.status = status;
+    this.statuses.next({ memberId: profile.world.account.memberId, status });
   }
 
   private requireNetwork(): void {
@@ -268,16 +283,17 @@ export class FakeNexusStatsApi extends NexusStatsApi {
     return structuredClone(produce());
   }
 
-  /** Statistics of the tracked account. */
-  private read<T>(produce: () => T): Promise<T> {
+  /** Statistics of a profile. */
+  private read<T>(memberId: number, produce: (world: FakeWorld) => T): Promise<T> {
     return this.answer(() => {
       if (this.scenario === 'error') {
         throw fail('storage', 'storage error: the database is locked');
       }
-      if (!this.tracking) {
-        throw fail('notTracking', 'no account is being tracked');
+      const { unreadable, world } = this.followed.get(memberId);
+      if (unreadable) {
+        throw DAMAGED;
       }
-      return produce();
+      return produce(world);
     });
   }
 }

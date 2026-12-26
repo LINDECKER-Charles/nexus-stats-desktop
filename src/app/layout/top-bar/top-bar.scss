@@ -12,11 +12,26 @@
 }
 
 .place {
-  display: flex;
   flex: 1;
+  min-width: 0;
+}
+
+.place__path {
+  display: flex;
   align-items: center;
   gap: 4px;
-  min-width: 0;
+}
+
+.place__owner {
+  display: none;
+  color: var(--nsd-text-subdued);
+  font-size: 12px;
+  line-height: 16px;
+  @include truncate;
+
+  @include compact {
+    display: block;
+  }
 }
 
 .place__title {

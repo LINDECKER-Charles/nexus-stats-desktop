@@ -1,7 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 
 import { deferred } from '../../../testing/deferred';
-import { fakeApi, provideFakeApi } from '../../../testing/provide-fake-api';
+import {
+  fakeApi,
+  FIRST_PROFILE,
+  provideFakeApi,
+  SECOND_PROFILE,
+} from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
 import type { AlertRule } from '../../core/ipc/bindings/AlertRule';
@@ -15,7 +20,7 @@ import { AlertDialog } from './alert-dialog';
 const close = vi.fn<(result?: unknown) => void>();
 
 async function render(ruleOf: (mod: ModOverview) => AlertRule | null = () => null) {
-  const api = fakeApi();
+  const api = fakeApi({ scenario: 'two-profiles' });
   TestBed.configureTestingModule({
     providers: [provideFakeApi(api), provideI18n(), { provide: DialogRef, useValue: { close } }],
   });
@@ -29,6 +34,7 @@ async function render(ruleOf: (mod: ModOverview) => AlertRule | null = () => nul
   }
   const rule = ruleOf(mod);
   const fixture = TestBed.createComponent(AlertDialog);
+  fixture.componentRef.setInput('memberId', FIRST_PROFILE);
   fixture.componentRef.setInput('rule', rule);
   fixture.componentRef.setInput('modUid', rule ? null : mod.uid);
   await fixture.whenStable();
@@ -76,12 +82,21 @@ describe('alert dialog', () => {
     type('1 200');
     await submit();
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
-    expect(save).toHaveBeenCalledExactlyOnceWith(null, {
+    expect(save).toHaveBeenCalledExactlyOnceWith(FIRST_PROFILE, null, {
       modUid: mod.uid,
       trigger: { type: 'dailyGain', metric: 'downloads', threshold: 1_200 },
       enabled: true,
     });
     expect(toasts.visible()).toMatchObject([{ tone: 'success' }]);
+  });
+
+  it('saves in the profile it was opened under', async () => {
+    const { save, submit, type } = await render();
+    type('1 200');
+    await TestBed.inject(SessionStore).activateProfile(SECOND_PROFILE);
+    await submit();
+    await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+    expect(save).toHaveBeenCalledExactlyOnceWith(FIRST_PROFILE, null, expect.anything());
   });
 
   it('ties a wrong number to its field', async () => {
@@ -116,7 +131,7 @@ describe('alert dialog', () => {
     await submit();
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
     expect(save).toHaveBeenCalledOnce();
-    expect(save.mock.calls[0]).toMatchObject([4, { trigger, enabled: false }]);
+    expect(save.mock.calls[0]).toMatchObject([FIRST_PROFILE, 4, { trigger, enabled: false }]);
   });
 
   it('stays open with the reason when saving fails', async () => {

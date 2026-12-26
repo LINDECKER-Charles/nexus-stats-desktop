@@ -4,7 +4,7 @@ import { provideRouter, Router } from '@angular/router';
 
 import type { Scenario } from '../../../testing/fake/scenario';
 import { stubLayout } from '../../../testing/mount';
-import { fakeApi, provideFakeApi } from '../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
 import { SessionStore } from '../../core/state/session.store';
@@ -25,7 +25,7 @@ async function render(options: { scenario?: Scenario; modIndex?: number; uid?: s
   });
   await TestBed.inject(SessionStore).load();
   await TestBed.inject(LanguageService).init();
-  const mods = await api.mods();
+  const mods = await api.mods(FIRST_PROFILE);
   const asked = options.uid ?? mods[options.modIndex ?? -1]?.uid;
   const router = TestBed.inject(Router);
   router.setUpLocationChangeListener();
@@ -61,7 +61,7 @@ describe('analytics page', () => {
       fixture.detectChanges();
       await fixture.whenStable();
     }
-    expect(analytics).toHaveBeenCalledExactlyOnceWith({
+    expect(analytics).toHaveBeenCalledExactlyOnceWith(FIRST_PROFILE, {
       period: { type: 'days', count: 30 },
       scope: { type: 'all' },
     });
@@ -86,6 +86,7 @@ describe('analytics page', () => {
     const { analytics, asked, fixture, mods, page, router } = await render({ modIndex: 1 });
     expect(heading(page)).toBe(mods[1]?.name);
     expect(analytics).toHaveBeenCalledExactlyOnceWith(
+      FIRST_PROFILE,
       expect.objectContaining({ scope: { type: 'mods', uids: [asked] } }),
     );
     await vi.waitFor(() => expect(router.url).toBe('/analytics'));

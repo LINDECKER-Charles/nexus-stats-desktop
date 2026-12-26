@@ -6,7 +6,6 @@ use jiff::civil::Date;
 use rusqlite::{Connection, Transaction};
 use tokio::sync::{Mutex, Notify};
 
-use crate::account_query::AccountQuery;
 use crate::clock::Clock;
 use crate::digest;
 use crate::domain::{
@@ -16,14 +15,12 @@ use crate::domain::{
 use crate::error::{CoreError, CoreResult};
 use crate::nexus::NexusApi;
 use crate::queries;
-use crate::storage::activity::ActivityCursor;
-use crate::storage::{Database, account, activity, alerts, mods, settings};
+use crate::storage::{self, Database, Schema, account, activity, alerts, mods};
 use crate::sync::{self, BackfillOutcome, SyncOutcome};
 use crate::validation;
 
-const ACTIVITY_PAGE: usize = 30;
-
-/// Single entry point of the application layer into the domain.
+/// Everything about one account, in a database of its own. It knows nothing of the other profiles:
+/// see `Profiles`.
 pub struct StatsService {
     db: Database,
     api: Arc<dyn NexusApi>,
@@ -43,14 +40,36 @@ impl StatsService {
         api: Arc<dyn NexusApi>,
         clock: Arc<dyn Clock>,
     ) -> CoreResult<Self> {
-        Ok(Self {
-            db: Database::open(database)?,
+        let conn = storage::connect(database, Schema::Profile)?;
+        Ok(Self::on(conn, api, clock))
+    }
+
+    /// Opens the database of a known account, which is put back when it is missing: a power cut may
+    /// undo the last changes.
+    pub fn open_for(
+        account: &Account,
+        database: &Path,
+        api: Arc<dyn NexusApi>,
+        clock: Arc<dyn Clock>,
+    ) -> CoreResult<Self> {
+        let mut conn = storage::connect(database, Schema::Profile)?;
+        if account::find(&conn)?.is_none() {
+            let tx = conn.transaction()?;
+            start_tracking(&tx, account)?;
+            tx.commit()?;
+        }
+        Ok(Self::on(conn, api, clock))
+    }
+
+    fn on(conn: Connection, api: Arc<dyn NexusApi>, clock: Arc<dyn Clock>) -> Self {
+        Self {
+            db: Database::new(conn),
             api,
             clock,
             sync_lock: Mutex::default(),
             backfill_lock: Mutex::default(),
             tracking_changed: Notify::new(),
-        })
+        }
     }
 
     pub async fn account(&self) -> CoreResult<Option<Account>> {
@@ -59,24 +78,9 @@ impl StatsService {
             .await
     }
 
-    /// Looks up an account from a username or a profile URL, without tracking it.
-    pub async fn find_account(&self, query: &str) -> CoreResult<Account> {
-        let found = match AccountQuery::parse(query)? {
-            AccountQuery::Name(name) => self.api.account_by_name(&name).await?,
-            AccountQuery::MemberId(id) => self.api.account_by_id(id).await?,
-        };
-        found.ok_or_else(|| CoreError::AccountNotFound(query.trim().to_owned()))
-    }
-
     /// Replaces the tracked account. Data of a different account is erased; statistics stay empty
     /// until the next `sync`.
-    pub async fn track_account(&self, member_id: u32) -> CoreResult<Account> {
-        let account = self
-            .api
-            .account_by_id(member_id)
-            .await?
-            .ok_or_else(|| CoreError::AccountNotFound(member_id.to_string()))?;
-        let tracked = account.clone();
+    pub async fn track(&self, account: Account) -> CoreResult<()> {
         let replaced = self
             .db
             .write(move |tx| {
@@ -86,15 +90,14 @@ impl StatsService {
                     return Ok(false);
                 }
                 account::erase(tx)?;
-                account::insert(tx, &account)?;
-                alerts::insert_defaults(tx)?;
+                start_tracking(tx, &account)?;
                 Ok(true)
             })
             .await?;
         if replaced {
             self.interrupt_sync().await;
         }
-        Ok(tracked)
+        Ok(())
     }
 
     /// Erases the account and everything derived from it. Settings are kept.
@@ -119,15 +122,15 @@ impl StatsService {
         }
     }
 
-    /// Reads a few older statistics, unless a previous call is still at it. Meant to follow a
-    /// synchronisation that the server did not slow down.
-    pub async fn backfill(&self) -> CoreResult<BackfillOutcome> {
+    /// Reads a few older statistics, in `budget` requests at most, unless a previous call is still
+    /// at it. Meant to follow a synchronisation that the server did not slow down.
+    pub async fn backfill(&self, budget: u32) -> CoreResult<BackfillOutcome> {
         let Ok(_running) = self.backfill_lock.try_lock() else {
             return Ok(BackfillOutcome::default());
         };
         let tracking_changed = self.tracking_changed.notified();
         tokio::select! {
-            outcome = sync::backfill::run(&self.db, self.api.as_ref()) => outcome,
+            outcome = sync::backfill::run(&self.db, self.api.as_ref(), budget) => outcome,
             () = tracking_changed => Err(CoreError::NotTracking),
         }
     }
@@ -167,22 +170,12 @@ impl StatsService {
         filter: ActivityFilter,
         cursor: Option<String>,
     ) -> CoreResult<ActivityPage> {
-        self.read_tracked(move |conn| {
-            let after = cursor.as_deref().map(ActivityCursor::parse).transpose()?;
-            // One more than displayed, to know whether another page follows.
-            let mut items = activity::list(conn, filter, after, ACTIVITY_PAGE + 1)?;
-            let has_more = items.len() > ACTIVITY_PAGE;
-            items.truncate(ACTIVITY_PAGE);
-            Ok(ActivityPage {
-                next_cursor: items
-                    .last()
-                    .filter(|_| has_more)
-                    .map(|last| ActivityCursor::after(last).encode()),
-                unread: activity::count_unread(conn)?,
-                items,
-            })
-        })
-        .await
+        self.read_tracked(move |conn| queries::activity::page(conn, filter, cursor.as_deref()))
+            .await
+    }
+
+    pub async fn unread_activity(&self) -> CoreResult<u32> {
+        self.read_tracked(activity::count_unread).await
     }
 
     pub async fn mark_activity_read(&self) -> CoreResult<()> {
@@ -228,22 +221,21 @@ impl StatsService {
         self.write_tracked(move |tx| alerts::delete(tx, id)).await
     }
 
-    pub async fn settings(&self) -> CoreResult<Settings> {
-        self.db.read(settings::load).await
-    }
-
-    pub async fn update_settings(&self, settings: Settings) -> CoreResult<Settings> {
-        validation::settings(&settings)?;
-        let save = move |tx: &Transaction<'_>| settings::save(tx, &settings).map(|()| settings);
-        self.db.write(save).await
-    }
-
     /// Hands out the summary of today once its time has passed or, before that, the one of yesterday
     /// if the computer was off at that time. Each day is handed out once.
-    pub async fn take_due_digest(&self) -> CoreResult<Option<DailySummary>> {
+    pub async fn take_due_digest(&self, settings: &Settings) -> CoreResult<Option<DailySummary>> {
         let clock = Arc::clone(&self.clock);
-        let take = move |tx: &Transaction<'_>| digest::take_due(tx, clock.as_ref());
+        let settings = settings.clone();
+        let take = move |tx: &Transaction<'_>| digest::take_due(tx, clock.as_ref(), &settings);
         self.db.write(take).await
+    }
+
+    /// Interrupts what is running and releases the file. Every later call fails with `NotTracking`.
+    pub async fn close(&self) {
+        // Closed first: nothing can start again while the former requests are let go.
+        self.db.close().await;
+        self.interrupt_sync().await;
+        drop(self.backfill_lock.lock().await);
     }
 
     /// Leaves the check made by the final transaction as the only protection.
@@ -295,4 +287,9 @@ impl StatsService {
             })
             .await
     }
+}
+
+fn start_tracking(tx: &Transaction<'_>, account: &Account) -> CoreResult<()> {
+    account::insert(tx, account)?;
+    alerts::insert_defaults(tx)
 }

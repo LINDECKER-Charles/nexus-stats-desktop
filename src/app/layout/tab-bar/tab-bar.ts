@@ -4,7 +4,7 @@ import { IonRouterLinkWithHref } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { PluralPipe } from '../../core/i18n/plural.pipe';
-import { UnreadStore } from '../../core/state/unread.store';
+import { SessionStore } from '../../core/state/session.store';
 import { CountBadge } from '../../shared/count-badge/count-badge';
 import { Icon } from '../../shared/icon/icon';
 import { MAIN_NAVIGATION, SETTINGS_NAVIGATION } from '../navigation';
@@ -54,6 +54,6 @@ import { MAIN_NAVIGATION, SETTINGS_NAVIGATION } from '../navigation';
   styleUrl: './tab-bar.scss',
 })
 export class TabBar {
-  protected readonly unread = inject(UnreadStore).count;
+  protected readonly unread = inject(SessionStore).unread;
   protected readonly items = [...MAIN_NAVIGATION, SETTINGS_NAVIGATION];
 }

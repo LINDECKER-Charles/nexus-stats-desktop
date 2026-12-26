@@ -6,10 +6,25 @@ use nexus_stats_core::domain::{
 
 use crate::language::Language;
 
+pub mod digests;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Message {
     pub title: String,
     pub body: String,
+}
+
+impl Message {
+    /// Names the profile first: titles are cut at the end.
+    pub fn about(self, profile: Option<&str>) -> Self {
+        match profile {
+            Some(profile) => Self {
+                title: format!("{profile} · {}", self.title),
+                body: self.body,
+            },
+            None => self,
+        }
+    }
 }
 
 pub fn notice(language: Language, notice: &Notice) -> Message {
@@ -55,12 +70,7 @@ pub fn test(language: Language) -> Message {
 
 /// Sums up today, or yesterday when the computer was off at the time of the digest.
 pub fn digest(language: Language, summary: &DailySummary) -> Message {
-    let title = if summary.day == summary.last_day {
-        language.pick("Your mods today", "Vos mods aujourd'hui")
-    } else {
-        language.pick("Your mods yesterday", "Vos mods hier")
-    }
-    .to_owned();
+    let title = digest_title(language, summary);
     if summary.totals.active_mods == 0 {
         return Message {
             title,
@@ -72,10 +82,27 @@ pub fn digest(language: Language, summary: &DailySummary) -> Message {
                 .to_owned(),
         };
     }
+    let mut body = gains(language, summary);
+    if let Some(top) = summary.mods.first() {
+        body.push_str(&top_mod(language, top));
+    }
+    Message { title, body }
+}
+
+fn digest_title(language: Language, summary: &DailySummary) -> String {
+    if summary.day == summary.last_day {
+        language.pick("Your mods today", "Vos mods aujourd'hui")
+    } else {
+        language.pick("Your mods yesterday", "Vos mods hier")
+    }
+    .to_owned()
+}
+
+fn gains(language: Language, summary: &DailySummary) -> String {
     let since = summary
         .downloads_since
         .map_or_else(String::new, |day| format!(" {}", since(language, day)));
-    let mut body = format!(
+    format!(
         "+{}{since}, +{}",
         counted(
             language,
@@ -87,11 +114,7 @@ pub fn digest(language: Language, summary: &DailySummary) -> Message {
             Metric::Endorsements,
             summary.totals.endorsements.into()
         ),
-    );
-    if let Some(top) = summary.mods.first() {
-        body.push_str(&top_mod(language, top));
-    }
-    Message { title, body }
+    )
 }
 
 fn top_mod(language: Language, top: &ModDayStats) -> String {

@@ -1,15 +1,17 @@
 import { inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { toLocalDay } from '../format/local-day';
 import type { DailySummary } from '../ipc/bindings/DailySummary';
 import { NexusStatsApi } from '../ipc/nexus-stats-api';
+import { ActiveProfile } from './active-profile';
 import { apiResource } from './api-resource';
 
 @Injectable({ providedIn: 'root' })
 export class DailySummaryStore {
   private readonly api = inject(NexusStatsApi);
-  private readonly resource = apiResource<string, DailySummary>((day) =>
-    this.api.dailySummary(day),
+  private readonly resource = apiResource<string, DailySummary>((memberId, day) =>
+    this.api.dailySummary(memberId, day),
   );
   private readonly selected = signal(toLocalDay(new Date()));
 
@@ -19,6 +21,14 @@ export class DailySummaryStore {
   readonly error = this.resource.error;
   /** `YYYY-MM-DD` being displayed or loaded. */
   readonly day = this.selected.asReadonly();
+
+  constructor() {
+    inject(ActiveProfile)
+      .changed$.pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.selected.set(toLocalDay(new Date()));
+      });
+  }
 
   /** @param day `YYYY-MM-DD`; today when omitted. */
   load(day: string = toLocalDay(new Date())): Promise<void> {

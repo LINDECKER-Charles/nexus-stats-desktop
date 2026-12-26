@@ -9,8 +9,8 @@ import { toLocalDay } from '../../core/format/local-day';
 import { Translator } from '../../core/i18n/translator';
 import type { ActivityFilter } from '../../core/ipc/bindings/ActivityFilter';
 import { ActivityStore } from '../../core/state/activity.store';
+import { SessionStore } from '../../core/state/session.store';
 import { SyncStore } from '../../core/state/sync.store';
-import { UnreadStore } from '../../core/state/unread.store';
 import { ActivityRow } from '../../shared/activity-row/activity-row';
 import { Button } from '../../shared/button/button';
 import { EmptyState } from '../../shared/empty-state/empty-state';
@@ -56,7 +56,7 @@ export class ActivityPage implements ViewWillEnter {
   private readonly clock = inject(Clock);
   protected readonly store = inject(ActivityStore);
   protected readonly sync = inject(SyncStore);
-  protected readonly unread = inject(UnreadStore).count;
+  protected readonly unread = inject(SessionStore).unread;
   protected readonly icons = { read: mdiCheckAll, empty: mdiHistory };
 
   protected readonly marking = signal(false);
@@ -78,11 +78,12 @@ export class ActivityPage implements ViewWillEnter {
   }
 
   protected async markAllRead(): Promise<void> {
+    const toasts = this.toasts.ofProfile();
     this.marking.set(true);
     try {
       await this.store.markAllRead();
     } catch (error) {
-      this.toasts.showError(error);
+      toasts.showError(error);
     } finally {
       this.marking.set(false);
     }

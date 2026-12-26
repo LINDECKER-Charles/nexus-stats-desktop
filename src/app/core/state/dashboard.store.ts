@@ -7,7 +7,9 @@ import { apiResource } from './api-resource';
 @Injectable({ providedIn: 'root' })
 export class DashboardStore {
   private readonly api = inject(NexusStatsApi);
-  private readonly resource = apiResource<null, Dashboard>(() => this.api.dashboard());
+  private readonly resource = apiResource<null, Dashboard>((memberId) =>
+    this.api.dashboard(memberId),
+  );
 
   readonly state = this.resource.state;
   readonly status = this.resource.status;

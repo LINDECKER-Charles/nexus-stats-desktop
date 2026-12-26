@@ -21,6 +21,7 @@ you when something happens. A username is all it needs: no API key, no login.
 ## Features
 
 - Set up from a username or a profile URL.
+- Several profiles side by side, each with its own figures, activity and alerts.
 - Dashboard: account totals, today's gains, recent history and monthly downloads.
 - Daily summary: what each mod gained, day by day.
 - Analytics over any period, for all mods, a game or a selection: trends, comparisons, breakdown, endorsement habits,

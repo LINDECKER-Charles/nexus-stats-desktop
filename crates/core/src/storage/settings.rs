@@ -5,11 +5,15 @@ use crate::domain::Settings;
 use crate::error::CoreResult;
 
 pub fn load(conn: &Connection) -> CoreResult<Settings> {
+    Ok(find(conn)?.unwrap_or_default())
+}
+
+/// `None` as long as nothing was ever changed.
+pub fn find(conn: &Connection) -> CoreResult<Option<Settings>> {
     Ok(conn
         .prepare_cached("SELECT * FROM settings")?
         .query_row([], from_row)
-        .optional()?
-        .unwrap_or_default())
+        .optional()?)
 }
 
 pub fn save(conn: &Connection, settings: &Settings) -> CoreResult<()> {

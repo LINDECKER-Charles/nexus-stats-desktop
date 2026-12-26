@@ -9,7 +9,8 @@ const CLOCK_TOLERANCE: Duration = Duration::from_mins(1);
 /// Caps the exponent so that the shift below cannot overflow.
 const MAX_BACKOFF_STEPS: u32 = 10;
 
-/// Decides when the next automatic synchronisation is due. Due at once until the first attempt.
+/// Decides when the next automatic synchronisation of a profile is due, or when Nexus Mods may be
+/// asked again. Due at once until the first attempt.
 #[derive(Debug, Clone, Default)]
 pub struct Schedule {
     next_at: Option<Timestamp>,
@@ -63,24 +64,20 @@ impl Schedule {
         }
     }
 
-    /// The server refused a request made between two synchronisations: the next one waits at least
-    /// as long as asked.
-    pub fn hold_back(&mut self, now: Timestamp, retry_after: u64) {
-        let planned = self.next_at.unwrap_or(now);
-        self.next_at = Some(planned.max(now + obeyed(retry_after)));
-        self.decided_at = Some(now);
+    /// Same as `failed`, for the server as a whole: an answer given meanwhile to another profile
+    /// never shortens the wait already asked for.
+    pub fn refused(&mut self, now: Timestamp, interval_minutes: u32, retry_after: Option<u64>) {
+        let planned = self.next_at.filter(|_| !self.is_due(now));
+        self.failed(now, interval_minutes, retry_after);
+        self.next_at = self.next_at.max(planned);
     }
 
     fn wait(&mut self, now: Timestamp, delay: Duration, retry_after: Option<u64>) {
-        let requested = obeyed(retry_after.unwrap_or(0));
+        // Obeyed up to a day, so that a bogus value cannot stop the app.
+        let requested = Duration::from_secs(retry_after.unwrap_or(0)).min(MAX_RETRY_AFTER);
         self.next_at = Some(now + delay.max(requested));
         self.decided_at = Some(now);
     }
-}
-
-/// The server is obeyed up to a day, so that a bogus value cannot stop the app.
-fn obeyed(retry_after: u64) -> Duration {
-    Duration::from_secs(retry_after).min(MAX_RETRY_AFTER)
 }
 
 const fn minutes(count: u32) -> Duration {
@@ -117,15 +114,17 @@ mod tests {
     }
 
     #[test]
-    fn holding_back_only_ever_postpones() {
+    fn a_refusal_only_ever_postpones() {
         let mut schedule = Schedule::default();
-        schedule.succeeded(at(0), 30, None);
-        schedule.hold_back(at(1), 60);
-        assert_eq!(schedule.next_at(), Some(at(30)));
-        schedule.hold_back(at(1), 3_600);
-        assert_eq!(schedule.next_at(), Some(at(61)));
-        schedule.hold_back(at(1), u64::MAX);
-        assert_eq!(schedule.next_at(), Some(at(1 + 24 * 60)));
+        schedule.refused(at(0), 30, Some(3_600));
+        assert_eq!(schedule.next_at(), Some(at(60)));
+        schedule.refused(at(1), 30, None);
+        assert_eq!(schedule.next_at(), Some(at(60)));
+        schedule.refused(at(50), 30, Some(1_200));
+        assert_eq!(schedule.next_at(), Some(at(70)));
+        // Decided with a clock that was ahead: not a wait the server asked for.
+        schedule.refused(at(5), 30, Some(60));
+        assert!(schedule.next_at() < Some(at(40)));
     }
 
     #[test]

@@ -27,6 +27,7 @@ export class AccountPreview {
 
   readonly account = input.required<Account>();
   readonly tracking = input(false);
+  readonly alreadyFollowed = input(false);
   readonly failureCode = input<ErrorCode | null>(null);
   readonly confirmed = output();
   readonly rejected = output();

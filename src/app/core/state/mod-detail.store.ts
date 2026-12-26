@@ -7,7 +7,9 @@ import { apiResource } from './api-resource';
 @Injectable({ providedIn: 'root' })
 export class ModDetailStore {
   private readonly api = inject(NexusStatsApi);
-  private readonly resource = apiResource<string, ModDetail>((uid) => this.api.modDetail(uid));
+  private readonly resource = apiResource<string, ModDetail>((memberId, uid) =>
+    this.api.modDetail(memberId, uid),
+  );
 
   readonly state = this.resource.state;
   readonly status = this.resource.status;

@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use rusqlite::{Connection, Transaction, TransactionBehavior};
+use rusqlite::{Connection, ErrorCode, Transaction, TransactionBehavior};
 
 use crate::error::{CoreError, CoreResult};
 
@@ -16,31 +16,66 @@ pub mod alerts;
 pub mod convert;
 pub mod endorsement_history;
 pub mod endorsements;
-mod migrations;
+pub mod migrations;
 pub mod mods;
 pub mod monthly;
+pub mod profiles;
 pub mod settings;
 pub mod stats;
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
+/// Opening a profile gives up sooner: ten that are locked must not keep the window from showing up.
+/// It is tried again whenever the profile is needed.
+pub const OPENING_TIMEOUT: Duration = Duration::from_millis(100);
+
+/// What a database holds, and how much a crash may cost it.
+#[derive(Debug, Clone, Copy)]
+pub enum Schema {
+    /// Statistics of one profile. The next synchronisation reads again what a power cut undid.
+    Profile,
+    /// Settings and list of profiles. Files are moved and deleted on its word: a commit must be on
+    /// the disk before the caller goes on.
+    Application,
+}
+
+pub fn connect(path: &Path, schema: Schema) -> CoreResult<Connection> {
+    let (migrations, synchronous, patience) = match schema {
+        Schema::Profile => (migrations::PROFILE, "NORMAL", OPENING_TIMEOUT),
+        Schema::Application => (migrations::APPLICATION, "FULL", BUSY_TIMEOUT),
+    };
+    let mut conn = Connection::open(path)?;
+    conn.busy_timeout(patience)?;
+    conn.pragma_update(None, "journal_mode", "WAL")?;
+    conn.pragma_update(None, "synchronous", synchronous)?;
+    conn.pragma_update(None, "foreign_keys", true)?;
+    migrations::apply(&mut conn, migrations)?;
+    conn.busy_timeout(BUSY_TIMEOUT)?;
+    Ok(conn)
+}
+
 /// One connection, used from the blocking thread pool so queries never stall the async runtime.
 #[derive(Clone)]
 pub struct Database {
-    conn: Arc<Mutex<Connection>>,
+    /// `None` once closed.
+    conn: Arc<Mutex<Option<Connection>>>,
 }
 
 impl Database {
-    pub fn open(path: &Path) -> CoreResult<Self> {
-        let mut conn = Connection::open(path)?;
-        conn.busy_timeout(BUSY_TIMEOUT)?;
-        conn.pragma_update(None, "journal_mode", "WAL")?;
-        conn.pragma_update(None, "synchronous", "NORMAL")?;
-        conn.pragma_update(None, "foreign_keys", true)?;
-        migrations::migrate(&mut conn)?;
-        Ok(Self {
-            conn: Arc::new(Mutex::new(conn)),
-        })
+    pub fn new(conn: Connection) -> Self {
+        Self {
+            conn: Arc::new(Mutex::new(Some(conn))),
+        }
+    }
+
+    /// Lets the query in progress finish, then releases the file: Windows does not delete one that
+    /// is open. Every later call fails with `NotTracking`.
+    pub async fn close(&self) {
+        let conn = Arc::clone(&self.conn);
+        let close = move || drop(conn.lock().unwrap_or_else(PoisonError::into_inner).take());
+        if let Err(error) = tokio::task::spawn_blocking(close).await {
+            log::warn!("a database was not closed: {error}");
+        }
     }
 
     pub async fn read<T, F>(&self, query: F) -> CoreResult<T>
@@ -75,7 +110,7 @@ impl Database {
         tokio::task::spawn_blocking(move || {
             // A panic rolls its transaction back, so the connection stays usable.
             let mut conn = conn.lock().unwrap_or_else(PoisonError::into_inner);
-            work(&mut conn)
+            work(conn.as_mut().ok_or(CoreError::NotTracking)?)
         })
         .await
         .map_err(|error| CoreError::Internal(format!("database task failed: {error}")))?
@@ -84,6 +119,11 @@ impl Database {
 
 impl From<rusqlite::Error> for CoreError {
     fn from(error: rusqlite::Error) -> Self {
-        Self::Storage(error.to_string())
+        match error.sqlite_error_code() {
+            Some(ErrorCode::NotADatabase | ErrorCode::DatabaseCorrupt) => {
+                Self::Damaged(error.to_string())
+            }
+            _ => Self::Storage(error.to_string()),
+        }
     }
 }

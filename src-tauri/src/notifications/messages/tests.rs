@@ -36,11 +36,11 @@ fn alert(trigger: AlertTrigger, value: u64, since: Option<Date>) -> Notice {
     })
 }
 
-fn day(value: &str) -> Date {
+pub fn day(value: &str) -> Date {
     value.parse().unwrap_or_default()
 }
 
-fn summary(downloads: i64, endorsements: u32, active_mods: u32) -> DailySummary {
+pub fn summary(downloads: i64, endorsements: u32, active_mods: u32) -> DailySummary {
     DailySummary {
         day: day("2026-01-02"),
         observed: true,

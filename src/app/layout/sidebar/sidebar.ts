@@ -5,7 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { PluralPipe } from '../../core/i18n/plural.pipe';
 import { Translator } from '../../core/i18n/translator';
-import { UnreadStore } from '../../core/state/unread.store';
+import { SessionStore } from '../../core/state/session.store';
 import { CountBadge } from '../../shared/count-badge/count-badge';
 import { Icon } from '../../shared/icon/icon';
 import { MAIN_NAVIGATION, SETTINGS_NAVIGATION } from '../navigation';
@@ -29,7 +29,7 @@ import { MAIN_NAVIGATION, SETTINGS_NAVIGATION } from '../navigation';
 export class Sidebar {
   private readonly translator = inject(Translator);
   protected readonly label = computed(() => this.translator.translate('nav.main'));
-  protected readonly unread = inject(UnreadStore).count;
+  protected readonly unread = inject(SessionStore).unread;
   protected readonly sections = [
     { name: 'main', items: MAIN_NAVIGATION },
     { name: 'settings', items: [SETTINGS_NAVIGATION] },

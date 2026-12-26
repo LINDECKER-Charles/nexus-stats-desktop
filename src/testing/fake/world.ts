@@ -6,12 +6,13 @@ import type { AlertRule } from '../../app/core/ipc/bindings/AlertRule';
 import type { Endorsement } from '../../app/core/ipc/bindings/Endorsement';
 import type { ModRef } from '../../app/core/ipc/bindings/ModRef';
 import { avatar, profileUrl, thumbnail } from './artwork';
-import { ACCOUNT_SEED, MOD_SEEDS, type ModSeed } from './catalog';
+import { ACCOUNT_SEED, type AccountSeed, MOD_SEEDS, type ModSeed } from './catalog';
 import { EDGE_CASE_SEEDS } from './edge-cases';
 import { olderEndorsements, recentEndorsements, unknownEndorsements } from './endorsements';
 import { dailyGains, observedGains, UNOBSERVED_DAYS, UNOBSERVED_LATELY } from './gains';
 import { between, seededRandom } from './random';
 import type { Scenario } from './scenario';
+import { OTHER_ACCOUNT_SEEDS, SECOND_ACCOUNT_SEED, SECOND_MOD_SEEDS } from './second-account';
 
 /** Days followed by the application, today included. */
 const TRACKED_DAYS = 220;
@@ -54,16 +55,16 @@ export function daysAgo(now: Date, days: number, hours = 0): Date {
   return date;
 }
 
-function fakeAccount(publicModCount: number, downloads: number): Account {
+function fakeAccount(seed: AccountSeed, publicModCount: number, downloads: number): Account {
   return {
-    memberId: ACCOUNT_SEED.memberId,
-    name: ACCOUNT_SEED.name,
-    avatarUrl: avatar(ACCOUNT_SEED.name, 28),
-    profileUrl: profileUrl(ACCOUNT_SEED.name),
+    memberId: seed.memberId,
+    name: seed.name,
+    avatarUrl: avatar(seed.name, seed.memberId === ACCOUNT_SEED.memberId ? 28 : 205),
+    profileUrl: profileUrl(seed.name),
     publicModCount,
-    uniqueDownloads: Math.round(downloads * ACCOUNT_SEED.uniqueShare),
-    kudos: publicModCount === 0 ? 0 : ACCOUNT_SEED.kudos,
-    profileViews: ACCOUNT_SEED.profileViews,
+    uniqueDownloads: Math.round(downloads * seed.uniqueShare),
+    kudos: publicModCount === 0 ? 0 : seed.kudos,
+    profileViews: seed.profileViews,
   };
 }
 
@@ -169,17 +170,47 @@ const SEEDS: Partial<Record<Scenario, readonly ModSeed[]>> = {
   'edge-cases': EDGE_CASE_SEEDS,
 };
 
+/** Keeps the uids of the second account apart: a mod has a single author. */
+const SECOND_ACCOUNT_INDEX = 40;
+
 export function createWorld(scenario: Scenario, now: Date): FakeWorld {
-  const random = seededRandom(SEED);
+  const seeds = SEEDS[scenario] ?? MOD_SEEDS;
+  return worldOf(ACCOUNT_SEED, seeds, 0, scenario, now);
+}
+
+export function createSecondWorld(scenario: Scenario, now: Date): FakeWorld {
+  return worldOf(SECOND_ACCOUNT_SEED, SECOND_MOD_SEEDS, SECOND_ACCOUNT_INDEX, scenario, now);
+}
+
+/** @param index in `OTHER_ACCOUNT_SEEDS`. */
+export function createOtherWorld(index: number, scenario: Scenario, now: Date): FakeWorld {
+  const account = OTHER_ACCOUNT_SEEDS[index] ?? SECOND_ACCOUNT_SEED;
+  const firstIndex = SECOND_ACCOUNT_INDEX + (index + 1) * SECOND_MOD_SEEDS.length;
+  return worldOf(account, SECOND_MOD_SEEDS, firstIndex, scenario, now);
+}
+
+/** What is known of an account that was just added: nothing but its public figures. */
+export function beforeFirstSync(world: FakeWorld): FakeWorld {
+  return { ...world, mods: [], removedMods: [], activity: [], rules: defaultRules([]) };
+}
+
+function worldOf(
+  account: AccountSeed,
+  seeds: readonly ModSeed[],
+  firstIndex: number,
+  scenario: Scenario,
+  now: Date,
+): FakeWorld {
+  const random = seededRandom(SEED + firstIndex);
   const observedDays = scenario === 'first-day' ? 1 : TRACKED_DAYS;
   const unobserved = scenario === 'edge-cases' ? UNOBSERVED_LATELY : UNOBSERVED_DAYS;
-  const all = (SEEDS[scenario] ?? MOD_SEEDS).map((seed, index) =>
-    fakeMod(random, seed, index, now, observedDays, unobserved),
+  const all = seeds.map((seed, index) =>
+    fakeMod(random, seed, firstIndex + index, now, observedDays, unobserved),
   );
   const mods = all.filter((mod) => mod.seed.oddities?.removed === undefined);
   const downloads = all.reduce((total, mod) => total + mod.downloads, 0);
   return {
-    account: fakeAccount(mods.length, downloads),
+    account: fakeAccount(account, mods.length, downloads),
     mods,
     removedMods: all.filter((mod) => !mods.includes(mod)),
     activity: scenario === 'first-day' ? [] : initialActivity(mods, now),

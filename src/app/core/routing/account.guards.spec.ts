@@ -17,8 +17,9 @@ async function visit(url: string, onboarding: boolean, brokenSession = false): P
   return router.url;
 }
 
-describe('route guards', () => {
-  it.each(['/', '/dashboard', '/mods', '/settings'])(
+// The first one loads the code of a screen, which takes a while on a busy machine.
+describe('route guards', { timeout: 30_000 }, () => {
+  it.each(['/', '/dashboard', '/mods', '/settings', '/add-profile'])(
     'sends %s to the welcome screen without an account',
     async (url) => {
       expect(await visit(url, true)).toBe('/welcome');
@@ -29,11 +30,18 @@ describe('route guards', () => {
     expect(await visit('/welcome', false)).toBe('/dashboard');
   });
 
+  it('lets another account be added', async () => {
+    expect(await visit('/add-profile', false)).toBe('/add-profile');
+  });
+
   it('opens the dashboard by default', async () => {
     expect(await visit('/', false)).toBe('/dashboard');
   });
 
   it('keeps the shell reachable when the session failed to load', async () => {
     expect(await visit('/welcome', false, true)).toBe('/dashboard');
+    TestBed.resetTestingModule();
+    // It is the shell that shows the error.
+    expect(await visit('/add-profile', false, true)).toBe('/dashboard');
   });
 });

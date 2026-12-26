@@ -4,17 +4,20 @@ use rusqlite::Transaction;
 
 use crate::clock::Clock;
 use crate::days;
-use crate::domain::DailySummary;
+use crate::domain::{DailySummary, Settings};
 use crate::error::CoreResult;
 use crate::queries::summary;
-use crate::storage::{account, settings};
+use crate::storage::account;
 use crate::validation;
 
-pub fn take_due(tx: &Transaction<'_>, clock: &dyn Clock) -> CoreResult<Option<DailySummary>> {
+pub fn take_due(
+    tx: &Transaction<'_>,
+    clock: &dyn Clock,
+    settings: &Settings,
+) -> CoreResult<Option<DailySummary>> {
     let Some(tracking) = account::find(tx)? else {
         return Ok(None);
     };
-    let settings = settings::load(tx)?;
     let today = clock.today();
     let synced_today = tracking
         .last_sync_at

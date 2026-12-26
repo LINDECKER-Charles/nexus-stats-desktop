@@ -75,10 +75,12 @@ export class SyncControl {
   });
 
   protected async synchronise(): Promise<void> {
+    const toasts = this.toasts.ofProfile();
     try {
-      this.toasts.success(this.describe(await this.sync.syncNow()));
+      const report = await this.sync.syncNow();
+      toasts.success(this.describe(report));
     } catch (error) {
-      this.toasts.showError(error);
+      toasts.showError(error);
     }
   }
 

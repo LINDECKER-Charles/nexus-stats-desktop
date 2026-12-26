@@ -7,7 +7,8 @@ use jiff::tz::TimeZone;
 use tempfile::TempDir;
 
 use crate::clock::{Clock, start_of_day};
-use crate::domain::{Account, ActivityFilter, ActivityItem};
+use crate::domain::{Account, ActivityFilter, ActivityItem, DailySummary, Settings};
+use crate::error::CoreResult;
 use crate::nexus::{RemoteMod, profile_url};
 use crate::service::StatsService;
 use crate::sync::SyncOutcome;
@@ -32,6 +33,14 @@ pub struct FixedClock {
 }
 
 impl FixedClock {
+    /// `zone` is a POSIX time zone, daylight saving rules included.
+    pub fn new(now: &str, zone: &str) -> Self {
+        Self {
+            now: Mutex::new(at(now)),
+            zone: TimeZone::posix(zone).unwrap(),
+        }
+    }
+
     pub fn set(&self, now: &str) {
         *self.now.lock().unwrap() = at(now);
     }
@@ -107,10 +116,7 @@ impl World {
             (AUTHOR, account(AUTHOR, "Some Author")),
             (OTHER_AUTHOR, account(OTHER_AUTHOR, "Other Author")),
         ]);
-        let clock = Arc::new(FixedClock {
-            now: Mutex::new(at(now)),
-            zone: TimeZone::posix(zone).unwrap(),
-        });
+        let clock = Arc::new(FixedClock::new(now, zone));
         let service = StatsService::open(
             &directory.path().join("test.db"),
             api.clone(),
@@ -133,14 +139,25 @@ impl World {
         world
     }
 
+    /// Follows an account that Nexus Mods knows.
+    pub async fn track(&self, member_id: u32) {
+        let known = self.api.remote().accounts[&member_id].clone();
+        self.service.track(known).await.unwrap();
+    }
+
     pub async fn track_and_sync(&self) {
-        self.service.track_account(AUTHOR).await.unwrap();
+        self.track(AUTHOR).await;
         self.service.sync().await.unwrap();
     }
 
     pub async fn sync_at(&self, now: &str) -> SyncOutcome {
         self.clock.set(now);
         self.service.sync().await.unwrap()
+    }
+
+    /// With the default settings.
+    pub async fn take_due_digest(&self) -> CoreResult<Option<DailySummary>> {
+        self.service.take_due_digest(&Settings::default()).await
     }
 
     pub async fn feed(&self, filter: ActivityFilter) -> Vec<ActivityItem> {

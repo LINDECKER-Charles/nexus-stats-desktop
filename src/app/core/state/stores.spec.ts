@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { fakeApi, provideFakeApi } from '../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../testing/provide-fake-api';
 import type { FakeOptions } from '../../../testing/fake-nexus-stats-api';
 import { ActivityStore } from './activity.store';
 import { AlertsStore } from './alerts.store';
@@ -9,11 +9,11 @@ import { DashboardStore } from './dashboard.store';
 import { ModsStore } from './mods.store';
 import { SessionStore } from './session.store';
 import { SyncStore } from './sync.store';
-import { UnreadStore } from './unread.store';
 
-function setup(options: FakeOptions = {}) {
+async function setup(options: FakeOptions = {}) {
   const api = fakeApi(options);
   TestBed.configureTestingModule({ providers: [provideFakeApi(api)] });
+  await TestBed.inject(SessionStore).load();
   return api;
 }
 
@@ -29,63 +29,60 @@ describe('stores', () => {
   });
 
   it('loads nothing until a screen asks, even when data changes', async () => {
-    const api = setup();
+    const api = await setup();
     const spy = vi.spyOn(api, 'dashboard');
     const store = TestBed.inject(DashboardStore);
-    await api.syncNow();
+    await api.syncNow(FIRST_PROFILE);
     await flush();
     expect(spy).not.toHaveBeenCalled();
     expect(store.status()).toBe('idle');
   });
 
   it('reloads in place when data changes', async () => {
-    const api = setup();
+    const api = await setup();
     const store = TestBed.inject(DashboardStore);
     await store.load();
     const before = store.data()?.totals.downloads ?? 0;
-    await api.syncNow();
+    await api.syncNow(FIRST_PROFILE);
     expect(store.status()).toBe('ready');
     await flush();
     expect(store.data()?.totals.downloads).toBeGreaterThan(before);
   });
 
-  it('forgets the statistics of an untracked account', async () => {
-    setup();
+  it('forgets the statistics of the last profile once removed', async () => {
+    await setup();
     const session = TestBed.inject(SessionStore);
     const dashboard = TestBed.inject(DashboardStore);
-    await session.load();
     await dashboard.load();
-    await session.untrackAccount();
+    await session.removeProfile(FIRST_PROFILE);
     expect(session.account()).toBeNull();
     expect(dashboard.status()).toBe('idle');
   });
 
-  it('tracks an account found by name', async () => {
-    setup({ scenario: 'onboarding' });
+  it('follows an account found by name', async () => {
+    await setup({ scenario: 'onboarding' });
     const session = TestBed.inject(SessionStore);
-    await session.load();
     const account = await session.findAccount('LanternSmith');
-    await session.trackAccount(account.memberId);
+    await session.addProfile(account.memberId);
     expect(session.account()).toEqual(account);
   });
 
   it('rejects commands with an IpcError', async () => {
-    setup({ scenario: 'onboarding' });
+    await setup({ scenario: 'onboarding' });
     const session = TestBed.inject(SessionStore);
     await expect(session.findAccount('nobody')).rejects.toMatchObject({ code: 'accountNotFound' });
     await expect(session.findAccount('  ')).rejects.toMatchObject({ code: 'invalidInput' });
   });
 
   it('saves settings', async () => {
-    setup();
+    await setup();
     const session = TestBed.inject(SessionStore);
-    await session.load();
     await session.updateSettings({ syncIntervalMinutes: 60 });
     expect(session.settings()?.syncIntervalMinutes).toBe(60);
   });
 
   it('follows the synchronisation status', async () => {
-    setup({ scenario: 'offline' });
+    await setup({ scenario: 'offline' });
     const sync = TestBed.inject(SyncStore);
     await expect(sync.syncNow()).rejects.toMatchObject({ code: 'network' });
     expect(sync.running()).toBe(false);
@@ -94,7 +91,9 @@ describe('stores', () => {
 
   it('reloads when the day changes', async () => {
     vi.useFakeTimers({ now: new Date(2026, 2, 15, 23, 59, 50) });
-    setup({ latency: 0 });
+    const ready = setup({ latency: 0 });
+    await vi.advanceTimersByTimeAsync(10);
+    await ready;
     const store = TestBed.inject(DashboardStore);
     void store.load();
     await vi.advanceTimersByTimeAsync(1_000);
@@ -107,7 +106,7 @@ describe('stores', () => {
   });
 
   it('knows whether downloads were read that day', async () => {
-    setup();
+    await setup();
     const dashboard = TestBed.inject(DashboardStore);
     const summary = TestBed.inject(DailySummaryStore);
     await dashboard.load();
@@ -119,7 +118,7 @@ describe('stores', () => {
   });
 
   it('filters and sorts mods', async () => {
-    setup();
+    await setup();
     const store = TestBed.inject(ModsStore);
     await store.load();
     expect(store.games()).toHaveLength(3);
@@ -130,49 +129,49 @@ describe('stores', () => {
   });
 
   it('appends activity pages and keeps them across a reload', async () => {
-    const api = setup();
+    const api = await setup();
     const store = TestBed.inject(ActivityStore);
     await store.load();
     expect(store.items()).toHaveLength(20);
     await store.loadMore();
     expect(store.items()).toHaveLength(40);
-    await api.syncNow();
+    await api.syncNow(FIRST_PROFILE);
     await flush();
     expect(store.items().length).toBeGreaterThanOrEqual(40);
     expect(new Set(store.items().map((item) => item.id)).size).toBe(store.items().length);
   });
 
   it('shares the unread count and clears it', async () => {
-    setup();
-    const unread = TestBed.inject(UnreadStore);
+    await setup();
+    const session = TestBed.inject(SessionStore);
     const activity = TestBed.inject(ActivityStore);
-    await unread.load();
-    expect(unread.count()).toBe(5);
+    expect(session.unread()).toBe(5);
     await activity.load();
     await activity.markAllRead();
-    expect(unread.count()).toBe(0);
+    await flush();
+    expect(session.unread()).toBe(0);
   });
 
   it('creates, toggles and deletes alert rules', async () => {
-    setup();
+    await setup();
     const store = TestBed.inject(AlertsStore);
     await store.load();
     const count = store.data()?.length ?? 0;
-    const rule = await store.save(null, {
+    const rule = await store.save(FIRST_PROFILE, null, {
       modUid: null,
       trigger: { type: 'newEndorsement' },
       enabled: true,
     });
     expect(store.data()).toHaveLength(count + 1);
-    await store.setEnabled(rule, false);
+    await store.setEnabled(FIRST_PROFILE, rule, false);
     expect(store.data()?.find((item) => item.id === rule.id)?.enabled).toBe(false);
-    await store.remove(rule.id);
+    await store.remove(FIRST_PROFILE, rule.id);
     expect(store.data()).toHaveLength(count);
     expect(store.saving()).toBe(false);
   });
 
   it('exposes the failure of the error scenario', async () => {
-    setup({ scenario: 'error' });
+    await setup({ scenario: 'error' });
     const store = TestBed.inject(DashboardStore);
     await store.load();
     expect(store.status()).toBe('error');

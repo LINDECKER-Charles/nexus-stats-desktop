@@ -1,6 +1,8 @@
 <app-avatar class="avatar" [src]="account().avatarUrl" [size]="96" />
 <div class="identity">
-  <p class="question nsd-body-md">{{ 'onboarding.found' | transloco }}</p>
+  <p class="question nsd-body-md">
+    {{ (alreadyFollowed() ? 'onboarding.alreadyFollowed' : 'onboarding.found') | transloco }}
+  </p>
   <h1 #name class="name nsd-heading-lg" tabindex="-1">{{ account().name }}</h1>
 </div>
 
@@ -28,7 +30,7 @@
 <div class="actions">
   <button type="button" appButton="primary" [busy]="tracking()" (click)="confirmed.emit()">
     <app-icon [path]="icons.follow" />
-    {{ 'onboarding.confirm' | transloco }}
+    {{ (alreadyFollowed() ? 'onboarding.show' : 'onboarding.confirm') | transloco }}
   </button>
   <button type="button" appButton="secondary" [disabled]="tracking()" (click)="rejected.emit()">
     {{ 'onboarding.changeAccount' | transloco }}
@@ -37,7 +39,6 @@
 
 <div class="progress" role="status">
   @if (tracking()) {
-    <p class="nsd-body-md nsd-strong">{{ 'onboarding.firstSync' | transloco }}</p>
-    <p class="nsd-body-sm nsd-subdued">{{ 'onboarding.firstSyncHint' | transloco }}</p>
+    <p class="nsd-body-md nsd-strong">{{ 'onboarding.adding' | transloco }}</p>
   }
 </div>

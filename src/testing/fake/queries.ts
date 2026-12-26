@@ -4,6 +4,8 @@ import { addDays, parseLocalDay, toLocalDay } from '../../app/core/format/local-
 import type { ActivityFilter } from '../../app/core/ipc/bindings/ActivityFilter';
 import type { ActivityItem } from '../../app/core/ipc/bindings/ActivityItem';
 import type { ActivityPage } from '../../app/core/ipc/bindings/ActivityPage';
+import type { AlertRule } from '../../app/core/ipc/bindings/AlertRule';
+import type { AlertRuleDraft } from '../../app/core/ipc/bindings/AlertRuleDraft';
 import type { DailySummary } from '../../app/core/ipc/bindings/DailySummary';
 import type { Dashboard } from '../../app/core/ipc/bindings/Dashboard';
 import type { DayPoint } from '../../app/core/ipc/bindings/DayPoint';
@@ -189,4 +191,19 @@ export function dashboard(world: FakeWorld, now: Date): Dashboard {
     recentActivity: world.activity.slice(0, 10),
     unreadActivity: unread(world),
   };
+}
+
+/** @param id `null` to create a rule. */
+export function saveRule(world: FakeWorld, id: number | null, draft: AlertRuleDraft): AlertRule {
+  const rule: AlertRule = {
+    id: id ?? Math.max(0, ...world.rules.map((existing) => existing.id)) + 1,
+    mod: world.mods.find((mod) => mod.ref.uid === draft.modUid)?.ref ?? null,
+    trigger: draft.trigger,
+    enabled: draft.enabled,
+  };
+  world.rules =
+    id === null
+      ? [...world.rules, rule]
+      : world.rules.map((existing) => (existing.id === id ? rule : existing));
+  return rule;
 }

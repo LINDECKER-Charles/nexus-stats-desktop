@@ -16,11 +16,7 @@ async fn the_first_synchronisation_announces_nothing() {
         remote.endorse("a", 2, "2026-03-09T10:00:00Z");
         remote.endorse("a", 3, "2026-03-10T10:00:00Z");
     }
-    world
-        .service
-        .track_account(super::support::AUTHOR)
-        .await
-        .unwrap();
+    world.track(super::support::AUTHOR).await;
     let outcome = world.service.sync().await.unwrap();
 
     assert_eq!(outcome, SyncOutcome::default());

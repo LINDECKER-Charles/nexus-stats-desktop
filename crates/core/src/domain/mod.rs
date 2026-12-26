@@ -7,6 +7,7 @@ mod alert;
 mod analytics;
 mod analytics_details;
 mod mods;
+mod profile;
 #[cfg(test)]
 mod serialization_tests;
 mod settings;
@@ -19,6 +20,7 @@ pub use alert::*;
 pub use analytics::*;
 pub use analytics_details::*;
 pub use mods::*;
+pub use profile::*;
 pub use settings::*;
 pub use stats::*;
 pub use sync::*;

@@ -3,16 +3,16 @@ use rusqlite::{Connection, TransactionBehavior};
 use crate::error::{CoreError, CoreResult};
 
 /// Applied in order; the position is the schema version. Released entries must never change.
-const MIGRATIONS: &[&str] = &[
+pub const PROFILE: &[&str] = &[
     include_str!("migrations/0001_initial.sql"),
     include_str!("migrations/0002_analytics.sql"),
+    include_str!("migrations/0003_application_settings.sql"),
 ];
 
-pub fn migrate(conn: &mut Connection) -> CoreResult<()> {
-    apply(conn, MIGRATIONS)
-}
+/// Same rules, for the database shared by all the profiles.
+pub const APPLICATION: &[&str] = &[include_str!("migrations/application/0001_initial.sql")];
 
-fn apply(conn: &mut Connection, migrations: &[&str]) -> CoreResult<()> {
+pub fn apply(conn: &mut Connection, migrations: &[&str]) -> CoreResult<()> {
     let current = version(conn)?;
     if current > migrations.len() {
         return Err(CoreError::Storage(format!(
@@ -29,7 +29,7 @@ fn apply(conn: &mut Connection, migrations: &[&str]) -> CoreResult<()> {
     Ok(())
 }
 
-fn version(conn: &Connection) -> CoreResult<usize> {
+pub fn version(conn: &Connection) -> CoreResult<usize> {
     let version: i64 = conn.pragma_query_value(None, "user_version", |row| row.get(0))?;
     usize::try_from(version)
         .map_err(|_| CoreError::Storage(format!("unknown schema version {version}")))
@@ -54,13 +54,15 @@ mod tests {
 
     #[test]
     fn creates_the_schema_once() {
-        let mut conn = Connection::open_in_memory().unwrap();
-        migrate(&mut conn).unwrap();
-        let created = tables(&conn);
-        migrate(&mut conn).unwrap();
-        assert!(created > 0);
-        assert_eq!(tables(&conn), created);
-        assert_eq!(version(&conn).unwrap(), MIGRATIONS.len());
+        for migrations in [PROFILE, APPLICATION] {
+            let mut conn = Connection::open_in_memory().unwrap();
+            apply(&mut conn, migrations).unwrap();
+            let created = tables(&conn);
+            apply(&mut conn, migrations).unwrap();
+            assert!(created > 0);
+            assert_eq!(tables(&conn), created);
+            assert_eq!(version(&conn).unwrap(), migrations.len());
+        }
     }
 
     #[test]
@@ -94,7 +96,10 @@ mod tests {
     fn refuses_a_database_from_a_newer_application() {
         let mut conn = Connection::open_in_memory().unwrap();
         conn.pragma_update(None, "user_version", 999).unwrap();
-        assert!(matches!(migrate(&mut conn), Err(CoreError::Storage(_))));
+        assert!(matches!(
+            apply(&mut conn, PROFILE),
+            Err(CoreError::Storage(_))
+        ));
         assert_eq!(tables(&conn), 0);
     }
 }

@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { mdiDownload, mdiOpenInNew, mdiPuzzle, mdiThumbUp, mdiTrayArrowDown } from '@mdi/js';
 
@@ -6,6 +6,7 @@ import type { Account } from '../../../core/ipc/bindings/Account';
 import type { AccountTotals } from '../../../core/ipc/bindings/AccountTotals';
 import type { DailySummary } from '../../../core/ipc/bindings/DailySummary';
 import { PluralPipe } from '../../../core/i18n/plural.pipe';
+import { SyncStore } from '../../../core/state/sync.store';
 import { Avatar } from '../../../shared/avatar/avatar';
 import { Backdrop } from '../../../shared/backdrop/backdrop';
 import { Button } from '../../../shared/button/button';
@@ -21,6 +22,7 @@ import { StatTile } from '../../../shared/stat-tile/stat-tile';
   styleUrl: './account-hero.scss',
 })
 export class AccountHero {
+  private readonly sync = inject(SyncStore);
   protected readonly icons = {
     downloads: mdiDownload,
     uniqueDownloads: mdiTrayArrowDown,
@@ -33,9 +35,17 @@ export class AccountHero {
   readonly totals = input.required<AccountTotals>();
   readonly today = input.required<DailySummary>();
 
+  /** Its mods were never read: only the account itself is known, and nothing is zero. */
+  private readonly isJustAdded = computed(() => this.sync.lastSuccessAt() === null);
+  protected readonly counts = computed(() =>
+    this.isJustAdded() ? { downloads: null, endorsements: null, mods: null } : this.totals(),
+  );
   /** Nothing to add to the total until downloads are read again today. */
   protected readonly downloadsToday = computed(() => {
     const { observed, totals } = this.today();
     return observed ? totals.downloads : undefined;
   });
+  protected readonly endorsementsToday = computed(() =>
+    this.isJustAdded() ? undefined : this.today().totals.endorsements,
+  );
 }

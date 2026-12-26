@@ -30,7 +30,8 @@ npx tauri dev   # or `cargo tauri dev` if you installed tauri-cli
 
 To work on the interface only, `npm start` serves it at <http://localhost:4200> with sample data instead of the Rust
 core. Add `?scenario=<name>` to the URL to display a particular state: `default`, `onboarding`, `empty`, `error`,
-`offline`, `first-day` or `edge-cases` (see `src/testing/fake/scenario.ts`).
+`offline`, `first-day`, `edge-cases`, `two-profiles` or `ten-profiles` (see `src/testing/fake/scenario.ts`). The accounts
+to search for are `LanternSmith` and `PewterHeron`.
 
 ## IPC types
 

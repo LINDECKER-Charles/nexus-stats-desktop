@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { IonRouterOutlet, NavController } from '@ionic/angular';
 
+import { ActiveProfile } from '../core/state/active-profile';
 import { SessionStore } from '../core/state/session.store';
-import { UnreadStore } from '../core/state/unread.store';
 import { ErrorState } from '../shared/error-state/error-state';
 import { Sidebar } from './sidebar/sidebar';
 import { SyncBanner } from './sync-banner/sync-banner';
@@ -18,18 +18,19 @@ import { TopBar } from './top-bar/top-bar';
 })
 export class ShellPage {
   private readonly navigation = inject(NavController);
-  private readonly unread = inject(UnreadStore);
+  private readonly active = inject(ActiveProfile);
   protected readonly session = inject(SessionStore);
 
-  constructor() {
-    void this.unread.load();
-  }
+  /** The profile on screen, as a list of one for the template to rebuild the pages with it. */
+  protected readonly shownProfile = computed(() => {
+    const memberId = this.active.memberId();
+    return memberId === null ? [] : [memberId];
+  });
 
   /** The guard lets the shell through while the session is unknown: sort it out here. */
   protected async retry(): Promise<void> {
     await this.session.load();
     if (this.session.status() !== 'error') {
-      void this.unread.load();
       await this.navigation.navigateRoot(this.session.account() ? '/dashboard' : '/welcome');
     }
   }

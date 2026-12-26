@@ -1,11 +1,17 @@
 import type { Routes } from '@angular/router';
 
-import { requireAccount, requireNoAccount } from './core/routing/account.guards';
+import { requireAccount, requireNoAccount, requireSession } from './core/routing/account.guards';
 
 export const routes: Routes = [
   {
     path: 'welcome',
     canActivate: [requireNoAccount],
+    loadComponent: () =>
+      import('./features/onboarding/onboarding.page').then((m) => m.OnboardingPage),
+  },
+  {
+    path: 'add-profile',
+    canActivate: [requireSession, requireAccount],
     loadComponent: () =>
       import('./features/onboarding/onboarding.page').then((m) => m.OnboardingPage),
   },

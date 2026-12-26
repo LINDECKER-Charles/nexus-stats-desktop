@@ -209,7 +209,7 @@ async fn endorsements_are_said_to_be_known_from_the_day_they_are() {
     assert_eq!(january.endorsers.members, None);
     assert_eq!(january.mods[0].endorsements_gained, None);
 
-    while world.service.backfill().await.unwrap().recorded > 0 {}
+    while world.service.backfill(20).await.unwrap().recorded > 0 {}
     let january = analytics(&world, custom).await;
     assert_eq!(january.summary.endorsements.value, Some(1.0));
     assert_eq!(january.summary.endorsements.previous, Some(1.0));

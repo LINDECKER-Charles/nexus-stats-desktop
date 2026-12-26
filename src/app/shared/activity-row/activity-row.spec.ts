@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { fakeApi, provideFakeApi } from '../../../testing/provide-fake-api';
+import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Translator } from '../../core/i18n/translator';
@@ -14,7 +14,7 @@ describe('ActivityRow', () => {
       providers: [provideFakeApi(api), provideI18n(), provideRouter([])],
     });
     await TestBed.inject(LanguageService).init();
-    const { recentActivity } = await api.dashboard();
+    const { recentActivity } = await api.dashboard(FIRST_PROFILE);
     const fixture = TestBed.createComponent(ActivityRow);
     fixture.componentRef.setInput('item', { ...recentActivity[0], read: false });
     await fixture.whenStable();

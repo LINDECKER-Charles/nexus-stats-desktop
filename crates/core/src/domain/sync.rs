@@ -2,7 +2,6 @@ use jiff::Timestamp;
 use serde::Serialize;
 use ts_rs::TS;
 
-use super::{Account, Settings};
 use crate::error::IpcError;
 
 /// Outcome of one synchronisation, compared with the previous one.
@@ -30,23 +29,20 @@ pub struct SyncStatus {
     pub last_error: Option<IpcError>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
-#[serde(rename_all = "camelCase")]
-#[ts(export)]
-pub enum FormFactor {
-    Desktop,
-    Mobile,
-}
-
-/// Everything the UI needs before drawing its first screen.
+/// Payload of `sync-status-changed`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
-pub struct Bootstrap {
-    pub app_version: String,
-    pub form_factor: FormFactor,
-    /// `null` until the user picks the account to track.
-    pub account: Option<Account>,
-    pub settings: Settings,
-    pub sync: SyncStatus,
+pub struct SyncStatusChanged {
+    /// Profile concerned, which may not be the one on screen.
+    pub member_id: u32,
+    pub status: SyncStatus,
+}
+
+/// Payload of `data-changed`: statistics, activity or alerts of a profile are no longer the same.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct DataChanged {
+    pub member_id: u32,
 }

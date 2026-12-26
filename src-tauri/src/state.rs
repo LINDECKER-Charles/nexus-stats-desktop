@@ -1,41 +1,36 @@
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::Arc;
 
-use nexus_stats_core::StatsService;
-use nexus_stats_core::clock::SystemClock;
-use nexus_stats_core::domain::Settings;
+use nexus_stats_core::Profiles;
+use nexus_stats_core::clock::{Clock, SystemClock};
+use nexus_stats_core::domain::Profile;
 use nexus_stats_core::error::{CoreError, CoreResult, IpcError};
 use nexus_stats_core::nexus::NexusClient;
 use tauri::{AppHandle, Manager};
 
-use crate::sync::SyncCoordinator;
-
-const DATABASE_FILE: &str = "nexus-stats.db";
-
-/// Settings are read synchronously by window events and notifications, hence this cached copy.
-#[derive(Clone)]
-pub struct SettingsCache(Arc<RwLock<Settings>>);
-
-impl SettingsCache {
-    fn new(settings: Settings) -> Self {
-        Self(Arc::new(RwLock::new(settings)))
-    }
-
-    pub fn get(&self) -> Settings {
-        self.0
-            .read()
-            .unwrap_or_else(PoisonError::into_inner)
-            .clone()
-    }
-
-    pub fn set(&self, settings: Settings) {
-        *self.0.write().unwrap_or_else(PoisonError::into_inner) = settings;
-    }
-}
+use crate::sync::SyncRunner;
 
 pub struct Services {
-    pub stats: Arc<StatsService>,
-    pub settings: SettingsCache,
-    pub sync: SyncCoordinator,
+    pub profiles: Arc<Profiles>,
+    pub sync: SyncRunner,
+}
+
+impl Services {
+    pub async fn profile_list(&self) -> Vec<Profile> {
+        let mut list = Vec::new();
+        for profile in self.profiles.list() {
+            let unread = match self.profiles.service(profile.account.member_id).await {
+                Ok(service) => service.unread_activity().await,
+                Err(error) => Err(error),
+            };
+            list.push(Profile {
+                sync: self.sync.status(profile.account.member_id),
+                unread_activity: unread.ok(),
+                active: profile.active,
+                account: profile.account,
+            });
+        }
+        list
+    }
 }
 
 /// A database that cannot be opened must not close the app silently: the failure is kept and
@@ -60,21 +55,13 @@ async fn open_services(app: &AppHandle) -> CoreResult<Services> {
         .path()
         .app_data_dir()
         .map_err(|error| CoreError::Storage(error.to_string()))?;
-    std::fs::create_dir_all(&directory).map_err(|error| CoreError::Storage(error.to_string()))?;
-
     let version = app.package_info().version.to_string();
-    let stats = Arc::new(StatsService::open(
-        &directory.join(DATABASE_FILE),
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
+    let profiles = Arc::new(Profiles::open(
+        &directory,
         Arc::new(NexusClient::new(&version)?),
-        Arc::new(SystemClock),
+        Arc::clone(&clock),
     )?);
-    let settings = SettingsCache::new(stats.settings().await?);
-    let last_sync_at = stats.last_sync_at().await?;
-    let sync = SyncCoordinator::new(app.clone(), stats.clone(), settings.clone(), last_sync_at);
-
-    Ok(Services {
-        stats,
-        settings,
-        sync,
-    })
+    let sync = SyncRunner::new(app.clone(), Arc::clone(&profiles), clock).await;
+    Ok(Services { profiles, sync })
 }

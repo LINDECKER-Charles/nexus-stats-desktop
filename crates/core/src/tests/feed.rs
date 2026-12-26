@@ -42,7 +42,7 @@ async fn pages_are_stable_and_complete() {
 #[tokio::test]
 async fn refuses_a_cursor_it_did_not_issue() {
     let world = World::new("2026-03-10T09:00:00Z");
-    world.service.track_account(AUTHOR).await.unwrap();
+    world.track(AUTHOR).await;
     for cursor in ["", "12", "a_b", "1_2_3"] {
         let result = world
             .service

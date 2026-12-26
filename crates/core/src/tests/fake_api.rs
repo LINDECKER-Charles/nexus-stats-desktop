@@ -19,10 +19,18 @@ pub const HISTORY_PAGE: usize = 3;
 #[derive(Default)]
 pub struct Remote {
     pub accounts: HashMap<u32, Account>,
+    /// Refuses every search for an account.
+    pub accounts_error: Option<fn() -> CoreError>,
     pub mods: Vec<RemoteMod>,
+    /// Author of a mod, by uid. The others belong to every account.
+    pub owners: HashMap<String, u32>,
     pub endorsements: HashMap<String, Vec<RemoteEndorsement>>,
     pub monthly: Vec<MonthPoint>,
     pub mods_error: Option<fn() -> CoreError>,
+    /// Refuses the mods of one account only.
+    pub mods_errors: HashMap<u32, fn() -> CoreError>,
+    /// Accounts whose mods were requested, in order: one entry per synchronisation.
+    pub mods_requests: Vec<u32>,
     pub monthly_error: Option<fn() -> CoreError>,
     /// Pages of months requested, in order.
     pub monthly_requests: Vec<u32>,
@@ -39,6 +47,17 @@ impl Remote {
     pub fn add_mod(&mut self, uid: &str, downloads: u64) -> &mut RemoteMod {
         self.mods.push(remote_mod(uid, downloads));
         self.mods.last_mut().unwrap()
+    }
+
+    pub fn add_mod_of(&mut self, member_id: u32, uid: &str, downloads: u64) -> &mut RemoteMod {
+        self.owners.insert(uid.to_owned(), member_id);
+        self.add_mod(uid, downloads)
+    }
+
+    fn mods_of(&self, member_id: u32) -> Vec<RemoteMod> {
+        let is_theirs = |uid: &str| self.owners.get(uid).is_none_or(|owner| *owner == member_id);
+        let mods = self.mods.iter().filter(|item| is_theirs(&item.uid));
+        mods.cloned().collect()
     }
 
     pub fn get(&mut self, uid: &str) -> &mut RemoteMod {
@@ -70,12 +89,23 @@ pub struct FakeNexusApi {
     remote: Mutex<Remote>,
     /// When set, listing mods signals `entered` then waits for `leave`.
     pub gate: Mutex<Option<Arc<Gate>>>,
+    /// Same, for looking up an account and for reading older endorsements.
+    pub account_gate: Mutex<Option<Arc<Gate>>>,
+    pub history_gate: Mutex<Option<Arc<Gate>>>,
 }
 
 #[derive(Default)]
 pub struct Gate {
     pub entered: Notify,
     pub leave: Notify,
+}
+
+async fn pass(gate: &Mutex<Option<Arc<Gate>>>) {
+    let gate = gate.lock().unwrap().clone();
+    if let Some(gate) = gate {
+        gate.entered.notify_one();
+        gate.leave.notified().await;
+    }
 }
 
 impl FakeNexusApi {
@@ -88,6 +118,9 @@ impl FakeNexusApi {
 impl NexusApi for FakeNexusApi {
     async fn account_by_name(&self, name: &str) -> CoreResult<Option<Account>> {
         let remote = self.remote();
+        if let Some(error) = remote.accounts_error {
+            return Err(error());
+        }
         let mut accounts = remote.accounts.values();
         Ok(accounts
             .find(|account| account.name.eq_ignore_ascii_case(name))
@@ -95,19 +128,23 @@ impl NexusApi for FakeNexusApi {
     }
 
     async fn account_by_id(&self, member_id: u32) -> CoreResult<Option<Account>> {
-        Ok(self.remote().accounts.get(&member_id).cloned())
+        pass(&self.account_gate).await;
+        let remote = self.remote();
+        if let Some(error) = remote.accounts_error {
+            return Err(error());
+        }
+        Ok(remote.accounts.get(&member_id).cloned())
     }
 
-    async fn mods_of(&self, _member_id: u32) -> CoreResult<Vec<RemoteMod>> {
-        let gate = self.gate.lock().unwrap().clone();
-        if let Some(gate) = gate {
-            gate.entered.notify_one();
-            gate.leave.notified().await;
-        }
+    async fn mods_of(&self, member_id: u32) -> CoreResult<Vec<RemoteMod>> {
+        self.remote().mods_requests.push(member_id);
+        pass(&self.gate).await;
         let remote = self.remote();
-        remote
-            .mods_error
-            .map_or_else(|| Ok(remote.mods.clone()), |error| Err(error()))
+        let error = remote.mods_errors.get(&member_id).copied();
+        match error.or(remote.mods_error) {
+            Some(error) => Err(error()),
+            None => Ok(remote.mods_of(member_id)),
+        }
     }
 
     async fn monthly_downloads(&self, _member_id: u32, page: u32) -> CoreResult<MonthlyPage> {
@@ -170,6 +207,7 @@ impl NexusApi for FakeNexusApi {
         mod_uid: &str,
         cursor: Option<&str>,
     ) -> CoreResult<EndorsementPage> {
+        pass(&self.history_gate).await;
         if let Some(error) = self.remote().history_error {
             return Err(error());
         }

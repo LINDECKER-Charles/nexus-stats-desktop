@@ -16,6 +16,10 @@ export const requireAccount: CanActivateFn = () => {
   );
 };
 
+/** For a screen that cannot show the error of the session by itself. */
+export const requireSession: CanActivateFn = () =>
+  inject(SessionStore).status() !== 'error' || inject(Router).parseUrl('/dashboard');
+
 export const requireNoAccount: CanActivateFn = () => {
   const session = inject(SessionStore);
   return (

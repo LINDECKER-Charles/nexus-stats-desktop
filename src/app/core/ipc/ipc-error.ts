@@ -13,6 +13,7 @@ const KNOWN_CODES: Record<ErrorCode, true> = {
   storage: true,
   syncInProgress: true,
   system: true,
+  tooManyProfiles: true,
   internal: true,
 };
 

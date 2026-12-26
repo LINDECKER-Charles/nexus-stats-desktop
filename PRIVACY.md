@@ -6,7 +6,7 @@ Nexus Stats Desktop has no server, no account and no telemetry. What it records 
 
 | To | What | Why |
 |---|---|---|
-| `api.nexusmods.com` | The username or member number you follow, the identifiers of its mods, the name and version of the app | Read public figures |
+| `api.nexusmods.com` | The usernames or member numbers you follow, the identifiers of its mods, the name and version of the app | Read public figures |
 | Nexus Mods' image servers | Requests for thumbnails and avatars | Display them |
 
 As with any website, Nexus Mods sees your IP address and applies [its own privacy policy][nexus]. The app never asks for
@@ -14,11 +14,16 @@ a password or an API key. Links you click open in your browser.
 
 ## What the app stores
 
-One SQLite file, `nexus-stats.db`, in the application data folder:
+SQLite files, in the application data folder:
 
-- the followed account and its public mods, with their counters read over time;
-- the endorsements received: public name, member number, avatar address and time;
-- the activity feed, your alerts and your settings.
+- `profiles/<member number>.db`, one per account you follow:
+  - the account and its public mods, with their counters read over time;
+  - the endorsements received: public name, member number, avatar address and time;
+  - the activity feed and your alerts;
+- `app.db`: the list of those accounts and your settings. If it gets damaged, the app keeps it under the name
+  `app.damaged-1.db` and starts a new one.
+
+A `nexus-stats.db` file left by an earlier version becomes the file of its account at the first start.
 
 | System | Folder |
 |---|---|
@@ -26,11 +31,12 @@ One SQLite file, `nexus-stats.db`, in the application data folder:
 | macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
 | Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
 
-A log file kept by the app records synchronisations and errors, to help with bug reports. Read it before sharing it.
+A log file kept by the app records errors, to help with bug reports. It is empty when all goes well. Read it before sharing it.
 
 ## Erase everything
 
-*Settings > Stop following this account* erases the statistics, the activity and the alerts. To erase the settings too,
-quit the app and delete the folder above.
+*Settings > Profiles > Stop following* deletes the file of that account: its statistics, its activity and its alerts. If
+another program holds the file at that moment, the app deletes it at its next start. The settings and the other accounts
+are kept. To erase everything, quit the app and delete the folder above.
 
 [nexus]: https://help.nexusmods.com/article/20-privacy-policy

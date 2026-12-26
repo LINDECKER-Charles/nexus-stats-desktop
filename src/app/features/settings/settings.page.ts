@@ -3,9 +3,9 @@ import { Component, inject } from '@angular/core';
 import { SessionStore } from '../../core/state/session.store';
 import { Page } from '../../shared/page/page';
 import { AboutPanel } from './about-panel';
-import { AccountPanel } from './account-panel';
 import { LanguagePanel } from './language-panel';
 import { NotificationsPanel } from './notifications-panel';
+import { ProfilesPanel } from './profiles-panel';
 import { SettingsEditor } from './settings-editor';
 import { SyncPanel } from './sync-panel';
 import { SystemPanel } from './system-panel';
@@ -15,10 +15,10 @@ import { SystemPanel } from './system-panel';
   selector: 'app-settings-page',
   imports: [
     AboutPanel,
-    AccountPanel,
     LanguagePanel,
     NotificationsPanel,
     Page,
+    ProfilesPanel,
     SyncPanel,
     SystemPanel,
   ],
@@ -26,9 +26,7 @@ import { SystemPanel } from './system-panel';
   template: `
     <app-page narrow>
       <div class="sections">
-        @if (session.account(); as account) {
-          <app-account-panel [account]="account" />
-        }
+        <app-profiles-panel />
         @if (editor.settings(); as settings) {
           <app-language-panel [settings]="settings" />
           <app-sync-panel [settings]="settings" />

@@ -12,14 +12,15 @@ use crate::storage::account::Tracking;
 use crate::storage::endorsement_history::{self, HistoryPosition};
 use crate::storage::{Database, account, monthly};
 
-/// Up to 2,000 endorsements per run, without weighing on the rate limit.
-const MAX_REQUESTS: u32 = 20;
-
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct BackfillOutcome {
+    /// Requests made, refused ones included. Below the budget when there was nothing more to ask.
+    pub requests: u32,
     /// Answers recorded. Zero once the whole past is known.
     pub recorded: u32,
-    /// Delay asked by the server when it refused a request, which ends the run.
+    /// The server refused a request, to be slowed down, which ends the run.
+    pub rate_limited: bool,
+    /// Delay it asked for, when it did.
     pub retry_after_secs: Option<u64>,
 }
 
@@ -51,14 +52,15 @@ impl Skipped {
     }
 }
 
-pub async fn run(db: &Database, api: &dyn NexusApi) -> CoreResult<BackfillOutcome> {
+pub async fn run(db: &Database, api: &dyn NexusApi, budget: u32) -> CoreResult<BackfillOutcome> {
     let tracking = db.read(account::require).await?;
     let mut outcome = BackfillOutcome::default();
     let mut skipped = Skipped::default();
-    for _ in 0..MAX_REQUESTS {
+    while outcome.requests < budget {
         let Some(step) = next_step(db, &skipped).await? else {
             break;
         };
+        outcome.requests += 1;
         match request(api, &tracking, &step).await {
             Ok(answer) => {
                 if record(db, &tracking, answer).await? {
@@ -68,6 +70,7 @@ pub async fn run(db: &Database, api: &dyn NexusApi) -> CoreResult<BackfillOutcom
                 }
             }
             Err(CoreError::RateLimited { retry_after_secs }) => {
+                outcome.rate_limited = true;
                 outcome.retry_after_secs = retry_after_secs;
                 break;
             }
