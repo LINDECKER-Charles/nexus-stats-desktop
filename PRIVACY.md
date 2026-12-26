@@ -30,7 +30,7 @@ A `nexus-stats.db` file left by an earlier version becomes the file of its accou
 | macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
 | Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
 
-A log file kept by the app records synchronisations and errors, to help with bug reports. Read it before sharing it.
+A log file kept by the app records errors, to help with bug reports. It is empty when all goes well. Read it before sharing it.
 
 ## Erase everything
 
