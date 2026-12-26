@@ -14,9 +14,15 @@ you when something happens. A username is all it needs: no API key, no login.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
-| Mods | Alerts |
+| Analytics | Mods |
 |---|---|
-| ![Mods](docs/screenshots/mods.png) | ![Alerts](docs/screenshots/alerts.png) |
+| ![Analytics](docs/screenshots/analytics.png) | ![Mods](docs/screenshots/mods.png) |
+
+| Several profiles | Alerts |
+|---|---|
+| ![Profiles menu](docs/screenshots/profiles.png) | ![Alerts](docs/screenshots/alerts.png) |
+
+These screens show sample data.
 
 ## Features
 
@@ -34,8 +40,6 @@ you when something happens. A username is all it needs: no API key, no login.
 - English and French.
 
 ## Install
-
-> No version has been released yet. Until then, [build it yourself](#development).
 
 Download the installer for your system from the
 [Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) page: Windows (`.exe`, `.msi`), macOS
@@ -81,6 +85,8 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
 
 ## Known limits
 
+- The macOS and Linux versions are built automatically but have not been tried on a real desktop yet. Reports are
+  welcome.
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not tracked.
 - Unique downloads are published for the whole account only, not per mod.
 - The API has no history of downloads: yours starts when you start using the app. If the app was off for several days,

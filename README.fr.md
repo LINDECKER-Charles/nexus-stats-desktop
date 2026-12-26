@@ -14,9 +14,15 @@ chaque journée et vous alerte quand il se passe quelque chose. Un pseudo suffit
 
 ![Tableau de bord](docs/screenshots/dashboard.png)
 
-| Mods | Alertes |
+| Analytics | Mods |
 |---|---|
-| ![Mods](docs/screenshots/mods.png) | ![Alertes](docs/screenshots/alerts.png) |
+| ![Analytics](docs/screenshots/analytics.png) | ![Mods](docs/screenshots/mods.png) |
+
+| Plusieurs profils | Alertes |
+|---|---|
+| ![Menu des profils](docs/screenshots/profiles.png) | ![Alertes](docs/screenshots/alerts.png) |
+
+Ces écrans montrent des données d'exemple.
 
 ## Fonctionnalités
 
@@ -34,8 +40,6 @@ chaque journée et vous alerte quand il se passe quelque chose. Un pseudo suffit
 - Français et anglais.
 
 ## Installation
-
-> Aucune version n'est encore publiée. En attendant, [compilez-la vous-même](#développement).
 
 Téléchargez l'installeur de votre système depuis la page
 [Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) : Windows (`.exe`, `.msi`), macOS
@@ -83,6 +87,8 @@ l'interface (`src`) est en Angular 22 et Ionic 9 et passe par un pont typé. Dé
 
 ## Limites connues
 
+- Les versions macOS et Linux sont compilées automatiquement mais n'ont pas encore été essayées sur un vrai bureau. Vos
+  retours sont les bienvenus.
 - Les mods masqués, non publiés ou modérés sont invisibles sans authentification : ils ne sont pas suivis.
 - Les téléchargements uniques ne sont publiés que pour le compte entier, pas par mod.
 - L'API ne fournit pas d'historique des téléchargements : le vôtre commence quand vous utilisez l'application. Après
