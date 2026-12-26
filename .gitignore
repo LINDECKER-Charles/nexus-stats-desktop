@@ -52,4 +52,5 @@ Thumbs.db
 # Local
 .env*
 *.db
+!crates/core/src/tests/fixtures/*.db
 *.sqlite
