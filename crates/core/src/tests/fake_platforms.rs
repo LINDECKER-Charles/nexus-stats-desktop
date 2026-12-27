@@ -13,7 +13,7 @@ use crate::platforms::{Connections, RemoteChannel, RemoteGain, RemoteVideo, Vide
 use crate::secrets::Secret;
 
 /// Looked for wherever it must not be.
-pub const TOKEN: &str = "ya29-not-for-your-eyes";
+pub const TOKEN: &str = "not-a-real-token";
 
 /// A platform as the tests want it to be.
 pub struct RemotePlatform {
