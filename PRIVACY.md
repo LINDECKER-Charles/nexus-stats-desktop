@@ -15,7 +15,7 @@ Only if you connect a YouTube channel:
 
 | To | What | Why |
 |---|---|---|
-| Google: `accounts.google.com` (in your browser), `oauth2.googleapis.com`, `www.googleapis.com`, `youtubeanalytics.googleapis.com` | The access you created, the identifiers of your videos | Read your channel, your videos and their figures |
+| Google: `accounts.google.com` (in your browser), `oauth2.googleapis.com`, `youtube.googleapis.com`, `youtubeanalytics.googleapis.com` | The access you created, the identifiers of your videos | Read your channel, your videos and their figures |
 | YouTube's image server: `i.ytimg.com` | Requests for thumbnails | Display them |
 
 As with any website, each of them sees your IP address and applies its own privacy policy: [Nexus Mods][nexus],
