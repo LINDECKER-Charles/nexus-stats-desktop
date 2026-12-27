@@ -1,5 +1,3 @@
-import { Subject } from 'rxjs';
-
 import type { Account } from '../app/core/ipc/bindings/Account';
 import type { ActivityFilter } from '../app/core/ipc/bindings/ActivityFilter';
 import type { ActivityPage } from '../app/core/ipc/bindings/ActivityPage';
@@ -10,7 +8,6 @@ import type { AnalyticsQuery } from '../app/core/ipc/bindings/AnalyticsQuery';
 import type { Bootstrap } from '../app/core/ipc/bindings/Bootstrap';
 import type { DailySummary } from '../app/core/ipc/bindings/DailySummary';
 import type { Dashboard } from '../app/core/ipc/bindings/Dashboard';
-import type { DataChanged } from '../app/core/ipc/bindings/DataChanged';
 import type { IpcError } from '../app/core/ipc/bindings/IpcError';
 import type { ModDetail } from '../app/core/ipc/bindings/ModDetail';
 import type { ModOverview } from '../app/core/ipc/bindings/ModOverview';
@@ -18,22 +15,16 @@ import type { Profile } from '../app/core/ipc/bindings/Profile';
 import type { Settings } from '../app/core/ipc/bindings/Settings';
 import type { SyncReport } from '../app/core/ipc/bindings/SyncReport';
 import type { SyncStatus } from '../app/core/ipc/bindings/SyncStatus';
-import type { SyncStatusChanged } from '../app/core/ipc/bindings/SyncStatusChanged';
-import { NexusStatsApi } from '../app/core/ipc/nexus-stats-api';
 import { analytics } from './fake/analytics/analytics';
+import type { FakeOptions } from './fake/api-core';
 import { fail, type FakeProfile, FakeProfiles, PROFILE_LIMIT } from './fake/profiles';
 import * as queries from './fake/queries';
 import { seededRandom } from './fake/random';
-import type { Scenario } from './fake/scenario';
 import { simulateSync } from './fake/simulation';
+import { FakeSocialApi } from './fake/social/social-api';
 import type { FakeWorld } from './fake/world';
 
-export interface FakeOptions {
-  readonly scenario?: Scenario;
-  /** Milliseconds added to every call; a synchronisation takes five times as long. */
-  readonly latency?: number;
-  readonly now?: () => Date;
-}
+export type { FakeOptions } from './fake/api-core';
 
 const DEFAULT_SETTINGS: Settings = {
   language: 'system',
@@ -48,12 +39,7 @@ const DEFAULT_SETTINGS: Settings = {
 const DAMAGED = fail('storage', 'storage error: the database is damaged');
 
 /** In-memory `NexusStatsApi` with synthetic data, for the browser and the tests. */
-export class FakeNexusStatsApi extends NexusStatsApi {
-  private readonly statuses = new Subject<SyncStatusChanged>();
-  private readonly changes = new Subject<DataChanged>();
-  private readonly scenario: Scenario;
-  private readonly latency: number;
-  private readonly now: () => Date;
+export class FakeNexusStatsApi extends FakeSocialApi {
   private readonly random = seededRandom(7);
   private readonly followed: FakeProfiles;
   private settings = DEFAULT_SETTINGS;
@@ -61,15 +47,9 @@ export class FakeNexusStatsApi extends NexusStatsApi {
   /** Last synchronisation asked for. */
   private syncing: Promise<unknown> = Promise.resolve();
 
-  override readonly syncStatus$ = this.statuses.asObservable();
-  override readonly dataChanged$ = this.changes.asObservable();
-
-  constructor({ scenario = 'default', latency = 150, now = () => new Date() }: FakeOptions = {}) {
-    super();
-    this.scenario = scenario;
-    this.latency = latency;
-    this.now = now;
-    this.followed = new FakeProfiles(scenario, now, () => this.initialStatus());
+  constructor(options: FakeOptions = {}) {
+    super(options);
+    this.followed = new FakeProfiles(this.scenario, this.now, () => this.initialStatus());
   }
 
   override bootstrap(): Promise<Bootstrap> {
@@ -153,11 +133,10 @@ export class FakeNexusStatsApi extends NexusStatsApi {
   }
 
   override markActivityRead(memberId: number): Promise<void> {
-    return this.read(memberId, (world) => {
+    return this.write(memberId, (world) => {
       world.activity.forEach((item, index) => {
         world.activity[index] = { ...item, read: true };
       });
-      this.changes.next({ memberId });
     });
   }
 
@@ -218,7 +197,9 @@ export class FakeNexusStatsApi extends NexusStatsApi {
       throw error;
     }
     if (profile.status.lastSuccessAt === null) {
-      profile.world = this.followed.author(memberId);
+      // What the user typed meanwhile is not Nexus Mods' to give.
+      const { social } = profile.world;
+      profile.world = { ...this.followed.author(memberId), social };
     }
     const report = simulateSync(profile.world, this.random, this.now());
     this.publish(profile, this.successStatus());
@@ -252,39 +233,12 @@ export class FakeNexusStatsApi extends NexusStatsApi {
     };
   }
 
-  private syncFailure(): IpcError | null {
-    if (this.scenario === 'offline') {
-      return fail('network', 'network error: the host could not be resolved');
-    }
-    return this.scenario === 'error'
-      ? fail('nexusUnavailable', 'Nexus Mods answered with an error: 503')
-      : null;
-  }
-
   private publish(profile: FakeProfile, status: SyncStatus): void {
     profile.status = status;
     this.statuses.next({ memberId: profile.world.account.memberId, status });
   }
 
-  private requireNetwork(): void {
-    const error = this.syncFailure();
-    if (error) {
-      throw error;
-    }
-  }
-
-  private wait(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, milliseconds));
-  }
-
-  private async answer<T>(produce: () => T): Promise<T> {
-    await this.wait(this.latency);
-    // A copy, as over IPC: the UI never shares objects with the core.
-    return structuredClone(produce());
-  }
-
-  /** Statistics of a profile. */
-  private read<T>(memberId: number, produce: (world: FakeWorld) => T): Promise<T> {
+  protected override read<T>(memberId: number, produce: (world: FakeWorld) => T): Promise<T> {
     return this.answer(() => {
       if (this.scenario === 'error') {
         throw fail('storage', 'storage error: the database is locked');

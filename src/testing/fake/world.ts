@@ -13,6 +13,8 @@ import { dailyGains, observedGains, UNOBSERVED_DAYS, UNOBSERVED_LATELY } from '.
 import { between, seededRandom } from './random';
 import type { Scenario } from './scenario';
 import { OTHER_ACCOUNT_SEEDS, SECOND_ACCOUNT_SEED, SECOND_MOD_SEEDS } from './second-account';
+import { sampleSocial } from './social/samples';
+import { emptySocial, type SocialState } from './social/state';
 
 /** Days followed by the application, today included. */
 const TRACKED_DAYS = 220;
@@ -43,6 +45,8 @@ export interface FakeWorld {
   /** Most recent first. */
   readonly activity: ActivityItem[];
   rules: AlertRule[];
+  /** Videos, accounts and posts typed by the user. */
+  readonly social: SocialState;
   /** Days of download history, today included. */
   readonly observedDays: number;
   /** Profile views found by the synchronisations of this session. */
@@ -193,7 +197,14 @@ export function createOtherWorld(index: number, scenario: Scenario, now: Date): 
 
 /** What is known of an account that was just added: nothing but its public figures. */
 export function beforeFirstSync(world: FakeWorld): FakeWorld {
-  return { ...world, mods: [], removedMods: [], activity: [], rules: defaultRules([]) };
+  return {
+    ...world,
+    mods: [],
+    removedMods: [],
+    activity: [],
+    rules: defaultRules([]),
+    social: emptySocial(),
+  };
 }
 
 function worldOf(
@@ -217,6 +228,8 @@ function worldOf(
     removedMods: all.filter((mod) => !mods.includes(mod)),
     activity: scenario === 'first-day' ? [] : initialActivity(mods, now),
     rules: defaultRules(mods),
+    // Nothing was typed for the others yet.
+    social: account === ACCOUNT_SEED ? sampleSocial(scenario, all, now) : emptySocial(),
     observedDays,
     viewsSinceOpened: 0,
     scenario,
