@@ -1,6 +1,10 @@
 //! Platforms on which authors publish their videos, read with the access that each user gives to
 //! their own account.
 
+mod instagram;
+mod transport;
+mod youtube;
+
 use async_trait::async_trait;
 use jiff::Timestamp;
 use jiff::civil::Date;
