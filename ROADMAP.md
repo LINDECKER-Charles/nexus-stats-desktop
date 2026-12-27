@@ -6,9 +6,6 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Next
 
 - Try the installed version on macOS and Linux.
-- Ask Nexus Mods support again for an approved way to read the daily downloads of each mod
-  ([decision record 3](docs/adr/0003-stay-within-the-api.md)). Their answer of 2026-12-27 confirmed that the
-  app needs no registration but left this question open.
 
 ## Later
 
