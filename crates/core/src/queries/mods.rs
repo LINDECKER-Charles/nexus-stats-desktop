@@ -1,6 +1,7 @@
 use rusqlite::{Connection, Row, named_params};
 
 use super::history::{Scope, history};
+use super::posts;
 use crate::clock::Clock;
 use crate::days;
 use crate::domain::{ModDetail, ModOverview};
@@ -32,6 +33,7 @@ pub fn detail(conn: &Connection, clock: &dyn Clock, uid: &str) -> CoreResult<Mod
             clock.today(),
             DETAIL_HISTORY_DAYS,
         )?,
+        posts_history: posts::history(conn, uid, clock.today(), DETAIL_HISTORY_DAYS)?,
         recent_endorsements: endorsements::latest_of(conn, uid, RECENT_ENDORSEMENTS)?,
     })
 }
@@ -75,9 +77,15 @@ fn overviews(
         },
         overview_from_row,
     )?;
-    Ok(rows.collect::<rusqlite::Result<_>>()?)
+    let mut overviews = rows.collect::<rusqlite::Result<Vec<_>>>()?;
+    let mut latest_posts = posts::latest(conn, today)?;
+    for overview in &mut overviews {
+        overview.posts = latest_posts.remove(&overview.reference.uid);
+    }
+    Ok(overviews)
 }
 
+/// The posts are not part of the row: they are read apart.
 fn overview_from_row(row: &Row<'_>) -> rusqlite::Result<ModOverview> {
     Ok(ModOverview {
         reference: reference_from_row(row)?,
@@ -92,5 +100,6 @@ fn overview_from_row(row: &Row<'_>) -> rusqlite::Result<ModOverview> {
         downloads_last_7_days: row.get("downloads_recent")?,
         endorsements_last_7_days: row.get("endorsements_recent")?,
         last_endorsed_at: optional_instant(row, "last_endorsed_at")?,
+        posts: None,
     })
 }

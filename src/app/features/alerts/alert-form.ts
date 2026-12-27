@@ -4,16 +4,18 @@ import type { AlertRuleDraft } from '../../core/ipc/bindings/AlertRuleDraft';
 import type { AlertTrigger } from '../../core/ipc/bindings/AlertTrigger';
 import type { Metric } from '../../core/ipc/bindings/Metric';
 import type { ModOverview } from '../../core/ipc/bindings/ModOverview';
+import type { VideoCounter } from '../../core/ipc/bindings/VideoCounter';
 
 export type AlertType = AlertTrigger['type'];
 export type AlertScope = 'all' | 'one';
 
-export const ALERT_TYPES: readonly AlertType[] = [
-  'newEndorsement',
-  'dailyGain',
-  'totalReached',
-  'milestone',
-];
+/** What a rule watches, which follows from its type. */
+export type AlertSubject = 'mods' | 'videos';
+
+export const ALERT_TYPES: Readonly<Record<AlertSubject, readonly AlertType[]>> = {
+  mods: ['newEndorsement', 'dailyGain', 'totalReached', 'milestone'],
+  videos: ['videoActivity', 'videoTotalReached', 'videoMilestone'],
+};
 export const METRICS: readonly Metric[] = ['downloads', 'endorsements'];
 
 /** What the form holds: every answer is kept while the user hesitates between types. */
@@ -22,6 +24,7 @@ export interface AlertForm {
   readonly modUid: string | null;
   readonly type: AlertType;
   readonly metric: Metric;
+  readonly counter: VideoCounter;
   /** As typed. */
   readonly target: string;
 }
@@ -40,6 +43,7 @@ const DEFAULT_FORM: AlertForm = {
   modUid: null,
   type: 'dailyGain',
   metric: 'downloads',
+  counter: 'comments',
   target: '50',
 };
 
@@ -52,6 +56,7 @@ function targetOf(trigger: AlertTrigger): string {
     case 'dailyGain':
       return String(trigger.threshold);
     case 'totalReached':
+    case 'videoTotalReached':
       return String(trigger.value);
     default:
       return DEFAULT_FORM.target;
@@ -63,17 +68,22 @@ export function alertFormOf({ mod, trigger }: AlertRule): AlertForm {
     scope: mod ? 'one' : 'all',
     modUid: mod?.uid ?? null,
     type: trigger.type,
-    metric: trigger.type === 'newEndorsement' ? DEFAULT_FORM.metric : trigger.metric,
+    metric: 'metric' in trigger ? trigger.metric : DEFAULT_FORM.metric,
+    counter: 'counter' in trigger ? trigger.counter : DEFAULT_FORM.counter,
     target: targetOf(trigger),
   };
 }
 
+export function subjectOf(type: AlertType): AlertSubject {
+  return ALERT_TYPES.videos.includes(type) ? 'videos' : 'mods';
+}
+
 export function hasMetric(type: AlertType): boolean {
-  return type !== 'newEndorsement';
+  return type !== 'newEndorsement' && subjectOf(type) === 'mods';
 }
 
 export function hasTarget(type: AlertType): boolean {
-  return type === 'dailyGain' || type === 'totalReached';
+  return type === 'dailyGain' || type === 'totalReached' || type === 'videoTotalReached';
 }
 
 /** A whole number above zero, thousands possibly separated by spaces; `null` otherwise. */
@@ -84,7 +94,7 @@ export function parseTarget(text: string): number | null {
 }
 
 /** The trigger described by the form, or `null` when its number is missing or wrong. */
-export function triggerOf({ type, metric, target }: AlertForm): AlertTrigger | null {
+export function triggerOf({ type, metric, counter, target }: AlertForm): AlertTrigger | null {
   const value = parseTarget(target);
   switch (type) {
     case 'newEndorsement':
@@ -95,6 +105,11 @@ export function triggerOf({ type, metric, target }: AlertForm): AlertTrigger | n
       return value === null ? null : { type, metric, threshold: value };
     case 'totalReached':
       return value === null ? null : { type, metric, value };
+    case 'videoActivity':
+    case 'videoMilestone':
+      return { type, counter };
+    case 'videoTotalReached':
+      return value === null ? null : { type, counter, value };
   }
 }
 

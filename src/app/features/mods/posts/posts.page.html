@@ -1,0 +1,78 @@
+<app-page>
+  <app-page-header [description]="'posts.intro' | transloco" />
+
+  @if (mods.data(); as listed) {
+    @if (listed.length === 0) {
+      <app-panel>
+        <app-empty-state
+          [icon]="icon"
+          [heading]="'empty.mods.title' | transloco"
+          [message]="'empty.mods.message' | transloco"
+        />
+      </app-panel>
+    } @else {
+      <form novalidate (submit)="submit($event)">
+        <app-panel>
+          <ul>
+            @for (mod of listed; track mod.uid) {
+              <li class="row">
+                <div class="subject">
+                  <p class="subject__name">{{ mod.name }}</p>
+                  <p class="subject__detail">{{ mod.gameName }}</p>
+                  <a
+                    class="nsd-link subject__link"
+                    [appExternalLink]="mod.url + '?tab=posts'"
+                    [attr.aria-label]="'posts.openOf' | transloco: { mod: mod.name }"
+                  >
+                    {{ 'posts.open' | transloco }}
+                  </a>
+                </div>
+                <app-count-field
+                  [name]="mod.uid"
+                  [label]="'metrics.posts' | transloco"
+                  [about]="mod.name"
+                  [last]="mod.posts"
+                  [checked]="submitted()"
+                  [locked]="posts.saving()"
+                  [text]="posts.text(mod.uid)"
+                  (textChange)="posts.type(mod.uid, $event)"
+                />
+              </li>
+            }
+          </ul>
+        </app-panel>
+
+        <app-action-bar>
+          @if (failure(); as code) {
+            <p class="nsd-field-error" role="alert">
+              {{ 'posts.failed' | transloco }}
+              {{ 'errors.' + code + '.message' | transloco }}
+            </p>
+          }
+          <p class="count" aria-live="polite">{{ posts.count() | plural: 'units.numbersTyped' }}</p>
+          <button
+            barAction
+            type="submit"
+            appButton="primary"
+            [blocked]="posts.count() === 0"
+            [busy]="posts.saving()"
+          >
+            {{ 'common.save' | transloco }}
+          </button>
+        </app-action-bar>
+      </form>
+    }
+  } @else if (mods.error(); as error) {
+    <app-error-state [error]="error" (retry)="mods.load()" />
+  } @else {
+    <app-panel aria-busy="true">
+      <span class="nsd-sr-only">{{ 'common.loading' | transloco }}</span>
+      @for (width of skeletonRows; track width) {
+        <div class="row">
+          <app-skeleton [width]="width + '%'" height="14px" />
+          <app-skeleton height="36px" />
+        </div>
+      }
+    </app-panel>
+  }
+</app-page>

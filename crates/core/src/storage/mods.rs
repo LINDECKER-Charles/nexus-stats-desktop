@@ -50,6 +50,15 @@ pub fn reference(conn: &Connection, uid: &str) -> CoreResult<Option<ModRef>> {
         .optional()?)
 }
 
+/// Those on the public list, most downloaded first.
+pub fn public_references(conn: &Connection) -> CoreResult<Vec<ModRef>> {
+    let mut statement = conn.prepare_cached(
+        "SELECT * FROM mods WHERE archived_on IS NULL ORDER BY downloads DESC, name, uid",
+    )?;
+    let rows = statement.query_map([], reference_from_row)?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
 /// Expects the columns of `mods` under their own names.
 pub fn reference_from_row(row: &Row<'_>) -> rusqlite::Result<ModRef> {
     Ok(ModRef {

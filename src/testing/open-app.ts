@@ -27,6 +27,11 @@ const READS = [
   'analytics',
   'activity',
   'alertRules',
+  'videos',
+  'videoLibrary',
+  'videoHistory',
+  'modVideos',
+  'platformAccess',
 ] as const satisfies readonly (keyof FakeNexusStatsApi)[];
 
 export const PATIENCE = { timeout: 5_000 };

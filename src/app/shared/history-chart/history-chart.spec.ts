@@ -80,6 +80,17 @@ describe('HistoryChart', () => {
     expect(total()).toBe('3');
   });
 
+  it('gives no total for the posts, whose gains may go back before the days plotted', async () => {
+    fixture.componentRef.setInput('postsHistory', [
+      { day: '2026-03-02', gain: { amount: 9, since: '2026-01-10' } },
+    ]);
+    await show([point('2026-03-01', 5), point('2026-03-02', 6)], null);
+    expect(root().querySelector('.total')).not.toBeNull();
+    await press('Posts');
+    expect(root().querySelector('app-chart-view')).not.toBeNull();
+    expect(root().querySelector('.total')).toBeNull();
+  });
+
   it('waits for the second day to plot what is compared with the day before', async () => {
     fixture.componentRef.setInput('accountHistory', [{ day: '2026-03-02', gains: null }]);
     await show([point('2026-03-02', 0)], '2026-03-02');

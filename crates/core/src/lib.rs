@@ -9,6 +9,7 @@
 )]
 
 mod account_query;
+mod agent;
 mod alerts;
 pub mod clock;
 mod counters;
@@ -16,18 +17,24 @@ mod days;
 mod digest;
 pub mod domain;
 pub mod error;
+mod http;
 pub mod nexus;
+pub mod platforms;
 mod profiles;
 mod queries;
 mod scheduling;
+pub mod secrets;
 mod service;
 mod storage;
 mod sync;
 #[cfg(test)]
 mod tests;
 mod validation;
+mod videos;
 
+pub use agent::{AgentDesk, DescribedVideo};
 pub use profiles::{MAX_PROFILES, ProfileDigest, Profiles};
-pub use scheduling::{SyncCoordinator, SyncObserver};
+pub use scheduling::{SyncCoordinator, SyncObserver, VideoCoordinator};
 pub use service::StatsService;
 pub use sync::{BackfillOutcome, Notice, SyncOutcome};
+pub use videos::ReadingOutcome;

@@ -64,12 +64,12 @@ async fn is_empty_but_valid_before_the_first_synchronisation() {
 async fn tracking_the_same_account_again_keeps_its_data() {
     let world = World::tracking(NOW, 100).await;
     let rules = world.service.alert_rules().await.unwrap();
-    assert_eq!(rules.len(), 3);
+    assert_eq!(rules.len(), 5);
     world.service.delete_alert_rule(rules[0].id).await.unwrap();
 
     world.track(AUTHOR).await;
 
-    assert_eq!(world.service.alert_rules().await.unwrap().len(), 2);
+    assert_eq!(world.service.alert_rules().await.unwrap().len(), 4);
     assert_eq!(world.service.mods().await.unwrap().len(), 1);
     assert!(world.service.last_sync_at().await.unwrap().is_some());
 }
@@ -86,7 +86,7 @@ async fn tracking_another_account_starts_from_scratch() {
     assert_eq!(tracked.member_id, OTHER_AUTHOR);
     assert!(world.service.mods().await.unwrap().is_empty());
     assert_eq!(world.service.last_sync_at().await.unwrap(), None);
-    assert_eq!(world.service.alert_rules().await.unwrap().len(), 3);
+    assert_eq!(world.service.alert_rules().await.unwrap().len(), 5);
 }
 
 #[tokio::test]

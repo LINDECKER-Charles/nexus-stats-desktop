@@ -26,7 +26,7 @@
       "csp": {
         "default-src": "'self'",
         "connect-src": "'self' ipc: http://ipc.localhost",
-        "img-src": "'self' data: https://staticdelivery.nexusmods.com https://images.nexusmods.com https://avatars.nexusmods.com",
+        "img-src": "'self' data: https://staticdelivery.nexusmods.com https://images.nexusmods.com https://avatars.nexusmods.com https://i.ytimg.com",
         "style-src": "'self' 'unsafe-inline'",
         "font-src": "'self'",
         "object-src": "'none'",
@@ -40,7 +40,12 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis", "app", "dmg", "deb", "rpm", "appimage"],
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/hooks.nsh"
+      }
+    },
     "category": "Utility",
     "copyright": "Copyright © 2026 Charles Lindecker",
     "license": "MIT",

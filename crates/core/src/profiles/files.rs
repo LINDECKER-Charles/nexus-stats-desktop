@@ -35,6 +35,13 @@ impl DataFiles {
         })
     }
 
+    /// Leaves the folders as they are.
+    pub fn existing(directory: &Path) -> Self {
+        Self {
+            directory: directory.to_owned(),
+        }
+    }
+
     pub fn application(&self) -> PathBuf {
         self.directory.join(APPLICATION)
     }

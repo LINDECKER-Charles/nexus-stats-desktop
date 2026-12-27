@@ -2,6 +2,7 @@
 import type { AccountGains } from "./AccountGains";
 import type { DayTotals } from "./DayTotals";
 import type { ModDayStats } from "./ModDayStats";
+import type { PostsSummary } from "./PostsSummary";
 
 /**
  * What each mod did on a given local day.
@@ -29,6 +30,10 @@ accountGains: AccountGains | null,
  * The same for the previous day.
  */
 previousAccountGains: AccountGains | null, 
+/**
+ * `null` until a first number of posts is typed.
+ */
+posts: PostsSummary | null, 
 /**
  * Every tracked mod, most active first.
  */

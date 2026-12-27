@@ -11,7 +11,7 @@ use crate::alerts::{self, Observation, Rule};
 use crate::clock::Clock;
 use crate::counters::difference;
 use crate::days;
-use crate::domain::{Account, ActivityKind, ModRef, SyncReport};
+use crate::domain::{Account, ActivityKind, ActivitySubject, ModRef, SyncReport};
 use crate::error::CoreResult;
 use crate::nexus::{RemoteEndorsement, RemoteMod, profile_url};
 use crate::storage::account::{self, Tracking};
@@ -167,7 +167,8 @@ impl Recorder<'_> {
         at: Timestamp,
         kind: ActivityKind,
     ) -> CoreResult<()> {
-        activity::insert(self.tx, &mods::reference_of(remote), at, false, kind)?;
+        let subject = ActivitySubject::Mod(mods::reference_of(remote));
+        activity::insert(self.tx, subject, at, false, kind)?;
         Ok(())
     }
 
@@ -234,7 +235,8 @@ impl Recorder<'_> {
             member_avatar_url: endorsement.member_avatar_url.clone(),
             member_profile_url: profile_url(&endorsement.member_name),
         };
-        activity::insert(self.tx, reference, endorsement.endorsed_at, read, kind)?;
+        let subject = ActivitySubject::Mod(reference.clone());
+        activity::insert(self.tx, subject, endorsement.endorsed_at, read, kind)?;
         Ok(())
     }
 
@@ -282,7 +284,8 @@ impl Recorder<'_> {
                 value: firing.value,
                 since: firing.since,
             };
-            let item = activity::insert(self.tx, reference, self.now, false, kind)?;
+            let subject = ActivitySubject::Mod(reference.clone());
+            let item = activity::insert(self.tx, subject, self.now, false, kind)?;
             self.report().alerts_triggered += 1;
             self.outcome.notices.push(Notice::Alert(item));
         }

@@ -1,0 +1,99 @@
+<app-page>
+  <app-page-header [description]="'videos.intro' | transloco">
+    @if (store.data()?.channels?.length) {
+      <a #adder appButton="primary" routerLink="/videos/add">
+        <app-icon [path]="icons.add" />
+        {{ 'videos.add' | transloco }}
+      </a>
+      <button type="button" appButton="secondary" [busy]="commands.reading()" (click)="read()">
+        <app-icon [path]="icons.update" />
+        {{ 'videos.update' | transloco }}
+      </button>
+    }
+  </app-page-header>
+
+  @if (store.data(); as overview) {
+    @if (overview.channels.length === 0) {
+      @if (platformsFailure(); as error) {
+        <app-error-state [error]="error" (retry)="platforms.load()" />
+      } @else {
+        <app-connect-channels (chosen)="connect($event)" />
+      }
+    } @else {
+      <div class="notices">
+        @if (overview.videos.length > 0 || overview.notFollowed > 0) {
+          <app-channel-notices
+            [channels]="overview.channels"
+            (renewed)="connect($event.access, $event.channel)"
+          />
+        }
+        @if (overview.videos.length > 0 && overview.notFollowed > 0) {
+          <p class="waiting">
+            {{ overview.notFollowed | plural: 'videos.notices.notFollowed' }}
+            <a class="nsd-link nsd-semibold" routerLink="/videos/add">
+              {{ 'videos.add' | transloco }}
+            </a>
+          </p>
+        }
+      </div>
+
+      @if (overview.videos.length === 0) {
+        <app-panel>
+          @if (overview.notFollowed > 0) {
+            <app-empty-state
+              [icon]="icons.video"
+              [heading]="'empty.videos.title' | transloco"
+              [message]="'empty.videos.message' | transloco"
+            />
+          } @else {
+            <app-empty-library
+              [channels]="overview.channels"
+              (asked)="read()"
+              (renewed)="connect($event.access, $event.channel)"
+            />
+          }
+        </app-panel>
+      } @else {
+        <app-video-totals class="totals" [totals]="overview.totals" />
+
+        <div class="filters">
+          <app-select-menu
+            [icon]="icons.filter"
+            [label]="'nav.mods' | transloco"
+            [options]="modOptions()"
+            [value]="modUid()"
+            (valueChange)="wantedMod.set($event)"
+          />
+          @if (platformOptions().length > 2) {
+            <app-select-menu
+              [icon]="icons.filter"
+              [label]="'videos.platform' | transloco"
+              [options]="platformOptions()"
+              [value]="platform()"
+              (valueChange)="wantedPlatform.set($event)"
+            />
+          }
+          <p class="count" role="status">{{ visible().length | plural: 'units.videos' }}</p>
+        </div>
+
+        <app-panel>
+          @if (visible().length > 0) {
+            <app-video-list [videos]="visible()" (settled)="settle($event)" />
+          } @else {
+            <app-empty-state
+              compact
+              [icon]="icons.video"
+              [heading]="'empty.videosFiltered.title' | transloco"
+              [message]="'empty.videosFiltered.message' | transloco"
+            />
+          }
+        </app-panel>
+      }
+      <app-youtube-links class="links" />
+    }
+  } @else if (store.error(); as error) {
+    <app-error-state [error]="error" (retry)="store.load()" />
+  } @else {
+    <app-video-list-skeleton />
+  }
+</app-page>

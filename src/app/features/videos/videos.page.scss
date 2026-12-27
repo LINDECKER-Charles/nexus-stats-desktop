@@ -1,0 +1,37 @@
+.notices {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.waiting {
+  padding: 12px 16px;
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-translucent-low);
+}
+
+.totals {
+  margin-bottom: 24px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--nsd-text-moderate);
+}
+
+.links {
+  display: block;
+  margin-top: 16px;
+}

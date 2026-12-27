@@ -7,6 +7,7 @@ pub const PROFILE: &[&str] = &[
     include_str!("migrations/0001_initial.sql"),
     include_str!("migrations/0002_analytics.sql"),
     include_str!("migrations/0003_application_settings.sql"),
+    include_str!("migrations/0004_videos_and_posts.sql"),
 ];
 
 /// Same rules, for the database shared by all the profiles.
@@ -78,6 +79,85 @@ mod tests {
             .unwrap();
         assert_eq!(row, (1, None));
         assert_eq!(version(&conn).unwrap(), 2);
+    }
+
+    /// Every table that 0.2.1 could fill, in an order that respects the references.
+    const RELEASED_ROWS: &str = "
+        INSERT INTO account (member_id, name, avatar_url, profile_url, public_mod_count,
+                             unique_downloads, kudos, profile_views, monthly_complete)
+        VALUES (101, 'Some Author', '', '', 1, 2, 3, 4, 1);
+        INSERT INTO mods (uid, name, game_name, url, version, adult_content, created_at, updated_at,
+                          downloads, endorsements, archived_on)
+        VALUES ('a', 'Mod a', 'Some Game', '', '1.0', 0, 1, 2, 300, 4, NULL),
+               ('b', 'Mod b', 'Some Game', '', '1.0', 1, 1, 2, 500, 6, '2026-02-01');
+        INSERT INTO daily_stats VALUES ('a', '2026-01-01', NULL, 100, 200, 3),
+                                       ('a', '2026-01-02', '2026-01-01', 200, 300, 4);
+        INSERT INTO endorsements VALUES ('a', 9, 'Ada', NULL, 1700000000);
+        INSERT INTO monthly_downloads VALUES (2026, 1, 40, 30);
+        INSERT INTO account_stats VALUES ('2026-01-01', 1, 2, 3);
+        INSERT INTO activity (occurred_at, read, mod_uid, category, kind)
+        VALUES (1700000000, 0, 'a', 'mod', '{}');
+        INSERT INTO alert_rules (mod_uid, trigger, enabled) VALUES ('a', '{}', 1);
+        INSERT INTO alert_firings VALUES (1, 'a', 'x');";
+
+    /// Tables that can be filled, with their columns.
+    fn columns(conn: &Connection) -> Vec<(String, String)> {
+        let query = "SELECT t.name, group_concat(c.name)
+                     FROM sqlite_schema t JOIN pragma_table_info(t.name) c
+                     WHERE t.type = 'table' AND t.name NOT LIKE 'sqlite_%'
+                     GROUP BY t.name";
+        let mut statement = conn.prepare(query).unwrap();
+        let tables = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?)));
+        tables.unwrap().map(Result::unwrap).collect()
+    }
+
+    /// Rows of a table, as text.
+    fn rows(conn: &Connection, table: &str, columns: &str) -> Vec<String> {
+        let mut statement = conn
+            .prepare(&format!("SELECT {columns} FROM {table}"))
+            .unwrap();
+        let width = statement.column_count();
+        let rows = statement.query_map([], |row| {
+            (0..width)
+                .map(|index| Ok(format!("{:?}", row.get_ref(index)?)))
+                .collect::<rusqlite::Result<Vec<_>>>()
+        });
+        rows.unwrap().map(|row| row.unwrap().join("|")).collect()
+    }
+
+    #[test]
+    fn a_database_of_the_previous_release_keeps_every_row() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", true).unwrap();
+        apply(&mut conn, &PROFILE[..3]).unwrap();
+        conn.execute_batch(RELEASED_ROWS).unwrap();
+        let released: Vec<_> = columns(&conn)
+            .into_iter()
+            .map(|(table, columns)| {
+                let rows = rows(&conn, &table, &columns);
+                assert!(!rows.is_empty(), "{table}");
+                (table, columns, rows)
+            })
+            .collect();
+
+        apply(&mut conn, PROFILE).unwrap();
+
+        assert_eq!(version(&conn).unwrap(), 4);
+        for (table, columns, before) in &released {
+            let after = rows(&conn, table, columns);
+            assert!(after.starts_with(before), "{table}: {after:?}");
+            // The rules about videos join those of the user.
+            let added = if table == "alert_rules" { 2 } else { 0 };
+            assert_eq!(after.len(), before.len() + added, "{table}");
+        }
+        for table in ["channels", "videos", "video_stats", "mod_posts"] {
+            assert_eq!(rows(&conn, table, "*"), Vec::<String>::new());
+        }
+        let rules = crate::storage::alerts::VIDEO_TRIGGERS.map(|trigger| {
+            let trigger = serde_json::to_string(&trigger).unwrap();
+            format!("Text({:?})|Integer(1)", trigger.as_bytes())
+        });
+        assert_eq!(rows(&conn, "alert_rules", "trigger, enabled")[1..], rules);
     }
 
     #[test]

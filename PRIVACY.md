@@ -1,16 +1,27 @@
 # Privacy
 
-Nexus Stats Desktop has no server, no account and no telemetry. What it records stays on your computer.
+Nexus Stats Desktop has no server and no telemetry. What it records stays on your computer.
 
 ## What the app sends
+
+Always:
 
 | To | What | Why |
 |---|---|---|
 | `api.nexusmods.com` | The usernames or member numbers you follow, the identifiers of its mods, the name and version of the app | Read public figures |
 | Nexus Mods' image servers | Requests for thumbnails and avatars | Display them |
 
-As with any website, Nexus Mods sees your IP address and applies [its own privacy policy][nexus]. The app never asks for
-a password or an API key. Links you click open in your browser.
+Only if you connect a YouTube channel:
+
+| To | What | Why |
+|---|---|---|
+| Google: `accounts.google.com` (in your browser), `oauth2.googleapis.com`, `youtube.googleapis.com`, `youtubeanalytics.googleapis.com` | The access you created, the identifiers of your videos | Read your channel, your videos and their figures |
+| YouTube's image server: `i.ytimg.com` | Requests for thumbnails | Display them |
+
+As with any website, each of them sees your IP address and applies its own privacy policy: [Nexus Mods][nexus],
+[Google][google]. The app uses YouTube API Services: by connecting a channel, you agree to the
+[YouTube Terms of Service][youtube]. The app only reads: it cannot publish, change or delete anything there. It never asks
+for a password, and shares what it read with nobody. Links you click open in your browser.
 
 ## What the app stores
 
@@ -20,6 +31,9 @@ SQLite files, in the application data folder:
   - the account and its public mods, with their counters read over time;
   - the endorsements received: public name, member number, avatar address and time;
   - the activity feed and your alerts;
+  - the number of posts of your mods, that you typed;
+  - if you connected YouTube: the channel, the title, description, address and thumbnail address of its videos, and
+    the figures of those you follow;
 - `app.db`: the list of those accounts and your settings. If it gets damaged, the app keeps it under the name
   `app.damaged-1.db` and starts a new one.
 
@@ -31,12 +45,40 @@ A `nexus-stats.db` file left by an earlier version becomes the file of its accou
 | macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
 | Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
 
-A log file kept by the app records errors, to help with bug reports. It is empty when all goes well. Read it before sharing it.
+The accesses to the platforms are not in those files. The credential store of your system keeps them: Credential Manager
+on Windows, Keychain on macOS, Secret Service on Linux. They are not part of a copy of the folder: connect again on
+another computer. Windows can carry them to the other computers of a company whose accounts follow their users.
+
+If you let an agent link the videos, the app gives it the names of your profiles and mods, and the titles, descriptions
+and addresses of your videos. It never gives it an access. What the agent does with them depends on the agent.
+
+A log file kept by the app records errors, to help with bug reports. It is empty when all goes well. Read it before
+sharing it.
 
 ## Erase everything
 
-*Settings > Profiles > Stop following* deletes the file of that account: its statistics, its activity and its alerts. If
-another program holds the file at that moment, the app deletes it at its next start. The settings and the other accounts
-are kept. To erase everything, quit the app and delete the folder above.
+*Settings > Profiles > Stop following* deletes the file of that account: its statistics, its activity, its alerts, its
+videos and their accesses. If another program holds the file at that moment, the app deletes it at its next start. The
+settings and the other accounts are kept. To erase everything, stop following each profile, quit the app and delete the
+folder above. Deleting the folder alone leaves the accesses in the credential store of your system.
+
+## Withdraw an access
+
+*Settings > Platforms > Disconnect* erases at once the access and everything the app read with it, then asks Google to
+withdraw it. Nothing changes on YouTube. Offline, Google cannot be told: withdraw the access from the [security settings
+of your Google account](https://security.google.com/settings/security/permissions).
+
+- Google withdraws all the accesses that you gave to the app with the same Google account: connect the other profiles
+  that use it again. The same goes when you stop following a profile.
+- The client ID and secret are erased with the last profile that is connected.
+
+If you only withdraw the access from your Google account, the app erases what it read 30 days after Google last accepted
+the access, unless you connect again. If it did not run meanwhile, it does so at its next start.
+
+## Questions
+
+Ask them, or complain, through the [support page](SUPPORT.md).
 
 [nexus]: https://help.nexusmods.com/article/20-privacy-policy
+[google]: https://policies.google.com/privacy
+[youtube]: https://www.youtube.com/t/terms

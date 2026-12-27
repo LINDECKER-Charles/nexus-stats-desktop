@@ -16,9 +16,11 @@ import type { ModOverview } from '../../app/core/ipc/bindings/ModOverview';
 import { accountDays, accountGains } from './account-gains';
 import { ENDORSEMENT_DAYS } from './endorsements';
 import { monthsOf } from './months';
+import { postsHistory, postsOf, postsSummary } from './social/posts';
 import type { FakeMod, FakeWorld } from './world';
 
 export const PAGE_SIZE = 20;
+const HISTORY_DAYS = 90;
 
 function daysBetween(day: string, today: string): number {
   return Math.round((parseLocalDay(today).getTime() - parseLocalDay(day).getTime()) / 86_400_000);
@@ -86,6 +88,7 @@ export function dailySummary(world: FakeWorld, day: string, now: Date): DailySum
       : null,
     accountGains: ofAccount(ago),
     previousAccountGains: ofAccount(ago + 1),
+    posts: postsSummary(world, day),
     mods,
     firstDay: addDays(today, 1 - world.observedDays),
     lastDay: today,
@@ -106,7 +109,7 @@ function history(world: FakeWorld, mods: readonly FakeMod[], days: number, now: 
   });
 }
 
-function overview(mod: FakeMod, now: Date): ModOverview {
+function overview(world: FakeWorld, mod: FakeMod, now: Date): ModOverview {
   const today = toLocalDay(now);
   const weekStart = addDays(today, -6);
   return {
@@ -124,12 +127,13 @@ function overview(mod: FakeMod, now: Date): ModOverview {
       (item) => toLocalDay(new Date(item.endorsedAt)) >= weekStart,
     ).length,
     lastEndorsedAt: mod.recentEndorsements[0]?.endorsedAt ?? null,
+    posts: postsOf(world, mod.ref.uid),
   };
 }
 
 export function modOverviews(world: FakeWorld, now: Date): ModOverview[] {
   return world.mods
-    .map((mod) => overview(mod, now))
+    .map((mod) => overview(world, mod, now))
     .sort((left, right) => right.downloads - left.downloads);
 }
 
@@ -139,8 +143,9 @@ export function modDetail(world: FakeWorld, uid: string, now: Date): ModDetail |
     return null;
   }
   return {
-    overview: overview(mod, now),
-    history: history(world, [mod], 90, now),
+    overview: overview(world, mod, now),
+    history: history(world, [mod], HISTORY_DAYS, now),
+    postsHistory: postsHistory(world, uid, HISTORY_DAYS, now),
     recentEndorsements: mod.recentEndorsements.slice(0, 50),
   };
 }
@@ -153,6 +158,8 @@ function matches(item: ActivityItem, filter: ActivityFilter): boolean {
       return item.kind.type === 'endorsement';
     case 'alerts':
       return item.kind.type === 'alertTriggered';
+    case 'videos':
+      return item.kind.type === 'videoAlertTriggered';
     case 'mods':
       return item.kind.type === 'modPublished' || item.kind.type === 'modUpdated';
   }

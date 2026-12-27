@@ -6,4 +6,7 @@ pub mod analytics;
 pub mod dashboard;
 pub mod history;
 pub mod mods;
+pub mod posts;
 pub mod summary;
+mod typed;
+pub mod videos;

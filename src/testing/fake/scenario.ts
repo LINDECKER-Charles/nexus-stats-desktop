@@ -8,6 +8,11 @@ export const SCENARIOS = [
   'edge-cases',
   'two-profiles',
   'ten-profiles',
+  // Of the platforms: those above are connected, when they have videos.
+  'no-platform',
+  'access-lost',
+  'access-refused',
+  'first-reading-failed',
 ] as const;
 
 export type Scenario = (typeof SCENARIOS)[number];

@@ -45,6 +45,9 @@ describe('alert form', () => {
     { type: 'dailyGain', metric: 'endorsements', threshold: 5 },
     { type: 'totalReached', metric: 'downloads', value: 10_000 },
     { type: 'milestone', metric: 'endorsements' },
+    { type: 'videoActivity', counter: 'likes' },
+    { type: 'videoTotalReached', counter: 'views', value: 5_000 },
+    { type: 'videoMilestone', counter: 'comments' },
   ];
 
   it.each(triggers)('gives back the rule it was filled from: $type', (trigger) => {

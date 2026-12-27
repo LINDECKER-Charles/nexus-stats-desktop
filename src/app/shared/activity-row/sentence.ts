@@ -1,4 +1,4 @@
-export type SentenceRole = 'text' | 'member' | 'mod';
+export type SentenceRole = 'text' | 'member' | 'subject';
 
 export interface SentencePart {
   readonly role: SentenceRole;
@@ -7,9 +7,10 @@ export interface SentencePart {
 
 /** Private use characters: they cannot occur in a translation or in a name. */
 export const MEMBER_SLOT = '\uE000';
-export const MOD_SLOT = '\uE001';
+/** The mod or the video. */
+export const SUBJECT_SLOT = '\uE001';
 
-const SLOT_PATTERN = new RegExp(`([${MEMBER_SLOT}${MOD_SLOT}])`);
+const SLOT_PATTERN = new RegExp(`([${MEMBER_SLOT}${SUBJECT_SLOT}])`);
 
 /**
  * Cuts a translated sentence around its slots, so that names can be emphasised and linked
@@ -17,7 +18,7 @@ const SLOT_PATTERN = new RegExp(`([${MEMBER_SLOT}${MOD_SLOT}])`);
  */
 export function splitSentence(
   sentence: string,
-  names: Readonly<Record<'member' | 'mod', string>>,
+  names: Readonly<Record<'member' | 'subject', string>>,
 ): SentencePart[] {
   return sentence
     .split(SLOT_PATTERN)
@@ -26,8 +27,8 @@ export function splitSentence(
       switch (piece) {
         case MEMBER_SLOT:
           return { role: 'member', text: names.member };
-        case MOD_SLOT:
-          return { role: 'mod', text: names.mod };
+        case SUBJECT_SLOT:
+          return { role: 'subject', text: names.subject };
         default:
           return { role: 'text', text: piece };
       }

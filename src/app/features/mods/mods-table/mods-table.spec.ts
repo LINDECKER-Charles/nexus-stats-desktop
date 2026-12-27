@@ -34,6 +34,7 @@ describe('ModsTable', () => {
       null,
       null,
       null,
+      null,
     ]);
 
     headers[0]?.querySelector('button')?.click();

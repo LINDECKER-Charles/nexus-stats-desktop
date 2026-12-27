@@ -1,5 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-fn main() {
-    nexus_stats_desktop_lib::run();
+use std::process::ExitCode;
+
+fn main() -> ExitCode {
+    nexus_stats_desktop_lib::start()
 }

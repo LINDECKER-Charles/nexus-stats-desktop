@@ -50,7 +50,7 @@ const FILL: &str = "
     INSERT OR IGNORE INTO endorsements SELECT 'mod-' || (i * 7919 % :mods), i * 31 % 40009,
         'Member', NULL, unixepoch('2026-03-10 12:00') - i * 104729 % (86400 * :days)
     FROM numbers WHERE i < :endorsements;
-    INSERT INTO activity SELECT NULL, unixepoch('2026-03-10') - 86400 * i, 1,
+    INSERT INTO activity (id, occurred_at, read, mod_uid, category, kind) SELECT NULL, unixepoch('2026-03-10') - 86400 * i, 1,
         'mod-' || (i * 13 % :mods), 'mod', '{\"type\":\"modUpdated\",\"version\":\"2.' || i || '\"}'
     FROM numbers WHERE i < :days;";
 

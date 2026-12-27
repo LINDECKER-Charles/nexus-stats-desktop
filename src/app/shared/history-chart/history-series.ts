@@ -1,21 +1,34 @@
+import { addDays } from '../../core/format/local-day';
 import type { AccountDayPoint } from '../../core/ipc/bindings/AccountDayPoint';
 import type { DayPoint } from '../../core/ipc/bindings/DayPoint';
 import type { Metric } from '../../core/ipc/bindings/Metric';
 import type { MonthPoint } from '../../core/ipc/bindings/MonthPoint';
+import type { PostsDayPoint } from '../../core/ipc/bindings/PostsDayPoint';
 import type { ChartPoint } from '../bar-chart/chart-point';
 
 export type HistoryRange = 'days' | 'months';
 export type AccountMetric = 'kudos' | 'profileViews';
-export type HistoryMetric = Metric | 'uniqueDownloads' | AccountMetric;
+export type HistoryMetric = Metric | 'uniqueDownloads' | 'posts' | AccountMetric;
 
-/** Nexus Mods publishes months of downloads only, and kudos and views for the whole account only. */
-export function metricsOf(range: HistoryRange, wholeAccount: boolean): readonly HistoryMetric[] {
+/** Which figures come on top of the downloads and endorsements of each day. */
+export interface KnownHistory {
+  /** Nexus Mods only gives kudos and views for the whole account. */
+  readonly account?: boolean;
+  /** Typed mod by mod. */
+  readonly posts?: boolean;
+}
+
+/** Nexus Mods publishes months of downloads only. */
+export function metricsOf(range: HistoryRange, known: KnownHistory): readonly HistoryMetric[] {
   if (range === 'months') {
     return ['downloads', 'uniqueDownloads'];
   }
-  return wholeAccount
-    ? ['downloads', 'endorsements', 'kudos', 'profileViews']
-    : ['downloads', 'endorsements'];
+  return [
+    'downloads',
+    'endorsements',
+    ...(known.account ? (['kudos', 'profileViews'] as const) : []),
+    ...(known.posts ? (['posts'] as const) : []),
+  ];
 }
 
 export function isAccountMetric(metric: HistoryMetric): metric is AccountMetric {
@@ -26,6 +39,11 @@ export interface PointLabels {
   shortDay(day: string): string;
   longDay(day: string): string;
   month(year: number, month: number): string;
+}
+
+export interface PostsLabels extends PointLabels {
+  countedSince(day: string): string;
+  notTyped(): string;
 }
 
 export function dailySeries(
@@ -50,6 +68,19 @@ export function accountSeries(
     title: labels.longDay(day),
     value: gains?.[metric] ?? null,
   }));
+}
+
+/** Numbers are typed now and then: a gain says how far it goes back, unless it is to the day before. */
+export function postsSeries(history: readonly PostsDayPoint[], labels: PostsLabels): ChartPoint[] {
+  return history.map(({ day, gain }) => {
+    const point = { label: labels.shortDay(day), title: labels.longDay(day) };
+    if (gain === null) {
+      return { ...point, value: null, unknown: labels.notTyped() };
+    }
+    return gain.since === addDays(day, -1)
+      ? { ...point, value: gain.amount }
+      : { ...point, value: gain.amount, notes: [labels.countedSince(gain.since)] };
+  });
 }
 
 export function monthlySeries(

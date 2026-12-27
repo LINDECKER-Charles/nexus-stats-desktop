@@ -1,13 +1,10 @@
 import {
-  afterNextRender,
   Component,
   computed,
   DestroyRef,
-  DOCUMENT,
   effect,
   ElementRef,
   inject,
-  Injector,
   input,
   untracked,
   viewChild,
@@ -27,6 +24,7 @@ import { Button } from '../../shared/button/button';
 import { Dialogs } from '../../shared/dialog/dialogs';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
+import { focusKeeper } from '../../shared/focus/focus-keeper';
 import { Icon } from '../../shared/icon/icon';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { Page } from '../../shared/page/page';
@@ -65,12 +63,11 @@ export class AlertsPage implements ViewWillEnter {
   private readonly toasts = inject(Toasts);
   private readonly translator = inject(Translator);
   private readonly router = inject(Router);
-  private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly document = inject(DOCUMENT);
   private readonly addButton = viewChild<unknown, ElementRef<HTMLElement>>('add', {
     read: ElementRef,
   });
+  private readonly keepFocus = focusKeeper(() => this.addButton()?.nativeElement);
   protected readonly alerts = inject(AlertsStore);
   protected readonly switches = inject(RuleSwitches);
   protected readonly session = inject(SessionStore);
@@ -141,23 +138,5 @@ export class AlertsPage implements ViewWillEnter {
     }
     const known = this.mods.data()?.some((mod) => mod.uid === uid);
     await this.openForm(null, known ? uid : undefined);
-  }
-
-  /** The button that had the focus may be gone with its row or with the empty state. */
-  private keepFocus(): void {
-    // The whole page is gone when the profile changed.
-    if (this.destroyRef.destroyed) {
-      return;
-    }
-    afterNextRender(
-      {
-        read: () => {
-          if (this.document.activeElement === this.document.body) {
-            this.addButton()?.nativeElement.focus();
-          }
-        },
-      },
-      { injector: this.injector },
-    );
   }
 }

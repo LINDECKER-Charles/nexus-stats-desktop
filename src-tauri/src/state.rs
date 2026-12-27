@@ -1,17 +1,25 @@
 use std::sync::Arc;
 
-use nexus_stats_core::Profiles;
 use nexus_stats_core::clock::{Clock, SystemClock};
 use nexus_stats_core::domain::Profile;
 use nexus_stats_core::error::{CoreError, CoreResult, IpcError};
 use nexus_stats_core::nexus::NexusClient;
+use nexus_stats_core::platforms::Accesses;
+use nexus_stats_core::{Profiles, VideoCoordinator};
 use tauri::{AppHandle, Manager};
 
+use crate::announcer::Announcer;
+use crate::browser::SystemBrowser;
+use crate::credentials::SystemStore;
 use crate::sync::SyncRunner;
+use crate::videos::VideoRunner;
 
 pub struct Services {
     pub profiles: Arc<Profiles>,
     pub sync: SyncRunner,
+    pub videos: VideoRunner,
+    pub accesses: Arc<Accesses>,
+    pub announcer: Arc<Announcer>,
 }
 
 impl Services {
@@ -62,6 +70,25 @@ async fn open_services(app: &AppHandle) -> CoreResult<Services> {
         Arc::new(NexusClient::new(&version)?),
         Arc::clone(&clock),
     )?);
-    let sync = SyncRunner::new(app.clone(), Arc::clone(&profiles), clock).await;
-    Ok(Services { profiles, sync })
+    let announcer = Arc::new(Announcer::new(app.clone(), Arc::clone(&profiles)));
+    let accesses = Arc::new(Accesses::new(
+        &version,
+        Arc::new(SystemStore::new(&app.config().identifier)),
+        Arc::clone(&clock),
+        Arc::new(SystemBrowser),
+    )?);
+    let videos = VideoRunner::new(VideoCoordinator::new(
+        Arc::clone(&profiles),
+        accesses.clone(),
+        Arc::clone(&clock),
+        announcer.clone(),
+    ));
+    let sync = SyncRunner::new(Arc::clone(&announcer), Arc::clone(&profiles), clock).await;
+    Ok(Services {
+        profiles,
+        sync,
+        videos,
+        accesses,
+        announcer,
+    })
 }

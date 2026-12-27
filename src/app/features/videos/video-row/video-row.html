@@ -1,0 +1,39 @@
+<app-video-thumbnail class="picture" [video]="video()" />
+<div class="text">
+  <a class="title" [routerLink]="['/videos', video().id]">{{ video().title }}</a>
+  <app-video-facts [video]="video()" />
+  <app-video-mods [video]="video()" [onPageOf]="onPageOf()" />
+</div>
+<div class="figures">
+  @for (counter of counters; track counter) {
+    <app-read-figure
+      [label]="'counters.' + counter | transloco"
+      [reading]="video().figures[counter]"
+      [missing]="missing()"
+    />
+  }
+</div>
+<div class="actions">
+  <button
+    type="button"
+    appButton="tertiary"
+    size="sm"
+    shape="icon"
+    [appTooltip]="'videos.editMods' | transloco"
+    [attr.aria-label]="'videos.editModsOf' | transloco: { title: video().title }"
+    (click)="edited.emit()"
+  >
+    <app-icon [path]="icons.edit" [size]="20" />
+  </button>
+  <button
+    type="button"
+    appButton="tertiary"
+    size="sm"
+    shape="icon"
+    [appTooltip]="'videos.unfollow' | transloco"
+    [attr.aria-label]="'videos.unfollowNamed' | transloco: { title: video().title }"
+    (click)="unfollowed.emit()"
+  >
+    <app-icon [path]="icons.unfollow" [size]="20" />
+  </button>
+</div>

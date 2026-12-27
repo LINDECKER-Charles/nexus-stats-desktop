@@ -1,6 +1,10 @@
 //! IPC surface. Commands only translate between the UI and `Profiles`; see
 //! `src/app/core/ipc/nexus-stats-api.ts` for the documented contract.
 
+mod platforms;
+mod posts;
+mod videos;
+
 use std::sync::Arc;
 
 use jiff::civil::Date;
@@ -10,7 +14,7 @@ use nexus_stats_core::domain::{
     SyncReport,
 };
 use nexus_stats_core::error::{CoreError, IpcError};
-use nexus_stats_core::{MAX_PROFILES, StatsService};
+use nexus_stats_core::{MAX_PROFILES, StatsService, SyncObserver};
 use tauri::ipc::Invoke;
 use tauri::{AppHandle, State};
 
@@ -23,6 +27,12 @@ type IpcResult<T> = Result<T, IpcError>;
 /// or a change never lands under another one.
 async fn service(state: &State<'_, AppState>, member_id: u32) -> IpcResult<Arc<StatsService>> {
     Ok(state.services()?.profiles.service(member_id).await?)
+}
+
+/// Tells the UI that what it shows of a profile is no longer up to date.
+fn announce(state: &State<'_, AppState>, member_id: u32) -> IpcResult<()> {
+    state.services()?.announcer.data_changed(member_id);
+    Ok(())
 }
 
 pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
@@ -46,6 +56,18 @@ pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         update_settings,
         send_test_notification,
         sync_now,
+        videos::videos,
+        videos::video_library,
+        videos::follow_videos,
+        videos::unfollow_videos,
+        videos::video_history,
+        videos::mod_videos,
+        videos::read_videos,
+        platforms::platform_access,
+        platforms::connect_platform,
+        platforms::cancel_connection,
+        platforms::disconnect_platform,
+        posts::record_mod_posts,
     ]
 }
 
@@ -94,8 +116,14 @@ async fn activate_profile(state: State<'_, AppState>, member_id: u32) -> IpcResu
 #[tauri::command]
 async fn remove_profile(state: State<'_, AppState>, member_id: u32) -> IpcResult<Vec<Profile>> {
     let services = state.services()?;
-    services.profiles.remove(member_id).await?;
-    services.sync.forget(member_id);
+    let accesses = services.videos.forget(member_id).await?;
+    let removed = services.profiles.remove(member_id).await;
+    if removed.is_ok() {
+        services.sync.forget(member_id);
+        services.videos.removed(member_id).await;
+    }
+    services.videos.withdraw(accesses).await;
+    removed?;
     Ok(services.profile_list().await)
 }
 
@@ -160,8 +188,7 @@ async fn mark_activity_read(state: State<'_, AppState>, member_id: u32) -> IpcRe
         .await?
         .mark_activity_read()
         .await?;
-    state.services()?.sync.notify_data_changed(member_id);
-    Ok(())
+    announce(&state, member_id)
 }
 
 #[tauri::command]
@@ -208,6 +235,7 @@ async fn update_settings(
 
     if previous.sync_interval_minutes != saved.sync_interval_minutes {
         services.sync.reschedule();
+        services.videos.reschedule();
     }
     #[cfg(desktop)]
     crate::desktop::apply_settings(&app, &previous, &saved);

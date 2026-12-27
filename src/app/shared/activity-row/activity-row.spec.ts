@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { mount, textOf } from '../../../testing/mount';
 import { fakeApi, FIRST_PROFILE, provideFakeApi } from '../../../testing/provide-fake-api';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
@@ -22,5 +23,17 @@ describe('ActivityRow', () => {
     const announced = (fixture.nativeElement as HTMLElement).querySelector('.nsd-sr-only');
     const unread = TestBed.inject(Translator).translate('activity.unread');
     expect(announced?.textContent.trim()).toBe(`${unread},`);
+  });
+
+  it('leads to the video, and recalls the previous value without any difference', async () => {
+    const api = fakeApi();
+    const { items } = await api.activity(FIRST_PROFILE, 'videos', null);
+    const item = items.find(({ kind }) => kind.type === 'videoAlertTriggered');
+    if (!item || !('video' in item)) {
+      throw new Error('No alert about a video');
+    }
+    const { root } = await mount(ActivityRow, { item }, api);
+    expect(root.querySelector('a')?.getAttribute('href')).toBe(`/videos/${item.video.id}`);
+    expect(textOf(root.querySelector('.row__note'))).toMatch(/^Previously [\d,]+ \(.+\)$/);
   });
 });

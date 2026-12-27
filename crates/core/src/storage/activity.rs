@@ -2,8 +2,8 @@ use jiff::Timestamp;
 use rusqlite::{Connection, Row, named_params};
 
 use super::convert::{instant, json, to_json};
-use super::mods;
-use crate::domain::{ActivityFilter, ActivityItem, ActivityKind, ModRef};
+use super::{mods, videos};
+use crate::domain::{ActivityFilter, ActivityItem, ActivityKind, ActivitySubject};
 use crate::error::{CoreError, CoreResult};
 
 /// Position after the last item of a page, in the order of the feed.
@@ -39,19 +39,24 @@ impl ActivityCursor {
 
 pub fn insert(
     conn: &Connection,
-    reference: &ModRef,
+    subject: ActivitySubject,
     occurred_at: Timestamp,
     read: bool,
     kind: ActivityKind,
 ) -> CoreResult<ActivityItem> {
+    let (mod_uid, video_id) = match &subject {
+        ActivitySubject::Mod(reference) => (Some(&reference.uid), None),
+        ActivitySubject::Video(reference) => (None, Some(reference.id)),
+    };
     conn.prepare_cached(
-        "INSERT INTO activity (occurred_at, read, mod_uid, category, kind)
-         VALUES (?1, ?2, ?3, ?4, ?5)",
+        "INSERT INTO activity (occurred_at, read, mod_uid, video_id, category, kind)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
     )?
     .execute((
         occurred_at.as_second(),
         read,
-        &reference.uid,
+        mod_uid,
+        video_id,
         category(&kind),
         to_json(&kind)?,
     ))?;
@@ -59,7 +64,7 @@ pub fn insert(
         id: conn.last_insert_rowid(),
         occurred_at,
         read,
-        reference: reference.clone(),
+        subject,
         kind,
     })
 }
@@ -73,8 +78,13 @@ pub fn list(
 ) -> CoreResult<Vec<ActivityItem>> {
     let mut statement = conn.prepare_cached(
         "SELECT a.id, a.occurred_at, a.read, a.kind,
-                m.uid, m.name, m.game_name, m.url, m.thumbnail_url, m.adult_content
-         FROM activity a JOIN mods m ON m.uid = a.mod_uid
+                m.uid, m.name, m.game_name, m.url, m.thumbnail_url, m.adult_content,
+                a.video_id, c.platform, v.url AS video_url, v.title,
+                v.thumbnail_url AS video_thumbnail_url
+         FROM activity a
+         LEFT JOIN mods m ON m.uid = a.mod_uid
+         LEFT JOIN videos v ON v.id = a.video_id
+         LEFT JOIN channels c ON c.id = v.channel_id
          WHERE (:category IS NULL OR a.category = :category)
            AND (:id IS NULL OR (a.occurred_at, a.id) < (:occurred_at, :id))
          ORDER BY a.occurred_at DESC, a.id DESC
@@ -108,6 +118,7 @@ fn category(kind: &ActivityKind) -> &'static str {
         ActivityKind::Endorsement { .. } => "endorsement",
         ActivityKind::ModPublished | ActivityKind::ModUpdated { .. } => "mod",
         ActivityKind::AlertTriggered { .. } => "alert",
+        ActivityKind::VideoAlertTriggered { .. } => "video",
     }
 }
 
@@ -117,6 +128,7 @@ fn category_of(filter: ActivityFilter) -> Option<&'static str> {
         ActivityFilter::Endorsements => Some("endorsement"),
         ActivityFilter::Mods => Some("mod"),
         ActivityFilter::Alerts => Some("alert"),
+        ActivityFilter::Videos => Some("video"),
     }
 }
 
@@ -125,7 +137,15 @@ fn item_from_row(row: &Row<'_>) -> rusqlite::Result<ActivityItem> {
         id: row.get("id")?,
         occurred_at: instant(row, "occurred_at")?,
         read: row.get("read")?,
-        reference: mods::reference_from_row(row)?,
+        subject: subject_from_row(row)?,
         kind: json(row, "kind")?,
     })
+}
+
+fn subject_from_row(row: &Row<'_>) -> rusqlite::Result<ActivitySubject> {
+    let video_id: Option<i64> = row.get("video_id")?;
+    match video_id {
+        Some(id) => videos::reference_from_row(row, id).map(ActivitySubject::Video),
+        None => mods::reference_from_row(row).map(ActivitySubject::Mod),
+    }
 }

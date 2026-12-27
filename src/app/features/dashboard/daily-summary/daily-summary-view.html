@@ -8,7 +8,7 @@
   </div>
 }
 
-<div class="tiles">
+<div [class]="summary().posts ? 'six-tiles' : 'five-tiles'">
   <app-stat-tile
     [label]="'metrics.downloads' | transloco"
     [icon]="icons.downloads"
@@ -41,6 +41,21 @@
     [unknown]="accountUnknown()"
     [delta]="accountChange()?.profileViews"
   />
+  @if (summary().posts; as posts) {
+    <app-stat-tile
+      [label]="'metrics.posts' | transloco"
+      [icon]="icons.posts"
+      [value]="posts.gain?.amount ?? null"
+      [unknown]="'summary.postsUnknown' | transloco"
+    >
+      <p class="detail">
+        {{ 'summary.postsTotal' | transloco: { total: posts.total.value | fullNumber } }}
+      </p>
+      @if (posts.total.unknown > 0) {
+        <p class="detail">{{ posts.total.unknown | plural: 'units.modsWithoutPosts' }}</p>
+      }
+    </app-stat-tile>
+  }
 </div>
 
 <p class="caption">

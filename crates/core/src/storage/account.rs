@@ -85,7 +85,9 @@ pub fn mark_digest_sent(conn: &Connection, day: Date) -> CoreResult<()> {
 /// for the activity: it has no index on the mod, and cascading would scan it once per mod.
 pub fn erase(conn: &Connection) -> CoreResult<()> {
     conn.execute_batch(
-        "DELETE FROM alert_rules;
+        "DELETE FROM videos;
+         DELETE FROM channels;
+         DELETE FROM alert_rules;
          DELETE FROM activity;
          DELETE FROM mods;
          DELETE FROM monthly_downloads;

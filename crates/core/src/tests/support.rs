@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use jiff::Timestamp;
 use jiff::civil::{Date, Time};
 use jiff::tz::TimeZone;
+use rusqlite::Connection;
 use tempfile::TempDir;
 
 use crate::clock::{Clock, start_of_day};
@@ -99,7 +100,7 @@ pub struct World {
     pub service: Arc<StatsService>,
     pub api: Arc<FakeNexusApi>,
     pub clock: Arc<FixedClock>,
-    _directory: TempDir,
+    directory: TempDir,
 }
 
 impl World {
@@ -127,8 +128,31 @@ impl World {
             service: Arc::new(service),
             api,
             clock,
-            _directory: directory,
+            directory,
         }
+    }
+
+    /// Rows of a table, those that no query shows included.
+    pub fn rows(&self, table: &str) -> i64 {
+        let count = format!("SELECT COUNT(*) FROM {table}");
+        let conn = self.open_database();
+        conn.query_row(&count, [], |row| row.get(0)).unwrap()
+    }
+
+    /// Beside the one of the service.
+    pub fn open_database(&self) -> Connection {
+        Connection::open(self.directory.path().join("test.db")).unwrap()
+    }
+
+    /// Whether the text can be read in the files, the log of the database included.
+    pub fn files_contain(&self, text: &str) -> bool {
+        let files = std::fs::read_dir(self.directory.path()).unwrap();
+        files.map(|file| file.unwrap().path()).any(|path| {
+            let bytes = std::fs::read(path).unwrap();
+            bytes
+                .windows(text.len())
+                .any(|part| part == text.as_bytes())
+        })
     }
 
     /// Tracks an account owning mod `a`, and runs the first synchronisation.

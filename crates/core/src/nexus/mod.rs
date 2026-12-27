@@ -17,7 +17,7 @@ mod queries;
 mod transport;
 
 pub use client::NexusClient;
-pub(crate) use links::{mod_url, profile_url};
+pub(crate) use links::{ModLink, mod_links, mod_url, profile_url};
 
 /// A mod as Nexus Mods publishes it at one point in time.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -9,6 +9,10 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         { "url": "https://www.nexusmods.com/*" },
+        { "url": "https://www.youtube.com/*" },
+        { "url": "https://console.cloud.google.com/*" },
+        { "url": "https://myaccount.google.com/*" },
+        { "url": "https://policies.google.com/*" },
         { "url": "https://github.com/LINDECKER-Charles/nexus-stats-desktop*" }
       ]
     }

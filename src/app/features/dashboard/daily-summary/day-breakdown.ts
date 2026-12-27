@@ -1,11 +1,16 @@
+import { addDays } from '../../../core/format/local-day';
 import type { AccountGains } from '../../../core/ipc/bindings/AccountGains';
 import type { DailySummary } from '../../../core/ipc/bindings/DailySummary';
 import type { DayTotals } from '../../../core/ipc/bindings/DayTotals';
 import type { ModDayStats } from '../../../core/ipc/bindings/ModDayStats';
 
-/** Gains that go back further than the day before, because the application did not run. */
+/** Gains that go back further than the day before: nobody read, or typed, a number meanwhile. */
 export interface CatchUp {
-  readonly key: 'summary.downloadsSince' | 'summary.accountSince' | 'summary.everythingSince';
+  readonly key:
+    | 'summary.downloadsSince'
+    | 'summary.accountSince'
+    | 'summary.everythingSince'
+    | 'summary.postsSince';
   readonly since: string;
 }
 
@@ -49,8 +54,18 @@ export function compareAccount({
   };
 }
 
+export function catchUpsOf(summary: DailySummary): CatchUp[] {
+  const since = summary.posts?.gain?.since;
+  return [
+    ...syncCatchUps(summary),
+    ...(since === undefined || since === addDays(summary.day, -1)
+      ? []
+      : [{ key: 'summary.postsSince', since } as const]),
+  ];
+}
+
 /** Both kinds of counters are read together, so a single sentence is nearly always enough. */
-export function catchUpsOf({ downloadsSince, accountGains }: DailySummary): CatchUp[] {
+function syncCatchUps({ downloadsSince, accountGains }: DailySummary): CatchUp[] {
   const accountSince = accountGains?.since ?? null;
   if (downloadsSince !== null && downloadsSince === accountSince) {
     return [{ key: 'summary.everythingSince', since: downloadsSince }];

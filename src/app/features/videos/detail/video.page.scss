@@ -1,0 +1,61 @@
+@use '../../../../theme/mixins' as *;
+
+.hero {
+  display: flex;
+  gap: 24px;
+
+  @include mobile {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.picture {
+  flex: 0 0 240px;
+
+  @include mobile {
+    flex: none;
+    width: 100%;
+  }
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 24px 0;
+
+  @include mobile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.charts,
+.loading {
+  display: grid;
+  gap: 24px;
+}
+
+.back {
+  margin-top: -96px;
+  text-align: center;
+}

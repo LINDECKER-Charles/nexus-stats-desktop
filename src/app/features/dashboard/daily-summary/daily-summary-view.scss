@@ -17,8 +17,17 @@
   color: var(--nsd-info-strong);
 }
 
-.tiles {
+.five-tiles {
   @include five-tiles;
+}
+
+.six-tiles {
+  @include six-tiles;
+}
+
+.detail {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
 }
 
 .caption {

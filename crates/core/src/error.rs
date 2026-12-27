@@ -1,17 +1,24 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Stable, translatable identifier of a failure. The UI maps it to a localised message.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub enum ErrorCode {
     AccountNotFound,
+    ApiNotEnabled,
+    ConnectionInterrupted,
+    ConsentIncomplete,
     InvalidInput,
     ModNotFound,
     Network,
     NexusUnavailable,
+    NoChannel,
+    NotConnected,
     NotTracking,
+    PlatformRefused,
+    PlatformUnavailable,
     RateLimited,
     Storage,
     SyncInProgress,
@@ -34,7 +41,27 @@ pub enum CoreError {
     NexusUnavailable(String),
     #[error("no account is being tracked")]
     NotTracking,
-    #[error("Nexus Mods rate limit reached")]
+    /// The user never gave access to the platform, or took it back.
+    #[error("no access to this platform")]
+    NotConnected,
+    /// Cancelled by the user, or no answer came from the browser.
+    #[error("the connection was not completed")]
+    ConnectionInterrupted,
+    /// The user left out a part of the consent that the application needs.
+    #[error("every box of the consent page has to be ticked")]
+    ConsentIncomplete,
+    /// The account that gave the access publishes no video, and cannot.
+    #[error("this account has no channel")]
+    NoChannel,
+    /// The user has to enable it in the project of their client.
+    #[error("'{0}' is not enabled in the project of the client, or since a few minutes only")]
+    ApiNotEnabled(String),
+    /// The platform does not accept the access, or no longer.
+    #[error("the platform refused the access: {0}")]
+    PlatformRefused(String),
+    #[error("the platform answered with an error: {0}")]
+    PlatformUnavailable(String),
+    #[error("rate limit reached")]
     RateLimited { retry_after_secs: Option<u64> },
     #[error("storage error: {0}")]
     Storage(String),
@@ -63,6 +90,13 @@ impl CoreError {
             Self::Network(_) => ErrorCode::Network,
             Self::NexusUnavailable(_) => ErrorCode::NexusUnavailable,
             Self::NotTracking => ErrorCode::NotTracking,
+            Self::NotConnected => ErrorCode::NotConnected,
+            Self::ConnectionInterrupted => ErrorCode::ConnectionInterrupted,
+            Self::ConsentIncomplete => ErrorCode::ConsentIncomplete,
+            Self::NoChannel => ErrorCode::NoChannel,
+            Self::ApiNotEnabled(_) => ErrorCode::ApiNotEnabled,
+            Self::PlatformRefused(_) => ErrorCode::PlatformRefused,
+            Self::PlatformUnavailable(_) => ErrorCode::PlatformUnavailable,
             Self::RateLimited { .. } => ErrorCode::RateLimited,
             Self::Storage(_) | Self::Damaged(_) => ErrorCode::Storage,
             Self::SyncInProgress => ErrorCode::SyncInProgress,
@@ -81,7 +115,7 @@ impl CoreError {
 }
 
 /// Error payload every IPC command rejects with.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct IpcError {

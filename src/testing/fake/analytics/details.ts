@@ -148,7 +148,7 @@ export function endorsersOf(coverage: Coverage): EndorserStats {
 function updatesOf(world: FakeWorld, { mod }: ModHistory, index: number, now: Date) {
   const { updated, removed = -1 } = mod.seed.oddities ?? {};
   const recorded = world.activity.flatMap((item) =>
-    item.mod.uid === mod.ref.uid && item.kind.type === 'modUpdated'
+    'mod' in item && item.mod.uid === mod.ref.uid && item.kind.type === 'modUpdated'
       ? { day: toLocalDay(new Date(item.occurredAt)), version: item.kind.version }
       : [],
   );

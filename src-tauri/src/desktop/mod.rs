@@ -31,6 +31,9 @@ pub fn setup(app: &tauri::App, state: &AppState) {
         .services()
         .map(|services| services.profiles.settings())
         .unwrap_or_default();
+    if startup::is_test_version(app.handle()) {
+        name_window(app.handle());
+    }
     #[cfg(windows)]
     startup::restore(app.handle(), settings.launch_at_startup);
     if let Err(error) = tray::create(app.handle(), Language::resolve(settings.language)) {
@@ -39,6 +42,16 @@ pub fn setup(app: &tauri::App, state: &AppState) {
     let start_hidden = std::env::args().any(|argument| argument == START_HIDDEN);
     if !(start_hidden && tray::is_visible(app.handle())) {
         show_main_window(app.handle());
+    }
+}
+
+/// The window of a test version must not pass for the one of the installed application.
+fn name_window(app: &AppHandle) {
+    let Some(window) = app.get_webview_window(MAIN_WINDOW) else {
+        return;
+    };
+    if let Err(error) = window.set_title(&app.package_info().name) {
+        log::warn!("could not name the window: {error}");
     }
 }
 

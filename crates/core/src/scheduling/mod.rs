@@ -4,6 +4,7 @@
 mod agenda;
 mod allowance;
 mod schedule;
+mod videos;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -16,6 +17,7 @@ use crate::profiles::Profiles;
 use crate::sync::{Notice, SyncOutcome};
 use agenda::Agenda;
 use allowance::Allowance;
+pub use videos::VideoCoordinator;
 
 /// Told about every profile, whichever is on screen.
 pub trait SyncObserver: Send + Sync {

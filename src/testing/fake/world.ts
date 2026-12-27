@@ -13,6 +13,9 @@ import { dailyGains, observedGains, UNOBSERVED_DAYS, UNOBSERVED_LATELY } from '.
 import { between, seededRandom } from './random';
 import type { Scenario } from './scenario';
 import { OTHER_ACCOUNT_SEEDS, SECOND_ACCOUNT_SEED, SECOND_MOD_SEEDS } from './second-account';
+import { type ActivityEntry, videoAlerts } from './social/events';
+import { sampleSocial } from './social/samples';
+import { emptySocial, type SocialState } from './social/state';
 
 /** Days followed by the application, today included. */
 const TRACKED_DAYS = 220;
@@ -43,6 +46,8 @@ export interface FakeWorld {
   /** Most recent first. */
   readonly activity: ActivityItem[];
   rules: AlertRule[];
+  /** Channels, videos and posts. */
+  readonly social: SocialState;
   /** Days of download history, today included. */
   readonly observedDays: number;
   /** Profile views found by the synchronisations of this session. */
@@ -112,8 +117,8 @@ function fakeMod(
   };
 }
 
-function initialActivity(mods: readonly FakeMod[], now: Date): ActivityItem[] {
-  const entries: Omit<ActivityItem, 'id' | 'read'>[] = mods.flatMap((mod) =>
+function initialActivity(mods: readonly FakeMod[], social: SocialState, now: Date): ActivityItem[] {
+  const entries: ActivityEntry[] = mods.flatMap((mod) =>
     mod.recentEndorsements.slice(0, 8).map((endorsement) => ({
       occurredAt: endorsement.endorsedAt,
       mod: mod.ref,
@@ -147,7 +152,7 @@ function initialActivity(mods: readonly FakeMod[], now: Date): ActivityItem[] {
     value: 500,
     since: toLocalDay(daysAgo(now, 11)),
   });
-  return entries
+  return [...entries, ...videoAlerts(social, now)]
     .sort((left, right) => left.occurredAt.localeCompare(right.occurredAt))
     .map((entry, index, all) => ({ ...entry, id: index + 1, read: index < all.length - 5 }))
     .reverse();
@@ -193,7 +198,14 @@ export function createOtherWorld(index: number, scenario: Scenario, now: Date): 
 
 /** What is known of an account that was just added: nothing but its public figures. */
 export function beforeFirstSync(world: FakeWorld): FakeWorld {
-  return { ...world, mods: [], removedMods: [], activity: [], rules: defaultRules([]) };
+  return {
+    ...world,
+    mods: [],
+    removedMods: [],
+    activity: [],
+    rules: defaultRules([]),
+    social: emptySocial(),
+  };
 }
 
 function worldOf(
@@ -210,13 +222,16 @@ function worldOf(
     fakeMod(random, seed, firstIndex + index, now, observedDays, unobserved),
   );
   const mods = all.filter((mod) => mod.seed.oddities?.removed === undefined);
+  // Nothing is connected nor typed for the others yet.
+  const social = account === ACCOUNT_SEED ? sampleSocial(scenario, all, now) : emptySocial();
   const downloads = all.reduce((total, mod) => total + mod.downloads, 0);
   return {
     account: fakeAccount(account, mods.length, downloads),
     mods,
     removedMods: all.filter((mod) => !mods.includes(mod)),
-    activity: scenario === 'first-day' ? [] : initialActivity(mods, now),
+    activity: scenario === 'first-day' ? [] : initialActivity(mods, social, now),
     rules: defaultRules(mods),
+    social,
     observedDays,
     viewsSinceOpened: 0,
     scenario,

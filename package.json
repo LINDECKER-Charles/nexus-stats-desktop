@@ -1,6 +1,6 @@
 {
   "name": "nexus-stats-desktop",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -11,7 +11,9 @@
     "format": "prettier --write src public scripts eslint.config.js angular.json package.json \"tsconfig*.json\"",
     "format:check": "prettier --check src public scripts eslint.config.js angular.json package.json \"tsconfig*.json\"",
     "test:ci": "ng test --watch=false",
-    "licenses": "node scripts/third-party-licenses.mjs"
+    "licenses": "node scripts/third-party-licenses.mjs",
+    "app:dev": "tauri dev --config src-tauri/tauri.test.conf.json",
+    "app:test": "tauri build --no-bundle --config src-tauri/tauri.test.conf.json"
   },
   "private": true,
   "packageManager": "npm@12.2.3",

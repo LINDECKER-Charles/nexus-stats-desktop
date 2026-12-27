@@ -1,16 +1,52 @@
 //! Application shell: windows, tray, notifications, scheduling and IPC around `nexus-stats-core`.
 
+#[cfg(desktop)]
+mod agent;
+mod announcer;
+mod browser;
 mod commands;
+mod credentials;
 #[cfg(desktop)]
 mod desktop;
 mod language;
 mod notifications;
 mod state;
 mod sync;
+mod videos;
+#[cfg(desktop)]
+mod watch;
+
+#[cfg(desktop)]
+use std::sync::Arc;
 
 use tauri::Manager;
 
 use state::AppState;
+
+/// Opens the application, or serves an agent when the command line asks for it.
+#[cfg(desktop)]
+pub fn start() -> std::process::ExitCode {
+    use std::process::ExitCode;
+
+    if !std::env::args().any(|argument| argument == agent::ARGUMENT) {
+        run();
+        return ExitCode::SUCCESS;
+    }
+    let context = context();
+    let version = context.package_info().version.to_string();
+    match agent::serve(&context.config().identifier, &version) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("the agent could not be served: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+/// Expanded once: it embeds the whole interface.
+fn context() -> tauri::Context<tauri::Wry> {
+    tauri::generate_context!()
+}
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -25,11 +61,18 @@ pub fn run() {
             desktop::setup(app, &state);
             if let Ok(services) = state.services() {
                 services.sync.start_scheduler();
+                services.videos.start_scheduler();
+                #[cfg(desktop)]
+                watch::start(
+                    Arc::clone(&services.profiles),
+                    Arc::clone(&services.announcer),
+                    services.videos.clone(),
+                );
             }
             app.manage(state);
             Ok(())
         })
-        .build(tauri::generate_context!());
+        .build(context());
     match app {
         Ok(app) => app.run(|app, event| on_run_event(app, &event)),
         Err(error) => log::error!("the application could not start: {error}"),

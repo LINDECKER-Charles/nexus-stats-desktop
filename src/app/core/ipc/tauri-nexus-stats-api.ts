@@ -4,6 +4,7 @@ import { listen } from '@tauri-apps/api/event';
 import { openUrl } from '@tauri-apps/plugin-opener';
 import { Observable, share } from 'rxjs';
 
+import type { AccessGrant } from './bindings/AccessGrant';
 import type { Account } from './bindings/Account';
 import type { ActivityFilter } from './bindings/ActivityFilter';
 import type { ActivityPage } from './bindings/ActivityPage';
@@ -12,15 +13,24 @@ import type { AlertRuleDraft } from './bindings/AlertRuleDraft';
 import type { Analytics } from './bindings/Analytics';
 import type { AnalyticsQuery } from './bindings/AnalyticsQuery';
 import type { Bootstrap } from './bindings/Bootstrap';
+import type { Channel } from './bindings/Channel';
 import type { DailySummary } from './bindings/DailySummary';
 import type { Dashboard } from './bindings/Dashboard';
 import type { DataChanged } from './bindings/DataChanged';
 import type { ModDetail } from './bindings/ModDetail';
 import type { ModOverview } from './bindings/ModOverview';
+import type { ModPostsReading } from './bindings/ModPostsReading';
+import type { ModVideos } from './bindings/ModVideos';
+import type { Platform } from './bindings/Platform';
+import type { PlatformAccess } from './bindings/PlatformAccess';
 import type { Profile } from './bindings/Profile';
 import type { Settings } from './bindings/Settings';
 import type { SyncReport } from './bindings/SyncReport';
 import type { SyncStatusChanged } from './bindings/SyncStatusChanged';
+import type { Video } from './bindings/Video';
+import type { VideoHistory } from './bindings/VideoHistory';
+import type { VideoLink } from './bindings/VideoLink';
+import type { VideosOverview } from './bindings/VideosOverview';
 import { NexusStatsApi } from './nexus-stats-api';
 
 function fromTauriEvent<T>(name: string): Observable<T> {
@@ -106,6 +116,58 @@ export class TauriNexusStatsApi extends NexusStatsApi {
 
   override deleteAlertRule(memberId: number, id: number): Promise<void> {
     return invoke('delete_alert_rule', { memberId, id });
+  }
+
+  override videos(memberId: number): Promise<VideosOverview> {
+    return invoke('videos', { memberId });
+  }
+
+  override videoLibrary(memberId: number): Promise<Video[]> {
+    return invoke('video_library', { memberId });
+  }
+
+  override followVideos(memberId: number, links: VideoLink[]): Promise<void> {
+    return invoke('follow_videos', { memberId, links });
+  }
+
+  override unfollowVideos(memberId: number, videoIds: number[]): Promise<void> {
+    return invoke('unfollow_videos', { memberId, videoIds });
+  }
+
+  override videoHistory(memberId: number, videoId: number): Promise<VideoHistory> {
+    return invoke('video_history', { memberId, videoId });
+  }
+
+  override modVideos(memberId: number, modUid: string): Promise<ModVideos> {
+    return invoke('mod_videos', { memberId, modUid });
+  }
+
+  override readVideos(memberId: number): Promise<void> {
+    return invoke('read_videos', { memberId });
+  }
+
+  override platformAccess(): Promise<PlatformAccess[]> {
+    return invoke('platform_access');
+  }
+
+  override connectPlatform(
+    memberId: number,
+    platform: Platform,
+    grant: AccessGrant,
+  ): Promise<Channel> {
+    return invoke('connect_platform', { memberId, platform, grant });
+  }
+
+  override cancelConnection(): Promise<void> {
+    return invoke('cancel_connection');
+  }
+
+  override disconnectPlatform(memberId: number, platform: Platform): Promise<void> {
+    return invoke('disconnect_platform', { memberId, platform });
+  }
+
+  override recordModPosts(memberId: number, readings: ModPostsReading[]): Promise<void> {
+    return invoke('record_mod_posts', { memberId, readings });
   }
 
   override updateSettings(settings: Settings): Promise<Settings> {

@@ -1,0 +1,71 @@
+<app-page>
+  @if (shown(); as history) {
+    @let video = history.video;
+    @let missing = missingFigure(video.figures);
+    <app-panel>
+      <div class="hero">
+        <app-video-thumbnail class="picture" [video]="video" />
+        <div class="text">
+          <h1 class="nsd-heading-sm title">{{ video.title }}</h1>
+          <app-video-facts [video]="video" />
+          <app-video-mods [video]="video" />
+          <div class="actions">
+            <button #editor type="button" appButton="primary" (click)="editMods(video)">
+              <app-icon [path]="icons.edit" />
+              {{ 'videos.editMods' | transloco }}
+            </button>
+            <a appButton="secondary" [appExternalLink]="video.url">
+              <app-icon [path]="icons.external" />
+              {{ 'videos.openOn' | transloco: { platform: platforms[video.platform].name } }}
+            </a>
+            <button type="button" appButton="secondary" (click)="unfollow(video)">
+              <app-icon [path]="icons.unfollow" />
+              {{ 'videos.unfollow' | transloco }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </app-panel>
+
+    <div class="tiles">
+      @for (counter of counters; track counter) {
+        <app-stat-tile
+          size="lg"
+          [label]="'counters.' + counter | transloco"
+          [icon]="counterIcons[counter]"
+          [value]="video.figures[counter]?.value ?? null"
+          [unknown]="'videos.' + missing + 'Why' | transloco"
+        >
+          @if (video.figures[counter]; as reading) {
+            <app-previous-reading [reading]="reading" />
+          } @else {
+            <p class="nsd-body-sm nsd-subdued" aria-hidden="true">
+              {{ 'videos.' + missing | transloco }}
+            </p>
+          }
+        </app-stat-tile>
+      }
+    </div>
+
+    <div class="charts">
+      @for (counter of counters; track counter) {
+        <app-video-chart [counter]="counter" [days]="history.days" />
+      }
+      @if (video.platform === 'youtube') {
+        <app-youtube-links />
+      }
+    </div>
+  } @else if (store.error(); as error) {
+    <app-error-state [error]="error" (retry)="load()" />
+    <p class="back">
+      <a appButton="secondary" routerLink="/videos">{{ 'common.back' | transloco }}</a>
+    </p>
+  } @else {
+    <span class="nsd-sr-only">{{ 'common.loading' | transloco }}</span>
+    <div class="loading" aria-busy="true">
+      <app-skeleton height="148px" />
+      <app-skeleton height="96px" />
+      <app-skeleton height="280px" />
+    </div>
+  }
+</app-page>

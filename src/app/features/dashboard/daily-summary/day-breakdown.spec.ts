@@ -20,6 +20,7 @@ const summary: DailySummary = {
   previousTotals: { downloads: 4, endorsements: 3, activeMods: 2 },
   accountGains: { kudos: 1, profileViews: 40, since: null },
   previousAccountGains: { kudos: 3, profileViews: 25, since: null },
+  posts: null,
   mods: [],
   firstDay: '2026-03-01',
   lastDay: '2026-03-02',

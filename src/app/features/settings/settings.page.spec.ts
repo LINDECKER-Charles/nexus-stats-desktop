@@ -112,10 +112,13 @@ describe('settings', () => {
   it('removes a profile that is not on screen without leaving the page', async () => {
     const { api, page, press } = await render('desktop', 'two-profiles');
     const erase = vi.spyOn(api, 'removeProfile');
+    const access = vi.spyOn(api, 'platformAccess');
     document.body.append(page);
     confirm.mockResolvedValue(true);
     await press('Stop following PewterHeron');
     expect(erase).toHaveBeenCalledExactlyOnceWith(SECOND_PROFILE);
+    // Its channel may have been the last one to use a client.
+    expect(access).toHaveBeenCalledOnce();
     expect(page.querySelectorAll('app-profile-row')).toHaveLength(1);
     expect(navigateRoot).not.toHaveBeenCalled();
     expect(TestBed.inject(SessionStore).account()?.memberId).toBe(FIRST_PROFILE);

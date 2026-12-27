@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use rusqlite::{Connection, ErrorCode, Transaction, TransactionBehavior};
+use rusqlite::{Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior};
 
 use crate::error::{CoreError, CoreResult};
 
@@ -13,15 +13,19 @@ pub mod account;
 pub mod account_stats;
 pub mod activity;
 pub mod alerts;
+pub mod channels;
 pub mod convert;
 pub mod endorsement_history;
 pub mod endorsements;
 pub mod migrations;
 pub mod mods;
 pub mod monthly;
+pub mod posts;
 pub mod profiles;
 pub mod settings;
 pub mod stats;
+pub mod video_stats;
+pub mod videos;
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -48,10 +52,36 @@ pub fn connect(path: &Path, schema: Schema) -> CoreResult<Connection> {
     conn.busy_timeout(patience)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "synchronous", synchronous)?;
-    conn.pragma_update(None, "foreign_keys", true)?;
+    configure(&conn)?;
     migrations::apply(&mut conn, migrations)?;
     conn.busy_timeout(BUSY_TIMEOUT)?;
     Ok(conn)
+}
+
+/// Opens a database that belongs to another process: nothing is created nor migrated.
+pub fn join(path: &Path, schema: Schema) -> CoreResult<Connection> {
+    let expected = match schema {
+        Schema::Profile => migrations::PROFILE,
+        Schema::Application => migrations::APPLICATION,
+    };
+    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    let conn = Connection::open_with_flags(path, flags)?;
+    conn.busy_timeout(BUSY_TIMEOUT)?;
+    configure(&conn)?;
+    if migrations::version(&conn)? != expected.len() {
+        return Err(CoreError::Storage(
+            "start this version of the application once, then try again".to_owned(),
+        ));
+    }
+    Ok(conn)
+}
+
+/// What is not kept in the file itself.
+fn configure(conn: &Connection) -> CoreResult<()> {
+    conn.pragma_update(None, "foreign_keys", true)?;
+    // Otherwise, what is erased stays readable in the file until something takes its place.
+    conn.pragma_update(None, "secure_delete", true)?;
+    Ok(())
 }
 
 /// One connection, used from the blocking thread pool so queries never stall the async runtime.
@@ -99,6 +129,19 @@ impl Database {
             Ok(value)
         })
         .await
+    }
+
+    /// Empties the write-ahead log, where what was just erased can still be read. Best effort:
+    /// another process may be reading it.
+    pub async fn scrub(&self) {
+        let is_busy = self.run(|conn| {
+            let checkpoint = "PRAGMA wal_checkpoint(TRUNCATE)";
+            Ok(conn.query_row(checkpoint, [], |row| row.get::<_, bool>(0))?)
+        });
+        // One that is prevented is not an error for SQLite.
+        if is_busy.await.unwrap_or(true) {
+            log::warn!("what was erased may still be in the log of a database");
+        }
     }
 
     async fn run<T, F>(&self, work: F) -> CoreResult<T>

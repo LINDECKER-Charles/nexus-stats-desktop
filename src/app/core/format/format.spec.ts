@@ -1,6 +1,7 @@
 import {
   formatHour,
   formatLongDate,
+  formatNearDate,
   formatRelative,
   formatTime,
   formatWeekday,
@@ -102,6 +103,12 @@ describe('days', () => {
   it('writes a day without shifting it', () => {
     expect(formatLongDate('2026-03-01', 'en-US')).toBe('March 1, 2026');
     expect(formatLongDate('2026-03-01', 'fr-FR')).toBe('1 mars 2026');
+  });
+
+  it('gives the year of a short day only when it is another one', () => {
+    const now = new Date(2026, 0, 1).getTime();
+    expect(formatNearDate('2026-03-01', now, 'en-US')).toBe('Mar 1');
+    expect(formatNearDate('2025-12-31', now, 'en-US')).toBe('Dec 31, 2025');
   });
 
   it('writes the time of an instant', () => {

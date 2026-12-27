@@ -2,7 +2,7 @@ use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{Account, ActivityItem, ModRef};
+use super::{Account, ActivityItem, ModRef, PostsSummary};
 
 /// Gains of one local calendar day.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -102,6 +102,8 @@ pub struct DailySummary {
     pub account_gains: Option<AccountGains>,
     /// The same for the previous day.
     pub previous_account_gains: Option<AccountGains>,
+    /// `null` until a first number of posts is typed.
+    pub posts: Option<PostsSummary>,
     /// Every tracked mod, most active first.
     pub mods: Vec<ModDayStats>,
     /// Bounds of the days that can be browsed.

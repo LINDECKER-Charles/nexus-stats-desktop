@@ -18,10 +18,13 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
   it.each([
     ['/dashboard', ['dailySummary', 'dashboard']],
     ['/mods', ['mods']],
+    ['/mods/posts', ['mods']],
+    ['/videos', ['mods', 'platformAccess', 'videos']],
+    ['/videos/add', ['mods', 'platformAccess', 'videoLibrary', 'videos']],
     ['/analytics', ['analytics', 'mods']],
     ['/activity', ['activity']],
     ['/alerts', ['alertRules', 'mods']],
-    ['/settings', []],
+    ['/settings', ['platformAccess', 'videos']],
   ])('loads %s once for the new one, then nothing', async (url, expected) => {
     const { forget, press, requests, router } = await open(url);
     for (const [name, memberId] of [
@@ -29,7 +32,10 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
       ['LanternSmith', FIRST_PROFILE],
     ] as const) {
       forget();
-      const wanted = expected.map((read) => `${read}:${memberId}`);
+      // The platforms are the same for every profile.
+      const wanted = expected.map((read) =>
+        read === 'platformAccess' ? read : `${read}:${memberId}`,
+      );
       press('app-profile-option', name);
       await vi.waitFor(() => expect(requests()).toEqual(wanted), PATIENCE);
       await rest();
@@ -51,6 +57,15 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
     await rest();
     expect(ofTheNewOne()).toEqual([`mods:${SECOND_PROFILE}`]);
     expect(router.url).toBe('/mods');
+  });
+
+  it('leaves the page of a video, whose number means another one there', async () => {
+    const { press, requests, router } = await open('/videos/2');
+    press('app-profile-option', 'PewterHeron');
+    await vi.waitFor(() => expect(router.url).toBe('/videos'), PATIENCE);
+    await rest();
+    expect(TestBed.inject(SessionStore).account()?.memberId).toBe(SECOND_PROFILE);
+    expect(requests()).not.toContain(`videoHistory:${SECOND_PROFILE}`);
   });
 
   it('tells which one is on screen, and what is unread for the other', async () => {

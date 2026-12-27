@@ -11,6 +11,9 @@ const SYNC_INTERVAL_MINUTES: RangeInclusive<u32> = 15..=720;
 /// Counters are stored as signed 64-bit integers.
 const TARGET: RangeInclusive<u64> = 1..=i64::MAX as u64;
 
+/// Beyond it, `JavaScript` loses the units.
+const MAX_TYPED_COUNT: u64 = 1 << 53;
+
 pub fn settings(settings: &Settings) -> CoreResult<()> {
     if !SYNC_INTERVAL_MINUTES.contains(&settings.sync_interval_minutes) {
         return Err(CoreError::InvalidInput(format!(
@@ -33,8 +36,12 @@ pub fn digest_time(text: &str) -> CoreResult<Time> {
 pub fn alert_trigger(trigger: &AlertTrigger) -> CoreResult<()> {
     let target = match trigger {
         AlertTrigger::DailyGain { threshold, .. } => *threshold,
-        AlertTrigger::TotalReached { value, .. } => *value,
-        AlertTrigger::NewEndorsement | AlertTrigger::Milestone { .. } => return Ok(()),
+        AlertTrigger::TotalReached { value, .. }
+        | AlertTrigger::VideoTotalReached { value, .. } => *value,
+        AlertTrigger::NewEndorsement
+        | AlertTrigger::Milestone { .. }
+        | AlertTrigger::VideoActivity { .. }
+        | AlertTrigger::VideoMilestone { .. } => return Ok(()),
     };
     if TARGET.contains(&target) {
         Ok(())
@@ -43,6 +50,16 @@ pub fn alert_trigger(trigger: &AlertTrigger) -> CoreResult<()> {
             "the target of an alert must be at least 1".to_owned(),
         ))
     }
+}
+
+/// A number read by the user on the page of a mod.
+pub fn typed_count(count: u64) -> CoreResult<()> {
+    if count > MAX_TYPED_COUNT {
+        return Err(CoreError::InvalidInput(format!(
+            "a counter cannot exceed {MAX_TYPED_COUNT}"
+        )));
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -72,6 +89,13 @@ mod tests {
             };
             assert_eq!(settings(&candidate).is_ok(), valid, "{minutes} {time:?}");
         }
+    }
+
+    #[test]
+    fn checks_what_is_typed() {
+        assert!(typed_count(0).is_ok());
+        assert!(typed_count(1 << 53).is_ok());
+        assert!(typed_count((1 << 53) + 1).is_err());
     }
 
     #[test]

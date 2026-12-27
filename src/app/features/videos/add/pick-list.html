@@ -1,0 +1,51 @@
+<div class="tools">
+  <app-search-field class="search" [label]="'videos.pick.search' | transloco" [(value)]="search" />
+  @if (platforms().length > 2) {
+    <app-select-menu
+      [icon]="filterIcon"
+      [label]="'videos.platform' | transloco"
+      [options]="platforms()"
+      [value]="platform()"
+      (valueChange)="wanted.set($event)"
+    />
+  }
+</div>
+
+@if (visible().length > 0) {
+  <div class="all">
+    <label class="all__label">
+      <input
+        type="checkbox"
+        class="check"
+        [checked]="all()"
+        [indeterminate]="some()"
+        (change)="pickAll()"
+      />
+      {{ 'videos.pick.all' | transloco: { count: visible().length } }}
+    </label>
+    <p class="nsd-body-sm nsd-subdued">{{ 'videos.pick.range' | transloco }}</p>
+  </div>
+  <ul class="list" [attr.aria-label]="'videos.pick.title' | transloco">
+    @for (video of visible(); track video.id; let index = $index) {
+      <li>
+        <label class="line" [class.is-picked]="picks.isPicked(video.id)">
+          <input
+            #box
+            type="checkbox"
+            class="check"
+            [checked]="picks.isPicked(video.id)"
+            (click)="pick(video.id, $event)"
+            (keydown)="move(index, $event)"
+          />
+          <app-video-thumbnail class="picture" [video]="video" />
+          <span class="text">
+            <span class="title">{{ video.title }}</span>
+            <app-video-facts [video]="video" />
+          </span>
+        </label>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="none nsd-subdued" role="status">{{ 'videos.pick.none' | transloco }}</p>
+}

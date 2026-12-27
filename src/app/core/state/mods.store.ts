@@ -2,6 +2,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import type { ModOverview } from '../ipc/bindings/ModOverview';
+import type { ModPostsReading } from '../ipc/bindings/ModPostsReading';
+import { rejectingWithIpcError } from '../ipc/ipc-error';
 import { NexusStatsApi } from '../ipc/nexus-stats-api';
 import { ActiveProfile } from './active-profile';
 import { apiResource } from './api-resource';
@@ -21,6 +23,11 @@ export class ModsStore {
   readonly error = this.resource.error;
   readonly query = this.criteria.asReadonly();
   readonly visibleMods = computed(() => queryMods(this.data() ?? [], this.criteria()));
+  /** `null` as long as they are not known. */
+  readonly uids = computed<ReadonlySet<string> | null>(() => {
+    const mods = this.data();
+    return mods && new Set(mods.map((mod) => mod.uid));
+  });
   readonly games = computed(() =>
     [...new Set((this.data() ?? []).map((mod) => mod.gameName))].sort((left, right) =>
       left.localeCompare(right),
@@ -42,6 +49,13 @@ export class ModsStore {
 
   refresh(): Promise<void> {
     return this.resource.refresh();
+  }
+
+  /**
+   * Numbers of posts typed today, all or nothing. The caller names the profile that it showed.
+   */
+  recordPosts(memberId: number, readings: ModPostsReading[]): Promise<void> {
+    return rejectingWithIpcError(() => this.api.recordModPosts(memberId, readings));
   }
 
   updateQuery(changes: Partial<ModQuery>): void {

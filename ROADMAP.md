@@ -6,8 +6,7 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Next
 
 - Try the installed version on macOS and Linux.
-- Posts under each mod, and videos about it from YouTube, TikTok and Instagram with what they achieved
-  ([specification](docs/specs/social-videos.md)).
+- Videos from TikTok and Instagram ([specification](docs/specs/social-videos.md#accesses)).
 
 ## Later
 
@@ -18,5 +17,5 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Not planned
 
 - Reading the website instead of the API ([decision record 3](docs/adr/0003-stay-within-the-api.md)).
-- Asking for a password or a personal API key ([decision record 1](docs/adr/0001-read-public-data-without-credentials.md)).
+- Asking for a password, or for a key to read Nexus Mods ([decision record 1](docs/adr/0001-read-public-data-without-credentials.md)).
 - A server that collects the statistics of users.

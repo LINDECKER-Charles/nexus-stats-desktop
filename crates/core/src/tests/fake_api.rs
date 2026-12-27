@@ -100,7 +100,7 @@ pub struct Gate {
     pub leave: Notify,
 }
 
-async fn pass(gate: &Mutex<Option<Arc<Gate>>>) {
+pub async fn pass(gate: &Mutex<Option<Arc<Gate>>>) {
     let gate = gate.lock().unwrap().clone();
     if let Some(gate) = gate {
         gate.entered.notify_one();

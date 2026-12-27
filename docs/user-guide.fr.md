@@ -19,10 +19,11 @@ toutes les 30 minutes tant qu'elle tourne.
 |---|---|
 | **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour dit ce que chaque mod a fait, et combien de kudos et de vues le profil a gagnés ; les flèches passent d'un jour à l'autre. |
 | **Mods** | Tous les mods publics, en grille ou en tableau, avec recherche, filtre par jeu et tri. Ouvrez-en un pour son historique et ses derniers endorsements. |
+| **Vidéos** | Vos vidéos sur vos mods, avec leurs vues, « J'aime » et commentaires. Dans une fenêtre étroite, on y va depuis **Mods**. |
 | **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
-| **Activité** | Endorsements, mods publiés ou mis à jour, alertes déclenchées. |
+| **Activité** | Endorsements, mods publiés ou mis à jour, « J'aime » et commentaires de vos vidéos, alertes déclenchées. |
 | **Alertes** | Vos règles d'alerte. |
-| **Réglages** | Profils, langue, intervalle, notifications, démarrage. |
+| **Réglages** | Profils, plateformes, langue, intervalle, notifications, démarrage. |
 
 ## Suivre plusieurs profils
 
@@ -31,13 +32,102 @@ Ouvrez le menu en haut à droite, sur le nom du compte.
 - **Ajouter un profil** suit un autre compte, dix au plus. Le bouton est aussi dans les réglages. Son tableau de bord
   s'ouvre tout de suite et se remplit après la première synchronisation.
 - **Choisissez un profil** pour voir ses chiffres. Le nombre à côté des autres compte ce que vous n'avez pas encore lu.
-- **Ne plus suivre**, dans les réglages, efface tout ce qui a été enregistré sur ce profil. Les autres ne changent pas.
+- **Ne plus suivre**, dans les réglages, efface tout ce qui a été enregistré sur ce profil. Les autres gardent le leur.
+  Ceux qui lisent une chaîne YouTube du même compte Google sont à reconnecter.
 
 Tous les profils sont relevés en arrière-plan, même ceux qui ne sont pas affichés. Chacun a ses alertes et son activité.
 La langue, l'intervalle et les réglages de notification sont communs.
 
 Avec plusieurs profils, les notifications commencent par le nom de celui qui est concerné. Le résumé quotidien reste une
 seule notification, qui liste les téléchargements et endorsements de ceux qui ont gagné quelque chose.
+
+## Vidéos
+
+Connectez votre chaîne YouTube à un profil : l'application suit alors d'elle-même les vues, les « J'aime » et les
+commentaires de vos vidéos, comme les chiffres de vos mods. Elle ne lit que votre propre chaîne et ne peut rien y
+modifier.
+
+### Connecter YouTube
+
+Environ 5 minutes, une seule fois. Il faut le compte Google auquel appartient la chaîne.
+
+1. Ouvrez le [mode personnel de Google Auth Platform](https://console.cloud.google.com/auth/overview/personal). Laissez
+   *Créer un projet*, choisissez le type **Application de bureau**, saisissez un nom, acceptez le règlement de Google et
+   continuez. Une fenêtre donne un ID client et un code secret : gardez-les sous la main, le code n'est affiché qu'une
+   fois.
+2. Activez [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) et
+   [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) dans le projet
+   que Google vient de créer.
+3. Dans l'application, ouvrez *Réglages > Plateformes > Connecter YouTube*, collez les deux valeurs, puis
+   choisissez **Connecter**.
+4. Votre navigateur s'ouvre : choisissez la chaîne et acceptez les deux autorisations, en lecture seule.
+
+Cet accès est le vôtre : il ne marche que pour votre compte Google, sans contrôle de Google, qui le supprime après six
+mois sans utilisation. Les autres profils de l'application le réutilisent. Déconnecter l'un d'eux coupe aussi ceux qui
+lisent une chaîne du même compte Google : connectez-les à nouveau.
+
+### Choisir les vidéos et les relier
+
+1. Dans **Vidéos**, choisissez **Ajouter des vidéos** et cochez toutes celles que vous voulez suivre.
+2. Dites de quel mod parle chacune. L'application propose les mods dont le lien est dans la description, ou dont le nom
+   est dans le titre : vérifiez-les. Une vidéo peut parler de plusieurs mods, un mod avoir plusieurs vidéos, et une
+   vidéo rester sans mod.
+3. Choisissez **Suivre**. Rien n'est enregistré avant.
+
+- **Inconnu** veut dire que la plateforme ne donne pas ce compteur : sur YouTube, par exemple, si vous avez désactivé
+  les commentaires ou masqué les « J'aime ».
+- L'application affiche le relevé précédent plutôt qu'un gain : les conditions de YouTube interdisent d'en calculer un.
+  Les gains par jour du graphique viennent de YouTube même, avec deux ou trois jours de retard.
+- Une vidéo que vous supprimez de YouTube disparaît de l'application une semaine plus tard.
+
+### Laisser un agent relier les vidéos
+
+L'application contient un serveur MCP, pour tout agent qui sait s'en servir. Il lit vos profils, vos mods et vos vidéos,
+relie les vidéos aux mods et arrête d'en suivre. Il ne donne accès à rien d'autre, ni à vos plateformes ni à vos
+réglages.
+
+Ajoutez-le à la configuration de votre agent, avec le chemin de l'application sur votre ordinateur :
+
+```json
+{
+  "mcpServers": {
+    "nexus-stats": {
+      "command": "C:\\Users\\vous\\AppData\\Local\\Nexus Stats Desktop\\nexus-stats-desktop.exe",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+| Système | Chemin |
+|---|---|
+| Windows | `%LOCALAPPDATA%\Nexus Stats Desktop\nexus-stats-desktop.exe`, écrit en entier |
+| macOS | `/Applications/Nexus Stats Desktop.app/Contents/MacOS/nexus-stats-desktop` |
+| Linux | `/usr/bin/nexus-stats-desktop`, ou le chemin de l'`.AppImage` |
+
+Demandez-lui ensuite, par exemple : « Relie mes vidéos qui n'ont pas encore de mod, et signale-moi celles dont tu n'es
+pas sûr. » L'application peut rester ouverte : elle montre les changements aussitôt.
+
+### Déconnecter
+
+*Réglages > Plateformes > Déconnecter* oublie l'accès et efface les vidéos lues avec lui, historique compris.
+L'application demande ensuite à Google de retirer l'accès, ce qui coupe aussi les autres profils connectés avec le même
+compte Google.
+
+Si un accès ne marche plus, l'application le signale et indique le jour où les vidéos seront effacées : 30 jours après
+la dernière fois où Google l'a accepté. Reconnectez-vous avant ce jour pour les garder. Si l'application n'a pas tourné
+pendant plus longtemps, elles sont effacées dès que Google refuse l'accès.
+
+## Posts
+
+Aucun accès public ne donne le nombre de posts sous un mod : vous le lisez sur sa page et vous le saisissez. Dans
+**Mods**, choisissez **Mettre à jour les posts**. **Ouvrir les posts** mène à la page où lire le nombre, vos réponses
+comprises. Un champ laissé vide garde son dernier nombre.
+
+- Une saisie par jour : la dernière de la journée remplace les précédentes. Une erreur se corrige donc le jour même.
+- Le premier nombre n'a pas de gain, faute de comparaison.
+
+Les posts ne déclenchent aucune alerte et n'entrent pas dans Analytics.
 
 ## Alertes
 
@@ -50,19 +140,22 @@ garde la trace.
 | Gain en un jour | Quand une journée atteint le nombre de téléchargements ou d'endorsements choisi, une fois par jour et par mod |
 | Total atteint | Quand le total atteint votre objectif, une seule fois |
 | Paliers | À 10, 25, 50, 100, 250, 500, 1 000 et ainsi de suite |
+| Nouveaux « J'aime » ou commentaires | À chaque hausse du compteur d'une vidéo |
+| Total atteint, paliers d'une vidéo | Comme ci-dessus, sur les vues, les « J'aime » ou les commentaires |
 
-Trois alertes existent dès le départ, pour tous les mods : nouveaux endorsements, paliers de téléchargements et paliers
-d'endorsements.
+Cinq alertes existent dès le départ : nouveaux endorsements, paliers de téléchargements et paliers d'endorsements pour
+tous les mods, nouveaux « J'aime » et nouveaux commentaires pour toutes les vidéos. Le premier relevé d'une vidéo ne
+déclenche rien.
 
 Le **résumé quotidien** est une notification à part, envoyée à 20 h par défaut. Il donne aussi les kudos et les vues du
 profil gagnés quand un seul profil est concerné. Changez l'heure ou désactivez-le dans les réglages.
 
-Les alertes surveillent des mods : il n'y en a pas sur les kudos et les vues du profil.
+Il n'y a pas d'alerte sur les kudos et les vues du profil.
 
 ## Analyser vos chiffres
 
-**Analytics** s'ouvre sur tous vos mods. Prenez une période, un jeu ou **Choisir des mods**. Choisir un mod dans le tableau
-comparatif, ou **Analyser ce mod** sur sa fiche, le montre seul.
+**Analytics** s'ouvre sur tous vos mods. Prenez une période, un jeu ou **Choisir des mods**. Choisir un mod dans le
+tableau comparatif, ou **Analyser ce mod** sur sa fiche, le montre seul.
 
 | Bloc | Il répond à |
 |---|---|
@@ -73,8 +166,8 @@ comparatif, ou **Analyser ce mod** sur sa fiche, le montre seul.
 | Avant et après les mises à jour | Quelle était la moyenne de chaque côté d'une mise à jour ? C'est une comparaison : la mise à jour n'est pas forcément la cause. |
 | Compte entier | Tous les mois, les téléchargements uniques, les kudos et les vues du profil. Nexus Mods ne les publie que pour le compte. |
 
-Un pourcentage n'apparaît que s'il repose sur assez de chiffres pour avoir un sens. Sinon, l'écran dit pourquoi. Le bouton
-tableau d'un graphique donne ses valeurs exactes.
+Un pourcentage n'apparaît que s'il repose sur assez de chiffres pour avoir un sens. Sinon, l'écran dit pourquoi. Le
+bouton tableau d'un graphique donne ses valeurs exactes.
 
 Les endorsements et les mois plus anciens se chargent peu à peu, après chaque synchronisation. En attendant, l'écran dit
 depuis quel jour ils sont connus.
@@ -91,11 +184,11 @@ calcule en comparant ses propres relevés : un jour où elle n'a pas tourné res
 
 | Vous voyez | Cela veut dire |
 |---|---|
-| **—** | Inconnu : l'application n'a pas relevé ce chiffre. Ce n'est pas zéro. |
+| **—** ou **Inconnu** | L'application n'a pas relevé ce chiffre, la plateforme ne le donne pas, ou vous ne l'avez pas encore saisi. Ce n'est pas zéro. |
 | « Téléchargements comptés depuis le… », « Kudos et vues du profil comptés depuis le… » | L'application a été fermée plusieurs jours. Le gain les couvre tous. |
 | Une barre plus pâle dans Analytics | Une estimation : l'application était fermée, et le gain a été réparti également sur ces jours. Le total est exact. |
 | Des endorsements un jour sans téléchargements | Les endorsements sont datés par Nexus Mods : ils sont connus même quand l'application était fermée. |
-| Un total qui baisse | Nexus Mods a corrigé son compteur, un mod a été masqué, ou un kudos a été retiré. |
+| Un total qui baisse | Nexus Mods a corrigé son compteur, un mod a été masqué, ou un kudos a été retiré. Pour une vidéo : la plateforme a corrigé son compteur, ou un « J'aime » ou un commentaire a été retiré. Pour des posts : le nombre saisi est plus bas que le précédent. |
 
 ## Dépannage
 
@@ -106,6 +199,10 @@ utilisez le nouveau.
 
 **Le site affiche un autre nombre.** Nexus Mods actualise ses compteurs par vagues. Attendez le prochain relevé ou
 choisissez **Synchroniser maintenant**.
+
+**Une plateforme demande de redonner l'accès.** Vous l'avez retiré, vous avez changé de mot de passe, ou l'application
+n'a pas été lancée depuis longtemps. Passez par *Réglages > Plateformes* : vos vidéos et leur historique sont conservés
+si vous le faites avant la date affichée.
 
 **Aucune notification n'apparaît.** Utilisez *Réglages > Envoyer un test*. Si rien ne s'affiche, autorisez les
 notifications de l'application dans votre système et vérifiez qu'aucun mode « ne pas déranger » n'est actif.
@@ -126,6 +223,6 @@ extension comme AppIndicator en ajoute une.
 Quittez d'abord l'application depuis son icône dans la zone de notification.
 
 - **Sauvegarder ou changer d'ordinateur** : copiez le dossier de données indiqué dans la
-  [page confidentialité](../PRIVACY.md).
-- **Effacer** : *Réglages > Profils > Ne plus suivre*, pour chaque profil. Les téléchargements passés jour par jour ne pourront pas être
-  récupérés.
+  [page confidentialité](../PRIVACY.md). Les accès aux plateformes ne suivent pas : reconnectez-les.
+- **Effacer** : *Réglages > Profils > Ne plus suivre*, pour chaque profil. Les téléchargements passés jour par jour,
+  l'historique des vidéos et les posts saisis ne pourront pas être récupérés.

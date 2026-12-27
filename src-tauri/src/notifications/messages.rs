@@ -1,12 +1,13 @@
 use jiff::civil::Date;
 use nexus_stats_core::Notice;
 use nexus_stats_core::domain::{
-    ActivityItem, ActivityKind, AlertTrigger, DailySummary, Metric, ModDayStats,
+    ActivityItem, ActivityKind, ActivitySubject, AlertTrigger, DailySummary, Metric, ModDayStats,
 };
 
 use crate::language::Language;
 
 pub mod digests;
+mod videos;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Message {
@@ -195,14 +196,20 @@ fn alert(language: Language, item: &ActivityItem) -> Message {
             value,
             since,
         } => alert_body(language, trigger, *value, *since),
+        ActivityKind::VideoAlertTriggered {
+            trigger,
+            value,
+            previous,
+        } => videos::alert_body(language, trigger, *value, previous.value),
         ActivityKind::Endorsement { member_name, .. } => member_name.clone(),
         ActivityKind::ModPublished => language.pick("Published", "Publié").to_owned(),
         ActivityKind::ModUpdated { version } => version.clone(),
     };
-    Message {
-        title: item.reference.name.clone(),
-        body,
-    }
+    let title = match &item.subject {
+        ActivitySubject::Mod(reference) => reference.name.clone(),
+        ActivitySubject::Video(reference) => reference.title.clone(),
+    };
+    Message { title, body }
 }
 
 fn alert_body(
@@ -230,6 +237,9 @@ fn alert_body(
         AlertTrigger::NewEndorsement => language
             .pick("New endorsement", "Nouvel endorsement")
             .to_owned(),
+        AlertTrigger::VideoActivity { counter }
+        | AlertTrigger::VideoTotalReached { counter, .. }
+        | AlertTrigger::VideoMilestone { counter } => videos::counted(language, *counter, value),
     }
 }
 

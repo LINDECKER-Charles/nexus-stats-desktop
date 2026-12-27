@@ -67,6 +67,13 @@ export class ShortDatePipe extends FormatPipe<string> implements PipeTransform {
   }
 }
 
+@Pipe({ name: 'nearDate', pure: false })
+export class NearDatePipe extends FormatPipe<string> implements PipeTransform {
+  protected format(value: string): string {
+    return this.formatter.nearDate(value);
+  }
+}
+
 @Pipe({ name: 'clockTime', pure: false })
 export class ClockTimePipe extends FormatPipe<string> implements PipeTransform {
   protected format(value: string): string {
