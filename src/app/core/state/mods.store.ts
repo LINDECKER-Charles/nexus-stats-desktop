@@ -21,6 +21,11 @@ export class ModsStore {
   readonly error = this.resource.error;
   readonly query = this.criteria.asReadonly();
   readonly visibleMods = computed(() => queryMods(this.data() ?? [], this.criteria()));
+  /** `null` as long as they are not known. */
+  readonly uids = computed<ReadonlySet<string> | null>(() => {
+    const mods = this.data();
+    return mods && new Set(mods.map((mod) => mod.uid));
+  });
   readonly games = computed(() =>
     [...new Set((this.data() ?? []).map((mod) => mod.gameName))].sort((left, right) =>
       left.localeCompare(right),

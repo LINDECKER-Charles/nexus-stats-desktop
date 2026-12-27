@@ -44,6 +44,7 @@ export function stubLayout(): void {
     },
   );
   HTMLElement.prototype.hidePopover = vi.fn();
+  HTMLElement.prototype.showPopover = vi.fn();
 }
 
 export function textOf(element: Element | null | undefined): string {
