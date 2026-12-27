@@ -19,7 +19,9 @@ export function postsSummary(world: FakeWorld, day: string): PostsSummary | null
   if (total.value === null) {
     return null;
   }
-  const gains = counters.flatMap((counter) => (counter?.day === day && counter.gain) || []);
+  const gains = counters.flatMap((counter) =>
+    counter?.day === day && counter.gain ? [counter.gain] : [],
+  );
   const since = gains.map((gain) => gain.since).sort()[0];
   const amount = gains.reduce((sum, gain) => sum + gain.amount, 0);
   return { total, gain: since === undefined ? null : { amount, since } };
