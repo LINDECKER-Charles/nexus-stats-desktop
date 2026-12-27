@@ -158,6 +158,8 @@ function matches(item: ActivityItem, filter: ActivityFilter): boolean {
       return item.kind.type === 'endorsement';
     case 'alerts':
       return item.kind.type === 'alertTriggered';
+    case 'videos':
+      return item.kind.type === 'videoAlertTriggered';
     case 'mods':
       return item.kind.type === 'modPublished' || item.kind.type === 'modUpdated';
   }

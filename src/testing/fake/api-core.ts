@@ -13,6 +13,8 @@ export interface FakeOptions {
   /** Milliseconds added to every call; a synchronisation takes five times as long. */
   readonly latency?: number;
   readonly now?: () => Date;
+  /** Milliseconds before the user agrees to connect a platform. Some seconds in a browser. */
+  readonly consent?: number;
 }
 
 /** What every command of the double relies on: time, scenario, answers and events. */

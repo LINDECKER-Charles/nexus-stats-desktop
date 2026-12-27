@@ -18,7 +18,8 @@
     [(value)]="metric"
   />
 
-  @if (!nothing()) {
+  <!-- Posts are typed now and then: their gains may go back further than the days plotted. -->
+  @if (!nothing() && metric() !== 'posts') {
     <p class="total">
       <span class="nsd-heading-sm">{{ total() | fullNumber }}</span>
       <span class="nsd-body-sm nsd-subdued">{{ 'chart.total' | transloco }}</span>

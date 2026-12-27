@@ -1,11 +1,9 @@
 import { clearMocks, mockIPC } from '@tauri-apps/api/mocks';
 
+import type { AccessGrant } from './bindings/AccessGrant';
 import type { AlertRuleDraft } from './bindings/AlertRuleDraft';
 import type { AnalyticsQuery } from './bindings/AnalyticsQuery';
 import type { Settings } from './bindings/Settings';
-import type { SocialAccountDraft } from './bindings/SocialAccountDraft';
-import type { VideoDraft } from './bindings/VideoDraft';
-import type { VideoReading } from './bindings/VideoReading';
 import { TauriNexusStatsApi } from './tauri-nexus-stats-api';
 
 const draft: AlertRuleDraft = {
@@ -16,9 +14,8 @@ const draft: AlertRuleDraft = {
 const query: AnalyticsQuery = { period: { type: 'days', count: 30 }, scope: { type: 'all' } };
 const memberId = 7;
 const settings = { language: 'en' } as Settings;
-const account: SocialAccountDraft = { url: 'https://www.youtube.com/@some', name: '' };
-const video = { title: 'Some video' } as VideoDraft;
-const figures: VideoReading[] = [{ videoId: 4, counts: { views: 1, likes: null, comments: null } }];
+const grant: AccessGrant = { type: 'client', clientId: 'id', clientSecret: 'secret' };
+const links = [{ videoId: 4, modUids: ['u'] }];
 const posts = [{ modUid: 'u', posts: 2 }];
 
 /** Name and arguments of each command, as declared in `src-tauri/src/commands.rs`. */
@@ -39,27 +36,25 @@ const CALLS: [string, unknown, (api: TauriNexusStatsApi) => Promise<unknown>][] 
   ['alert_rules', { memberId }, (api) => api.alertRules(7)],
   ['save_alert_rule', { memberId, id: null, draft }, (api) => api.saveAlertRule(7, null, draft)],
   ['delete_alert_rule', { memberId, id: 3 }, (api) => api.deleteAlertRule(7, 3)],
-  ['social_overview', { memberId }, (api) => api.socialOverview(7)],
-  [
-    'save_social_account',
-    { memberId, id: null, draft: account },
-    (api) => api.saveSocialAccount(7, null, account),
-  ],
-  ['delete_social_account', { memberId, id: 2 }, (api) => api.deleteSocialAccount(7, 2)],
-  [
-    'record_followers',
-    { memberId, accountId: 2, followers: 90 },
-    (api) => api.recordFollowers(7, 2, 90),
-  ],
-  ['preview_video', { memberId, link: 'x' }, (api) => api.previewVideo(7, 'x')],
-  ['save_video', { memberId, id: 4, draft: video }, (api) => api.saveVideo(7, 4, video)],
-  ['delete_video', { memberId, id: 4 }, (api) => api.deleteVideo(7, 4)],
-  [
-    'record_video_stats',
-    { memberId, readings: figures },
-    (api) => api.recordVideoStats(7, figures),
-  ],
+  ['videos', { memberId }, (api) => api.videos(7)],
+  ['video_library', { memberId }, (api) => api.videoLibrary(7)],
+  ['follow_videos', { memberId, links }, (api) => api.followVideos(7, links)],
+  ['unfollow_videos', { memberId, videoIds: [4] }, (api) => api.unfollowVideos(7, [4])],
+  ['video_history', { memberId, videoId: 4 }, (api) => api.videoHistory(7, 4)],
   ['mod_videos', { memberId, modUid: 'u' }, (api) => api.modVideos(7, 'u')],
+  ['read_videos', { memberId }, (api) => api.readVideos(7)],
+  ['platform_access', {}, (api) => api.platformAccess()],
+  [
+    'connect_platform',
+    { memberId, platform: 'youtube', grant },
+    (api) => api.connectPlatform(7, 'youtube', grant),
+  ],
+  ['cancel_connection', {}, (api) => api.cancelConnection()],
+  [
+    'disconnect_platform',
+    { memberId, platform: 'youtube' },
+    (api) => api.disconnectPlatform(7, 'youtube'),
+  ],
   ['record_mod_posts', { memberId, readings: posts }, (api) => api.recordModPosts(7, posts)],
   ['update_settings', { settings }, (api) => api.updateSettings(settings)],
   ['send_test_notification', {}, (api) => api.sendTestNotification()],

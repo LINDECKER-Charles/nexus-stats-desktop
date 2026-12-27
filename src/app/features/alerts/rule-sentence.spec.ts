@@ -50,6 +50,18 @@ describe('alert rule sentences', () => {
       'When a mod passes a download milestone (10, 25, 50, 100, 250…)',
       'Quand un mod franchit un palier de téléchargements (10, 25, 50, 100, 250…)',
     ],
+    [
+      { type: 'videoActivity', counter: 'likes' },
+      null,
+      'When a video gets new likes',
+      'Quand une vidéo reçoit de nouveaux «\u00a0J’aime\u00a0»',
+    ],
+    [
+      { type: 'videoTotalReached', counter: 'views', value: 1_000 },
+      'Lanterns',
+      'When a video about Lanterns reaches 1,000 views in total',
+      'Quand une vidéo sur Lanterns atteint 1\u202f000 vues au total',
+    ],
   ];
 
   it('reads naturally in English', async () => {

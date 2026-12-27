@@ -53,12 +53,13 @@ export function tabFor(url: string): string | null {
   return item?.tab ?? item?.path ?? null;
 }
 
-/** Title of a page below the one of an entry, other than a mod. */
-export function subpageTitle(url: string): TranslationKey | null {
-  return /^\/videos\/figures(?:[?#]|$)/.test(url) ? 'videos.update' : null;
-}
+const SUBPAGES: Readonly<Record<string, TranslationKey>> = {
+  '/mods/posts': 'posts.update',
+  '/videos/add': 'videos.add',
+};
 
-/** Uid of the mod displayed at `/mods/:uid`. */
-export function modUidIn(url: string): string | null {
-  return /^\/mods\/([^/?#]+)/.exec(url)?.[1] ?? null;
+/** Title of a page below the one of an entry, other than a mod or a video. */
+export function subpageTitle(url: string): TranslationKey | null {
+  const path = url.replace(/[?#].*$/, '');
+  return SUBPAGES[path] ?? null;
 }

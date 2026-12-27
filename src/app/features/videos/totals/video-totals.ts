@@ -1,45 +1,68 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiCommentMultiple, mdiEye, mdiThumbUp } from '@mdi/js';
 
 import { PluralPipe } from '../../../core/i18n/plural.pipe';
-import type { Video } from '../../../core/ipc/bindings/Video';
-import type { VideoTotals } from '../../../core/ipc/bindings/VideoTotals';
+import type { PlatformTotals } from '../../../core/ipc/bindings/PlatformTotals';
+import { Icon } from '../../../shared/icon/icon';
+import { PLATFORMS } from '../../../shared/platform/platforms';
 import { StatTile } from '../../../shared/stat-tile/stat-tile';
-import { VIDEO_COUNTERS } from '../counters';
+import { COUNTER_ICONS, VIDEO_COUNTERS } from '../video-counters';
 
-/** Totals of several videos, and how many are missing from them. */
+/**
+ * Totals of each platform, never added together, and how many videos are missing from them. A
+ * single one is not named: there is nothing to tell apart.
+ */
 @Component({
   selector: 'app-video-totals',
-  imports: [PluralPipe, StatTile, TranslocoPipe],
+  imports: [Icon, PluralPipe, StatTile, TranslocoPipe],
   template: `
-    <div class="tiles">
-      @for (tile of tiles(); track tile.counter) {
-        <app-stat-tile
-          [label]="'counters.' + tile.counter | transloco"
-          [icon]="icons[tile.counter]"
-          [value]="tile.total.value"
-          [unknown]="'typed.never' | transloco"
-        >
-          @if (!missingTogether() && tile.total.unknown > 0) {
-            <p class="missing">
-              {{ tile.total.unknown | plural: 'units.videosWithoutThisNumber' }}
-            </p>
+    @for (entry of totals(); track entry.platform) {
+      @let platform = platforms[entry.platform];
+      <section [attr.aria-label]="'videos.totalsOf' | transloco: { platform: platform.name }">
+        @if (totals().length > 1) {
+          <h2 class="heading nsd-body-md nsd-semibold nsd-strong">
+            <app-icon [path]="platform.icon" [size]="20" />
+            {{ platform.name }}
+            <span class="nsd-subdued count">{{ entry.videos | plural: 'units.videos' }}</span>
+          </h2>
+        }
+        <div class="tiles">
+          @for (counter of counters; track counter) {
+            <app-stat-tile
+              [label]="'counters.' + counter | transloco"
+              [icon]="icons[counter]"
+              [value]="entry[counter].value"
+              [unknown]="'videos.unknownWhy' | transloco"
+            >
+              @if (entry[counter].unknown > 0) {
+                <p class="missing">
+                  {{ entry[counter].unknown | plural: 'units.videosWithoutThisNumber' }}
+                </p>
+              }
+            </app-stat-tile>
           }
-        </app-stat-tile>
-      }
-    </div>
-    @if (missingTogether() && withoutFigures() > 0) {
-      <p class="missing missing--all">
-        {{ withoutFigures() | plural: 'units.videosWithoutFigures' }}
-      </p>
+        </div>
+      </section>
     }
   `,
   styles: `
     @use '../../../../theme/mixins' as *;
 
     :host {
-      display: block;
+      display: grid;
+      gap: 20px;
+    }
+
+    .heading {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      margin-bottom: 8px;
+    }
+
+    .count {
+      font-weight: 400;
     }
 
     .tiles {
@@ -61,35 +84,13 @@ import { VIDEO_COUNTERS } from '../counters';
       color: var(--nsd-text-subdued);
       @include body-sm;
     }
-
-    .missing--all {
-      margin-top: 8px;
-    }
   `,
 })
-export class VideoTotalsView {
-  protected readonly icons = {
-    views: mdiEye,
-    likes: mdiThumbUp,
-    comments: mdiCommentMultiple,
-  };
+export class VideoTotals {
+  protected readonly platforms = PLATFORMS;
+  protected readonly counters = VIDEO_COUNTERS;
+  protected readonly icons = COUNTER_ICONS;
 
   /** From the core: a video of two mods must not count twice. */
-  readonly totals = input.required<VideoTotals>();
-  /** The same videos. */
-  readonly videos = input.required<readonly Video[]>();
-
-  protected readonly withoutFigures = computed(
-    () =>
-      this.videos().filter(({ figures }) =>
-        VIDEO_COUNTERS.every((counter) => figures[counter] === null),
-      ).length,
-  );
-  /** Said once when the same videos are missing everywhere, and for each number otherwise. */
-  protected readonly missingTogether = computed(() =>
-    VIDEO_COUNTERS.every((counter) => this.totals()[counter].unknown === this.withoutFigures()),
-  );
-  protected readonly tiles = computed(() =>
-    VIDEO_COUNTERS.map((counter) => ({ counter, total: this.totals()[counter] })),
-  );
+  readonly totals = input.required<readonly PlatformTotals[]>();
 }

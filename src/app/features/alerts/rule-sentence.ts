@@ -1,16 +1,32 @@
 import type { Translator } from '../../core/i18n/translator';
 import type { AlertTrigger } from '../../core/ipc/bindings/AlertTrigger';
 
+type Texts = Pick<Translator, 'plural' | 'translate'>;
+type VideoTrigger = Extract<AlertTrigger, { counter: unknown }>;
+
+function videoSentence(translator: Texts, trigger: VideoTrigger, modName: string | null): string {
+  const video =
+    modName === null
+      ? translator.translate('alerts.aVideo')
+      : translator.translate('alerts.aVideoAbout', { mod: modName });
+  return trigger.type === 'videoTotalReached'
+    ? translator.plural(`alerts.rules.${trigger.type}.${trigger.counter}`, trigger.value, { video })
+    : translator.translate(`alerts.rules.${trigger.type}.${trigger.counter}`, { video });
+}
+
 /**
  * Says in plain words what a rule waits for.
  *
- * @param modName `null` when the rule watches every mod.
+ * @param modName `null` when the rule watches every mod, or every followed video.
  */
 export function ruleSentence(
-  translator: Pick<Translator, 'plural' | 'translate'>,
+  translator: Texts,
   trigger: AlertTrigger,
   modName: string | null,
 ): string {
+  if ('counter' in trigger) {
+    return videoSentence(translator, trigger, modName);
+  }
   const mod = modName ?? translator.translate('alerts.aMod');
   switch (trigger.type) {
     case 'newEndorsement':

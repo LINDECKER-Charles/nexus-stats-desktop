@@ -21,12 +21,11 @@ import { Panel } from '../../shared/panel/panel';
 import { Toasts } from '../../shared/toast/toasts';
 import { ProfileRow } from './profile-row';
 import { SettingRow } from './setting-row';
-import { SocialAccounts } from './social/social-accounts';
 
 /** The accounts followed: which one is on screen, and how to add or remove one. */
 @Component({
   selector: 'app-profiles-panel',
-  imports: [Button, Panel, ProfileRow, SettingRow, SocialAccounts, TranslocoPipe],
+  imports: [Button, Panel, ProfileRow, SettingRow, TranslocoPipe],
   template: `
     <app-panel [heading]="'settings.profiles.title' | transloco">
       <ul class="profiles">
@@ -39,7 +38,6 @@ import { SocialAccounts } from './social/social-accounts';
               (shown)="show(profile.account)"
               (removed)="remove(profile.account)"
             />
-            <app-social-accounts [owner]="profile.account" />
           </li>
         }
       </ul>
@@ -104,8 +102,9 @@ export class ProfilesPanel {
   /** Nothing on this page depends on the profile: its dashboard shows what was asked for. */
   protected async show({ memberId }: Account): Promise<void> {
     try {
-      await this.profiles.show(memberId);
-      await this.navigation.navigateRoot('/dashboard');
+      if (await this.profiles.show(memberId)) {
+        await this.navigation.navigateRoot('/dashboard');
+      }
     } catch (error) {
       this.toasts.showError(error);
     }

@@ -8,9 +8,11 @@ import { LongDatePipe, RelativeTimePipe } from '../../core/format/format.pipes';
 import { toLocalDay } from '../../core/format/local-day';
 import { Translator } from '../../core/i18n/translator';
 import type { ActivityFilter } from '../../core/ipc/bindings/ActivityFilter';
+import type { ActivityItem } from '../../core/ipc/bindings/ActivityItem';
 import { ActivityStore } from '../../core/state/activity.store';
 import { SessionStore } from '../../core/state/session.store';
 import { SyncStore } from '../../core/state/sync.store';
+import { activitySubject } from '../../shared/activity-row/activity-presentation';
 import { ActivityRow } from '../../shared/activity-row/activity-row';
 import { Button } from '../../shared/button/button';
 import { EmptyState } from '../../shared/empty-state/empty-state';
@@ -26,7 +28,7 @@ import { groupByDay } from './group-by-day';
 import { NearEnd } from './near-end';
 import { RowTarget } from './row-target';
 
-const FILTERS: readonly ActivityFilter[] = ['all', 'endorsements', 'mods', 'alerts'];
+const FILTERS: readonly ActivityFilter[] = ['all', 'endorsements', 'mods', 'videos', 'alerts'];
 
 @Component({
   selector: 'app-activity-page',
@@ -59,6 +61,7 @@ export class ActivityPage implements ViewWillEnter {
   protected readonly unread = inject(SessionStore).unread;
   protected readonly icons = { read: mdiCheckAll, empty: mdiHistory };
 
+  protected readonly routeOf = (item: ActivityItem) => activitySubject(item).route;
   protected readonly marking = signal(false);
   protected readonly filters = computed<TabOption<ActivityFilter>[]>(() =>
     FILTERS.map((value) => ({

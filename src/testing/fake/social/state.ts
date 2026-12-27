@@ -1,37 +1,46 @@
+import type { IpcError } from '../../../app/core/ipc/bindings/IpcError';
 import type { Platform } from '../../../app/core/ipc/bindings/Platform';
+import type { VideoCounts } from '../../../app/core/ipc/bindings/VideoCounts';
 import type { VideoDay } from '../../../app/core/ipc/bindings/VideoDay';
-import type { TypedNumber } from './counters';
+import type { Visibility } from '../../../app/core/ipc/bindings/Visibility';
+import type { DayValue } from './counters';
 
-export interface FakeSocialAccount {
-  readonly id: number;
+export interface FakeChannel {
   readonly platform: Platform;
+  readonly name: string;
   readonly url: string;
-  name: string;
   /** Oldest first, as every list of this file. */
-  followers: TypedNumber[];
+  followers: DayValue[];
+  lastReadAt: string | null;
+  lastError: IpcError | null;
+  erasedOn: string | null;
 }
 
 export interface FakeVideo {
   readonly id: number;
   readonly platform: Platform;
   readonly url: string;
-  title: string;
-  thumbnailUrl: string | null;
-  publishedOn: string | null;
-  accountId: number | null;
+  readonly title: string;
+  readonly description: string;
+  readonly thumbnailUrl: string | null;
+  readonly visibility: Visibility;
+  readonly publishedAt: string;
+  /** What the platform would answer now. */
+  counts: VideoCounts;
+  followed: boolean;
   modUids: readonly string[];
+  /** Empty when it is not followed. */
   days: VideoDay[];
 }
 
-/** What the user typed for a profile. */
+/** What the platforms gave for a profile, and the posts that the user typed. */
 export interface SocialState {
-  accounts: FakeSocialAccount[];
+  channels: FakeChannel[];
   videos: FakeVideo[];
   /** By uid of the mod. */
-  readonly posts: Map<string, TypedNumber[]>;
-  nextId: number;
+  readonly posts: Map<string, DayValue[]>;
 }
 
 export function emptySocial(): SocialState {
-  return { accounts: [], videos: [], posts: new Map(), nextId: 100 };
+  return { channels: [], videos: [], posts: new Map() };
 }

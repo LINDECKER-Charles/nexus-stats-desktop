@@ -32,6 +32,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/mods/mods.page').then((m) => m.ModsPage),
       },
       {
+        // Before `mods/:uid`, which would take it for a mod.
+        path: 'mods/posts',
+        canDeactivate: [confirmLeaving],
+        loadComponent: () => import('./features/mods/posts/posts.page').then((m) => m.PostsPage),
+      },
+      {
         path: 'mods/:uid',
         loadComponent: () => import('./features/mods/mod-detail.page').then((m) => m.ModDetailPage),
       },
@@ -40,10 +46,14 @@ export const routes: Routes = [
         loadComponent: () => import('./features/videos/videos.page').then((m) => m.VideosPage),
       },
       {
-        path: 'videos/figures',
+        path: 'videos/add',
         canDeactivate: [confirmLeaving],
         loadComponent: () =>
-          import('./features/videos/figures/figures.page').then((m) => m.FiguresPage),
+          import('./features/videos/add/add-videos.page').then((m) => m.AddVideosPage),
+      },
+      {
+        path: 'videos/:id',
+        loadComponent: () => import('./features/videos/detail/video.page').then((m) => m.VideoPage),
       },
       {
         path: 'analytics',

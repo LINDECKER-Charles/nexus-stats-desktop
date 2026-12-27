@@ -1,0 +1,116 @@
+@use '../../../../theme/mixins' as *;
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 0 8px 12px;
+}
+
+.all {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--nsd-text-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-left: auto;
+
+  @include mobile {
+    margin-left: 0;
+  }
+}
+
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--nsd-primary);
+}
+
+.line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 8px;
+  border-top: 1px solid var(--nsd-stroke-weak);
+
+  &.is-ticked {
+    background: var(--nsd-surface-translucent-low);
+  }
+
+  @include mobile {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+
+    .mods {
+      grid-area: 2 / 2 / auto / span 2;
+    }
+  }
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  color: var(--nsd-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.mods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mod {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 4px 2px 10px;
+  border-radius: var(--nsd-radius-sm);
+  background: var(--nsd-surface-translucent-mid);
+  color: var(--nsd-text-strong);
+  @include body-sm;
+}
+
+.mod__name {
+  min-width: 0;
+  @include truncate;
+}
+
+.mod__origin {
+  color: var(--nsd-info-strong);
+}
+
+.mod__remove {
+  @include button-reset;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--nsd-radius-sm);
+
+  &:hover {
+    background: var(--nsd-surface-translucent-mid);
+  }
+}

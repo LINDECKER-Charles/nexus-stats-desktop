@@ -5,6 +5,7 @@ import {
   mdiDelete,
   mdiFlagCheckered,
   mdiPencil,
+  mdiPlayBoxMultiple,
   mdiThumbUp,
   mdiTrophy,
 } from '@mdi/js';
@@ -16,7 +17,7 @@ import { Icon } from '../../shared/icon/icon';
 import { ModThumbnail } from '../../shared/mod-thumbnail/mod-thumbnail';
 import { Switch } from '../../shared/switch/switch';
 import { Tooltip } from '../../shared/tooltip/tooltip';
-import type { AlertType } from './alert-form';
+import { type AlertType, subjectOf } from './alert-form';
 import { ruleSentence } from './rule-sentence';
 
 const TYPE_ICONS: Record<AlertType, string> = {
@@ -24,6 +25,9 @@ const TYPE_ICONS: Record<AlertType, string> = {
   dailyGain: mdiChartLine,
   totalReached: mdiFlagCheckered,
   milestone: mdiTrophy,
+  videoActivity: mdiPlayBoxMultiple,
+  videoTotalReached: mdiFlagCheckered,
+  videoMilestone: mdiTrophy,
 };
 
 @Component({
@@ -45,6 +49,15 @@ export class AlertRuleRow {
   readonly removed = output();
 
   protected readonly icon = computed(() => TYPE_ICONS[this.rule().trigger.type]);
+  protected readonly scope = computed(() => {
+    const { trigger, mod } = this.rule();
+    if (subjectOf(trigger.type) === 'mods') {
+      return mod?.gameName ?? this.translator.translate('alerts.allMods');
+    }
+    return mod
+      ? this.translator.translate('alerts.videosAbout', { mod: mod.name })
+      : this.translator.translate('alerts.allVideos');
+  });
   protected readonly sentence = computed(() => {
     const { trigger, mod } = this.rule();
     return ruleSentence(this.translator, trigger, mod?.name ?? null);

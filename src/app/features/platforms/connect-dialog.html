@@ -1,0 +1,102 @@
+<app-modal-frame
+  [heading]="'connect.title' | transloco: { platform: platform().name }"
+  (closed)="close()"
+>
+  <form class="form" novalidate [hidden]="waiting()" [id]="formId" (submit)="submit($event)">
+    <p class="nsd-body-md">{{ 'connect.why' | transloco }}</p>
+    @if (channelName(); as name) {
+      <p class="nsd-body-md nsd-strong">{{ 'connect.replaces' | transloco: { name } }}</p>
+    }
+
+    @if (steps().length > 0) {
+      <ol class="steps">
+        @for (step of steps(); track step.text) {
+          <li>
+            {{ step.text | transloco }}
+            @for (link of step.links; track link.url) {
+              <a class="nsd-link step__link" [appExternalLink]="link.url">
+                {{ link.key ? (link.key | transloco) : link.name }}
+              </a>
+            }
+          </li>
+        }
+      </ol>
+    } @else {
+      <div>
+        <p class="nsd-body-md">{{ 'connect.known' | transloco: { platform: platform().name } }}</p>
+        <button
+          type="button"
+          class="other"
+          appButton="tertiary"
+          size="sm"
+          (click)="useOtherClient()"
+        >
+          {{ 'connect.otherClient' | transloco }}
+        </button>
+      </div>
+    }
+
+    @for (name of fields(); track name) {
+      @let wrong = missing().includes(name);
+      <div>
+        <label class="nsd-label" [attr.for]="formId + name">
+          {{ 'connect.fields.' + name | transloco }}
+        </label>
+        <input
+          #field
+          class="nsd-field"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          type="password"
+          [id]="formId + name"
+          [attr.aria-invalid]="wrong || null"
+          [attr.aria-describedby]="wrong ? formId + name + '-error' : null"
+        />
+        @if (wrong) {
+          <p class="nsd-field-error" role="alert" [id]="formId + name + '-error'">
+            {{ 'connect.missing' | transloco }}
+          </p>
+        }
+      </div>
+    }
+
+    @if (failure(); as code) {
+      <p class="nsd-field-error" role="alert">
+        @if (code === 'platformRefused') {
+          {{ 'connect.refused' | transloco: { platform: platform().name } }}
+        } @else {
+          {{ 'errors.' + code + '.title' | transloco }}.
+          {{ 'errors.' + code + '.message' | transloco }}
+        }
+      </p>
+    }
+  </form>
+
+  <div class="waiting" role="status">
+    @if (waiting()) {
+      <span class="spinner" aria-hidden="true"></span>
+      <p class="nsd-body-lg nsd-semibold nsd-strong">{{ 'connect.waiting' | transloco }}</p>
+      <p class="nsd-body-md nsd-subdued">{{ 'connect.waitingHint' | transloco }}</p>
+    }
+  </div>
+
+  @if (access().platform === 'youtube') {
+    <app-youtube-links class="links" />
+  }
+
+  <ng-container modalFooter>
+    @if (waiting()) {
+      <button #canceller type="button" appButton="secondary" (click)="cancel()">
+        {{ 'common.cancel' | transloco }}
+      </button>
+    } @else {
+      <button type="button" appButton="secondary" (click)="close()">
+        {{ 'common.cancel' | transloco }}
+      </button>
+      <button #sender type="submit" appButton="primary" [attr.form]="formId">
+        {{ 'connect.submit' | transloco }}
+      </button>
+    }
+  </ng-container>
+</app-modal-frame>

@@ -1,95 +1,89 @@
 <app-page>
   <app-page-header [description]="'videos.intro' | transloco">
-    @if (videos()?.length) {
-      <button #adder type="button" appButton="primary" (click)="add()">
+    @if (store.data()?.channels?.length) {
+      <a #adder appButton="primary" routerLink="/videos/add">
         <app-icon [path]="icons.add" />
         {{ 'videos.add' | transloco }}
-      </button>
-    }
-    @if (social.data()) {
-      <a appButton="secondary" routerLink="/videos/figures">
+      </a>
+      <button type="button" appButton="secondary" [busy]="commands.reading()" (click)="read()">
         <app-icon [path]="icons.update" />
         {{ 'videos.update' | transloco }}
-      </a>
+      </button>
     }
   </app-page-header>
 
-  @if (social.data(); as overview) {
-    @if (overview.videos.length === 0) {
-      <app-panel>
-        <app-empty-state
-          [icon]="icons.video"
-          [heading]="'empty.videos.title' | transloco"
-          [message]="'empty.videos.message' | transloco"
-        >
-          <button #adder type="button" appButton="primary" (click)="add()">
-            <app-icon [path]="icons.add" />
-            {{ 'videos.add' | transloco }}
-          </button>
-        </app-empty-state>
-      </app-panel>
+  @if (store.data(); as overview) {
+    @if (overview.channels.length === 0) {
+      @if (platformsFailure(); as error) {
+        <app-error-state [error]="error" (retry)="platforms.load()" />
+      } @else {
+        <app-connect-channels (chosen)="connect($event)" />
+      }
     } @else {
-      <section class="totals" [attr.aria-label]="'videos.totals' | transloco">
-        <h2 class="nsd-heading-xs totals__title">{{ 'videos.totals' | transloco }}</h2>
-        <app-video-totals [totals]="overview.totals" [videos]="overview.videos" />
-      </section>
-
-      <div class="filters">
-        <app-select-menu
-          [icon]="icons.filter"
-          [label]="'nav.mods' | transloco"
-          [options]="modOptions()"
-          [value]="modUid()"
-          (valueChange)="wantedMod.set($event)"
+      <div class="notices">
+        <app-channel-notices
+          [channels]="overview.channels"
+          (renewed)="connect($event.access, $event.channel)"
         />
-        <app-select-menu
-          [icon]="icons.filter"
-          [label]="'videos.platform' | transloco"
-          [options]="platformOptions()"
-          [value]="platform()"
-          (valueChange)="wantedPlatform.set($event)"
-        />
-        <p class="count" role="status">{{ visible().length | plural: 'units.videos' }}</p>
+        @if (overview.videos.length > 0 && overview.notFollowed > 0) {
+          <p class="waiting">
+            {{ overview.notFollowed | plural: 'videos.notices.notFollowed' }}
+            <a class="nsd-link nsd-semibold" routerLink="/videos/add">
+              {{ 'videos.add' | transloco }}
+            </a>
+          </p>
+        }
       </div>
 
-      <app-panel>
-        @if (visible().length > 0) {
-          <ul [attr.aria-label]="'nav.videos' | transloco">
-            @for (video of visible(); track video.id) {
-              <li class="video">
-                <app-video-row
-                  [video]="video"
-                  [publicMods]="publicMods()"
-                  (edited)="edit(video)"
-                  (removed)="remove(video)"
-                />
-              </li>
-            }
-          </ul>
-        } @else {
+      @if (overview.videos.length === 0) {
+        <app-panel>
+          @let reason = overview.notFollowed > 0 ? 'videos' : 'library';
           <app-empty-state
-            compact
             [icon]="icons.video"
-            [heading]="'empty.videosFiltered.title' | transloco"
-            [message]="'empty.videosFiltered.message' | transloco"
+            [heading]="'empty.' + reason + '.title' | transloco"
+            [message]="'empty.' + reason + '.message' | transloco"
           />
-        }
-      </app-panel>
-    }
-  } @else if (social.error(); as error) {
-    <app-error-state [error]="error" (retry)="social.load()" />
-  } @else {
-    <app-panel aria-busy="true">
-      <span class="nsd-sr-only">{{ 'common.loading' | transloco }}</span>
-      @for (row of skeletonRows; track row) {
-        <div class="video video--loading">
-          <app-skeleton width="96px" height="54px" />
-          <div class="video__lines">
-            <app-skeleton [width]="row + '%'" height="14px" />
-            <app-skeleton width="96px" height="12px" />
-          </div>
+        </app-panel>
+      } @else {
+        <app-video-totals class="totals" [totals]="overview.totals" />
+
+        <div class="filters">
+          <app-select-menu
+            [icon]="icons.filter"
+            [label]="'nav.mods' | transloco"
+            [options]="modOptions()"
+            [value]="modUid()"
+            (valueChange)="wantedMod.set($event)"
+          />
+          @if (platformOptions().length > 2) {
+            <app-select-menu
+              [icon]="icons.filter"
+              [label]="'videos.platform' | transloco"
+              [options]="platformOptions()"
+              [value]="platform()"
+              (valueChange)="wantedPlatform.set($event)"
+            />
+          }
+          <p class="count" role="status">{{ visible().length | plural: 'units.videos' }}</p>
         </div>
+
+        <app-panel>
+          @if (visible().length > 0) {
+            <app-video-list [videos]="visible()" (settled)="settle($event)" />
+          } @else {
+            <app-empty-state
+              compact
+              [icon]="icons.video"
+              [heading]="'empty.videosFiltered.title' | transloco"
+              [message]="'empty.videosFiltered.message' | transloco"
+            />
+          }
+        </app-panel>
       }
-    </app-panel>
+    }
+  } @else if (store.error(); as error) {
+    <app-error-state [error]="error" (retry)="store.load()" />
+  } @else {
+    <app-video-list-skeleton />
   }
 </app-page>

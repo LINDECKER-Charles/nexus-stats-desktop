@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { IonRouterLinkWithHref, type ViewWillEnter } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiMagnify, mdiPlayBoxMultiple } from '@mdi/js';
+import { mdiForum, mdiMagnify, mdiPlayBoxMultiple } from '@mdi/js';
 
 import { ModsStore } from '../../core/state/mods.store';
 import { Button } from '../../shared/button/button';
@@ -42,7 +42,7 @@ import { ModsViewPreference } from './mods-view';
 export class ModsPage implements ViewWillEnter {
   protected readonly mods = inject(ModsStore);
   protected readonly preference = inject(ModsViewPreference);
-  protected readonly icons = { search: mdiMagnify, videos: mdiPlayBoxMultiple };
+  protected readonly icons = { posts: mdiForum, search: mdiMagnify, videos: mdiPlayBoxMultiple };
 
   ionViewWillEnter(): void {
     void this.mods.load();

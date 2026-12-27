@@ -1,7 +1,13 @@
 <app-modal-frame [heading]="(rule() ? 'alerts.edit' : 'alerts.add') | transloco" (closed)="close()">
   <form class="form" novalidate [id]="formId" (submit)="submit($event)">
     <app-radio-group
-      [legend]="'alerts.scope' | transloco"
+      [legend]="'alerts.about' | transloco"
+      [options]="subjects()"
+      [value]="subject()"
+      (valueChange)="watch($event)"
+    />
+    <app-radio-group
+      [legend]="(subject() === 'mods' ? 'alerts.scope' : 'alerts.scopeVideos') | transloco"
       [options]="scopes()"
       [value]="form().scope"
       (valueChange)="edit({ scope: $event })"
@@ -35,6 +41,14 @@
         [options]="metrics()"
         [value]="form().metric"
         (valueChange)="edit({ metric: $event })"
+      />
+    }
+    @if (subject() === 'videos') {
+      <app-radio-group
+        [legend]="'alerts.metric' | transloco"
+        [options]="counters()"
+        [value]="form().counter"
+        (valueChange)="edit({ counter: $event })"
       />
     }
     @if (withTarget()) {

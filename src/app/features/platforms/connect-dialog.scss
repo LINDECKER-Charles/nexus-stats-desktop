@@ -1,0 +1,47 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.steps {
+  display: grid;
+  gap: 12px;
+  padding-left: 24px;
+  list-style: decimal;
+}
+
+.step__link {
+  display: table;
+  margin-top: 4px;
+}
+
+.other {
+  margin: 4px 0 0 -8px;
+}
+
+.waiting:not(:empty) {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.spinner {
+  width: 32px;
+  height: 32px;
+  margin: 24px 0 12px;
+  border: 3px solid var(--nsd-stroke-subdued);
+  border-top-color: var(--nsd-primary);
+  border-radius: var(--nsd-radius-full);
+  animation: nsd-spin 1s linear infinite;
+}
+
+.links {
+  display: block;
+  margin-top: 24px;
+}

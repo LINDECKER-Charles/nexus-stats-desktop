@@ -7,6 +7,7 @@ import {
   provideFakeApi,
   SECOND_PROFILE,
 } from '../../../testing/provide-fake-api';
+import { submitTwice } from '../../../testing/submit';
 import { provideI18n } from '../../core/i18n/i18n.providers';
 import { LanguageService } from '../../core/i18n/language.service';
 import type { AlertRule } from '../../core/ipc/bindings/AlertRule';
@@ -132,6 +133,28 @@ describe('alert dialog', () => {
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
     expect(save).toHaveBeenCalledOnce();
     expect(save.mock.calls[0]).toMatchObject([FIRST_PROFILE, 4, { trigger, enabled: false }]);
+  });
+
+  it('saves only once when submitted twice', async () => {
+    const { dialog, fixture, save } = await render();
+    save.mockReturnValue(deferred<AlertRule>().promise);
+    await submitTwice(dialog, fixture);
+    expect(save).toHaveBeenCalledOnce();
+  });
+
+  it('watches the comments of the videos about the mod', async () => {
+    const { choose, dialog, mod, save, submit } = await render();
+    await choose('My videos');
+    expect(dialog.querySelector('.preview')?.textContent).toContain(
+      `When a video about ${mod.name} gets new comments`,
+    );
+    await submit();
+    await vi.waitFor(() => expect(close).toHaveBeenCalledOnce());
+    expect(save).toHaveBeenCalledExactlyOnceWith(FIRST_PROFILE, null, {
+      modUid: mod.uid,
+      trigger: { type: 'videoActivity', counter: 'comments' },
+      enabled: true,
+    });
   });
 
   it('stays open with the reason when saving fails', async () => {

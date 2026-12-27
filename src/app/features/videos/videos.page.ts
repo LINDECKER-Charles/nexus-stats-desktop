@@ -2,14 +2,18 @@ import { Component, computed, ElementRef, inject, signal, viewChild } from '@ang
 import { RouterLink } from '@angular/router';
 import { IonRouterLinkWithHref, type ViewWillEnter } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiFilterVariant, mdiPencilBoxMultiple, mdiPlayBoxMultiple, mdiPlus } from '@mdi/js';
+import { mdiFilterVariant, mdiPlayBoxMultiple, mdiPlus, mdiRefresh } from '@mdi/js';
 
 import { PluralPipe } from '../../core/i18n/plural.pipe';
 import { Translator } from '../../core/i18n/translator';
+import type { Channel } from '../../core/ipc/bindings/Channel';
 import type { Platform } from '../../core/ipc/bindings/Platform';
-import type { Video } from '../../core/ipc/bindings/Video';
+import type { PlatformAccess } from '../../core/ipc/bindings/PlatformAccess';
+import { ActiveProfile } from '../../core/state/active-profile';
 import { ModsStore } from '../../core/state/mods.store';
-import { SocialStore } from '../../core/state/social.store';
+import { PlatformsStore } from '../../core/state/platforms.store';
+import { VideoCommands } from '../../core/state/video-commands';
+import { VideosStore } from '../../core/state/videos.store';
 import { Button } from '../../shared/button/button';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
@@ -18,18 +22,22 @@ import { Icon } from '../../shared/icon/icon';
 import { Page } from '../../shared/page/page';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { Panel } from '../../shared/panel/panel';
-import { PLATFORMS } from '../../shared/platform/platforms';
 import { SelectMenu, type SelectOption } from '../../shared/select-menu/select-menu';
-import { Skeleton } from '../../shared/skeleton/skeleton';
-import { VideoTotalsView } from './totals/video-totals';
-import { VideoActions } from './video-actions';
-import { filterVideos, modsOf, platformsOf } from './video-filter';
-import { VideoRow } from './video-row/video-row';
+import { Toasts } from '../../shared/toast/toasts';
+import { PlatformConnection } from '../platforms/platform-connection';
+import { ChannelNotices } from './notices/channel-notices';
+import { ConnectChannels } from './notices/connect-channels';
+import { VideoTotals } from './totals/video-totals';
+import { filterVideos, listed, modsOf, platformOptions } from './video-filter';
+import { VideoList } from './video-list';
+import { VideoListSkeleton } from './video-list-skeleton';
 
 @Component({
   selector: 'app-videos-page',
   imports: [
     Button,
+    ChannelNotices,
+    ConnectChannels,
     EmptyState,
     ErrorState,
     Icon,
@@ -40,79 +48,86 @@ import { VideoRow } from './video-row/video-row';
     PluralPipe,
     RouterLink,
     SelectMenu,
-    Skeleton,
     TranslocoPipe,
-    VideoRow,
-    VideoTotalsView,
+    VideoList,
+    VideoListSkeleton,
+    VideoTotals,
   ],
   templateUrl: './videos.page.html',
   styleUrl: './videos.page.scss',
 })
 export class VideosPage implements ViewWillEnter {
-  private readonly actions = inject(VideoActions);
+  private readonly profile = inject(ActiveProfile);
   private readonly mods = inject(ModsStore);
+  private readonly toasts = inject(Toasts);
   private readonly translator = inject(Translator);
-  private readonly addButton = viewChild<unknown, ElementRef<HTMLElement>>('adder', {
+  private readonly adder = viewChild<unknown, ElementRef<HTMLElement>>('adder', {
     read: ElementRef,
   });
-  private readonly keepFocus = focusKeeper(() => this.addButton()?.nativeElement);
-  protected readonly social = inject(SocialStore);
+  private readonly keepFocus = focusKeeper(() => this.adder()?.nativeElement);
+  private readonly connection = inject(PlatformConnection);
+  protected readonly commands = inject(VideoCommands);
+  protected readonly platforms = inject(PlatformsStore);
+  protected readonly store = inject(VideosStore);
   protected readonly icons = {
     add: mdiPlus,
     filter: mdiFilterVariant,
-    update: mdiPencilBoxMultiple,
+    update: mdiRefresh,
     video: mdiPlayBoxMultiple,
   };
-  protected readonly skeletonRows = [58, 44, 66, 50];
 
-  protected readonly videos = computed(() => this.social.data()?.videos);
+  private readonly videos = computed(() => this.store.data()?.videos ?? []);
+  /** Without any channel, nothing can be done as long as the platforms are not known. */
+  protected readonly platformsFailure = computed(() =>
+    this.platforms.data() === null ? this.platforms.error() : null,
+  );
   protected readonly wantedMod = signal<string | null>(null);
   protected readonly wantedPlatform = signal<Platform | null>(null);
 
   protected readonly modOptions = computed<SelectOption<string | null>[]>(() => [
     { value: null, label: this.translator.translate('alerts.allMods') },
-    ...modsOf(this.videos() ?? []).map(({ uid, name }) => ({ value: uid, label: name })),
+    ...modsOf(this.videos()).map(({ uid, name }) => ({ value: uid, label: name })),
   ]);
-  protected readonly platformOptions = computed<SelectOption<Platform | null>[]>(() => [
-    { value: null, label: this.translator.translate('videos.allPlatforms') },
-    ...platformsOf(this.videos() ?? []).map((value) => ({ value, label: PLATFORMS[value].name })),
-  ]);
+  protected readonly platformOptions = computed(() =>
+    platformOptions(this.videos(), this.translator.translate('videos.allPlatforms')),
+  );
   /** Back to all of them once the last video of the one chosen is gone. */
   protected readonly modUid = computed(() => listed(this.modOptions(), this.wantedMod()));
   protected readonly platform = computed(() =>
     listed(this.platformOptions(), this.wantedPlatform()),
   );
   protected readonly visible = computed(() =>
-    filterVideos(this.videos() ?? [], this.modUid(), this.platform()),
+    filterVideos(this.videos(), this.modUid(), this.platform()),
   );
-  protected readonly publicMods = this.mods.uids;
 
   ionViewWillEnter(): void {
-    void this.social.load();
+    void this.store.load();
+    void this.platforms.load();
     // Says which mods still have a page here.
     void this.mods.load();
   }
 
-  protected add(): Promise<void> {
-    return this.settle(this.actions.add());
+  protected async read(): Promise<void> {
+    if (this.commands.reading()) {
+      return;
+    }
+    const toasts = this.toasts.ofProfile();
+    try {
+      await this.commands.read(this.profile.require());
+      toasts.success(this.translator.translate('videos.updated'));
+    } catch (error) {
+      toasts.showError(error);
+    }
   }
 
-  protected edit(video: Video): Promise<void> {
-    return this.settle(this.actions.edit(video));
+  protected async connect(access: PlatformAccess, channel: Channel | null = null): Promise<void> {
+    await this.settle(await this.connection.connect(access, channel));
   }
 
-  protected remove(video: Video): Promise<void> {
-    return this.settle(this.actions.remove(video));
-  }
-
-  private async settle(action: Promise<boolean>): Promise<void> {
-    if (await action) {
-      await this.social.refresh();
+  protected async settle(changed: boolean): Promise<void> {
+    if (changed) {
+      await this.store.refresh();
     }
     this.keepFocus();
   }
-}
-
-function listed<T>(options: readonly SelectOption<T | null>[], wanted: T | null): T | null {
-  return options.some((option) => option.value === wanted) ? wanted : null;
 }

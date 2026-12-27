@@ -6,10 +6,12 @@ import { mdiChevronRight } from '@mdi/js';
 
 import { Translator } from '../../core/i18n/translator';
 import { currentUrl } from '../../core/routing/current-url';
+import { modUidIn, videoIdIn } from '../../core/routing/detail-url';
 import { ModDetailStore } from '../../core/state/mod-detail.store';
 import { SessionStore } from '../../core/state/session.store';
+import { VideoHistoryStore } from '../../core/state/video-history.store';
 import { Icon } from '../../shared/icon/icon';
-import { modUidIn, navigationItemFor, subpageTitle } from '../navigation';
+import { navigationItemFor, subpageTitle } from '../navigation';
 import { AccountMenu } from './account-menu';
 import { SyncControl } from './sync-control';
 
@@ -23,6 +25,7 @@ import { SyncControl } from './sync-control';
 })
 export class TopBar {
   private readonly mod = inject(ModDetailStore);
+  private readonly video = inject(VideoHistoryStore);
   private readonly session = inject(SessionStore);
   private readonly translator = inject(Translator);
   protected readonly separator = mdiChevronRight;
@@ -33,14 +36,20 @@ export class TopBar {
   protected readonly owner = computed(() =>
     this.session.profiles().length > 1 ? this.session.account()?.name : null,
   );
-  /** Set below the page of a section. The name of a mod comes once it is loaded. */
+  /** Set below the page of a section. The name of a mod or of a video comes once it is loaded. */
   protected readonly crumb = computed(() => {
-    const uid = modUidIn(this.url());
-    const subpage = subpageTitle(this.url());
-    if (uid === null) {
-      return subpage && this.translator.translate(subpage);
+    const url = this.url();
+    const uid = modUidIn(url);
+    if (uid !== null) {
+      const overview = this.mod.data()?.overview;
+      return overview?.uid === uid ? overview.name : this.translator.translate('modDetail.title');
     }
-    const overview = this.mod.data()?.overview;
-    return overview?.uid === uid ? overview.name : this.translator.translate('modDetail.title');
+    const videoId = videoIdIn(url);
+    if (videoId !== null) {
+      const video = this.video.data()?.video;
+      return video?.id === videoId ? video.title : this.translator.translate('videos.detail');
+    }
+    const subpage = subpageTitle(url);
+    return subpage && this.translator.translate(subpage);
   });
 }
