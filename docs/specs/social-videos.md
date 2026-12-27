@@ -38,6 +38,8 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 
 ## Accesses
 
+This version only offers YouTube. The other two wait until they are tried with a real account.
+
 | | YouTube | Instagram | TikTok |
 |---|---|---|---|
 | The user brings | Client of a Google project in Personal mode, type *desktop* | Token generated in the dashboard of their Meta application | Client of a sandbox |

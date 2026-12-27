@@ -11,7 +11,7 @@ Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the 
 | `crates/core/src/nexus` | GraphQL client, behind the `NexusApi` trait |
 | `crates/core/src/profiles` | List of profiles: opening, adding, removing, finding it again, taking over an earlier database |
 | `crates/core/src/scheduling` | Which profile is synchronised and which channel is read, and when |
-| `crates/core/src/platforms` | What a video platform and the accesses to it have to provide |
+| `crates/core/src/platforms` | Clients of the video platforms, and the accesses that the user gives to them |
 | `crates/core/src/videos` | Reading, comparing and recording the videos of a channel; suggested mods |
 | `crates/core/src/sync` | Reading, comparing and recording a synchronisation |
 | `crates/core/src/storage` | Tables, one file each, and migrations |
@@ -62,6 +62,13 @@ cargo run -p nexus-stats-core --example live_sync -- <username or profile URL>
 ```
 
 It uses the real API and a temporary folder. Tests never do: they use `wiremock` or an in-memory `NexusApi`.
+
+To know whether Google accepts a YouTube client, without giving any consent, set `YOUTUBE_CLIENT_ID` and
+`YOUTUBE_CLIENT_SECRET`, then run the example below. `invalid_grant` means that the client and its secret are right.
+
+```sh
+cargo run -p nexus-stats-core --example youtube_client
+```
 
 ## Add a command
 
