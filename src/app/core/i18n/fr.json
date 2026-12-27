@@ -868,7 +868,7 @@
     },
     "videosFiltered": {
       "title": "Aucune vidéo ne correspond",
-      "message": "Essayez un autre mod ou une autre plateforme."
+      "message": "Essayez un autre mod."
     },
     "modVideos": {
       "title": "Aucune vidéo sur ce mod",

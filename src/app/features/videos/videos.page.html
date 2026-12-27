@@ -80,6 +80,7 @@
           }
         </app-panel>
       }
+      <app-youtube-links class="links" />
     }
   } @else if (store.error(); as error) {
     <app-error-state [error]="error" (retry)="store.load()" />

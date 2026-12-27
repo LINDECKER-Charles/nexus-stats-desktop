@@ -25,6 +25,7 @@ import { Panel } from '../../shared/panel/panel';
 import { SelectMenu, type SelectOption } from '../../shared/select-menu/select-menu';
 import { Toasts } from '../../shared/toast/toasts';
 import { PlatformConnection } from '../platforms/platform-connection';
+import { YoutubeLinks } from '../platforms/youtube-links';
 import { ChannelNotices } from './notices/channel-notices';
 import { ConnectChannels } from './notices/connect-channels';
 import { VideoTotals } from './totals/video-totals';
@@ -52,6 +53,7 @@ import { VideoListSkeleton } from './video-list-skeleton';
     VideoList,
     VideoListSkeleton,
     VideoTotals,
+    YoutubeLinks,
   ],
   templateUrl: './videos.page.html',
   styleUrl: './videos.page.scss',
