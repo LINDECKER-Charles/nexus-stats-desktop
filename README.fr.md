@@ -19,6 +19,10 @@ d'API, ni connexion.
 |---|---|
 | ![Analytics](docs/screenshots/analytics.png) | ![Mods](docs/screenshots/mods.png) |
 
+| Vidéos | Leur association aux mods |
+|---|---|
+| ![Vidéos](docs/screenshots/videos.png) | ![Association des vidéos](docs/screenshots/videos-link.png) |
+
 | Plusieurs profils | Alertes |
 |---|---|
 | ![Menu des profils](docs/screenshots/profiles.png) | ![Alertes](docs/screenshots/alerts.png) |

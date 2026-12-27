@@ -19,6 +19,10 @@ Videos are optional, and read with an access that you create and can withdraw.
 |---|---|
 | ![Analytics](docs/screenshots/analytics.png) | ![Mods](docs/screenshots/mods.png) |
 
+| Videos | Linking them to the mods |
+|---|---|
+| ![Videos](docs/screenshots/videos.png) | ![Linking the videos](docs/screenshots/videos-link.png) |
+
 | Several profiles | Alerts |
 |---|---|
 | ![Profiles menu](docs/screenshots/profiles.png) | ![Alerts](docs/screenshots/alerts.png) |
