@@ -1,0 +1,132 @@
+<app-page>
+  <app-page-header [description]="'videos.figures.intro' | transloco" />
+
+  @if (videos() && mods(); as listed) {
+    <app-tabs
+      class="tabs"
+      [label]="'videos.figures.kind' | transloco"
+      [options]="tabs()"
+      [(value)]="kind"
+    />
+    <form novalidate (submit)="submit($event)">
+      <app-panel>
+        @if (kind() === 'videos') {
+          <ul>
+            @for (video of videos(); track video.id) {
+              <li class="row">
+                <div class="subject">
+                  <a class="subject__name" [appExternalLink]="video.url">{{ video.title }}</a>
+                  <p class="subject__detail">{{ platforms[video.platform].name }}</p>
+                </div>
+                <div class="fields">
+                  @for (counter of counters; track counter) {
+                    @let key = videoKey(video.id, counter);
+                    <app-count-field
+                      [name]="key"
+                      [label]="'counters.' + counter | transloco"
+                      [about]="video.title"
+                      [last]="video.figures[counter]"
+                      [checked]="submitted()"
+                      [locked]="figures.saving()"
+                      [text]="figures.text('videos', key)"
+                      (textChange)="figures.type('videos', key, $event)"
+                    />
+                  }
+                </div>
+              </li>
+            } @empty {
+              <li>
+                <app-empty-state
+                  compact
+                  [icon]="icons.video"
+                  [heading]="'empty.videos.title' | transloco"
+                  [message]="'empty.videos.message' | transloco"
+                />
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="hint">{{ 'videos.figures.postsHint' | transloco }}</p>
+          <ul>
+            @for (mod of listed; track mod.uid) {
+              <li class="row row--one">
+                <div class="subject">
+                  <p class="subject__name">{{ mod.name }}</p>
+                  <p class="subject__detail">{{ mod.gameName }}</p>
+                  <a
+                    class="nsd-link subject__link"
+                    [appExternalLink]="mod.url + '?tab=posts'"
+                    [attr.aria-label]="'videos.figures.openPostsOf' | transloco: { mod: mod.name }"
+                  >
+                    {{ 'videos.figures.openPosts' | transloco }}
+                  </a>
+                </div>
+                <div class="fields">
+                  <app-count-field
+                    [name]="mod.uid"
+                    [label]="'metrics.posts' | transloco"
+                    [about]="mod.name"
+                    [last]="mod.posts"
+                    [checked]="submitted()"
+                    [locked]="figures.saving()"
+                    [text]="figures.text('mods', mod.uid)"
+                    (textChange)="figures.type('mods', mod.uid, $event)"
+                  />
+                </div>
+              </li>
+            } @empty {
+              <li>
+                <app-empty-state
+                  compact
+                  [icon]="icons.mods"
+                  [heading]="'empty.mods.title' | transloco"
+                  [message]="'empty.mods.message' | transloco"
+                />
+              </li>
+            }
+          </ul>
+        }
+      </app-panel>
+
+      <div class="bar">
+        <div class="bar__text">
+          @if (failures().videos; as code) {
+            <p class="failure" role="alert">
+              {{ 'videos.figures.videosFailed' | transloco }}
+              {{ 'errors.' + code + '.message' | transloco }}
+            </p>
+          }
+          @if (failures().mods; as code) {
+            <p class="failure" role="alert">
+              {{ 'videos.figures.modsFailed' | transloco }}
+              {{ 'errors.' + code + '.message' | transloco }}
+            </p>
+          }
+          <p class="bar__count" aria-live="polite">
+            {{ figures.count() | plural: 'units.numbersTyped' }}
+          </p>
+        </div>
+        <button
+          type="submit"
+          appButton="primary"
+          [blocked]="figures.count() === 0"
+          [busy]="figures.saving()"
+        >
+          {{ 'common.save' | transloco }}
+        </button>
+      </div>
+    </form>
+  } @else if (error(); as cause) {
+    <app-error-state [error]="cause" (retry)="load()" />
+  } @else {
+    <app-panel aria-busy="true">
+      <span class="nsd-sr-only">{{ 'common.loading' | transloco }}</span>
+      @for (row of skeletonRows; track row) {
+        <div class="row">
+          <app-skeleton [width]="row + '%'" height="14px" />
+          <app-skeleton height="36px" />
+        </div>
+      }
+    </app-panel>
+  }
+</app-page>
