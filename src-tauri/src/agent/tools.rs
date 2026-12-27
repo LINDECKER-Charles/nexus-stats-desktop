@@ -10,7 +10,7 @@ use nexus_stats_core::error::CoreError;
 use nexus_stats_core::{AgentDesk, DescribedVideo};
 use rmcp::handler::server::wrapper::{Json, Parameters};
 use rmcp::schemars::{self, JsonSchema};
-use rmcp::{tool, tool_router};
+use rmcp::{ServerHandler, tool, tool_handler, tool_router};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone)]
@@ -107,7 +107,7 @@ pub struct Done {
 
 type Answer<T> = Result<Json<T>, String>;
 
-#[tool_router(server_handler)]
+#[tool_router]
 impl Desk {
     pub fn new(desk: AgentDesk) -> Self {
         Self(Arc::new(desk))
@@ -196,6 +196,9 @@ impl Desk {
         Ok(Json(Done { videos: count }))
     }
 }
+
+#[tool_handler(name = "nexus-stats")]
+impl ServerHandler for Desk {}
 
 /// `map_err` hands the error over.
 #[allow(clippy::needless_pass_by_value)]
