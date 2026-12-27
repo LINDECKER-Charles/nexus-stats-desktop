@@ -34,9 +34,10 @@ describe('connecting a platform', () => {
     close.mockClear();
   });
 
-  it('sends what is typed once, and empties the fields at once', async () => {
+  it('sends what is typed once, and empties the fields once it is accepted', async () => {
     const { connect, fields, fixture, root, type } = await render();
-    connect.mockReturnValue(deferred<Channel>().promise);
+    const answer = deferred<Channel>();
+    connect.mockReturnValue(answer.promise);
     expect(fields().map((field) => [field.type, field.autocomplete])).toEqual([
       ['password', 'off'],
       ['password', 'off'],
@@ -48,8 +49,10 @@ describe('connecting a platform', () => {
       clientId: 'the-id',
       clientSecret: 'the-secret',
     });
-    expect(fields().every((field) => field.value === '')).toBe(true);
     expect(textOf(root.querySelector('[role=status]'))).toContain('Waiting for your consent');
+    answer.resolve({} as Channel);
+    await vi.waitFor(() => expect(close).toHaveBeenCalledExactlyOnceWith(true));
+    expect(fields().map((field) => field.value)).toEqual(['', '']);
   });
 
   it('empties the fields when it closes', async () => {
@@ -79,13 +82,14 @@ describe('connecting a platform', () => {
   });
 
   it('is not an error when the user cancels', async () => {
-    const { cancel, fixture, root, type } = await render();
+    const { cancel, fields, fixture, root, type } = await render();
     await type('the-id', 'the-secret');
     await submitTwice(root, fixture);
     buttonOf(root, 'Cancel').click();
     await vi.waitFor(() => expect(textOf(root.querySelector('[role=status]'))).toBe(''));
     expect(cancel).toHaveBeenCalledOnce();
     expect(root.querySelector('[role=alert]')).toBeNull();
+    expect(fields().map((field) => field.value)).toEqual(['the-id', 'the-secret']);
     expect(close).not.toHaveBeenCalled();
   });
 
@@ -95,6 +99,22 @@ describe('connecting a platform', () => {
     await submitTwice(root, fixture);
     fixture.destroy();
     expect(cancel).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ['apiNotEnabled', 'Enable YouTube Data API v3 and YouTube Analytics API'],
+    ['noChannel', 'no YouTube channel'],
+    ['consentIncomplete', 'Every box of the consent page'],
+  ])('says what to do after %s, and keeps what is typed', async (code, text) => {
+    const { connect, fields, root, type } = await render();
+    document.body.replaceChildren(root);
+    connect.mockRejectedValue({ code, message: '' });
+    await type('the-id', 'the-secret');
+    root.querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(textOf(root.querySelector('[role=alert]'))).toContain(text));
+    expect(fields().map((field) => field.value)).toEqual(['the-id', 'the-secret']);
+    await vi.waitFor(() => expect(textOf(document.activeElement)).toBe('Connect'));
+    document.body.replaceChildren();
   });
 
   it('says that the platform refused, never why in its own words', async () => {
