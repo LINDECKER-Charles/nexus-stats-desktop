@@ -55,6 +55,11 @@ describe('videos, accounts and posts of the double', () => {
     await expect(api.saveVideo(FIRST_PROFILE, null, draft(link))).rejects.toMatchObject({ code });
   });
 
+  it('accepts the address without an author that short links of TikTok lead to', async () => {
+    const link = 'https://www.tiktok.com/@/video/42';
+    expect((await setup().api.previewVideo(FIRST_PROFILE, `${link}?_r=1`)).url).toBe(link);
+  });
+
   it('only finds the titles of YouTube, when online', async () => {
     const youtube = 'https://youtu.be/abcdefgh_12';
     const tiktok = 'https://www.tiktok.com/@someone/video/42';

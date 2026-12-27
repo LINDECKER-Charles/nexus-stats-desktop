@@ -49,13 +49,12 @@ function readYoutube(path: readonly string[], query: URLSearchParams): SocialLin
 
 function readTiktok(path: readonly string[]): SocialLink | null {
   const [name = '', kind, id] = path;
-  if (!NAME.test(name)) {
-    return null;
-  }
   const url = `https://www.tiktok.com/${name}`;
-  return kind === 'video'
-    ? video('tiktok', id, `${url}/video/`)
-    : { platform: 'tiktok', kind: 'account', externalId: name, url };
+  // Short links lead to an address without the name of the author.
+  if (kind === 'video' && (name === '@' || NAME.test(name))) {
+    return video('tiktok', id, `${url}/video/`);
+  }
+  return NAME.test(name) ? { platform: 'tiktok', kind: 'account', externalId: name, url } : null;
 }
 
 function readInstagram(path: readonly string[]): SocialLink | null {
