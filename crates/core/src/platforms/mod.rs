@@ -2,6 +2,8 @@
 //! their own account.
 
 mod access;
+#[doc(hidden)]
+pub mod client_check;
 mod grant;
 mod instagram;
 mod live;

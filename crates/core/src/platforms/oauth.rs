@@ -23,8 +23,12 @@ const SCOPES: [&str; 2] = [
     "https://www.googleapis.com/auth/youtube.readonly",
     "https://www.googleapis.com/auth/yt-analytics.readonly",
 ];
-/// Errors that call for a correction of the application.
-const TELLING: [&str; 4] = [
+/// Errors worth telling. The others are not: only a known word is sure to hold no secret.
+const KNOWN_ERRORS: [&str; 8] = [
+    "invalid_grant",
+    "invalid_client",
+    "unauthorized_client",
+    "deleted_client",
     "invalid_request",
     "invalid_scope",
     "redirect_uri_mismatch",
@@ -144,17 +148,7 @@ impl Authority {
         attempt: &Attempt,
         code: &Secret,
     ) -> CoreResult<Consent> {
-        let answer = self
-            .token(
-                client,
-                &[
-                    ("grant_type", "authorization_code"),
-                    ("code", code.expose()),
-                    ("code_verifier", attempt.verifier.expose()),
-                    ("redirect_uri", &attempt.redirect_uri),
-                ],
-            )
-            .await?;
+        let answer = self.token(client, &attempt.exchange(code)).await?;
         let granted: Vec<_> = answer.scope.split(' ').collect();
         if !SCOPES.iter().all(|scope| granted.contains(scope)) {
             return Err(CoreError::PlatformRefused(
@@ -198,21 +192,37 @@ impl Authority {
         Err(refusal(&answer))
     }
 
+    /// The page that asks for the consent, and what Google says of a code that it never made:
+    /// `invalid_grant` once it has recognised the client.
+    pub async fn check(
+        &self,
+        client: &Client,
+        redirect_uri: String,
+    ) -> CoreResult<(String, &'static str)> {
+        let attempt = Attempt::new(redirect_uri)?;
+        let page = self.consent_page(client, &attempt)?;
+        let made_up = attempt.exchange(&attempt.state);
+        let answer = self.ask_token(client, &made_up).await?;
+        let error = known_error(&answer).ok_or_else(|| refusal(&answer))?;
+        Ok((page, error))
+    }
+
     async fn token(&self, client: &Client, fields: &[(&str, &str)]) -> CoreResult<TokenAnswer> {
-        let mut all = vec![
-            ("client_id", client.id.as_str()),
-            ("client_secret", client.secret.expose()),
-        ];
-        all.extend(fields);
-        let answer = self
-            .transport
-            .post_form(&self.endpoints.token, &all)
-            .await?;
+        let answer = self.ask_token(client, fields).await?;
         if answer.status.is_success() {
             answer.json()
         } else {
             Err(refusal(&answer))
         }
+    }
+
+    async fn ask_token(&self, client: &Client, fields: &[(&str, &str)]) -> CoreResult<Answer> {
+        let mut all = vec![
+            ("client_id", client.id.as_str()),
+            ("client_secret", client.secret.expose()),
+        ];
+        all.extend(fields);
+        self.transport.post_form(&self.endpoints.token, &all).await
     }
 }
 
@@ -223,6 +233,15 @@ impl Attempt {
             verifier: random()?,
             redirect_uri,
         })
+    }
+
+    fn exchange<'a>(&'a self, code: &'a Secret) -> [(&'a str, &'a str); 4] {
+        [
+            ("grant_type", "authorization_code"),
+            ("code", code.expose()),
+            ("code_verifier", self.verifier.expose()),
+            ("redirect_uri", &self.redirect_uri),
+        ]
     }
 
     fn challenge(&self) -> String {
@@ -243,9 +262,13 @@ async fn open(browser: &Arc<dyn Browser>, url: String) -> CoreResult<()> {
         .map_err(|_| CoreError::Internal("the browser could not be opened".to_owned()))?
 }
 
+fn known_error(answer: &Answer) -> Option<&'static str> {
+    let body: TokenError = answer.json().ok()?;
+    KNOWN_ERRORS.into_iter().find(|known| *known == body.error)
+}
+
 fn refusal(answer: &Answer) -> CoreError {
-    let error = answer.json::<TokenError>().ok().map(|body| body.error);
-    match error.as_deref() {
+    match known_error(answer) {
         Some("invalid_grant") => {
             CoreError::PlatformRefused("the access expired or was withdrawn".to_owned())
         }
@@ -257,10 +280,6 @@ fn refusal(answer: &Answer) -> CoreError {
         _ if answer.status == StatusCode::TOO_MANY_REQUESTS => CoreError::RateLimited {
             retry_after_secs: answer.retry_after_secs,
         },
-        // Only a known word is sure to hold no secret.
-        error => failure(
-            answer.status,
-            TELLING.into_iter().find(|known| error == Some(*known)),
-        ),
+        error => failure(answer.status, error),
     }
 }
