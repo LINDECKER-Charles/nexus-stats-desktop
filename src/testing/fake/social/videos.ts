@@ -1,37 +1,63 @@
+import type { ModRef } from '../../../app/core/ipc/bindings/ModRef';
 import type { ModVideos } from '../../../app/core/ipc/bindings/ModVideos';
-import type { SocialOverview } from '../../../app/core/ipc/bindings/SocialOverview';
+import type { PlatformTotals } from '../../../app/core/ipc/bindings/PlatformTotals';
 import type { Video } from '../../../app/core/ipc/bindings/Video';
-import type { VideoCounts } from '../../../app/core/ipc/bindings/VideoCounts';
-import type { VideoDraft } from '../../../app/core/ipc/bindings/VideoDraft';
-import type { VideoPreview } from '../../../app/core/ipc/bindings/VideoPreview';
-import type { VideoReading } from '../../../app/core/ipc/bindings/VideoReading';
-import type { VideoTotals } from '../../../app/core/ipc/bindings/VideoTotals';
-import { thumbnail } from '../artwork';
+import type { VideoCounter } from '../../../app/core/ipc/bindings/VideoCounter';
+import type { VideoHistory } from '../../../app/core/ipc/bindings/VideoHistory';
+import type { VideoLink } from '../../../app/core/ipc/bindings/VideoLink';
+import type { VideoRef } from '../../../app/core/ipc/bindings/VideoRef';
+import type { VideosOverview } from '../../../app/core/ipc/bindings/VideosOverview';
 import { fail } from '../profiles';
 import type { FakeWorld } from '../world';
-import { accountOf } from './accounts';
-import { counterOf, requireCount, totalOf } from './counters';
-import { readLink } from './links';
+import { readingOf, totalOf } from './counters';
 import type { FakeVideo } from './state';
 
-type Counter = keyof VideoCounts;
-
-function figure({ days }: FakeVideo, counter: Counter) {
-  return counterOf(
-    days.flatMap(({ day, counts }) => {
-      const value = counts[counter];
+function figure({ days }: FakeVideo, counter: VideoCounter) {
+  return readingOf(
+    days.flatMap(({ day, totals }) => {
+      const value = totals[counter];
       return value === null ? [] : [{ day, value }];
     }),
   );
 }
 
+/** Without case nor accents. */
+const plain = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase();
+
+/** `/mods/10` is not in `/mods/104`. */
+function holdsAddress(description: string, { url }: ModRef): boolean {
+  const start = description.indexOf(url);
+  return start >= 0 && !/^\d/.test(description.slice(start + url.length));
+}
+
+function suggestions({ mods }: FakeWorld, { title, description, modUids }: FakeVideo): ModRef[] {
+  if (modUids.length > 0) {
+    return [];
+  }
+  const tracked = mods.map(({ ref }) => ref);
+  const addressed = tracked.filter((mod) => holdsAddress(description, mod));
+  return addressed.length > 0
+    ? addressed
+    : tracked.filter(({ name }) => plain(title).includes(plain(name)));
+}
+
+const known = (world: FakeWorld) => [...world.mods, ...world.removedMods].map(({ ref }) => ref);
+
+export function refOf({ id, platform, url, title, thumbnailUrl }: FakeVideo): VideoRef {
+  return { id, platform, url, title, thumbnailUrl };
+}
+
 function videoOf(world: FakeWorld, video: FakeVideo): Video {
-  const { id, platform, url, title, thumbnailUrl, publishedOn, accountId, modUids } = video;
+  const { visibility, publishedAt, followed, modUids } = video;
   return {
-    ...{ id, platform, url, title, thumbnailUrl, publishedOn, accountId },
-    mods: [...world.mods, ...world.removedMods]
-      .map((mod) => mod.ref)
-      .filter((mod) => modUids.includes(mod.uid)),
+    ...refOf(video),
+    ...{ visibility, publishedAt, followed },
+    mods: known(world).filter(({ uid }) => modUids.includes(uid)),
+    suggestedMods: suggestions(world, video),
     figures: {
       views: figure(video, 'views'),
       likes: figure(video, 'likes'),
@@ -40,47 +66,45 @@ function videoOf(world: FakeWorld, video: FakeVideo): Video {
   };
 }
 
-function totalsOf(videos: readonly Video[]): VideoTotals {
-  const total = (counter: Counter) => totalOf(videos.map(({ figures }) => figures[counter]));
+function totalsOf(world: FakeWorld, videos: readonly Video[]): PlatformTotals[] {
+  return world.social.channels.flatMap(({ platform }) => {
+    const own = videos.filter((video) => video.platform === platform);
+    const total = (counter: VideoCounter) => totalOf(own.map(({ figures }) => figures[counter]));
+    const [views, likes, comments] = [total('views'), total('likes'), total('comments')];
+    return own.length === 0 ? [] : [{ platform, videos: own.length, views, likes, comments }];
+  });
+}
+
+export function library(world: FakeWorld): Video[] {
+  return world.social.videos
+    .toSorted((left, right) => right.publishedAt.localeCompare(left.publishedAt))
+    .map((video) => videoOf(world, video));
+}
+
+export function overview(world: FakeWorld): VideosOverview {
+  const all = library(world);
+  const videos = all.filter(({ followed }) => followed);
   return {
-    videos: videos.length,
-    views: total('views'),
-    likes: total('likes'),
-    comments: total('comments'),
+    channels: world.social.channels.map(({ followers, ...channel }) => ({
+      ...channel,
+      followers: readingOf(followers),
+    })),
+    videos,
+    totals: totalsOf(world, videos),
+    notFollowed: all.length - videos.length,
   };
 }
 
-/** Most recently published first, then those whose day is unknown. */
-function byDay(left: FakeVideo, right: FakeVideo): number {
-  return (right.publishedOn ?? '').localeCompare(left.publishedOn ?? '') || right.id - left.id;
-}
-
-export function overview(world: FakeWorld): SocialOverview {
-  const videos = world.social.videos.toSorted(byDay).map((video) => videoOf(world, video));
-  return { accounts: world.social.accounts.map(accountOf), videos, totals: totalsOf(videos) };
+function requireMod(world: FakeWorld, uid: string): void {
+  if (!known(world).some((mod) => mod.uid === uid)) {
+    throw fail('modNotFound', `mod ${uid} is not tracked`);
+  }
 }
 
 export function videosOfMod(world: FakeWorld, uid: string): ModVideos {
-  if (![...world.mods, ...world.removedMods].some(({ ref }) => ref.uid === uid)) {
-    throw fail('modNotFound', `mod ${uid} is not tracked`);
-  }
-  const videos = world.social.videos
-    .filter(({ modUids }) => modUids.includes(uid))
-    .toSorted(byDay)
-    .map((video) => ({ video: videoOf(world, video), days: video.days }));
-  return { videos, totals: totalsOf(videos.map(({ video }) => video)) };
-}
-
-/** @param online whether Nexus Mods can be asked for a title: it only knows those of YouTube. */
-export function preview(world: FakeWorld, link: string, online: boolean): VideoPreview {
-  const { platform, url, externalId } = readLink(link, 'video');
-  const known = world.social.videos.find((video) => video.url === url);
-  if (known) {
-    const { title, thumbnailUrl } = known;
-    return { platform, url, title, thumbnailUrl, known: videoOf(world, known) };
-  }
-  const title = platform === 'youtube' && online ? `Lantern workshop ${externalId}` : null;
-  return { platform, url, title, thumbnailUrl: title && thumbnail(title, 200), known: null };
+  requireMod(world, uid);
+  const videos = library(world).filter(({ mods }) => mods.some((mod) => mod.uid === uid));
+  return { videos, totals: totalsOf(world, videos) };
 }
 
 function find(world: FakeWorld, id: number): FakeVideo {
@@ -91,84 +115,42 @@ function find(world: FakeWorld, id: number): FakeVideo {
   return video;
 }
 
-function requireValid({ title, publishedOn, counts }: VideoDraft, day: string): void {
-  const length = title.trim().length;
-  if (length === 0 || length > 200 || (publishedOn ?? '') > day) {
-    throw fail('invalidInput', 'wrong title or day');
+export function history(world: FakeWorld, id: number): VideoHistory {
+  const video = find(world, id);
+  if (!video.followed) {
+    throw fail('invalidInput', `video ${id} is not followed`);
   }
-  requireCounts(counts);
+  return { video: videoOf(world, video), days: video.days };
 }
 
-function requireCounts(counts: VideoCounts): void {
-  Object.values(counts).forEach((count) => {
-    requireCount(count ?? 0);
-  });
-}
-
-/** @param id `null` to add a video. */
-export function saveVideo(
-  world: FakeWorld,
-  id: number | null,
-  draft: VideoDraft,
-  day: string,
-): Video {
-  const { platform, url } = readLink(draft.url, 'video');
-  requireValid(draft, day);
-  const known = world.social.videos.find((video) => video.url === url);
-  if (known && known.id !== id) {
-    throw fail('alreadyExists', `already recorded: ${url}`);
-  }
-  if (id !== null && find(world, id).url !== url) {
-    throw fail('invalidInput', 'a video cannot become another one');
-  }
-  const { thumbnailUrl, publishedOn, accountId, modUids } = draft;
-  const account = world.social.accounts.find((candidate) => candidate.id === accountId);
-  if (accountId !== null && account?.platform !== platform) {
-    throw fail('invalidInput', 'the account is on another platform');
-  }
-  const details = { title: draft.title.trim(), thumbnailUrl, publishedOn, accountId, modUids };
-  let video = known;
-  if (video) {
-    Object.assign(video, details);
-  } else {
-    video = { id: world.social.nextId++, platform, url, ...details, days: [] };
-    world.social.videos.push(video);
-  }
-  recordCounts(video, draft.counts, day);
-  return videoOf(world, video);
-}
-
-function recordCounts(video: FakeVideo, counts: VideoCounts, day: string): void {
-  if (Object.values(counts).every((count) => count === null)) {
-    return;
-  }
-  const typed = video.days.find((candidate) => candidate.day === day)?.counts;
-  const merged: VideoCounts = {
-    views: counts.views ?? typed?.views ?? null,
-    likes: counts.likes ?? typed?.likes ?? null,
-    comments: counts.comments ?? typed?.comments ?? null,
-  };
+/** Keeps what the platform says today. */
+export function recordDay(video: FakeVideo, day: string): void {
+  const former = video.days.find((candidate) => candidate.day === day);
   video.days = [
-    ...video.days.filter((candidate) => candidate.day !== day),
-    { day, counts: merged },
+    ...video.days.filter((candidate) => candidate !== former),
+    { day, totals: { ...video.counts }, gained: former?.gained ?? null },
   ];
 }
 
-export function recordStats(
-  world: FakeWorld,
-  readings: readonly VideoReading[],
-  day: string,
-): void {
-  // Every one is checked before any is recorded.
-  const checked = readings.map(({ videoId, counts }) => {
-    requireCounts(counts);
-    return { video: find(world, videoId), counts };
+export function follow(world: FakeWorld, links: readonly VideoLink[], day: string): void {
+  // Every link is checked before any is applied.
+  const checked = links.map(({ videoId, modUids }) => {
+    modUids.forEach((uid) => {
+      requireMod(world, uid);
+    });
+    return { video: find(world, videoId), modUids };
   });
-  for (const { video, counts } of checked) {
-    recordCounts(video, counts, day);
+  for (const { video, modUids } of checked) {
+    video.modUids = [...modUids];
+    if (!video.followed) {
+      video.followed = true;
+      recordDay(video, day);
+    }
   }
 }
 
-export function deleteVideo({ social }: FakeWorld, id: number): void {
-  social.videos = social.videos.filter((video) => video.id !== id);
+export function unfollow(world: FakeWorld, videoIds: readonly number[]): void {
+  for (const video of videoIds.map((id) => find(world, id))) {
+    Object.assign(video, { followed: false, modUids: [], days: [] });
+  }
 }

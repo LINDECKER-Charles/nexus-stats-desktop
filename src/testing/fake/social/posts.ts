@@ -5,7 +5,7 @@ import type { PostsSummary } from '../../../app/core/ipc/bindings/PostsSummary';
 import type { TypedCounter } from '../../../app/core/ipc/bindings/TypedCounter';
 import { fail } from '../profiles';
 import type { FakeWorld } from '../world';
-import { counterOf, requireCount, totalOf, typeNumber } from './counters';
+import { counterOf, requireCount, totalOf, setNumber } from './counters';
 
 /** @param day last one taken into account; the latest when omitted. */
 export function postsOf(world: FakeWorld, uid: string, day?: string): TypedCounter | null {
@@ -54,6 +54,6 @@ export function recordPosts(
   }
   const { posts: typed } = world.social;
   for (const { modUid, posts } of readings) {
-    typed.set(modUid, typeNumber(typed.get(modUid) ?? [], { day, value: posts }));
+    typed.set(modUid, setNumber(typed.get(modUid) ?? [], { day, value: posts }));
   }
 }

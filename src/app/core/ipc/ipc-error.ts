@@ -4,19 +4,20 @@ import type { IpcError } from './bindings/IpcError';
 // A record rather than a list so that a new ErrorCode fails the build until it is added here.
 const KNOWN_CODES: Record<ErrorCode, true> = {
   accountNotFound: true,
-  alreadyExists: true,
+  connectionInterrupted: true,
   invalidInput: true,
   modNotFound: true,
   network: true,
   nexusUnavailable: true,
+  notConnected: true,
   notTracking: true,
+  platformRefused: true,
+  platformUnavailable: true,
   rateLimited: true,
-  shortLink: true,
   storage: true,
   syncInProgress: true,
   system: true,
   tooManyProfiles: true,
-  unsupportedLink: true,
   internal: true,
 };
 

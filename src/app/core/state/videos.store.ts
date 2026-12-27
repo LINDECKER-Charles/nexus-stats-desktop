@@ -1,15 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 
-import type { SocialOverview } from '../ipc/bindings/SocialOverview';
+import type { VideosOverview } from '../ipc/bindings/VideosOverview';
 import { NexusStatsApi } from '../ipc/nexus-stats-api';
 import { apiResource } from './api-resource';
 
-/** Videos and social accounts of the profile on screen. */
+/** Channels and followed videos of the profile on screen. */
 @Injectable({ providedIn: 'root' })
-export class SocialStore {
+export class VideosStore {
   private readonly api = inject(NexusStatsApi);
-  private readonly resource = apiResource<null, SocialOverview>((memberId) =>
-    this.api.socialOverview(memberId),
+  private readonly resource = apiResource<null, VideosOverview>((memberId) =>
+    this.api.videos(memberId),
   );
 
   readonly status = this.resource.status;

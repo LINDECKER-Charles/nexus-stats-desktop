@@ -2,6 +2,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import type { ModOverview } from '../ipc/bindings/ModOverview';
+import type { ModPostsReading } from '../ipc/bindings/ModPostsReading';
+import { rejectingWithIpcError } from '../ipc/ipc-error';
 import { NexusStatsApi } from '../ipc/nexus-stats-api';
 import { ActiveProfile } from './active-profile';
 import { apiResource } from './api-resource';
@@ -47,6 +49,13 @@ export class ModsStore {
 
   refresh(): Promise<void> {
     return this.resource.refresh();
+  }
+
+  /**
+   * Numbers of posts typed today, all or nothing. The caller names the profile that it showed.
+   */
+  recordPosts(memberId: number, readings: ModPostsReading[]): Promise<void> {
+    return rejectingWithIpcError(() => this.api.recordModPosts(memberId, readings));
   }
 
   updateQuery(changes: Partial<ModQuery>): void {

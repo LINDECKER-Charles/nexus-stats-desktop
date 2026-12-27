@@ -197,7 +197,7 @@ export class FakeNexusStatsApi extends FakeSocialApi {
       throw error;
     }
     if (profile.status.lastSuccessAt === null) {
-      // What the user typed meanwhile is not Nexus Mods' to give.
+      // What the user typed or connected meanwhile is not Nexus Mods' to give.
       const { social } = profile.world;
       profile.world = { ...this.followed.author(memberId), social };
     }
