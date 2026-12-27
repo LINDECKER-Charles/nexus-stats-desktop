@@ -1,0 +1,91 @@
+@use '../../../../theme/mixins' as *;
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.search {
+  flex: 1 1 240px;
+}
+
+.all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  padding: 12px 8px;
+}
+
+.all__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--nsd-text-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--nsd-primary);
+}
+
+// The next step stays within reach of dozens of videos.
+.list {
+  max-height: 440px;
+  overflow-y: auto;
+  border: 1px solid var(--nsd-stroke-weak);
+  border-radius: var(--nsd-radius-sm);
+
+  @include mobile {
+    max-height: 360px;
+  }
+}
+
+li + li {
+  border-top: 1px solid var(--nsd-stroke-weak);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  cursor: pointer;
+  // Shift + click would select the text in between.
+  user-select: none;
+
+  &:hover {
+    background: var(--nsd-surface-translucent-low);
+  }
+
+  &.is-picked {
+    background: var(--nsd-surface-translucent-mid);
+  }
+}
+
+.picture {
+  flex: 0 0 72px;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  color: var(--nsd-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.none {
+  padding: 24px 8px;
+}

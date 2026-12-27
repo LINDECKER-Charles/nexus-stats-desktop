@@ -21,12 +21,12 @@ describe('getting to the videos', { timeout: 30_000 }, () => {
     expect(current(root, 'app-sidebar')).toEqual(['Videos']);
   });
 
-  it('keeps the way back on the page of the figures', async () => {
-    const { root } = await openApp('/videos/figures', fakeApi());
+  it('keeps the way back on the page that adds some', async () => {
+    const { root } = await openApp('/videos/add', fakeApi());
     await vi.waitFor(() => {
       const place = textOf(root.querySelector('app-top-bar'));
       expect(place).toContain('Videos');
-      expect(place).toContain('Update the figures');
+      expect(place).toContain('Add videos');
     }, PATIENCE);
     expect(root.querySelector('app-top-bar a[href="/videos"]')).not.toBeNull();
   });

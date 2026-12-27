@@ -1,7 +1,9 @@
+import { deferred } from '../../../testing/deferred';
 import { stubDialogs } from '../../../testing/fake-dialogs';
 import { mount, textOf } from '../../../testing/mount';
 import { fakeApi, FIRST_PROFILE } from '../../../testing/provide-fake-api';
-import { filterVideos, modsOf, platformsOf } from './video-filter';
+import { onTwoPlatforms } from '../../../testing/two-platforms';
+import { buttonOf } from '../../../testing/submit';
 import { VideosPage } from './videos.page';
 
 async function render(api = fakeApi()) {
@@ -12,11 +14,12 @@ async function render(api = fakeApi()) {
   await vi.waitFor(() => expect(root.querySelector('app-skeleton')).toBeNull());
   await fixture.whenStable();
   const rows = () => [...root.querySelectorAll<HTMLElement>('app-video-row')];
-  return { api, dialogs, root, rows };
+  const row = (title: string) => rows().find((item) => textOf(item).includes(title));
+  return { api, dialogs, fixture, root, row, rows };
 }
 
 const figuresOf = (row: Element | undefined) =>
-  [...(row?.querySelectorAll('app-typed-figure') ?? [])].map(textOf);
+  [...(row?.querySelectorAll('app-read-figure') ?? [])].map(textOf);
 
 describe('videos page', () => {
   afterEach(() => {
@@ -24,61 +27,107 @@ describe('videos page', () => {
     vi.unstubAllGlobals();
   });
 
-  it('shows gains with their day, a drop, and no gain for a first number', async () => {
-    const { rows } = await render();
-    const row = (title: string) => rows().find((item) => textOf(item).includes(title));
-    expect(figuresOf(row('Lighting a whole valley'))).toEqual([
-      'Views 38,400',
-      'Likes 3,905',
-      'Comments 47',
-    ]);
+  it('shows the value and the previous one, never their difference', async () => {
+    const { row } = await render();
     const [views, likes] = figuresOf(row('A cosy night'));
-    expect(views).toMatch(/^Views 22,910 \+1,150 since \w+ \d+/);
-    expect(likes).toMatch(/^Likes 1,371 -17 since/);
-    expect(figuresOf(row('What is new'))[0]).toBe('Views—Not typed yet');
+    expect(views).toMatch(/^Views22,910 Previously [\d,]+ \(\w+ \d+\)$/);
+    expect(likes).toMatch(/^Likes1,371 Previously 1,388 /);
   });
 
-  it('takes the totals from the core, and tells how many videos are missing', async () => {
-    const { api, root } = await render();
-    const { totals } = await api.socialOverview(FIRST_PROFILE);
-    const [views] = [...root.querySelectorAll('app-video-totals app-stat-tile')].map(textOf);
-    expect(views).toBe(
-      `Views ${totals.views.value?.toLocaleString('en')} ${totals.views.unknown} videos without this number`,
+  it('says that a number is unknown instead of showing zero', async () => {
+    const { row } = await render();
+    expect(figuresOf(row('Building an orbital greenhouse'))[1]).toBe('Likes Unknown');
+  });
+
+  it('names no platform when there is only one', async () => {
+    const { root } = await render();
+    expect(root.querySelectorAll('app-video-totals section')).toHaveLength(1);
+    expect(root.querySelector('app-video-totals h2')).toBeNull();
+    expect(root.querySelectorAll('app-select-menu')).toHaveLength(1);
+  });
+
+  it('gives the totals of each platform apart, and how many videos are missing', async () => {
+    const { api, root } = await render(onTwoPlatforms(fakeApi()));
+    expect(root.querySelectorAll('app-video-totals h2')).toHaveLength(2);
+    expect(root.querySelectorAll('app-select-menu')).toHaveLength(2);
+    const { totals } = await api.videos(FIRST_PROFILE);
+    const sections = [...root.querySelectorAll('app-video-totals section')];
+    expect(sections.map((item) => item.getAttribute('aria-label'))).toEqual([
+      'Totals on YouTube',
+      'Totals on TikTok',
+    ]);
+    const likes = totals[0]?.likes.value?.toLocaleString('en') ?? '';
+    expect(textOf(sections[0]?.querySelectorAll('app-stat-tile')[1])).toBe(
+      `Likes ${likes} 1 video whose number is unknown`,
     );
+  });
+
+  it('only offers the platforms of this version when nothing is connected', async () => {
+    const { root } = await render(fakeApi({ scenario: 'no-platform' }));
+    const buttons = [...root.querySelectorAll('app-connect-channels button')].map(textOf);
+    expect(buttons).toEqual(['Connect YouTube']);
+    expect(textOf(root)).not.toMatch(/Instagram|TikTok/);
+    expect(root.querySelectorAll('app-youtube-links a')).toHaveLength(3);
+  });
+
+  it('says when the videos will be erased, and gives the access again', async () => {
+    const { dialogs, root } = await render(fakeApi({ scenario: 'access-lost' }));
+    expect(textOf(root.querySelector('.notice'))).toMatch(/will be erased on \w+ \d+, \d+/);
+    buttonOf(root, 'Give the access to YouTube again').click();
+    expect(dialogs.open.mock.calls[0]?.[1].inputs).toMatchObject({
+      memberId: FIRST_PROFILE,
+      access: { platform: 'youtube', clientKnown: true },
+      channelName: 'LanternSmith Workshop',
+    });
+  });
+
+  it('stops following a video once confirmed, and gives the focus back', async () => {
+    const { api, dialogs, root, rows } = await render();
+    dialogs.confirm.mockResolvedValue(true);
+    const count = rows().length;
+    const button = buttonOf(root, 'Stop following “');
+    button.focus();
+    button.click();
+    await vi.waitFor(() => expect(rows()).toHaveLength(count - 1));
+    expect((await api.videos(FIRST_PROFILE)).videos).toHaveLength(count - 1);
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(root.querySelector('app-page-header a')),
+    );
+  });
+
+  it('stops following only once when pressed twice', async () => {
+    const { api, dialogs, root } = await render();
+    dialogs.confirm.mockResolvedValue(true);
+    const answer = deferred<undefined>();
+    const unfollow = vi.spyOn(api, 'unfollowVideos').mockReturnValue(answer.promise);
+    buttonOf(root, 'Stop following “').click();
+    await vi.waitFor(() => expect(unfollow).toHaveBeenCalled());
+    buttonOf(root, 'Stop following “').click();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(unfollow).toHaveBeenCalledOnce();
+    expect(dialogs.confirm).toHaveBeenCalledOnce();
+    answer.resolve(undefined);
+  });
+
+  it('asks the platforms only once when pressed twice', async () => {
+    const { api, fixture, root } = await render();
+    const answer = deferred<undefined>();
+    const read = vi.spyOn(api, 'readVideos').mockReturnValue(answer.promise);
+    const button = buttonOf(root, 'Update now');
+    button.click();
+    button.click();
+    await fixture.whenStable();
+    button.click();
+    expect(read).toHaveBeenCalledExactlyOnceWith(FIRST_PROFILE);
+    answer.resolve(undefined);
   });
 
   it('says that a mod is no longer public instead of leading to it', async () => {
     const { root } = await render(fakeApi({ scenario: 'edge-cases' }));
-    const archived = [...root.querySelectorAll('.mods li')].filter((item) =>
+    const archived = [...root.querySelectorAll('app-video-mods li')].filter((item) =>
       textOf(item).includes('No longer public'),
     );
     expect(archived.length).toBeGreaterThan(0);
     expect(archived.every((item) => item.querySelector('a') === null)).toBe(true);
-  });
-
-  it('deletes a video once confirmed, and gives the focus back', async () => {
-    const { api, dialogs, root, rows } = await render();
-    dialogs.confirm.mockResolvedValue(true);
-    const count = rows().length;
-    const button = rows()[0]?.querySelector<HTMLElement>('[aria-label^="Delete"]');
-    button?.focus();
-    button?.click();
-    await vi.waitFor(() => expect(rows()).toHaveLength(count - 1));
-    expect(dialogs.confirm.mock.calls[0]?.[0].message).toContain('every figure typed for it');
-    expect((await api.socialOverview(FIRST_PROFILE)).videos).toHaveLength(count - 1);
-    await vi.waitFor(() =>
-      expect(document.activeElement).toBe(root.querySelector('app-page-header button')),
-    );
-  });
-
-  it('filters by mod and by platform', async () => {
-    const { videos } = await fakeApi().socialOverview(FIRST_PROFILE);
-    expect(platformsOf(videos)).toEqual(['youtube', 'tiktok', 'instagram']);
-    const names = modsOf(videos).map((mod) => mod.name);
-    expect(names).toEqual([...new Set(names)].sort());
-    const ember = modsOf(videos).find((mod) => mod.name.startsWith('Ember'))?.uid ?? '';
-    expect(filterVideos(videos, ember, null)).toHaveLength(3);
-    expect(filterVideos(videos, ember, 'tiktok')).toHaveLength(1);
-    expect(filterVideos(videos, null, null)).toEqual(videos);
   });
 });

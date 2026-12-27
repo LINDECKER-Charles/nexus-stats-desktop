@@ -1,37 +1,14 @@
 <app-video-thumbnail class="picture" [video]="video()" />
 <div class="text">
-  <a class="title" [appExternalLink]="video().url">{{ video().title }}</a>
-  <p class="facts">
-    <span class="fact">
-      <app-icon [path]="platform().icon" />
-      {{ platform().name }}
-    </span>
-    @if (video().publishedOn; as day) {
-      <span>{{ 'videos.publishedOn' | transloco: { date: day | longDate } }}</span>
-    }
-  </p>
-  @if (mods().length > 0) {
-    <ul class="mods" [attr.aria-label]="'nav.mods' | transloco">
-      @for (mod of mods(); track mod.uid) {
-        <li>
-          @if (publicMods()?.has(mod.uid) === false) {
-            {{ mod.name }}
-            <span class="nsd-pill">{{ 'analytics.mods.archived' | transloco }}</span>
-          } @else {
-            <a class="mod" [routerLink]="['/mods', mod.uid]">{{ mod.name }}</a>
-          }
-        </li>
-      }
-    </ul>
-  } @else if (onPageOf() === null) {
-    <p class="mods">{{ 'videos.noMod' | transloco }}</p>
-  }
+  <a class="title" [routerLink]="['/videos', video().id]">{{ video().title }}</a>
+  <app-video-facts [video]="video()" />
+  <app-video-mods [video]="video()" [onPageOf]="onPageOf()" />
 </div>
 <div class="figures">
   @for (counter of counters; track counter) {
-    <app-typed-figure
+    <app-read-figure
       [label]="'counters.' + counter | transloco"
-      [counter]="video().figures[counter]"
+      [reading]="video().figures[counter]"
     />
   }
 </div>
@@ -41,23 +18,21 @@
     appButton="tertiary"
     size="sm"
     shape="icon"
-    [appTooltip]="'common.edit' | transloco"
-    [attr.aria-label]="'videos.editNamed' | transloco: { title: video().title }"
+    [appTooltip]="'videos.editMods' | transloco"
+    [attr.aria-label]="'videos.editModsOf' | transloco: { title: video().title }"
     (click)="edited.emit()"
   >
     <app-icon [path]="icons.edit" [size]="20" />
   </button>
-  @if (onPageOf() === null) {
-    <button
-      type="button"
-      appButton="tertiary"
-      size="sm"
-      shape="icon"
-      [appTooltip]="'common.delete' | transloco"
-      [attr.aria-label]="'videos.deleteNamed' | transloco: { title: video().title }"
-      (click)="removed.emit()"
-    >
-      <app-icon [path]="icons.remove" [size]="20" />
-    </button>
-  }
+  <button
+    type="button"
+    appButton="tertiary"
+    size="sm"
+    shape="icon"
+    [appTooltip]="'videos.unfollow' | transloco"
+    [attr.aria-label]="'videos.unfollowNamed' | transloco: { title: video().title }"
+    (click)="unfollowed.emit()"
+  >
+    <app-icon [path]="icons.unfollow" [size]="20" />
+  </button>
 </div>

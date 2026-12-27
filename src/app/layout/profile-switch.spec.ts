@@ -18,12 +18,13 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
   it.each([
     ['/dashboard', ['dailySummary', 'dashboard']],
     ['/mods', ['mods']],
-    ['/videos', ['mods', 'socialOverview']],
-    ['/videos/figures', ['mods', 'socialOverview']],
+    ['/mods/posts', ['mods']],
+    ['/videos', ['mods', 'platformAccess', 'videos']],
+    ['/videos/add', ['mods', 'platformAccess', 'videoLibrary', 'videos']],
     ['/analytics', ['analytics', 'mods']],
     ['/activity', ['activity']],
     ['/alerts', ['alertRules', 'mods']],
-    ['/settings', []],
+    ['/settings', ['platformAccess', 'videos']],
   ])('loads %s once for the new one, then nothing', async (url, expected) => {
     const { forget, press, requests, router } = await open(url);
     for (const [name, memberId] of [
@@ -31,7 +32,10 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
       ['LanternSmith', FIRST_PROFILE],
     ] as const) {
       forget();
-      const wanted = expected.map((read) => `${read}:${memberId}`);
+      // The platforms are the same for every profile.
+      const wanted = expected.map((read) =>
+        read === 'platformAccess' ? read : `${read}:${memberId}`,
+      );
       press('app-profile-option', name);
       await vi.waitFor(() => expect(requests()).toEqual(wanted), PATIENCE);
       await rest();

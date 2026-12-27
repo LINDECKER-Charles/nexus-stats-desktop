@@ -1,0 +1,13 @@
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.intro {
+  margin-bottom: 12px;
+}
+
+.count {
+  color: var(--nsd-text-moderate);
+}

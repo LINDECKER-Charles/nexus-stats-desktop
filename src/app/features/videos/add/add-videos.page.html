@@ -1,0 +1,59 @@
+<app-page>
+  @if (state() === 'connect') {
+    <app-connect-channels (chosen)="connect($event)" />
+  } @else if (state() === 'ready') {
+    <div class="steps" [attr.inert]="picks.saving() ? '' : null">
+      <app-panel [heading]="'videos.pick.title' | transloco">
+        <app-pick-list />
+      </app-panel>
+      <app-panel [heading]="'videos.link.title' | transloco">
+        @if (picks.lines().length > 0) {
+          <p class="intro nsd-subdued">{{ 'videos.link.intro' | transloco }}</p>
+          <app-picked-lines />
+        } @else {
+          <p class="nsd-subdued">{{ 'videos.link.nothing' | transloco }}</p>
+        }
+      </app-panel>
+    </div>
+
+    <app-action-bar>
+      @if (failure(); as code) {
+        <p class="nsd-field-error" role="alert">
+          {{ 'videos.notSaved' | transloco }}
+          {{ 'errors.' + code + '.message' | transloco }}
+        </p>
+      }
+      <p class="count" aria-live="polite">
+        {{ picks.lines().length | plural: 'units.videosPicked' }}
+        @if (picks.withoutMod() > 0) {
+          · {{ picks.withoutMod() | plural: 'units.withoutMod' }}
+        }
+      </p>
+      <!-- Not a form: Enter in a search field must not follow anything. -->
+      <button
+        barAction
+        type="button"
+        appButton="primary"
+        [blocked]="picks.lines().length === 0"
+        [busy]="picks.saving()"
+        (click)="save()"
+      >
+        {{ picks.lines().length | plural: 'videos.follow' }}
+      </button>
+    </app-action-bar>
+  } @else if (state() === 'loading') {
+    <app-video-list-skeleton />
+  } @else if (error(); as failed) {
+    <app-error-state [error]="failed" (retry)="load()" />
+  } @else {
+    <app-panel>
+      <app-empty-state
+        [icon]="icon"
+        [heading]="'empty.' + state() + '.title' | transloco"
+        [message]="'empty.' + state() + '.message' | transloco"
+      >
+        <a appButton="secondary" routerLink="/videos">{{ 'common.back' | transloco }}</a>
+      </app-empty-state>
+    </app-panel>
+  }
+</app-page>

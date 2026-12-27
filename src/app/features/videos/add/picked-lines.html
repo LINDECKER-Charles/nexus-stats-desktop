@@ -1,0 +1,93 @@
+<div class="tools">
+  <label class="all">
+    <input
+      type="checkbox"
+      class="check"
+      [checked]="all()"
+      [indeterminate]="some()"
+      (change)="tickAll()"
+    />
+    {{ 'videos.link.tickAll' | transloco }}
+  </label>
+  <button
+    type="button"
+    appButton="tertiary"
+    size="sm"
+    [disabled]="picks.withoutMod() === 0"
+    (click)="picks.tickWithoutMod()"
+  >
+    {{ 'videos.link.tickWithoutMod' | transloco }}
+  </button>
+  <div class="bulk">
+    <span class="nsd-body-sm nsd-subdued" aria-live="polite">
+      {{ picks.ticked().length | plural: 'units.linesTicked' }}
+    </span>
+    <app-mods-menu
+      [text]="'videos.link.give' | transloco"
+      [label]="'videos.link.give' | transloco"
+      [mods]="picks.mods()"
+      [disabled]="picks.ticked().length === 0"
+      [selected]="picks.common()"
+      (selectedChange)="picks.linkTicked($event)"
+    />
+  </div>
+</div>
+
+<ul [attr.aria-label]="'videos.link.title' | transloco">
+  @for (line of picks.lines(); track line.video.id) {
+    @let video = line.video;
+    <li class="line" [class.is-ticked]="picks.isTicked(video.id)">
+      <input
+        type="checkbox"
+        class="check"
+        [attr.aria-label]="'videos.link.tick' | transloco: { title: video.title }"
+        [checked]="picks.isTicked(video.id)"
+        (change)="picks.tick([video.id], !picks.isTicked(video.id))"
+      />
+      <div class="text">
+        <p class="title">{{ video.title }}</p>
+        <app-video-facts [video]="video" />
+      </div>
+      <div class="mods">
+        @for (linked of line.mods; track linked.mod.uid) {
+          <span class="mod">
+            <span class="mod__name">{{ linked.mod.name }}</span>
+            @if (linked.suggested) {
+              <span class="mod__origin">{{ 'videos.link.suggested' | transloco }}</span>
+            }
+            <button
+              type="button"
+              class="mod__remove"
+              [attr.aria-label]="
+                'videos.link.removeMod' | transloco: { mod: linked.mod.name, title: video.title }
+              "
+              (click)="remove(line, linked.mod.uid)"
+            >
+              <app-icon [path]="closeIcon" [size]="16" />
+            </button>
+          </span>
+        } @empty {
+          <span class="nsd-body-sm nsd-subdued">{{ 'videos.noMod' | transloco }}</span>
+        }
+        <app-mods-menu
+          [text]="'videos.link.choose' | transloco"
+          [label]="'videos.link.chooseFor' | transloco: { title: video.title }"
+          [mods]="picks.mods()"
+          [selected]="line.uids"
+          (selectedChange)="picks.link(video.id, $event)"
+        />
+      </div>
+      <button
+        type="button"
+        class="out"
+        appButton="tertiary"
+        size="sm"
+        shape="icon"
+        [attr.aria-label]="'videos.link.leaveOut' | transloco: { title: video.title }"
+        (click)="picks.pick([video.id], false)"
+      >
+        <app-icon [path]="closeIcon" [size]="20" />
+      </button>
+    </li>
+  }
+</ul>

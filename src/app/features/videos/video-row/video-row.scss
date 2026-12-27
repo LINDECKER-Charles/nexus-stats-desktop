@@ -22,38 +22,16 @@
 }
 
 .text {
+  display: grid;
+  gap: 4px;
   min-width: 0;
 }
 
 .title {
+  justify-self: start;
   color: var(--nsd-text-strong);
   font-weight: 600;
   overflow-wrap: anywhere;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
-.facts,
-.mods {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  margin-top: 4px;
-  color: var(--nsd-text-subdued);
-  overflow-wrap: anywhere;
-  @include body-sm;
-}
-
-.fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.mod {
-  color: var(--nsd-info-strong);
 
   &:hover {
     text-decoration: underline;

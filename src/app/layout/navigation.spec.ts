@@ -1,6 +1,5 @@
 import {
   MAIN_NAVIGATION,
-  modUidIn,
   navigationItemFor,
   subpageTitle,
   TAB_NAVIGATION,
@@ -35,21 +34,16 @@ describe('navigation', () => {
       '/settings',
     ]);
     expect(tabFor('/videos')).toBe('/mods');
-    expect(tabFor('/videos/figures')).toBe('/mods');
+    expect(tabFor('/videos/add')).toBe('/mods');
     expect(tabFor('/mods/42')).toBe('/mods');
     expect(tabFor('/settings')).toBe('/settings');
     expect(tabFor('/welcome')).toBeNull();
   });
 
-  it('names the page that updates the figures', () => {
-    expect(subpageTitle('/videos/figures')).toBe('videos.update');
+  it('names the pages that belong to a list', () => {
+    expect(subpageTitle('/mods/posts')).toBe('posts.update');
+    expect(subpageTitle('/videos/add')).toBe('videos.add');
     expect(subpageTitle('/videos')).toBeNull();
     expect(subpageTitle('/mods/42')).toBeNull();
-  });
-
-  it('reads the mod of a detail URL', () => {
-    expect(modUidIn('/mods/7021474836480005?x=1')).toBe('7021474836480005');
-    expect(modUidIn('/mods')).toBeNull();
-    expect(modUidIn('/alerts?mod=42')).toBeNull();
   });
 });
