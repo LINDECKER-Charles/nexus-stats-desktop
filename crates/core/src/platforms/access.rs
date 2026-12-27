@@ -17,9 +17,8 @@ use crate::domain::{AccessGrant, AccessKind, Platform, PlatformAccess};
 use crate::error::{CoreError, CoreResult};
 use crate::secrets::{Secret, SecretStore};
 
-const PLATFORMS: [Platform; 3] = [Platform::Youtube, Platform::Instagram, Platform::Tiktok];
-/// Those that this version can read.
-const READABLE: [Platform; 2] = [Platform::Youtube, Platform::Instagram];
+/// Those that can be connected. The others were never tried with a real account.
+const OFFERED: [Platform; 1] = [Platform::Youtube];
 
 /// Held while an access is read, renewed or replaced, so that nothing of it is done twice.
 type Slot = Arc<tokio::sync::Mutex<Option<Live>>>;
@@ -70,7 +69,7 @@ impl Accesses {
     /// The platforms that can be connected.
     pub async fn platform_access(&self) -> CoreResult<Vec<PlatformAccess>> {
         let mut list = Vec::new();
-        for platform in READABLE {
+        for platform in OFFERED {
             let kind = self.kind(platform);
             let client_known =
                 kind == AccessKind::Consent && self.client(platform).await?.is_some();
@@ -86,6 +85,19 @@ impl Accesses {
     /// Gets an access, reads the channel with it, and only then replaces the former one, which a
     /// failure leaves as it was. Interrupts any other connection that is still waiting.
     pub async fn grant(
+        &self,
+        member_id: u32,
+        platform: Platform,
+        grant: AccessGrant,
+    ) -> CoreResult<RemoteChannel> {
+        if !OFFERED.contains(&platform) {
+            return Err(not_offered());
+        }
+        self.replace(member_id, platform, grant).await
+    }
+
+    /// `grant`, for any platform that has a client here.
+    pub(super) async fn replace(
         &self,
         member_id: u32,
         platform: Platform,
@@ -112,16 +124,6 @@ impl Accesses {
         lock(&self.pending).take();
     }
 
-    /// Forgets every access of a profile that is removed. Goes on after a failure, and returns the
-    /// first one.
-    pub async fn forget_profile(&self, member_id: u32) -> CoreResult<()> {
-        let mut outcome = Ok(());
-        for platform in PLATFORMS {
-            outcome = outcome.and(self.forget(member_id, platform).await);
-        }
-        outcome
-    }
-
     async fn obtain(
         &self,
         member_id: u32,
@@ -132,11 +134,7 @@ impl Accesses {
         let obtained = match platform {
             Platform::Youtube => self.ask_google(access, grant).await?,
             Platform::Instagram => self.accept_token(access, &grant)?,
-            Platform::Tiktok => {
-                return Err(CoreError::InvalidInput(
-                    "this version cannot read TikTok".to_owned(),
-                ));
-            }
+            Platform::Tiktok => return Err(not_offered()),
         };
         let channel = self.reader(platform).channel(&obtained.live.token).await?;
         Ok((obtained, channel))
@@ -244,6 +242,10 @@ impl Connections for Accesses {
         }
         self.vault.delete(name).await
     }
+}
+
+fn not_offered() -> CoreError {
+    CoreError::InvalidInput("this version does not connect this platform".to_owned())
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {

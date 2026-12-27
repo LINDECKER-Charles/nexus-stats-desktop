@@ -202,11 +202,21 @@ async fn refuses_what_cannot_be_an_access() {
         (Platform::Instagram, token_grant("two words")),
         (Platform::Instagram, client_grant()),
         (Platform::Tiktok, client_grant()),
+        // Would be accepted if it was offered.
+        (Platform::Instagram, token_grant(LONG_TOKEN)),
     ];
     let stage = Stage::new().await;
+    let me = "/instagram/v27.0/me";
+    stage.answers("GET", me, instagram_account()).await;
     for (platform, grant) in cases {
         let error = stage.accesses.grant(MEMBER, platform, grant).await;
         assert!(matches!(error, Err(CoreError::InvalidInput(_))));
+    }
+    // The pasted token is checked too, although no one can offer it yet.
+    for token in ["", "two words", long.as_str()] {
+        let grant = token_grant(token);
+        let error = stage.accesses.replace(MEMBER, Platform::Instagram, grant);
+        assert!(matches!(error.await, Err(CoreError::InvalidInput(_))));
     }
     assert!(stage.browser.pages.lock().unwrap().is_empty());
     assert!(stage.store.entries.lock().unwrap().is_empty());
@@ -220,7 +230,7 @@ async fn checks_a_token_before_keeping_it() {
     let grant = token_grant(&format!(" {LONG_TOKEN}\r\n"));
     let channel = stage
         .accesses
-        .grant(MEMBER, Platform::Instagram, grant)
+        .replace(MEMBER, Platform::Instagram, grant)
         .await;
     assert_eq!(channel.unwrap().name, "some.author");
     let kept = stage.store.text("access/101/instagram").unwrap();
@@ -230,7 +240,7 @@ async fn checks_a_token_before_keeping_it() {
     stage.answers("GET", me, instagram_error(400, 190)).await;
     let grant = stage
         .accesses
-        .grant(MEMBER, Platform::Instagram, token_grant("other"));
+        .replace(MEMBER, Platform::Instagram, token_grant("other"));
     assert!(matches!(grant.await, Err(CoreError::PlatformRefused(_))));
     assert_eq!(stage.store.text("access/101/instagram").unwrap(), kept);
     let token = stage.accesses.token(MEMBER, Platform::Instagram).await;

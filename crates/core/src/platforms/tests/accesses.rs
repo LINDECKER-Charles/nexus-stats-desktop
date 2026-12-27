@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use futures_util::future::join_all;
 use serde_json::{Value, json};
 use wiremock::ResponseTemplate;
@@ -34,22 +32,15 @@ fn renewal() -> ResponseTemplate {
 }
 
 #[tokio::test]
-async fn lists_what_this_version_can_read() {
+async fn lists_what_can_be_connected() {
     let stage = Stage::new().await;
     stage.google().await;
     let expected = |client_known| {
-        [
-            PlatformAccess {
-                platform: Platform::Youtube,
-                kind: AccessKind::Consent,
-                client_known,
-            },
-            PlatformAccess {
-                platform: Platform::Instagram,
-                kind: AccessKind::Token,
-                client_known: false,
-            },
-        ]
+        [PlatformAccess {
+            platform: Platform::Youtube,
+            kind: AccessKind::Consent,
+            client_known,
+        }]
     };
     assert_eq!(
         stage.accesses.platform_access().await.unwrap(),
@@ -250,10 +241,9 @@ async fn forgets_every_access_of_a_profile_and_no_other() {
     stage.connect_youtube(OTHER_MEMBER).await;
     let instagram = stored_instagram(NOW, "2026-05-01T00:00:00Z");
     stage.store.put(INSTAGRAM_ACCESS, &instagram);
-    Arc::clone(&stage.accesses)
-        .forget_profile(MEMBER)
-        .await
-        .unwrap();
+    for platform in Platform::ALL {
+        stage.accesses.forget(MEMBER, platform).await.unwrap();
+    }
     let mut left: Vec<_> = stage
         .store
         .entries

@@ -140,7 +140,7 @@ async fn assert_everything_fails_silently(stage: &Stage) {
         (Platform::Youtube, client_grant()),
         (Platform::Instagram, token_grant(LONG_TOKEN)),
     ] {
-        let granted = accesses.grant(MEMBER, platform, grant).await;
+        let granted = accesses.replace(MEMBER, platform, grant).await;
         assert_silent(&granted.unwrap_err());
         let reader = accesses.reader(platform);
         let token = secret(ACCESS_TOKEN);
@@ -161,7 +161,9 @@ async fn assert_everything_fails_silently(stage: &Stage) {
     if let Err(error) = accesses.token(MEMBER, Platform::Instagram).await {
         assert_silent(&error);
     }
-    accesses.forget_profile(MEMBER).await.unwrap();
+    for platform in Platform::ALL {
+        accesses.forget(MEMBER, platform).await.unwrap();
+    }
     assert!(!JOURNAL.0.lock().unwrap().contains(MARK));
 }
 
@@ -243,7 +245,7 @@ async fn a_refused_grant_is_not_repeated() {
         (Platform::Instagram, broken),
     ] {
         assert_hidden(&grant);
-        let error = stage.accesses.grant(MEMBER, platform, grant).await;
+        let error = stage.accesses.replace(MEMBER, platform, grant).await;
         assert_silent(&error.unwrap_err());
     }
     // The secret never went to the browser.
