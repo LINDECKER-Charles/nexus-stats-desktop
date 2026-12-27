@@ -223,6 +223,8 @@ async fn takes_a_missing_playlist_for_empty_only_without_a_public_video() {
     }
 }
 
+const UNAVAILABLE: &str = "platformUnavailable";
+
 /// Each answer, the code it becomes, and what its message says.
 fn failures() -> Vec<(ResponseTemplate, &'static str, &'static str)> {
     let disabled = json!({ "error": { "code": 403, "details": [
@@ -237,33 +239,29 @@ fn failures() -> Vec<(ResponseTemplate, &'static str, &'static str)> {
         (limited, "rateLimited", ""),
         (
             google_error(403, "accessNotConfigured"),
-            "platformUnavailable",
+            UNAVAILABLE,
             "'YouTube Data API v3'",
         ),
-        (disabled, "platformUnavailable", "'YouTube Data API v3'"),
-        (
-            google_error(403, "forbidden"),
-            "platformUnavailable",
-            "(forbidden)",
-        ),
+        (disabled, UNAVAILABLE, "'YouTube Data API v3'"),
+        (google_error(403, "forbidden"), UNAVAILABLE, "(forbidden)"),
         (
             google_error(403, "a reason: 'odd'"),
-            "platformUnavailable",
+            UNAVAILABLE,
             "HTTP 403 Forbidden",
         ),
         (
             google_error(503, "backendError"),
-            "platformUnavailable",
+            UNAVAILABLE,
             "(backendError)",
         ),
-        (ResponseTemplate::new(502), "platformUnavailable", "502"),
-        (ResponseTemplate::new(302), "platformUnavailable", "302"),
+        (ResponseTemplate::new(502), UNAVAILABLE, "502"),
+        (ResponseTemplate::new(302), UNAVAILABLE, "302"),
         (
             ResponseTemplate::new(200).set_body_string("<html>"),
-            "platformUnavailable",
+            UNAVAILABLE,
             "",
         ),
-        (ok(&json!({})), "platformUnavailable", "no channel"),
+        (ok(&json!({})), UNAVAILABLE, "no channel"),
     ]
 }
 
