@@ -86,6 +86,16 @@ pub fn count_not_followed(conn: &Connection) -> CoreResult<u32> {
         .query_row([], |row| row.get(0))?)
 }
 
+/// Whether a followed video has no figure yet.
+pub fn awaits_figures(conn: &Connection) -> CoreResult<bool> {
+    Ok(conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM videos v WHERE followed
+                        AND NOT EXISTS (SELECT 1 FROM video_stats WHERE video_id = v.id))",
+        [],
+        |row| row.get(0),
+    )?)
+}
+
 /// Mods of every video, by name. Those that left the public list are kept.
 pub fn mods_by_video(conn: &Connection) -> CoreResult<HashMap<i64, Vec<ModRef>>> {
     let mut statement = conn.prepare_cached(

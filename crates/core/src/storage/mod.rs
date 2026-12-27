@@ -5,7 +5,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use rusqlite::{Connection, ErrorCode, Transaction, TransactionBehavior};
+use rusqlite::{Connection, ErrorCode, OpenFlags, Transaction, TransactionBehavior};
 
 use crate::error::{CoreError, CoreResult};
 
@@ -55,6 +55,24 @@ pub fn connect(path: &Path, schema: Schema) -> CoreResult<Connection> {
     conn.pragma_update(None, "foreign_keys", true)?;
     migrations::apply(&mut conn, migrations)?;
     conn.busy_timeout(BUSY_TIMEOUT)?;
+    Ok(conn)
+}
+
+/// Opens a database that belongs to another process: nothing is created nor migrated.
+pub fn join(path: &Path, schema: Schema) -> CoreResult<Connection> {
+    let expected = match schema {
+        Schema::Profile => migrations::PROFILE,
+        Schema::Application => migrations::APPLICATION,
+    };
+    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+    let conn = Connection::open_with_flags(path, flags)?;
+    conn.busy_timeout(BUSY_TIMEOUT)?;
+    conn.pragma_update(None, "foreign_keys", true)?;
+    if migrations::version(&conn)? != expected.len() {
+        return Err(CoreError::Storage(
+            "start this version of the application once, then try again".to_owned(),
+        ));
+    }
     Ok(conn)
 }
 

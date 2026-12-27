@@ -9,6 +9,7 @@
 )]
 
 mod account_query;
+mod agent;
 mod alerts;
 pub mod clock;
 mod counters;
@@ -30,6 +31,7 @@ mod tests;
 mod validation;
 mod videos;
 
+pub use agent::{AgentDesk, DescribedVideo};
 pub use profiles::{MAX_PROFILES, ProfileDigest, Profiles};
 pub use scheduling::{SyncCoordinator, SyncObserver, VideoCoordinator};
 pub use service::StatsService;

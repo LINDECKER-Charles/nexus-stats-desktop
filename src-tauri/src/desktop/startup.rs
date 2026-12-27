@@ -34,7 +34,10 @@ pub fn set(app: &AppHandle, enabled: bool) -> Result<(), String> {
 pub fn restore(app: &AppHandle, wanted: bool) {
     let restore = || -> Result<bool, String> {
         let enabled = app.autolaunch().is_enabled().map_err(|e| e.to_string())?;
-        let missing = wanted && !enabled && !is_test_version(app) && !windows::is_refused(&app.package_info().name)?;
+        let missing = wanted
+            && !enabled
+            && !is_test_version(app)
+            && !windows::is_refused(&app.package_info().name)?;
         if missing {
             set(app, true)?;
         }

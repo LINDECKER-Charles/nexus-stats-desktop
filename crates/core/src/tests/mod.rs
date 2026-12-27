@@ -9,6 +9,7 @@ mod video_support;
 mod account_gains;
 mod accounts;
 mod adopting;
+mod agent;
 mod alerting;
 mod analytics;
 mod analytics_comparison;

@@ -4,6 +4,7 @@ mod videos;
 
 use std::path::Path;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicI64, Ordering};
 
 use jiff::Timestamp;
 use jiff::civil::Date;
@@ -36,7 +37,12 @@ pub struct StatsService {
     reading_lock: Mutex<()>,
     /// Interrupts the requests made for an account that is no longer tracked.
     tracking_changed: Notify,
+    /// Changes when another process writes to the database, see `changed_elsewhere`.
+    seen_version: AtomicI64,
 }
+
+/// `SQLite` counts from 1.
+const UNSEEN: i64 = 0;
 
 impl StatsService {
     /// Opens the database, creating or migrating it when needed.
@@ -66,6 +72,16 @@ impl StatsService {
         Ok(Self::on(conn, api, clock))
     }
 
+    /// Opens the database of a running application, from another process.
+    pub(crate) fn join(
+        database: &Path,
+        api: Arc<dyn NexusApi>,
+        clock: Arc<dyn Clock>,
+    ) -> CoreResult<Self> {
+        let conn = storage::join(database, Schema::Profile)?;
+        Ok(Self::on(conn, api, clock))
+    }
+
     fn on(conn: Connection, api: Arc<dyn NexusApi>, clock: Arc<dyn Clock>) -> Self {
         Self {
             db: Database::new(conn),
@@ -75,6 +91,7 @@ impl StatsService {
             backfill_lock: Mutex::default(),
             reading_lock: Mutex::default(),
             tracking_changed: Notify::new(),
+            seen_version: AtomicI64::new(UNSEEN),
         }
     }
 
@@ -139,6 +156,16 @@ impl StatsService {
             outcome = sync::backfill::run(&self.db, self.api.as_ref(), budget) => outcome,
             () = tracking_changed => Err(CoreError::NotTracking),
         }
+    }
+
+    /// Whether another process, an agent, wrote to the database since the last call.
+    pub async fn changed_elsewhere(&self) -> CoreResult<bool> {
+        let version = self
+            .db
+            .read(|conn| Ok(conn.pragma_query_value(None, "data_version", |row| row.get(0))?))
+            .await?;
+        let seen = self.seen_version.swap(version, Ordering::Relaxed);
+        Ok(seen != UNSEEN && seen != version)
     }
 
     pub async fn last_sync_at(&self) -> CoreResult<Option<Timestamp>> {
@@ -230,7 +257,7 @@ impl StatsService {
             .await
     }
 
-    async fn read_tracked<T, F>(&self, query: F) -> CoreResult<T>
+    pub(crate) async fn read_tracked<T, F>(&self, query: F) -> CoreResult<T>
     where
         T: Send + 'static,
         F: FnOnce(&Connection) -> CoreResult<T> + Send + 'static,

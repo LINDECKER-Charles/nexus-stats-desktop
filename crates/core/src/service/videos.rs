@@ -54,6 +54,11 @@ impl StatsService {
         .await
     }
 
+    /// Whether a followed video was never read. An agent follows some without reading them.
+    pub async fn awaits_figures(&self) -> CoreResult<bool> {
+        self.read_tracked(videos::awaits_figures).await
+    }
+
     /// Platforms with a channel, in the order they were connected.
     pub async fn connected_platforms(&self) -> CoreResult<Vec<Platform>> {
         self.read_tracked(|conn| {
