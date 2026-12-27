@@ -9,7 +9,7 @@
 | Add a command, a text, a table or a screen | [Development guide](development.md) |
 | Understand how it is built | [Architecture](architecture.md) |
 | Know why it is built that way | [Decision records](adr/README.md) |
-| Build what comes next | [Specification: videos, social accounts and posts](specs/social-videos.md) |
+| Know the rules of the videos | [Specification: videos and posts](specs/social-videos.md) |
 | Keep the look consistent | [Design reference](design/nexus-design-reference.md) |
 | See what comes next | [Roadmap](../ROADMAP.md) · [Changelog](../CHANGELOG.md) |
 | Know who decides | [Governance](../GOVERNANCE.md) |

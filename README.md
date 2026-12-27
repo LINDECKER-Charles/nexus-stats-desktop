@@ -8,6 +8,7 @@
 
 A desktop app that follows the downloads and endorsements of a Nexus Mods author's mods, the kudos and views of the
 profile, sums up each day and alerts you when something happens. A username is all it needs: no API key, no login.
+Videos are optional, and read with an access that you create and can withdraw.
 
 > Unofficial project. Not affiliated with, endorsed by or sponsored by Nexus Mods; names and trademarks belong to
 > their owners.
@@ -34,12 +35,15 @@ These screens show sample data.
 - Analytics over any period, for all mods, a game or a selection: trends, comparisons, breakdown, endorsement habits,
   before and after each update.
 - Per-mod history and latest endorsements.
-- Posts under each mod, and videos about it on YouTube, TikTok and Instagram: you type the figures, which no public access
-  gives, and the app keeps the history, the gains and the totals.
-- Activity feed: endorsements, mods published or updated, alerts.
-- Alert rules, for one mod or all of them: new endorsement, daily gain, total reached, milestones.
+- Videos about your mods, on YouTube and Instagram: connect your own account, pick the videos, link them to your
+  mods, and follow their views, likes and comments.
+- Posts under each mod: you type the number, which no public access gives, and the app keeps the history.
+- Activity feed: endorsements, mods published or updated, likes and comments on your videos, alerts.
+- Alert rules, for one mod or all of them: new endorsement, daily gain, total reached, milestones. Others watch
+  the likes and comments of your videos.
 - System notifications and an optional daily digest.
 - Automatic refresh (every 30 minutes by default), system tray, start with the system.
+- An MCP server, so that an agent can link the videos to the mods for you.
 - English and French.
 
 ## Install
@@ -59,11 +63,11 @@ Only do this for a file downloaded from this repository. If you would rather not
 
 ## Privacy
 
-- Everything stays on your computer. There is no account, no key, no telemetry and no server of ours.
+- Everything stays on your computer. There is no telemetry and no server of ours.
 - The app talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
   API policy asks, requests carry the application name and version.
-- If you add YouTube videos, their links go to that same API to find their titles, and their thumbnails come from
-  `i.ytimg.com`. No other host is contacted.
+- If you connect a YouTube or Instagram account, the app talks to that platform too, directly, with an access that
+  the credential store of your system keeps. Otherwise it contacts no other host.
 - Links you click open in your browser.
 
 What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).
@@ -94,7 +98,7 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
   welcome.
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not tracked.
 - Unique downloads are published for the whole account only, not per mod.
-- Posts, video counters and followers are typed by hand: no public access gives them.
+- Posts are typed by hand: no public access gives them.
   [Why](docs/adr/0005-figures-typed-by-the-user.md).
 - The API has no history of downloads: yours starts when you start using the app. If the app was off for several days,
   the gain is counted on the day it came back. [Why not read it from the website](docs/adr/0003-stay-within-the-api.md).

@@ -11,13 +11,14 @@ Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the 
 | `crates/core/src/nexus` | GraphQL client, behind the `NexusApi` trait |
 | `crates/core/src/profiles` | List of profiles: opening, adding, removing, finding it again, taking over an earlier database |
 | `crates/core/src/scheduling` | Which profile is synchronised and which channel is read, and when |
-| `crates/core/src/platforms` | What a video platform and the accesses to it have to provide |
+| `crates/core/src/platforms` | Clients of the video platforms, consent in the browser, accesses |
 | `crates/core/src/videos` | Reading, comparing and recording the videos of a channel; suggested mods |
+| `crates/core/src/agent.rs` | What an agent may read and change |
 | `crates/core/src/sync` | Reading, comparing and recording a synchronisation |
 | `crates/core/src/storage` | Tables, one file each, and migrations |
 | `crates/core/src/queries` | What the screens read |
 | `crates/core/src/alerts` | Alert rules |
-| `src-tauri/src` | Commands, timer, tray, notifications |
+| `src-tauri/src` | Commands, timer, tray, notifications, credential store, MCP server |
 | `src/app/core` | Bridge to Rust, state stores, languages, formats |
 | `src/app/shared` | Components without business knowledge |
 | `src/app/features` | One folder per screen |
@@ -48,12 +49,29 @@ sequenceDiagram
     U->>C: reload the open screen
 ```
 
+## Run the app beside the installed one
+
+`npm run app:dev` runs a test version, `Nexus Stats Desktop Test`: it has its own data folder and accesses, and never
+starts with the system. `npm run app:test` builds it optimised, without an installer, in `target/release`. Never run
+`npx tauri dev`: it would open, and migrate, the data of the installed version.
+
+To try it on real data, quit the installed app and copy its folder to `io.github.lindecker-charles.nexus-stats.test`.
+
+## Try the MCP server
+
+```sh
+npx @modelcontextprotocol/inspector target/debug/nexus-stats-desktop --mcp
+```
+
+It reads the data of the version it was built as: use the one that `npm run app:dev` built. Start the app once before,
+since the server creates nothing.
+
 ## Work on the interface alone
 
-`npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`, `offline`,
-`first-day`, `edge-cases`, `two-profiles` or `ten-profiles`, where the last one cannot be read. The accounts to search
-for are `LanternSmith` and `PewterHeron`. The sample data lives in `src/testing/fake` and never ships: a build that
-contained it would be a bug.
+`npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`,
+`offline`, `first-day`, `edge-cases`, `two-profiles` or `ten-profiles`, where the last one cannot be read. The accounts
+to search for are `LanternSmith` and `PewterHeron`. The sample data lives in `src/testing/fake` and never ships: a build
+that contained it would be a bug.
 
 ## Read a real account from the command line
 
@@ -69,15 +87,16 @@ It uses the real API and a temporary folder. Tests never do: they use `wiremock`
    about one account.
 2. Put the types it returns in `crates/core/src/domain`, with `#[ts(export)]`.
 3. Run `cargo test -p nexus-stats-core` to generate the TypeScript types. Commit them.
-4. Declare the command in `src-tauri/src/commands.rs`, or in a file of its folder, and register it in its `handler`. About
-   statistics, it takes the `member_id` of the profile.
+4. Declare the command in `src-tauri/src/commands.rs`, or in a file of its folder, and register it in its `handler`.
+   About statistics, it takes the `member_id` of the profile.
 5. Add it to `NexusStatsApi`, `TauriNexusStatsApi` and its spec, and to `FakeNexusStatsApi`.
 6. List it in [architecture.md](architecture.md#ipc-contract).
 
 ## Add a text
 
-Add the key to `src/app/core/i18n/en.json` **and** `fr.json`. Keys are typed, so a typo fails the build. Placeholders are
-flat, such as `{{count}}`; nothing else is filled. Notifications are written in `src-tauri/src/notifications/messages.rs`.
+Add the key to `src/app/core/i18n/en.json` **and** `fr.json`. Keys are typed, so a typo fails the build. Placeholders
+are flat, such as `{{count}}`; nothing else is filled. Notifications are written in
+`src-tauri/src/notifications/messages.rs`.
 
 ## Change the database
 

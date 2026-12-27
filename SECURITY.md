@@ -15,8 +15,11 @@ comes first. You will be credited in the advisory unless you prefer otherwise.
 In scope:
 
 - The application (`crates/core`, `src-tauri`, `src`): for instance content from Nexus Mods (mod or member names,
-  images, links) executing code or escaping the content security policy, a link opened outside the allowed addresses,
-  or a file written outside the application folders.
+  images, links) or from a video platform (titles, descriptions) executing code or escaping the content security policy,
+  a link opened outside the allowed addresses, or a file written outside the application folders.
+- The accesses to the video platforms: anything that would let one leave the credential store of the system, be written
+  to a file or a log, or be obtained by another program during the consent in the browser.
+- The MCP server: anything it would let an agent do beyond its five tools.
 - The release pipeline (`.github/workflows/`): anything that could ship a tampered installer.
 
 Out of scope: Nexus Mods and its API (report to Nexus Mods), and the absence of code signing, which is documented in

@@ -27,8 +27,8 @@
 | `src-tauri` | Tauri, system integration, `Profiles`, `SyncCoordinator` | SQL, GraphQL |
 | `src` | `NexusStatsApi` (the bridge) and the generated types | Tauri (outside `core/ipc`), the network |
 
-The UI makes no network request except loading images from Nexus Mods' CDN and thumbnails from
-YouTube (`i.ytimg.com`): the content security policy enforces it.
+The UI makes no network request except loading images from Nexus Mods' CDN and thumbnails from the
+platforms that are connected: the content security policy enforces it.
 
 ## IPC contract
 
@@ -43,7 +43,8 @@ Commands reject with an `IpcError { code, message }`.
 | `profiles`, `add_profile`, `activate_profile`, `remove_profile` | The list of profiles, which they return |
 | `dashboard`, `daily_summary`, `mods`, `mod_detail`, `analytics`, `activity`, `mark_activity_read`, `alert_rules`, `save_alert_rule`, `delete_alert_rule`, `sync_now` | One profile, named by its `memberId` |
 | `videos`, `video_library`, `follow_videos`, `unfollow_videos`, `video_history`, `mod_videos`, `read_videos` | The videos of a profile, named the same way |
-| `record_mod_posts` | The posts typed under the mods of a profile, named the same way |
+| `platform_access`, `connect_platform`, `cancel_connection`, `disconnect_platform` | The accesses to the platforms. No answer contains one |
+| `record_mod_posts` | The posts of its mods, typed by the user |
 
 Events: `sync-status-changed` (`SyncStatusChanged`) and `data-changed` (`DataChanged`). Both carry the
 `memberId` of the profile concerned, whichever is on screen.
@@ -168,8 +169,11 @@ A reading concerns one channel: a profile on a platform, reached with the access
 A failure only marks the channel. Gains that fail for a passing reason do not cost the counters: they are asked again at
 the next reading.
 
+A video that is no longer listed was removed by its author. One that is followed is only erased when it stays missing for
+seven days: an incomplete answer, or a video made private for a while, would otherwise cost its history.
+
 An access that is refused, or no longer in the credential store, sets the day of the erasure: 30 days after the platform
-last accepted it. Temporary failures met afterwards do not hide it. That day, the channel and everything read on it are
+last accepted it, and at least seven days after the first refusal, so that the user is always told before. Temporary failures met afterwards do not hide it. That day, the channel and everything read on it are
 erased, and the access is forgotten.
 
 `VideoCoordinator` decides when. It has nothing in common with `SyncCoordinator` but the interval and the observer: one
@@ -178,13 +182,30 @@ removed has its accesses forgotten.
 
 Following a video starts a reading: until then its figures are unknown.
 
+Accesses are `Secret` values: they print as `***`, so that neither a log nor an error can show one. `SecretStore` says what
+a store has to do, the one of the system is in the shell. The consent in the browser uses PKCE and a listener on
+`127.0.0.1` that lives as long as the request.
+
+Counters are stored as they were read, once per day. Nothing computed from them reaches the UI: it gets the reading and the
+previous one. `video_gains` holds the gains that YouTube itself gives.
+
+## The agent
+
+`nexus-stats-desktop --mcp` serves an agent instead of opening the window
+([decision record 7](adr/0007-let-an-agent-link-the-videos.md)). It is another process, that the agent starts and ends:
+
+- it opens the databases for the time of a call, and never creates, migrates nor repairs one;
+- it has no network and no credential store: its five tools go through `AgentDesk`, which offers nothing else;
+- the running application looks at the `data_version` of its databases every two seconds, and announces `data-changed`
+  when another process wrote to one.
+
 ## Posts typed by the user
 
 No public access gives the posts under a mod ([decision record 5](adr/0005-figures-typed-by-the-user.md)). `mod_posts`
 holds one value per local day, apart from `daily_stats`, whose rows only exist for days with a synchronisation.
 
-- A gain is the difference with the previous value typed, and always comes with its day.
-- A whole table is recorded in one transaction.
+- A gain is the difference with the previous value, and always comes with its day.
+- A table is recorded in one transaction. A field left empty writes nothing.
 - A total adds the latest known values and says how many mods have none. Mods removed from the public list are left out.
 
 ## Analytics
@@ -221,9 +242,8 @@ mods, and computes everything in memory.
 
 ## Known limits
 
-- Posts are only known for the days they were typed. They are left out of alerts, notifications and
-  analytics.
-- Videos have their own screens and alerts, and are left out of analytics.
+- Posts are only known for the days they were typed. They are left out of alerts, notifications and analytics.
+- Videos are left out of analytics. Their figures start when they are followed, except the gains per day of YouTube.
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not
   tracked.
 - Unique downloads are published for the whole account only, not per mod.

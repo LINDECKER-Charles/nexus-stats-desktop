@@ -10,17 +10,21 @@ All notable changes are documented here. The format follows
 
 ### Added
 
-- Posts of each mod: the number shown on its page, typed by hand since the API does not give it. Total and gain on the page
-  of the mod, in its chart, in the table of mods and in the daily summary.
-- Videos about the mods, from YouTube, TikTok and Instagram: attach a video to one or several mods, type its views, likes
-  and comments, and see its gains and the totals of each mod and of the profile. The title and thumbnail of a YouTube video
-  come from the API of Nexus Mods.
-- One table to update every figure in one go.
-- Social accounts of a profile, with their followers.
+- Videos about the mods, from the YouTube channel and the Instagram account of the author. Connect an account, pick all
+  the videos to follow at once, then say which mod each one is about. Views, likes and comments are then read by
+  themselves, with their history ([how to connect](docs/user-guide.md#videos)).
+- Alerts on videos: new likes or comments, total reached, milestones. Two rules exist from the start.
+- An agent can link the videos to the mods, through an MCP server built into the app
+  ([how to set it up](docs/user-guide.md#let-an-agent-link-the-videos)).
+- Posts of each mod: the number shown on its page, typed by hand since the API does not give it. Total and gain on the
+  page of the mod, in its chart, in the table of mods and in the daily summary.
 
 ### Changed
 
-- The app also contacts `i.ytimg.com`, for the thumbnails of YouTube videos, and only once one was added.
+- On Windows, only one version can be installed: the installer removes the former one wherever it is, and the `.msi` is
+  no longer published.
+- Once an account is connected, the app also contacts its platform. The access is kept by the credential store of the
+  system ([privacy](PRIVACY.md)).
 - **A database opened by this version cannot be opened by 0.2.x again.** Copy the
   [data folder](PRIVACY.md#what-the-app-stores) first if you may want to go back.
 
