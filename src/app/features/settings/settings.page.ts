@@ -5,6 +5,7 @@ import { Page } from '../../shared/page/page';
 import { AboutPanel } from './about-panel';
 import { LanguagePanel } from './language-panel';
 import { NotificationsPanel } from './notifications-panel';
+import { PlatformsPanel } from './platforms-panel';
 import { ProfilesPanel } from './profiles-panel';
 import { SettingsEditor } from './settings-editor';
 import { SyncPanel } from './sync-panel';
@@ -18,6 +19,7 @@ import { SystemPanel } from './system-panel';
     LanguagePanel,
     NotificationsPanel,
     Page,
+    PlatformsPanel,
     ProfilesPanel,
     SyncPanel,
     SystemPanel,
@@ -27,6 +29,7 @@ import { SystemPanel } from './system-panel';
     <app-page narrow>
       <div class="sections">
         <app-profiles-panel />
+        <app-platforms-panel />
         @if (editor.settings(); as settings) {
           <app-language-panel [settings]="settings" />
           <app-sync-panel [settings]="settings" />

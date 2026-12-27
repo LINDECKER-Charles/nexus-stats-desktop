@@ -1,0 +1,80 @@
+<app-icon class="mark" [path]="platform().icon" [size]="24" />
+@if (channel(); as connectedTo) {
+  <div class="text">
+    <p class="name">
+      <a class="nsd-link" [appExternalLink]="connectedTo.url">{{ connectedTo.name }}</a>
+      @if (connectedTo.erasedOn) {
+        <span class="nsd-pill nsd-pill--danger">{{ 'settings.platforms.lost' | transloco }}</span>
+      } @else if (connectedTo.lastError) {
+        <span class="nsd-pill nsd-pill--warning">
+          {{ 'settings.platforms.failed' | transloco }}
+        </span>
+      } @else {
+        <span class="nsd-pill nsd-pill--success">
+          {{ 'settings.platforms.connected' | transloco }}
+        </span>
+      }
+    </p>
+    <p class="facts">
+      <span>{{ platform().name }}</span>
+      @if (connectedTo.followers; as followers) {
+        <span>{{ followers.value | plural: 'units.followers' }}</span>
+      }
+      @if (connectedTo.lastReadAt; as at) {
+        <span>{{ 'settings.platforms.read' | transloco: { time: at | relativeTime } }}</span>
+      } @else {
+        <span>{{ 'settings.platforms.connectedNever' | transloco }}</span>
+      }
+    </p>
+    @if (connectedTo.erasedOn; as day) {
+      <p class="problem">
+        {{
+          'videos.notices.accessLost'
+            | transloco: { platform: platform().name, name: connectedTo.name, date: day | longDate }
+        }}
+      </p>
+    } @else if (connectedTo.lastError; as error) {
+      <p class="problem">{{ 'errors.' + error.code + '.message' | transloco }}</p>
+    }
+  </div>
+  <div class="actions">
+    @if (connectedTo.erasedOn) {
+      <button
+        type="button"
+        appButton="primary"
+        size="sm"
+        [disabled]="disconnecting()"
+        [attr.aria-label]="'connect.againNamed' | transloco: { platform: platform().name }"
+        (click)="connected.emit()"
+      >
+        {{ 'connect.again' | transloco }}
+      </button>
+    }
+    <button
+      type="button"
+      appButton="danger"
+      size="sm"
+      [busy]="disconnecting()"
+      [attr.aria-label]="
+        'settings.platforms.disconnectNamed' | transloco: { platform: platform().name }
+      "
+      (click)="disconnected.emit(connectedTo)"
+    >
+      {{ 'settings.platforms.disconnect' | transloco }}
+    </button>
+  </div>
+} @else {
+  <div class="text">
+    <p class="name">{{ platform().name }}</p>
+    <p class="facts">{{ 'settings.platforms.notConnected' | transloco }}</p>
+  </div>
+  <button
+    type="button"
+    appButton="secondary"
+    size="sm"
+    [attr.aria-label]="'connect.title' | transloco: { platform: platform().name }"
+    (click)="connected.emit()"
+  >
+    {{ 'connect.submit' | transloco }}
+  </button>
+}
