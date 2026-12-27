@@ -21,11 +21,12 @@ import { Panel } from '../../shared/panel/panel';
 import { Toasts } from '../../shared/toast/toasts';
 import { ProfileRow } from './profile-row';
 import { SettingRow } from './setting-row';
+import { SocialAccounts } from './social/social-accounts';
 
 /** The accounts followed: which one is on screen, and how to add or remove one. */
 @Component({
   selector: 'app-profiles-panel',
-  imports: [Button, Panel, ProfileRow, SettingRow, TranslocoPipe],
+  imports: [Button, Panel, ProfileRow, SettingRow, SocialAccounts, TranslocoPipe],
   template: `
     <app-panel [heading]="'settings.profiles.title' | transloco">
       <ul class="profiles">
@@ -38,6 +39,7 @@ import { SettingRow } from './setting-row';
               (shown)="show(profile.account)"
               (removed)="remove(profile.account)"
             />
+            <app-social-accounts [owner]="profile.account" />
           </li>
         }
       </ul>

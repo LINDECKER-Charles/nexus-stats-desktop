@@ -1,0 +1,74 @@
+<app-modal-frame
+  [heading]="(account() ? 'settings.social.edit' : 'settings.social.add') | transloco"
+  (closed)="close()"
+>
+  <form class="form" novalidate [id]="formId" (submit)="submit($event)">
+    <div>
+      <label class="nsd-label" [attr.for]="formId + '-link'">
+        {{ 'settings.social.link' | transloco }}
+      </label>
+      <input
+        #link
+        class="nsd-field"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="2000"
+        [id]="formId + '-link'"
+        [value]="this.link()"
+        [readOnly]="target() !== null"
+        [attr.aria-invalid]="linkError() ? true : null"
+        [attr.aria-describedby]="formId + '-link-status'"
+        (input)="typeLink(link.value)"
+      />
+      <div [id]="formId + '-link-status'">
+        @if (linkError(); as message) {
+          <p class="nsd-field-error" role="alert">{{ message | transloco }}</p>
+        } @else if (!target()) {
+          <p class="nsd-hint">{{ 'settings.social.linkHint' | transloco }}</p>
+        }
+      </div>
+    </div>
+    <div>
+      <label class="nsd-label" [attr.for]="formId + '-name'">
+        {{ 'settings.social.name' | transloco }}
+      </label>
+      <input
+        #label
+        class="nsd-field"
+        type="text"
+        autocomplete="off"
+        maxlength="200"
+        [id]="formId + '-name'"
+        [value]="name()"
+        [attr.aria-describedby]="formId + '-name-hint'"
+        (input)="name.set(label.value)"
+      />
+      <p class="nsd-hint" [id]="formId + '-name-hint'">
+        {{ 'settings.social.nameHint' | transloco }}
+      </p>
+    </div>
+    <app-count-field
+      [label]="'settings.social.followers' | transloco"
+      [last]="target() ? target()?.followers : undefined"
+      [checked]="submitted()"
+      [(text)]="followers"
+    />
+    @if (failure(); as code) {
+      <p class="nsd-field-error" role="alert">
+        {{ 'errors.' + code + '.title' | transloco }}.
+        {{ 'errors.' + code + '.message' | transloco }}
+      </p>
+    }
+  </form>
+
+  <ng-container modalFooter>
+    <button type="button" appButton="secondary" (click)="close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button type="submit" appButton="primary" [attr.form]="formId" [busy]="saving()">
+      {{ (account() ? 'common.save' : 'settings.social.add') | transloco }}
+    </button>
+  </ng-container>
+</app-modal-frame>
