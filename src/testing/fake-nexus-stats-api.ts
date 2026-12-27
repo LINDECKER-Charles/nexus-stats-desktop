@@ -217,6 +217,10 @@ export class FakeNexusStatsApi extends FakeSocialApi {
     this.nextFailure = error;
   }
 
+  protected override worlds(): FakeWorld[] {
+    return this.followed.worlds();
+  }
+
   private initialStatus(): SyncStatus {
     const status = this.successStatus();
     const error = this.syncFailure();

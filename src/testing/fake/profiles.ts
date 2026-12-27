@@ -72,6 +72,10 @@ export class FakeProfiles {
     }));
   }
 
+  worlds(): FakeWorld[] {
+    return this.followed.map(({ world }) => world);
+  }
+
   /** @param query name of an account, or address of its profile. */
   search(query: string): FakeWorld {
     const name = query
