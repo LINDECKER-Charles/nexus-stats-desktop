@@ -21,6 +21,7 @@ mod profiles;
 mod queries;
 mod scheduling;
 mod service;
+mod social;
 mod storage;
 mod sync;
 #[cfg(test)]
