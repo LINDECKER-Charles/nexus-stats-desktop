@@ -4,6 +4,7 @@ mod fake_api;
 mod left_aside;
 mod profile_support;
 mod support;
+mod video_support;
 
 mod account_gains;
 mod accounts;
@@ -28,3 +29,7 @@ mod recovering;
 mod removing;
 mod scheduling;
 mod syncing;
+mod video_access;
+mod video_alerting;
+mod video_gains;
+mod videos;

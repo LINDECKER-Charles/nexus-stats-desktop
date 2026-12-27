@@ -26,14 +26,15 @@ pub fn gain_between(before: (Date, u64), after: (Date, u64)) -> TypedGain {
     }
 }
 
-pub fn total<'a>(counters: impl Iterator<Item = Option<&'a TypedCounter>>) -> CounterTotal {
-    counters.fold(CounterTotal::default(), plus)
+/// Adds the latest value of several items, and counts those that have none.
+pub fn total(values: impl Iterator<Item = Option<u64>>) -> CounterTotal {
+    values.fold(CounterTotal::default(), plus)
 }
 
-pub fn plus(total: CounterTotal, counter: Option<&TypedCounter>) -> CounterTotal {
-    match counter {
-        Some(counter) => CounterTotal {
-            value: Some(total.value.unwrap_or(0).saturating_add(counter.value)),
+fn plus(total: CounterTotal, value: Option<u64>) -> CounterTotal {
+    match value {
+        Some(value) => CounterTotal {
+            value: Some(total.value.unwrap_or(0).saturating_add(value)),
             ..total
         },
         None => CounterTotal {

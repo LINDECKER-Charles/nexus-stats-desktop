@@ -28,8 +28,10 @@ mod sync;
 #[cfg(test)]
 mod tests;
 mod validation;
+mod videos;
 
 pub use profiles::{MAX_PROFILES, ProfileDigest, Profiles};
 pub use scheduling::{SyncCoordinator, SyncObserver};
 pub use service::StatsService;
 pub use sync::{BackfillOutcome, Notice, SyncOutcome};
+pub use videos::ReadingOutcome;

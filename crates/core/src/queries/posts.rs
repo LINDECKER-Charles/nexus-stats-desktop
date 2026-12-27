@@ -50,7 +50,7 @@ pub fn of_day(
 ) -> CoreResult<Option<PostsSummary>> {
     let latest = latest(conn, day)?;
     let counters = || mods.iter().map(|stats| latest.get(&stats.reference.uid));
-    let total = typed::total(counters());
+    let total = typed::total(counters().map(|counter| counter.map(|it| it.value)));
     let gain = counters()
         .flatten()
         .filter(|counter| counter.day == day)

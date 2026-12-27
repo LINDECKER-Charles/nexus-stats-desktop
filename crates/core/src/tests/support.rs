@@ -134,9 +134,14 @@ impl World {
 
     /// Rows of a table, those that no query shows included.
     pub fn rows(&self, table: &str) -> i64 {
-        let conn = Connection::open(self.directory.path().join("test.db")).unwrap();
         let count = format!("SELECT COUNT(*) FROM {table}");
+        let conn = self.open_database();
         conn.query_row(&count, [], |row| row.get(0)).unwrap()
+    }
+
+    /// Beside the one of the service.
+    pub fn open_database(&self) -> Connection {
+        Connection::open(self.directory.path().join("test.db")).unwrap()
     }
 
     /// Tracks an account owning mod `a`, and runs the first synchronisation.

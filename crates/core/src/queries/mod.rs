@@ -9,3 +9,4 @@ pub mod mods;
 pub mod posts;
 pub mod summary;
 mod typed;
+pub mod videos;

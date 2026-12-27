@@ -1,5 +1,6 @@
 mod alerts;
 mod posts;
+mod videos;
 
 use std::path::Path;
 use std::sync::Arc;
@@ -31,6 +32,8 @@ pub struct StatsService {
     sync_lock: Mutex<()>,
     /// Apart from `sync_lock`: a synchronisation never waits for older statistics.
     backfill_lock: Mutex<()>,
+    /// Same, for the videos: a synchronisation never waits for another platform.
+    reading_lock: Mutex<()>,
     /// Interrupts the requests made for an account that is no longer tracked.
     tracking_changed: Notify,
 }
@@ -70,6 +73,7 @@ impl StatsService {
             clock,
             sync_lock: Mutex::default(),
             backfill_lock: Mutex::default(),
+            reading_lock: Mutex::default(),
             tracking_changed: Notify::new(),
         }
     }
@@ -199,6 +203,7 @@ impl StatsService {
         self.db.close().await;
         self.interrupt_sync().await;
         drop(self.backfill_lock.lock().await);
+        drop(self.reading_lock.lock().await);
     }
 
     /// Leaves the check made by the final transaction as the only protection.
