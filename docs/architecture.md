@@ -42,7 +42,8 @@ Commands reject with an `IpcError { code, message }`.
 | `bootstrap`, `find_account`, `update_settings`, `send_test_notification` | The application |
 | `profiles`, `add_profile`, `activate_profile`, `remove_profile` | The list of profiles, which they return |
 | `dashboard`, `daily_summary`, `mods`, `mod_detail`, `analytics`, `activity`, `mark_activity_read`, `alert_rules`, `save_alert_rule`, `delete_alert_rule`, `sync_now` | One profile, named by its `memberId` |
-| `social_overview`, `save_social_account`, `delete_social_account`, `record_followers`, `preview_video`, `save_video`, `delete_video`, `record_video_stats`, `mod_videos`, `record_mod_posts` | What the user types about a profile, named the same way |
+| `videos`, `video_library`, `follow_videos`, `unfollow_videos`, `video_history`, `mod_videos`, `read_videos` | The videos of a profile, named the same way |
+| `record_mod_posts` | The posts typed under the mods of a profile, named the same way |
 
 Events: `sync-status-changed` (`SyncStatusChanged`) and `data-changed` (`DataChanged`). Both carry the
 `memberId` of the profile concerned, whichever is on screen.
@@ -153,25 +154,38 @@ per observed day in `account_stats`. The dashboard and the daily digest read the
 and profile views there. The first day has no gain: it is unknown, not zero. A gain can be negative,
 which the screens show and the digest leaves out.
 
-## Figures typed by the user
+## How the videos are read
 
-No public access gives the posts under a mod, nor the counters of a video or of a social account
-([decision record 5](adr/0005-figures-typed-by-the-user.md)). `mod_posts`, `video_stats` and
-`social_account_stats` hold one value per local day, apart from `daily_stats`, whose rows only exist
-for days with a synchronisation.
+A reading concerns one channel: a profile on a platform, reached with the access its author gave
+([decision record 6](adr/0006-read-videos-with-the-access-of-their-author.md)). `crates/core/src/videos` makes it:
 
-- A gain is the difference with the previous value of the **same counter**, and always comes with
-  its day: views typed today may be compared with last week while likes go back to last month.
-- `null` in a reading leaves the counter as it was that day. A row without any number is never
-  written. A whole table is recorded in one transaction.
-- A total adds the latest known values and says how many items have none. The total of a profile
-  is computed from its videos, never from the totals of its mods, since a video can be attached to
-  several of them. The posts of mods removed from the public list are left out.
-- `social/links.rs` turns every form of a link into one address and one identifier, without any
-  request. Only `https` addresses it wrote itself are stored, and only those of the three platforms
-  can be opened (`src-tauri/capabilities/default.json`).
-- `preview_video` asks Nexus Mods for the title of a YouTube video. A failure is not an error: the
-  answer comes without a title. A rate limit met there counts for the synchronisations.
+1. Ask `Connections` for a token, then read the channel, all its videos and, once a day, the gains of the followed ones:
+   from their publication the first time, then from seven days before the last day asked, since YouTube publishes them
+   late and corrects them. The database is not held meanwhile.
+2. In a single transaction, check that the account and the channel are still the same, refresh the library, write the
+   counters of the followed videos and the gains, evaluate the rules (`alerts/videos.rs`) and fill the activity feed.
+
+A failure only marks the channel. Gains that fail for a passing reason do not cost the counters: they are asked again at
+the next reading.
+
+An access that is refused, or no longer in the credential store, sets the day of the erasure: 30 days after the platform
+last accepted it. Temporary failures met afterwards do not hide it. That day, the channel and everything read on it are
+erased, and the access is forgotten.
+
+`VideoCoordinator` decides when. It has nothing in common with `SyncCoordinator` but the interval and the observer: one
+channel at a time, each with its own back-off, without ever changing the status of a synchronisation. A profile that is
+removed has its accesses forgotten.
+
+Following a video starts a reading: until then its figures are unknown.
+
+## Posts typed by the user
+
+No public access gives the posts under a mod ([decision record 5](adr/0005-figures-typed-by-the-user.md)). `mod_posts`
+holds one value per local day, apart from `daily_stats`, whose rows only exist for days with a synchronisation.
+
+- A gain is the difference with the previous value typed, and always comes with its day.
+- A whole table is recorded in one transaction.
+- A total adds the latest known values and says how many mods have none. Mods removed from the public list are left out.
 
 ## Analytics
 
@@ -207,8 +221,9 @@ mods, and computes everything in memory.
 
 ## Known limits
 
-- Posts and the figures of videos are only known for the days they were typed. They are left out of
-  alerts, notifications and analytics.
+- Posts are only known for the days they were typed. They are left out of alerts, notifications and
+  analytics.
+- Videos have their own screens and alerts, and are left out of analytics.
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not
   tracked.
 - Unique downloads are published for the whole account only, not per mod.

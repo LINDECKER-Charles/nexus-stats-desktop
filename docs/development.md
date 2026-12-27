@@ -10,8 +10,9 @@ Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the 
 | `crates/core/src/domain` | Types shared with the interface |
 | `crates/core/src/nexus` | GraphQL client, behind the `NexusApi` trait |
 | `crates/core/src/profiles` | List of profiles: opening, adding, removing, finding it again, taking over an earlier database |
-| `crates/core/src/scheduling` | Which profile is synchronised, and when |
-| `crates/core/src/social` | Links of videos and social accounts |
+| `crates/core/src/scheduling` | Which profile is synchronised and which channel is read, and when |
+| `crates/core/src/platforms` | What a video platform and the accesses to it have to provide |
+| `crates/core/src/videos` | Reading, comparing and recording the videos of a channel; suggested mods |
 | `crates/core/src/sync` | Reading, comparing and recording a synchronisation |
 | `crates/core/src/storage` | Tables, one file each, and migrations |
 | `crates/core/src/queries` | What the screens read |
