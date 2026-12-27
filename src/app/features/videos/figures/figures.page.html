@@ -15,7 +15,10 @@
             @for (video of videos(); track video.id) {
               <li class="row">
                 <div class="subject">
-                  <a class="subject__name" [appExternalLink]="video.url">{{ video.title }}</a>
+                  <!-- Out of the way of Tab, which goes from number to number. -->
+                  <a class="subject__name" tabindex="-1" [appExternalLink]="video.url">{{
+                    video.title
+                  }}</a>
                   <p class="subject__detail">{{ platforms[video.platform].name }}</p>
                 </div>
                 <div class="fields">
