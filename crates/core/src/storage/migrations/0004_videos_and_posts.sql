@@ -36,6 +36,8 @@ CREATE TABLE videos (
     followed      INTEGER NOT NULL DEFAULT 0,
     -- Last day whose gains were asked to the platform. NULL until then.
     gains_until   TEXT,
+    -- Day the platform stopped listing it. NULL while it does.
+    missing_since TEXT,
     UNIQUE (channel_id, external_id)
 ) STRICT;
 

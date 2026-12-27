@@ -22,7 +22,7 @@ pub fn record(
     let (channel, today) = (target.current_channel(tx)?, clock.today());
     channels::mark_read(tx, channel.id, &snapshot.channel, clock.now())?;
     channels::record_followers(tx, channel.id, today, snapshot.channel.followers)?;
-    videos::refresh(tx, channel.id, &snapshot.videos)?;
+    videos::refresh(tx, channel.id, &snapshot.videos, today)?;
 
     // Read again: the user may have followed other videos during the requests.
     let followed = videos::followed(tx, channel.id)?;

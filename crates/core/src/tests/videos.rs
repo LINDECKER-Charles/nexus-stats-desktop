@@ -74,6 +74,14 @@ async fn a_reading_refreshes_the_library_and_drops_what_the_author_removed() {
         youtube.videos.push(remote_video("v3", counts(0, 0, 0)));
     }
     studio.read_at("2026-03-11T13:00:00Z").await;
+    studio.read_at("2026-03-17T23:00:00Z").await;
+    assert_eq!(
+        studio.library().await.len(),
+        3,
+        "its history is not lost yet"
+    );
+    assert_eq!(studio.world.rows("video_stats"), 2);
+    studio.read_at("2026-03-18T00:00:00Z").await;
     let library = studio.library().await;
     let urls: Vec<_> = library.iter().map(|it| it.reference.url.as_str()).collect();
     assert_eq!(
@@ -85,6 +93,43 @@ async fn a_reading_refreshes_the_library_and_drops_what_the_author_removed() {
     }
     let gone = studio.world.service.video_history(id).await;
     assert!(matches!(gone, Err(CoreError::InvalidInput(_))));
+}
+
+#[tokio::test]
+async fn a_video_listed_again_keeps_its_history_and_a_full_delay() {
+    let studio = Studio::new().await;
+    studio.follow("v1", &["a"]).await;
+    studio.read_at(FIRST).await;
+    let listed = studio.youtube().videos.clone();
+    for (missing, back) in [
+        ("2026-03-11T12:00:00Z", "2026-03-17T12:00:00Z"),
+        ("2026-03-18T12:00:00Z", "2026-03-24T12:00:00Z"),
+    ] {
+        studio.youtube().videos.clear();
+        studio.read_at(missing).await;
+        studio.youtube().videos.clone_from(&listed);
+        studio.read_at(back).await;
+        assert_eq!(studio.video("v1").await.mods.len(), 1);
+    }
+}
+
+#[tokio::test]
+async fn a_video_that_was_not_followed_leaves_the_library_at_once() {
+    let studio = Studio::new().await;
+    studio.youtube().videos.clear();
+    studio.read_at(FIRST).await;
+    assert!(studio.library().await.is_empty());
+}
+
+#[tokio::test]
+async fn figures_are_awaited_until_the_first_reading() {
+    let studio = Studio::new().await;
+    let awaits = || async { studio.world.service.awaits_figures().await.unwrap() };
+    assert!(!awaits().await);
+    studio.follow("v1", &[]).await;
+    assert!(awaits().await);
+    studio.read_at(FIRST).await;
+    assert!(!awaits().await);
 }
 
 #[tokio::test]

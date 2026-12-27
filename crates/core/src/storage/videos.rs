@@ -2,8 +2,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use jiff::Timestamp;
 use jiff::civil::Date;
+use jiff::{Timestamp, ToSpan};
 use rusqlite::{Connection, OptionalExtension, Row, named_params};
 
 use super::convert::{instant, optional_day};
@@ -128,9 +128,17 @@ pub fn followed(conn: &Connection, channel_id: i64) -> CoreResult<Vec<FollowedVi
     Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
+/// An incomplete answer, or a video made private for a while, must not cost its history.
+const MISSING_DAYS: i32 = 7;
+
 /// Makes the library of a channel what the platform lists. A video that is missing was removed by
-/// its author: it goes with everything known about it.
-pub fn refresh(conn: &Connection, channel_id: i64, listed: &[RemoteVideo]) -> CoreResult<()> {
+/// its author: it goes with everything known about it, after a while when it is followed.
+pub fn refresh(
+    conn: &Connection,
+    channel_id: i64,
+    listed: &[RemoteVideo],
+    today: Date,
+) -> CoreResult<()> {
     for remote in listed {
         upsert(conn, channel_id, remote)?;
     }
@@ -139,10 +147,17 @@ pub fn refresh(conn: &Connection, channel_id: i64, listed: &[RemoteVideo]) -> Co
         .prepare_cached("SELECT id, external_id FROM videos WHERE channel_id = ?1")?
         .query_map([channel_id], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect::<rusqlite::Result<_>>()?;
-    let mut delete = conn.prepare_cached("DELETE FROM videos WHERE id = ?1")?;
+    let mut miss = conn.prepare_cached(
+        "UPDATE videos SET missing_since = COALESCE(missing_since, ?2) WHERE id = ?1",
+    )?;
+    let mut delete = conn.prepare_cached(
+        "DELETE FROM videos WHERE id = ?1 AND (NOT followed OR missing_since <= ?2)",
+    )?;
+    let missing_for_long = today.saturating_sub(MISSING_DAYS.days()).to_string();
     for (id, external_id) in known {
         if !listed.contains(external_id.as_str()) {
-            delete.execute([id])?;
+            miss.execute((id, today.to_string()))?;
+            delete.execute((id, &missing_for_long))?;
         }
     }
     Ok(())
@@ -157,7 +172,7 @@ fn upsert(conn: &Connection, channel_id: i64, remote: &RemoteVideo) -> CoreResul
          ON CONFLICT (channel_id, external_id) DO UPDATE
          SET url = excluded.url, title = excluded.title, description = excluded.description,
              thumbnail_url = excluded.thumbnail_url, visibility = excluded.visibility,
-             published_at = excluded.published_at",
+             published_at = excluded.published_at, missing_since = NULL",
     )?
     .execute(named_params! {
         ":channel_id": channel_id,
