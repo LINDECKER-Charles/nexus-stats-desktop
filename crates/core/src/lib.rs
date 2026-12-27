@@ -16,6 +16,7 @@ mod days;
 mod digest;
 pub mod domain;
 pub mod error;
+mod http;
 pub mod nexus;
 pub mod platforms;
 mod profiles;
