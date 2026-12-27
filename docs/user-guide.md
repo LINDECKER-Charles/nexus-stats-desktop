@@ -58,8 +58,8 @@ About 5 minutes, once. You need the Google account that owns the channel.
 4. Your browser opens: choose the channel and accept both permissions, which are read-only.
 
 This access is yours: it works for your Google account only, without any review by Google, which deletes it after six
-months without use. Other profiles of the app reuse it. Disconnecting one of them also cuts off those that read a channel
-of the same Google account: connect them again.
+months without use. Other profiles of the app reuse it. Disconnecting one of them also cuts off those that read a
+channel of the same Google account: connect them again.
 
 ### Choose the videos and link them
 
@@ -69,8 +69,8 @@ of the same Google account: connect them again.
    mod.
 3. Choose **Follow**. Nothing is saved before.
 
-- **—** means that the platform does not give this counter: on YouTube, for instance, when you turned comments off or
-  hid the likes.
+- **Unknown** means that the platform does not give this counter: on YouTube, for instance, when you turned comments off
+  or hid the likes.
 - The app shows the previous reading rather than a gain: the terms of YouTube forbid computing one. The gains per day of
   the chart come from YouTube itself, two or three days late.
 - A video that you delete on YouTube disappears from the app a week later.
@@ -105,8 +105,12 @@ can stay open: it shows the changes at once.
 
 ### Disconnect
 
-*Settings > Platforms > Disconnect* withdraws the access and erases the videos read with it, with their history. If an
-access stops working, the app says so and erases them 30 days later, unless you connect again.
+*Settings > Platforms > Disconnect* forgets the access and erases the videos read with it, with their history. The app
+then asks Google to withdraw the access, which also cuts off the other profiles connected with the same Google account.
+
+If an access stops working, the app says so and shows the day the videos will be erased: 30 days after Google last
+accepted it. Connect again before that day to keep them. If the app did not run for longer than that, they are erased as
+soon as Google refuses the access.
 
 ## Posts
 
@@ -172,7 +176,7 @@ its own readings, so a day during which it did not run stays unknown.
 
 | You see | It means |
 |---|---|
-| **—** | Unknown: the app did not read this figure, the platform does not give it, or you have not typed it yet. It is not zero. |
+| **—** or **Unknown** | The app did not read this figure, the platform does not give it, or you have not typed it yet. It is not zero. |
 | "Downloads counted since…", "Kudos and profile views counted since…" | The app was off for several days. The gain covers all of them. |
 | A paler bar in Analytics | An estimate: the app was off, and the gain was spread evenly over those days. The total is exact. |
 | Endorsements on a day without downloads | Endorsements are dated by Nexus Mods, so they are known even when the app was off. |

@@ -47,7 +47,7 @@ A `nexus-stats.db` file left by an earlier version becomes the file of its accou
 
 The accesses to the platforms are not in those files. The credential store of your system keeps them: Credential Manager
 on Windows, Keychain on macOS, Secret Service on Linux. They are not part of a copy of the folder: connect again on
-another computer.
+another computer. Windows can carry them to the other computers of a company whose accounts follow their users.
 
 If you let an agent link the videos, the app gives it the names of your profiles and mods, and the titles, descriptions
 and addresses of your videos. It never gives it an access. What the agent does with them depends on the agent.
@@ -59,15 +59,21 @@ sharing it.
 
 *Settings > Profiles > Stop following* deletes the file of that account: its statistics, its activity, its alerts, its
 videos and their accesses. If another program holds the file at that moment, the app deletes it at its next start. The
-settings and the other accounts are kept. To erase everything, disconnect YouTube, quit the app and delete the
-folder above.
+settings and the other accounts are kept. To erase everything, stop following each profile, quit the app and delete the
+folder above. Deleting the folder alone leaves the accesses in the credential store of your system.
 
 ## Withdraw an access
 
-*Settings > Platforms > Disconnect* withdraws the access and erases at once everything the app read with it. Nothing
-changes on YouTube. You can also withdraw it from the [security settings of your Google
-account](https://security.google.com/settings/security/permissions). The app then erases what it had read there within 30
-days, unless you connect again. If it did not run meanwhile, it does so at its next start.
+*Settings > Platforms > Disconnect* erases at once the access and everything the app read with it, then asks Google to
+withdraw it. Nothing changes on YouTube. Offline, Google cannot be told: withdraw the access from the [security settings
+of your Google account](https://security.google.com/settings/security/permissions).
+
+- Google withdraws all the accesses that you gave to the app with the same Google account: connect the other profiles
+  that use it again.
+- The client ID and secret are erased with the last profile that is connected.
+
+If you only withdraw the access from your Google account, the app erases what it read 30 days after Google last accepted
+the access, unless you connect again. If it did not run meanwhile, it does so at its next start.
 
 ## Questions
 

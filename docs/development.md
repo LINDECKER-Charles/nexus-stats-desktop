@@ -69,9 +69,9 @@ since the server creates nothing.
 ## Work on the interface alone
 
 `npm start` serves it with sample data. `?scenario=` picks a state: `default`, `onboarding`, `empty`, `error`,
-`offline`, `first-day`, `edge-cases`, `two-profiles` or `ten-profiles`, where the last one cannot be read. The accounts
-to search for are `LanternSmith` and `PewterHeron`. The sample data lives in `src/testing/fake` and never ships: a build
-that contained it would be a bug.
+`offline`, `first-day`, `edge-cases`, `two-profiles` or `ten-profiles`, where the last one cannot be read. For the
+videos: `no-platform`, `access-lost` and `access-refused`. The accounts to search for are `LanternSmith` and
+`PewterHeron`. The sample data lives in `src/testing/fake` and never ships: a build that contained it would be a bug.
 
 ## Read a real account from the command line
 

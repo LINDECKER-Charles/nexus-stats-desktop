@@ -73,8 +73,8 @@ lisent une chaîne du même compte Google : connectez-les à nouveau.
    vidéo rester sans mod.
 3. Choisissez **Suivre**. Rien n'est enregistré avant.
 
-- **—** veut dire que la plateforme ne donne pas ce compteur : sur YouTube, par exemple, si vous avez désactivé les
-  commentaires ou masqué les « J'aime ».
+- **Inconnu** veut dire que la plateforme ne donne pas ce compteur : sur YouTube, par exemple, si vous avez désactivé
+  les commentaires ou masqué les « J'aime ».
 - L'application affiche le relevé précédent plutôt qu'un gain : les conditions de YouTube interdisent d'en calculer un.
   Les gains par jour du graphique viennent de YouTube même, avec deux ou trois jours de retard.
 - Une vidéo que vous supprimez de YouTube disparaît de l'application une semaine plus tard.
@@ -109,8 +109,13 @@ pas sûr. » L'application peut rester ouverte : elle montre les changements aus
 
 ### Déconnecter
 
-*Réglages > Plateformes > Déconnecter* retire l'accès et efface les vidéos lues avec lui, historique compris. Si un
-accès ne marche plus, l'application le signale et les efface 30 jours plus tard, sauf si vous vous reconnectez.
+*Réglages > Plateformes > Déconnecter* oublie l'accès et efface les vidéos lues avec lui, historique compris.
+L'application demande ensuite à Google de retirer l'accès, ce qui coupe aussi les autres profils connectés avec le même
+compte Google.
+
+Si un accès ne marche plus, l'application le signale et indique le jour où les vidéos seront effacées : 30 jours après
+la dernière fois où Google l'a accepté. Reconnectez-vous avant ce jour pour les garder. Si l'application n'a pas tourné
+pendant plus longtemps, elles sont effacées dès que Google refuse l'accès.
 
 ## Posts
 
@@ -178,7 +183,7 @@ calcule en comparant ses propres relevés : un jour où elle n'a pas tourné res
 
 | Vous voyez | Cela veut dire |
 |---|---|
-| **—** | Inconnu : l'application n'a pas relevé ce chiffre, la plateforme ne le donne pas, ou vous ne l'avez pas encore saisi. Ce n'est pas zéro. |
+| **—** ou **Inconnu** | L'application n'a pas relevé ce chiffre, la plateforme ne le donne pas, ou vous ne l'avez pas encore saisi. Ce n'est pas zéro. |
 | « Téléchargements comptés depuis le… », « Kudos et vues du profil comptés depuis le… » | L'application a été fermée plusieurs jours. Le gain les couvre tous. |
 | Une barre plus pâle dans Analytics | Une estimation : l'application était fermée, et le gain a été réparti également sur ces jours. Le total est exact. |
 | Des endorsements un jour sans téléchargements | Les endorsements sont datés par Nexus Mods : ils sont connus même quand l'application était fermée. |

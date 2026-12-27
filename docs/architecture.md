@@ -174,25 +174,28 @@ A video that is no longer listed was removed by its author. One that is followed
 for seven days: an incomplete answer, or a video made private for a while, would otherwise cost its history.
 
 An access that is refused, or no longer in the credential store, sets the day of the erasure: 30 days after the platform
-last accepted it, as the policies of YouTube ask. Temporary failures met afterwards do not hide it. That day, the channel
-and everything read on it are erased, and the access is forgotten.
+last accepted it, as the policies of YouTube ask. Temporary failures met afterwards do not hide it. That day, the access
+is tried a last time, then the channel and everything read on it are erased, and the access is forgotten. A token that
+is refused is renewed first: it may only be out of date.
 
 `VideoCoordinator` decides when. It has nothing in common with `SyncCoordinator` but the interval and the observer: one
-channel at a time, each with its own back-off, without ever changing the status of a synchronisation. A profile that is
-removed has its accesses forgotten.
+channel at a time, each with its own back-off, without ever changing the status of a synchronisation. The accesses of a
+profile are forgotten before the profile is removed, since nothing would tell afterwards that they are still there. The
+client that the profiles share goes with the last channel that is read with it.
 
 Following a video starts a reading: until then its figures are unknown.
 
 Accesses are `Secret` values: they print as `***`, so that neither a log nor an error can show one.
 
-`Accesses` (`crates/core/src/platforms`) implements `Connections`. It opens the consent page in the browser, waits for the
-answer on 127.0.0.1, checks the access by reading the channel, and only then stores it through `SecretStore`. Only the
-refresh token and the client are stored; the tokens that read the platform stay in memory. `src-tauri` provides the
-credential store of the system and the browser. Only YouTube is offered: the Instagram client was never tried with a real
-account, and TikTok has none yet.
+`Accesses` (`crates/core/src/platforms`) implements `Connections`. It opens the consent page in the browser, waits for
+the answer on 127.0.0.1, checks the access by reading the channel, and only then stores it through `SecretStore`. Only
+the refresh token and the client are stored; the tokens that read the platform stay in memory. `src-tauri` provides the
+credential store of the system and the browser. Only YouTube is offered: the Instagram client was never tried with a
+real account, and TikTok has none yet.
 
-Counters are stored as they were read, once per day. Nothing computed from them reaches the UI: it gets the reading and
-the previous one. `video_gains` holds the gains that YouTube itself gives.
+Counters are stored as they were read, once per day. No gain nor rate is computed from them: the UI gets the reading and
+the previous one, and only adds up the videos of a group, which YouTube allows. `video_gains` holds the gains that
+YouTube itself gives.
 
 ## The agent
 
