@@ -19,10 +19,11 @@ toutes les 30 minutes tant qu'elle tourne.
 |---|---|
 | **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour dit ce que chaque mod a fait, et combien de kudos et de vues le profil a gagnés ; les flèches passent d'un jour à l'autre. |
 | **Mods** | Tous les mods publics, en grille ou en tableau, avec recherche, filtre par jeu et tri. Ouvrez-en un pour son historique et ses derniers endorsements. |
+| **Vidéos** | Vos vidéos sur vos mods, leurs chiffres et ceux que vous mettez à jour. Dans une fenêtre étroite, on y va depuis **Mods**. |
 | **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
 | **Activité** | Endorsements, mods publiés ou mis à jour, alertes déclenchées. |
 | **Alertes** | Vos règles d'alerte. |
-| **Réglages** | Profils, langue, intervalle, notifications, démarrage. |
+| **Réglages** | Profils et leurs comptes sociaux, langue, intervalle, notifications, démarrage. |
 
 ## Suivre plusieurs profils
 
@@ -38,6 +39,26 @@ La langue, l'intervalle et les réglages de notification sont communs.
 
 Avec plusieurs profils, les notifications commencent par le nom de celui qui est concerné. Le résumé quotidien reste une
 seule notification, qui liste les téléchargements et endorsements de ceux qui ont gagné quelque chose.
+
+## Posts, vidéos et comptes sociaux
+
+Aucun accès public ne donne ces chiffres : vous les lisez sur leurs pages et vous les saisissez. L'application garde
+l'historique, calcule les gains et dit toujours depuis quel jour.
+
+1. **Ajouter une vidéo**, dans **Vidéos** ou sur la fiche d'un mod : collez son lien YouTube, TikTok ou Instagram, vérifiez
+   le titre, cochez les mods qu'elle montre. Le titre d'une vidéo YouTube se remplit seul quand vous êtes connecté.
+2. **Mettre à jour les chiffres** réunit tout dans un tableau : vues, « J'aime » et commentaires de chaque vidéo, puis, dans
+   l'onglet **Mods**, le nombre de posts de chaque mod. **Ouvrir les posts** mène à la page où le lire. La touche Tab passe
+   d'un champ au suivant. Un champ laissé vide garde son dernier nombre.
+3. **Comptes sociaux**, dans *Réglages > Profils* : ajoutez vos comptes et leur nombre d'abonnés.
+
+- Une saisie par jour et par chiffre : la dernière de la journée remplace les précédentes.
+- Le premier nombre n'a pas de gain, faute de comparaison.
+- Une vidéo associée à deux mods compte pour chacun, mais une seule fois dans le total du profil.
+- Les **posts** sont ceux de la page du mod, vos réponses comprises. Les **commentaires** sont ceux d'une vidéo.
+- Un lien raccourci, comme ceux de `vm.tiktok.com`, est refusé : ouvrez-le dans un navigateur et copiez l'adresse complète.
+
+Ces chiffres ne déclenchent ni alerte ni notification, et n'entrent pas dans Analytics.
 
 ## Alertes
 
@@ -91,11 +112,11 @@ calcule en comparant ses propres relevés : un jour où elle n'a pas tourné res
 
 | Vous voyez | Cela veut dire |
 |---|---|
-| **—** | Inconnu : l'application n'a pas relevé ce chiffre. Ce n'est pas zéro. |
+| **—** | Inconnu : l'application n'a pas relevé ce chiffre, ou vous ne l'avez pas encore saisi. Ce n'est pas zéro. |
 | « Téléchargements comptés depuis le… », « Kudos et vues du profil comptés depuis le… » | L'application a été fermée plusieurs jours. Le gain les couvre tous. |
 | Une barre plus pâle dans Analytics | Une estimation : l'application était fermée, et le gain a été réparti également sur ces jours. Le total est exact. |
 | Des endorsements un jour sans téléchargements | Les endorsements sont datés par Nexus Mods : ils sont connus même quand l'application était fermée. |
-| Un total qui baisse | Nexus Mods a corrigé son compteur, un mod a été masqué, ou un kudos a été retiré. |
+| Un total qui baisse | Nexus Mods a corrigé son compteur, un mod a été masqué, ou un kudos a été retiré. Pour une vidéo, un compte ou des posts : le nombre saisi est plus bas que le précédent. |
 
 ## Dépannage
 
@@ -127,5 +148,5 @@ Quittez d'abord l'application depuis son icône dans la zone de notification.
 
 - **Sauvegarder ou changer d'ordinateur** : copiez le dossier de données indiqué dans la
   [page confidentialité](../PRIVACY.md).
-- **Effacer** : *Réglages > Profils > Ne plus suivre*, pour chaque profil. Les téléchargements passés jour par jour ne pourront pas être
-  récupérés.
+- **Effacer** : *Réglages > Profils > Ne plus suivre*, pour chaque profil. Les téléchargements passés jour par jour et
+  les chiffres que vous avez saisis ne pourront pas être récupérés.

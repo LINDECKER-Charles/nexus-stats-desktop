@@ -18,10 +18,11 @@ every 30 minutes while it runs.
 |---|---|
 | **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary says what each mod did, and how many kudos and views the profile gained; the arrows go from day to day. |
 | **Mods** | Every public mod, as a grid or a table, with search, game filter and sorting. Open one for its history and latest endorsements. |
+| **Videos** | Your videos about your mods, their figures and those you update. In a narrow window, reach it from **Mods**. |
 | **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
 | **Activity** | Endorsements, mods published or updated, triggered alerts. |
 | **Alerts** | Your alert rules. |
-| **Settings** | Profiles, language, interval, notifications, startup. |
+| **Settings** | Profiles and their social accounts, language, interval, notifications, startup. |
 
 ## Follow several profiles
 
@@ -37,6 +38,26 @@ Language, interval and notification settings are shared.
 
 With several profiles, notifications start with the name of the one concerned. The daily summary stays a single
 notification, which lists the downloads and endorsements of those that gained something.
+
+## Posts, videos and social accounts
+
+No public access gives these figures: you read them on their pages and type them. The app keeps the history, works out the
+gains and always says since which day.
+
+1. **Add a video**, in **Videos** or on the page of a mod: paste its YouTube, TikTok or Instagram link, check the title, tick
+   the mods it shows. The title of a YouTube video fills in by itself when you are online.
+2. **Update the figures** gathers everything in one table: views, likes and comments of each video, then, in the **Mods** tab,
+   the number of posts of each mod. **Open the posts** leads to the page where you read it. The Tab key goes from field to
+   field. A field left empty keeps its last number.
+3. **Social accounts**, in *Settings > Profiles*: add your accounts and their number of followers.
+
+- One value per day and per figure: the last one of the day replaces the others.
+- The first number has no gain, since there is nothing to compare it with.
+- A video attached to two mods counts for each, but only once in the total of the profile.
+- **Posts** are those on the page of the mod, your answers included. **Comments** are those of a video.
+- A shortened link, such as those of `vm.tiktok.com`, is refused: open it in a browser and copy the full address.
+
+These figures trigger no alert and no notification, and are not part of Analytics.
 
 ## Alerts
 
@@ -88,11 +109,11 @@ own readings, so a day during which it did not run stays unknown.
 
 | You see | It means |
 |---|---|
-| **—** | Unknown: the app did not read this figure. It is not zero. |
+| **—** | Unknown: the app did not read this figure, or you have not typed it yet. It is not zero. |
 | "Downloads counted since…", "Kudos and profile views counted since…" | The app was off for several days. The gain covers all of them. |
 | A paler bar in Analytics | An estimate: the app was off, and the gain was spread evenly over those days. The total is exact. |
 | Endorsements on a day without downloads | Endorsements are dated by Nexus Mods, so they are known even when the app was off. |
-| A lower total | Nexus Mods corrected its counter, a mod was hidden, or a kudos was withdrawn. |
+| A lower total | Nexus Mods corrected its counter, a mod was hidden, or a kudos was withdrawn. For a video, an account or posts: the number you typed is lower than the previous one. |
 
 ## Troubleshooting
 
@@ -123,4 +144,5 @@ AppIndicator adds one.
 Quit the app from its tray icon first.
 
 - **Back up or move to another computer**: copy the data folder given in the [privacy page](../PRIVACY.md).
-- **Erase**: *Settings > Profiles > Stop following*, for each profile. Past daily downloads cannot be recovered afterwards.
+- **Erase**: *Settings > Profiles > Stop following*, for each profile. Past daily downloads and the figures you
+  typed cannot be recovered afterwards.
