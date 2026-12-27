@@ -89,9 +89,7 @@ impl YoutubeClient {
             ("mine", "true"),
         ];
         let page: Page<Channel> = self.read(token, "channels", &parameters).await?;
-        page.items.into_iter().next().ok_or_else(|| {
-            CoreError::PlatformUnavailable("this Google account has no channel".to_owned())
-        })
+        page.items.into_iter().next().ok_or(CoreError::NoChannel)
     }
 
     async fn uploads(&self, token: &Secret, channel: &Channel) -> CoreResult<Vec<String>> {

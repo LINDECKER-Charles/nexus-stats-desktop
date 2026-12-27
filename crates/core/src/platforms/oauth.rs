@@ -151,9 +151,7 @@ impl Authority {
         let answer = self.token(client, &attempt.exchange(code)).await?;
         let granted: Vec<_> = answer.scope.split(' ').collect();
         if !SCOPES.iter().all(|scope| granted.contains(scope)) {
-            return Err(CoreError::PlatformRefused(
-                "every box of the consent page has to be ticked".to_owned(),
-            ));
+            return Err(CoreError::ConsentIncomplete);
         }
         let refresh = answer.refresh_token.ok_or_else(|| {
             CoreError::PlatformUnavailable("the answer holds no lasting access".to_owned())

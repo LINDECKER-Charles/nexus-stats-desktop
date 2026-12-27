@@ -68,10 +68,7 @@ pub fn refusal(answer: &Answer, api: &str) -> CoreError {
         };
     }
     if told(&NOT_ENABLED) {
-        return CoreError::PlatformUnavailable(format!(
-            "'{api}' is not enabled in the Google Cloud project of the client: enable it in the \
-             API library, then wait a few minutes"
-        ));
+        return CoreError::ApiNotEnabled(api.to_owned());
     }
     let reason = TELLING.into_iter().find(|known| told(&[*known]));
     failure(answer.status, reason)

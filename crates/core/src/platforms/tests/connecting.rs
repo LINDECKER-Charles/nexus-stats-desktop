@@ -93,13 +93,13 @@ async fn a_failure_leaves_the_former_access_untouched() {
     let cases = [
         (invalid, youtube_channel(), "platformRefused"),
         (unknown, youtube_channel(), "platformRefused"),
-        (partial, youtube_channel(), "platformRefused"),
+        (partial, youtube_channel(), "consentIncomplete"),
         (
             ResponseTemplate::new(500),
             youtube_channel(),
             "platformUnavailable",
         ),
-        (google_token(ALL_SCOPES), disabled, "platformUnavailable"),
+        (google_token(ALL_SCOPES), disabled, "apiNotEnabled"),
     ];
     for (token, channel, code) in cases {
         let stage = Stage::new().await;

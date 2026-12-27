@@ -93,7 +93,7 @@ async fn names_the_api_to_enable() {
     stage.answers("GET", "/analytics/reports", disabled).await;
     let error = gains(&stage, &ids(1), "2026-03-01", "2026-03-02").await;
     let error = error.unwrap_err();
-    assert!(matches!(error, CoreError::PlatformUnavailable(_)));
+    assert!(matches!(error, CoreError::ApiNotEnabled(_)));
     assert!(
         error.to_string().contains("'YouTube Analytics API'"),
         "{error}"

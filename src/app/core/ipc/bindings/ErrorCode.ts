@@ -3,4 +3,4 @@
 /**
  * Stable, translatable identifier of a failure. The UI maps it to a localised message.
  */
-export type ErrorCode = "accountNotFound" | "connectionInterrupted" | "invalidInput" | "modNotFound" | "network" | "nexusUnavailable" | "notConnected" | "notTracking" | "platformRefused" | "platformUnavailable" | "rateLimited" | "storage" | "syncInProgress" | "system" | "tooManyProfiles" | "internal";
+export type ErrorCode = "accountNotFound" | "apiNotEnabled" | "connectionInterrupted" | "consentIncomplete" | "invalidInput" | "modNotFound" | "network" | "nexusUnavailable" | "noChannel" | "notConnected" | "notTracking" | "platformRefused" | "platformUnavailable" | "rateLimited" | "storage" | "syncInProgress" | "system" | "tooManyProfiles" | "internal";

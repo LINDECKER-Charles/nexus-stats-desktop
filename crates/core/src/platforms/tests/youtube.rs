@@ -239,10 +239,10 @@ fn failures() -> Vec<(ResponseTemplate, &'static str, &'static str)> {
         (limited, "rateLimited", ""),
         (
             google_error(403, "accessNotConfigured"),
-            UNAVAILABLE,
+            "apiNotEnabled",
             "'YouTube Data API v3'",
         ),
-        (disabled, UNAVAILABLE, "'YouTube Data API v3'"),
+        (disabled, "apiNotEnabled", "'YouTube Data API v3'"),
         (google_error(403, "forbidden"), UNAVAILABLE, "(forbidden)"),
         (
             google_error(403, "a reason: 'odd'"),
@@ -261,7 +261,7 @@ fn failures() -> Vec<(ResponseTemplate, &'static str, &'static str)> {
             UNAVAILABLE,
             "",
         ),
-        (ok(&json!({})), UNAVAILABLE, "no channel"),
+        (ok(&json!({})), "noChannel", ""),
     ]
 }
 
