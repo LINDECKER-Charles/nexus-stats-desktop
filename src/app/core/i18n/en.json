@@ -94,13 +94,9 @@
       "one": "{{count}} video",
       "other": "{{count}} videos"
     },
-    "videosWithoutFigures": {
-      "one": "{{count}} video without figures",
-      "other": "{{count}} videos without figures"
-    },
     "videosWithoutThisNumber": {
-      "one": "{{count}} video without this number",
-      "other": "{{count}} videos without this number"
+      "one": "{{count}} video whose number is unknown",
+      "other": "{{count}} videos whose number is unknown"
     },
     "modsWithoutPosts": {
       "one": "{{count}} mod without a number",
@@ -109,6 +105,22 @@
     "numbersTyped": {
       "one": "{{count}} number typed",
       "other": "{{count}} numbers typed"
+    },
+    "videosPicked": {
+      "one": "{{count}} video picked",
+      "other": "{{count}} videos picked"
+    },
+    "withoutMod": {
+      "one": "{{count}} without a mod",
+      "other": "{{count}} without a mod"
+    },
+    "linesTicked": {
+      "one": "{{count}} video ticked",
+      "other": "{{count}} videos ticked"
+    },
+    "followers": {
+      "one": "{{count}} follower",
+      "other": "{{count}} followers"
     }
   },
   "metrics": {
@@ -123,13 +135,11 @@
   "counters": {
     "views": "Views",
     "likes": "Likes",
-    "comments": "Comments",
-    "followers": "Followers"
+    "comments": "Comments"
   },
   "typed": {
     "since": "since {{date}}",
     "last": "Last: {{value}} ({{date}})",
-    "on": "Typed on {{date}}",
     "never": "Not typed yet",
     "invalid": "Enter a whole number, such as 12500."
   },
@@ -148,8 +158,14 @@
     "show": "Show this profile",
     "changeAccount": "Choose another account",
     "adding": "Adding the account…",
-    "privacy": "No API key, no password. Only public data is read, and everything stays on this computer.",
+    "privacy": "Following your mods takes no API key and no password. Everything stays on this computer.",
     "disclaimer": "Unofficial app, not affiliated with Nexus Mods."
+  },
+  "leave": {
+    "title": "Leave without saving?",
+    "posts": "The numbers you typed will be lost.",
+    "videos": "The videos you picked, and the mods you gave them, will be lost.",
+    "confirm": "Leave"
   },
   "sync": {
     "now": "Synchronise now",
@@ -246,63 +262,128 @@
     "createAlert": "Create an alert for this mod",
     "viewOnNexus": "View on Nexus Mods",
     "analyse": "Analyse this mod",
-    "postsHint": "Your own answers included"
+    "postsHint": "Your own answers included",
+    "figures": "Figures"
+  },
+  "posts": {
+    "update": "Update the posts",
+    "intro": "Type the numbers you read today on the Posts tab of each mod, your own answers included. An empty field keeps its last number.",
+    "open": "Open the posts",
+    "openOf": "Open the posts of {{mod}}",
+    "saved": "Posts saved",
+    "failed": "The posts were not saved."
   },
   "videos": {
-    "intro": "Your videos about your mods, with the figures you read on their pages.",
-    "add": "Add a video",
-    "attach": "Attach a video",
-    "update": "Update the figures",
-    "totals": "All the videos of the profile",
+    "intro": "Your videos about your mods. Their views, likes and comments are read automatically.",
+    "add": "Add videos",
+    "update": "Update now",
+    "updated": "Videos updated",
+    "detail": "Video details",
+    "totalsOf": "Totals on {{platform}}",
     "platform": "Platform",
     "allPlatforms": "All platforms",
     "publishedOn": "Published on {{date}}",
-    "noMod": "No mod attached",
-    "editNamed": "Edit “{{title}}”",
-    "deleteNamed": "Delete “{{title}}”",
-    "history": "Past figures",
-    "historyOf": "Past figures of “{{title}}”",
-    "deleted": "Video deleted",
-    "deleteTitle": "Delete this video?",
-    "deleteMessage": "“{{title}}” will be deleted, with every figure typed for it. This cannot be undone.",
-    "form": {
-      "edit": "Edit the video",
-      "link": "Link of the video",
-      "linkHint": "YouTube, TikTok or Instagram. Nexus Mods is asked for the title of YouTube videos.",
-      "looking": "Looking for the title…",
-      "typeTitle": "{{platform}} video. Its title could not be found: type it below.",
-      "found": "{{platform}} video found.",
-      "missingLink": "Paste the link of a video.",
-      "unsupported": "This link does not lead to a YouTube, TikTok or Instagram video.",
-      "short": "This is a short link. Open it in a browser, then paste the full address of the video.",
-      "exists": "This video is already in your list.",
-      "known": "This video is already in your list, under the title “{{title}}”.",
-      "editKnown": "Edit that video",
-      "title": "Title",
-      "missingTitle": "Type a title.",
-      "mods": "Mods shown in the video",
-      "account": "Account",
-      "noAccount": "No account",
-      "publishedOn": "Publication day (optional)",
-      "invalidDay": "Choose a complete day, not in the future.",
-      "figures": "Today’s figures (optional)",
-      "figuresHint": "As shown on the page of the video. Leave empty what you do not know.",
-      "create": "Add the video",
-      "created": "Video added",
-      "saved": "Video saved"
+    "visibility": {
+      "unlisted": "Unlisted",
+      "private": "Private"
     },
-    "figures": {
-      "intro": "Type the numbers you read today. An empty field keeps its last number.",
-      "kind": "Figures to update",
-      "postsHint": "Copy the number shown on the Posts tab of each mod. It includes your own answers.",
-      "openPosts": "Open the posts",
-      "openPostsOf": "Open the posts of {{mod}}",
-      "saved": "Figures saved",
-      "videosFailed": "The figures of the videos were not saved.",
-      "modsFailed": "The posts of the mods were not saved.",
-      "leaveTitle": "Leave without saving?",
-      "leaveMessage": "The numbers you typed will be lost.",
-      "leave": "Leave"
+    "noMod": "No mod linked",
+    "openOn": "Open on {{platform}}",
+    "previous": "Previously {{value}} ({{date}})",
+    "unknown": "Unknown",
+    "unknownWhy": "The platform does not give this number",
+    "editMods": "Edit the mods",
+    "editModsOf": "Edit the mods of “{{title}}”",
+    "modsHint": "Tick every mod the video is about. It may stay without any.",
+    "modsSaved": "Mods of the video saved",
+    "unfollow": "Stop following",
+    "unfollowNamed": "Stop following “{{title}}”",
+    "unfollowTitle": "Stop following this video?",
+    "unfollowMessage": "The figures read for “{{title}}” and its links to your mods will be erased. The video itself stays on its platform.",
+    "unfollowed": "Video no longer followed",
+    "notices": {
+      "notFollowed": {
+        "one": "{{count}} of your videos is not followed.",
+        "other": "{{count}} of your videos are not followed."
+      },
+      "accessLost": "{{platform}} no longer accepts the access to {{name}}. Without a new one, its videos and their figures will be erased on {{date}}.",
+      "readFailed": "{{name}} ({{platform}}) could not be read. The last known figures are shown."
+    },
+    "pick": {
+      "title": "1. Pick the videos",
+      "search": "Search a video",
+      "all": "Pick all ({{count}})",
+      "range": "Shift + click picks every video in between.",
+      "none": "No video matches this search."
+    },
+    "link": {
+      "title": "2. Link them to your mods",
+      "nothing": "Pick at least one video above.",
+      "intro": "Suggestions come from the description and the title of each video. Check them, or leave a video without a mod.",
+      "tickAll": "Tick all the videos",
+      "tickWithoutMod": "Tick those without a mod",
+      "give": "Give a mod to the ticked videos",
+      "tick": "Tick “{{title}}”",
+      "choose": "Choose mods",
+      "chooseFor": "Choose the mods of “{{title}}”",
+      "suggested": "Suggested",
+      "removeMod": "Remove {{mod}} from “{{title}}”",
+      "leaveOut": "Leave out “{{title}}”"
+    },
+    "follow": {
+      "one": "Follow {{count}} video",
+      "other": "Follow {{count}} videos"
+    },
+    "followed": {
+      "one": "{{count}} video followed",
+      "other": "{{count}} videos followed"
+    },
+    "notSaved": "Nothing was saved.",
+    "chart": {
+      "gained": {
+        "views": "Views gained each day",
+        "likes": "Likes gained each day",
+        "comments": "Comments gained each day"
+      },
+      "total": {
+        "views": "Views at the end of each day",
+        "likes": "Likes at the end of each day",
+        "comments": "Comments at the end of each day"
+      },
+      "late": "Given by YouTube two or three days late.",
+      "notGiven": "Not given by the platform",
+      "nothing": "No figure to show yet",
+      "nothingWhy": "The platform has given none for this video."
+    }
+  },
+  "connect": {
+    "title": "Connect {{platform}}",
+    "again": "Give the access again",
+    "againNamed": "Give the access to {{platform}} again",
+    "why": "The app reads your videos and their figures, and changes nothing. The access stays on this computer.",
+    "replaces": "Use the account {{name}}: with another one, everything read there would be erased.",
+    "known": "The client that you gave for {{platform}} is already known: your consent is all that is needed.",
+    "otherClient": "Use another client",
+    "submit": "Connect",
+    "missing": "Fill in this field.",
+    "refused": "{{platform}} did not accept what you gave. Check it, then copy it again.",
+    "waiting": "Waiting for your consent in the browser",
+    "waitingHint": "A page has opened there. Choose the account of your channel, then accept.",
+    "connected": "{{platform}} is connected",
+    "fields": {
+      "clientId": "Client ID",
+      "clientSecret": "Client secret"
+    },
+    "youtube": {
+      "project": "Open the Google Cloud console and leave “Create a project” selected. Choose the type “Desktop app”, type a name, accept the policy, then press Continue. The client ID and the client secret are shown only once: keep that window open.",
+      "apis": "In the same project, enable these two services.",
+      "paste": "Paste both values below and press Connect. In the browser, choose your channel, then accept both read-only permissions."
+    },
+    "links": {
+      "console": "Google Cloud console",
+      "terms": "YouTube terms of service",
+      "privacy": "Google privacy policy",
+      "withdraw": "Withdraw the access from your Google account"
     }
   },
   "analytics": {
@@ -498,7 +579,7 @@
   },
   "activity": {
     "title": "Activity",
-    "intro": "Endorsements, mod updates and triggered alerts.",
+    "intro": "Endorsements, mod updates, and alerts about your mods and your videos.",
     "markAllRead": "Mark all as read",
     "unread": "Unread",
     "showAll": "Show everything",
@@ -507,6 +588,7 @@
       "all": "All",
       "endorsements": "Endorsements",
       "mods": "Mods",
+      "videos": "Videos",
       "alerts": "Alerts"
     },
     "endorsed": "{{member}} endorsed {{mod}}",
@@ -527,10 +609,27 @@
         "endorsements": "{{mod}}, endorsement milestone passed: {{value}}"
       },
       "since": "Counted since {{date}}"
+    },
+    "video": {
+      "videoActivity": {
+        "views": "New views on {{video}}, {{value}} in total",
+        "likes": "New likes on {{video}}, {{value}} in total",
+        "comments": "New comments on {{video}}, {{value}} in total"
+      },
+      "videoTotalReached": {
+        "views": "{{video}}, goal of views reached, {{value}} in total",
+        "likes": "{{video}}, goal of likes reached, {{value}} in total",
+        "comments": "{{video}}, goal of comments reached, {{value}} in total"
+      },
+      "videoMilestone": {
+        "views": "{{video}}, view milestone passed, {{value}} in total",
+        "likes": "{{video}}, like milestone passed, {{value}} in total",
+        "comments": "{{video}}, comment milestone passed, {{value}} in total"
+      }
     }
   },
   "alerts": {
-    "intro": "Get a notification when your mods reach what matters to you.",
+    "intro": "Get a notification when your mods and your videos reach what matters to you.",
     "list": "My alerts",
     "add": "New alert",
     "edit": "Edit alert",
@@ -561,13 +660,19 @@
       "newEndorsement": "New endorsement",
       "dailyGain": "Gain in a day",
       "totalReached": "Total reached",
-      "milestone": "Milestones"
+      "milestone": "Milestones",
+      "videoActivity": "New activity",
+      "videoTotalReached": "Total reached",
+      "videoMilestone": "Milestones"
     },
     "typeHints": {
       "newEndorsement": "Each time a member endorses",
       "dailyGain": "Past a daily threshold",
       "totalReached": "When a goal is met",
-      "milestone": "10, 25, 50, 100, 250…"
+      "milestone": "10, 25, 50, 100, 250…",
+      "videoActivity": "Each time the number goes up",
+      "videoTotalReached": "When a goal is met",
+      "videoMilestone": "10, 25, 50, 100, 250…"
     },
     "rules": {
       "newEndorsement": "When {{mod}} receives an endorsement",
@@ -594,11 +699,46 @@
       "milestone": {
         "downloads": "When {{mod}} passes a download milestone (10, 25, 50, 100, 250…)",
         "endorsements": "When {{mod}} passes an endorsement milestone (10, 25, 50, 100, 250…)"
+      },
+      "videoActivity": {
+        "views": "When {{video}} gets new views",
+        "likes": "When {{video}} gets new likes",
+        "comments": "When {{video}} gets new comments"
+      },
+      "videoTotalReached": {
+        "views": {
+          "one": "When {{video}} reaches {{count}} view in total",
+          "other": "When {{video}} reaches {{count}} views in total"
+        },
+        "likes": {
+          "one": "When {{video}} reaches {{count}} like in total",
+          "other": "When {{video}} reaches {{count}} likes in total"
+        },
+        "comments": {
+          "one": "When {{video}} reaches {{count}} comment in total",
+          "other": "When {{video}} reaches {{count}} comments in total"
+        }
+      },
+      "videoMilestone": {
+        "views": "When {{video}} passes a view milestone (10, 25, 50, 100, 250…)",
+        "likes": "When {{video}} passes a like milestone (10, 25, 50, 100, 250…)",
+        "comments": "When {{video}} passes a comment milestone (10, 25, 50, 100, 250…)"
       }
     },
     "form": {
       "alreadyReached": "Already reached: this mod is at {{total}}."
-    }
+    },
+    "about": "About",
+    "subjects": {
+      "mods": "My mods",
+      "videos": "My videos"
+    },
+    "scopeVideos": "Which videos?",
+    "allVideos": "All followed videos",
+    "videosOfMod": "Those about one mod",
+    "videosAbout": "Videos about {{mod}}",
+    "aVideo": "a video",
+    "aVideoAbout": "a video about {{mod}}"
   },
   "settings": {
     "saved": "Settings saved",
@@ -615,33 +755,25 @@
       "remove": "Stop following",
       "removeNamed": "Stop following {{name}}",
       "removeTitle": "Stop following {{name}}?",
-      "removeMessage": "All the statistics recorded for {{name}}, along with its activity, alerts, videos and social accounts, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered.",
+      "removeMessage": "All the statistics recorded for {{name}}, along with its activity, alerts, videos and access to the platforms, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered.",
       "kept": "Your settings are kept.",
       "keptWithOthers": "Your settings and your other profiles are kept.",
       "removed": "{{name}} is no longer followed"
     },
-    "social": {
-      "title": "Social accounts",
-      "titleOf": "Social accounts of {{name}}",
-      "none": "No account yet. Add your YouTube, TikTok or Instagram account to follow its followers.",
-      "add": "Add an account",
-      "edit": "Edit the account",
-      "editNamed": "Edit {{name}}",
-      "deleteNamed": "Delete {{name}}",
-      "link": "Link of the account",
-      "linkHint": "YouTube, TikTok or Instagram.",
-      "missingLink": "Paste the link of an account.",
-      "unsupported": "This link does not lead to a YouTube, TikTok or Instagram account.",
-      "short": "This is a short link. Open it in a browser, then paste the full address of the account.",
-      "exists": "This account is already in your list.",
-      "name": "Name (optional)",
-      "nameHint": "Left empty, the one written in the link is used.",
-      "followers": "Followers today (optional)",
-      "created": "Account added",
-      "saved": "Account saved",
-      "deleted": "Account deleted",
-      "deleteTitle": "Delete this account?",
-      "deleteMessage": "{{name}} will be deleted, with its follower counts. Its videos stay in your list, without an account."
+    "platforms": {
+      "title": "Platforms",
+      "intro": "What is read to follow the videos of {{name}}.",
+      "notConnected": "Not connected",
+      "connected": "Connected",
+      "connectedNever": "Not read yet",
+      "read": "Read {{time}}",
+      "failed": "Last reading failed",
+      "lost": "Access to give again",
+      "disconnect": "Disconnect",
+      "disconnectNamed": "Disconnect {{platform}}",
+      "disconnectTitle": "Disconnect {{platform}}?",
+      "disconnectMessage": "The access to {{name}} is withdrawn. Its followers, its videos, all their figures and their links to your mods are erased from this computer at once. This cannot be undone.",
+      "disconnected": "{{platform}} is disconnected"
     },
     "language": {
       "title": "Language",
@@ -731,8 +863,8 @@
       "message": "The mods or the game chosen are no longer tracked."
     },
     "videos": {
-      "title": "No video yet",
-      "message": "Add a video about your mods to follow its views, likes and comments."
+      "title": "No followed video yet",
+      "message": "Choose the videos to follow, then say which mods they are about."
     },
     "videosFiltered": {
       "title": "No video matches",
@@ -740,11 +872,23 @@
     },
     "modVideos": {
       "title": "No video about this mod",
-      "message": "Attach one to see its figures here."
+      "message": "Follow a video and link it to this mod to see its figures here."
     },
     "posts": {
       "title": "No gain of posts yet",
-      "message": "Type the number of posts on two different days to see one, under Videos, Update the figures."
+      "message": "Type the number of posts on two different days to see one, under Mods, Update the posts."
+    },
+    "channels": {
+      "title": "Follow your videos",
+      "message": "Connect your channel once: the app lists your videos, then follows the views, likes and comments of those you choose, day after day."
+    },
+    "library": {
+      "title": "No video published yet",
+      "message": "They will appear here once published."
+    },
+    "allFollowed": {
+      "title": "Nothing left to add",
+      "message": "All your videos are already followed."
     }
   },
   "errors": {
@@ -752,9 +896,9 @@
       "title": "Account not found",
       "message": "Check the username or the profile link."
     },
-    "alreadyExists": {
-      "title": "Already in your list",
-      "message": "Nothing was added."
+    "connectionInterrupted": {
+      "title": "Connection not finished",
+      "message": "No consent came from the browser. Try again."
     },
     "invalidInput": {
       "title": "Invalid value",
@@ -772,17 +916,25 @@
       "title": "Nexus Mods is unavailable",
       "message": "Try again in a moment."
     },
+    "notConnected": {
+      "title": "Platform not connected",
+      "message": "Connect it in the settings, under Platforms."
+    },
     "notTracking": {
       "title": "This profile is no longer followed",
       "message": "Choose another one from the account menu."
     },
+    "platformRefused": {
+      "title": "Access refused",
+      "message": "The platform no longer accepts the access you gave. Give it again."
+    },
+    "platformUnavailable": {
+      "title": "The platform is unavailable",
+      "message": "Try again in a moment."
+    },
     "rateLimited": {
       "title": "Too many requests",
-      "message": "Nexus Mods asks to wait a moment before the next request."
-    },
-    "shortLink": {
-      "title": "Short link",
-      "message": "Open it in a browser, then paste the full address."
+      "message": "Wait a moment before the next request."
     },
     "storage": {
       "title": "Storage error",
@@ -799,10 +951,6 @@
     "tooManyProfiles": {
       "title": "Too many profiles",
       "message": "Stop following a profile before adding another."
-    },
-    "unsupportedLink": {
-      "title": "Unsupported link",
-      "message": "Paste a link of YouTube, TikTok or Instagram."
     },
     "internal": {
       "title": "Unexpected error",
