@@ -42,6 +42,30 @@ pub struct DayTotals {
     pub active_mods: u32,
 }
 
+/// What the counters that only exist for the whole account gained on one local day.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct AccountGains {
+    #[ts(type = "number")]
+    pub kudos: i64,
+    #[ts(type = "number")]
+    pub profile_views: i64,
+    /// Set when the app did not run the day before: the gains then go back to that older day.
+    #[ts(type = "string | null")]
+    pub since: Option<Date>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct AccountDayPoint {
+    #[ts(type = "string")]
+    pub day: Date,
+    /// `null` when nothing was read that day, or nothing before it to compare with.
+    pub gains: Option<AccountGains>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -74,6 +98,10 @@ pub struct DailySummary {
     pub totals: DayTotals,
     /// `null` when the previous day was not observed.
     pub previous_totals: Option<DayTotals>,
+    /// `null` when nothing was read that day, or nothing before it to compare with.
+    pub account_gains: Option<AccountGains>,
+    /// The same for the previous day.
+    pub previous_account_gains: Option<AccountGains>,
     /// Every tracked mod, most active first.
     pub mods: Vec<ModDayStats>,
     /// Bounds of the days that can be browsed.
@@ -105,6 +133,8 @@ pub struct Dashboard {
     pub today: DailySummary,
     /// Last 30 days, oldest first.
     pub history: Vec<DayPoint>,
+    /// The same days, for the counters of the whole account.
+    pub account_history: Vec<AccountDayPoint>,
     /// Last 12 months at most, oldest first.
     pub monthly: Vec<MonthPoint>,
     /// Most recent first, at most 10.

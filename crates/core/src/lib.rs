@@ -11,6 +11,7 @@
 mod account_query;
 mod alerts;
 pub mod clock;
+mod counters;
 mod days;
 mod digest;
 pub mod domain;

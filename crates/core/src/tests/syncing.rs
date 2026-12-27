@@ -57,7 +57,7 @@ async fn reports_what_changed_since_the_previous_one() {
         downloads_gained: 34,
         new_endorsements: 1,
         new_mods: 1,
-        alerts_triggered: 0,
+        ..SyncReport::default()
     };
     assert_eq!(outcome.report, expected);
     let feed = world.feed(ActivityFilter::All).await;

@@ -5,6 +5,7 @@ mod left_aside;
 mod profile_support;
 mod support;
 
+mod account_gains;
 mod accounts;
 mod adopting;
 mod alerting;

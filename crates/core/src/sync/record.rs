@@ -9,8 +9,9 @@ use super::collect::{FetchedEndorsements, Snapshot};
 use super::outcome::{Notice, SyncOutcome};
 use crate::alerts::{self, Observation, Rule};
 use crate::clock::Clock;
+use crate::counters::difference;
 use crate::days;
-use crate::domain::{ActivityKind, ModRef, SyncReport};
+use crate::domain::{Account, ActivityKind, ModRef, SyncReport};
 use crate::error::CoreResult;
 use crate::nexus::{RemoteEndorsement, RemoteMod, profile_url};
 use crate::storage::account::{self, Tracking};
@@ -40,6 +41,7 @@ pub fn record(
 
     account::update_profile(tx, &snapshot.account)?;
     account_stats::observe(tx, recorder.today, &snapshot.account)?;
+    recorder.compare_account(&snapshot.account, &tracking.account);
     let mut changes = Vec::new();
     for remote in &snapshot.mods {
         let previous = known.get(&remote.uid);
@@ -75,6 +77,15 @@ struct Recorder<'a> {
 impl Recorder<'_> {
     fn report(&mut self) -> &mut SyncReport {
         &mut self.outcome.report
+    }
+
+    fn compare_account(&mut self, after: &Account, before: &Account) {
+        if self.first_sync_at.is_some() {
+            let report = self.report();
+            report.kudos_gained = difference(after.kudos.into(), before.kudos.into());
+            report.profile_views_gained =
+                difference(after.profile_views.into(), before.profile_views.into());
+        }
     }
 
     /// `None` when there is nothing to compare the counters with, or nothing to announce yet.
@@ -276,13 +287,5 @@ impl Recorder<'_> {
             self.outcome.notices.push(Notice::Alert(item));
         }
         Ok(())
-    }
-}
-
-fn difference(after: u64, before: u64) -> i64 {
-    if after >= before {
-        i64::try_from(after - before).unwrap_or(i64::MAX)
-    } else {
-        i64::try_from(before - after).map_or(i64::MIN, |loss| -loss)
     }
 }

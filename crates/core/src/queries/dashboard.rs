@@ -1,7 +1,7 @@
 use rusqlite::Connection;
 
 use super::history::{Scope, history};
-use super::summary;
+use super::{account_gains, summary};
 use crate::clock::Clock;
 use crate::domain::{Account, AccountTotals, ActivityFilter, Dashboard};
 use crate::error::CoreResult;
@@ -18,6 +18,7 @@ pub fn load(conn: &Connection, clock: &dyn Clock) -> CoreResult<Dashboard> {
         account,
         today: summary::of_today(conn, clock)?,
         history: history(conn, clock, Scope::Account, clock.today(), HISTORY_DAYS)?,
+        account_history: account_gains::history(conn, clock.today(), HISTORY_DAYS)?,
         monthly: monthly::latest(conn)?,
         recent_activity: activity::list(conn, ActivityFilter::All, None, RECENT_ACTIVITY)?,
         unread_activity: activity::count_unread(conn)?,

@@ -1,5 +1,6 @@
 //! Read models: what the UI displays, computed from storage. Nothing here writes.
 
+pub mod account_gains;
 pub mod activity;
 pub mod analytics;
 pub mod dashboard;

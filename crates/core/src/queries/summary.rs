@@ -3,6 +3,7 @@ use std::cmp::Reverse;
 use jiff::civil::Date;
 use rusqlite::{Connection, Row, named_params};
 
+use super::account_gains;
 use crate::clock::Clock;
 use crate::days;
 use crate::domain::{DailySummary, DayTotals, ModDayStats};
@@ -79,12 +80,15 @@ fn build(
     } else {
         None
     };
+    let account_gains = account_gains::by_day(conn, eve, day)?;
     Ok(DailySummary {
         day,
         observed: is_observed(conn, day)?,
         downloads_since: days::gap_before(day, latest_baseline(conn, day)?),
         totals: totals(&mods),
         previous_totals,
+        account_gains: account_gains.get(&day).copied(),
+        previous_account_gains: account_gains.get(&eve).copied(),
         mods,
         first_day: bounds.first,
         last_day: bounds.last,
