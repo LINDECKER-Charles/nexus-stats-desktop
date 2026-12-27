@@ -25,7 +25,7 @@ Step-by-step recipes (add a command, a text, a table, a screen) are in the
 
 ```sh
 npm ci
-npx tauri dev   # or `cargo tauri dev` if you installed tauri-cli
+npm run app:dev
 ```
 
 To work on the interface only, `npm start` serves it at <http://localhost:4200> with sample data instead of the Rust

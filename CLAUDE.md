@@ -6,7 +6,8 @@ d'un auteur à partir de son pseudo. Voir `README.md`, `docs/architecture.md` et
 - Non officielle : API publique uniquement, ni clé ni login (ADR 1). Dépôt open source : aucun secret.
 - `crates/core` ignore Tauri ; `src` ne parle à Tauri que dans `core/ipc` ; aucun accès réseau côté UI hors images.
 - Types IPC générés par `cargo test -p nexus-stats-core` : les committer, ne jamais les éditer.
-- UI seule sur données fictives : `npm start` (`?scenario=`). Application : `npx tauri dev`.
+- UI seule sur données fictives : `npm start` (`?scenario=`). Application : `npm run app:dev`,
+  version de test à part (nom, données, accès) ; jamais `npx tauri dev`, qui ouvrirait les vraies données.
 - Tout texte visible existe en français et en anglais (UI et notifications).
 
 ## commit

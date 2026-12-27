@@ -96,6 +96,6 @@ workflow adds that file to the installers. `cargo deny check` refuses a license 
 
 ## Debug
 
-- In `npx tauri dev`, right-click the window and choose *Inspect* to open the developer tools.
+- In `npm run app:dev`, right-click the window and choose *Inspect* to open the developer tools.
 - Logs go to the terminal and to the folder given in the [user guide](user-guide.md#troubleshooting).
 - The database is a plain SQLite file. Work on a copy, or quit the app first.

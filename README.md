@@ -45,7 +45,7 @@ These screens show sample data.
 ## Install
 
 Download the installer for your system from the
-[Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) page: Windows (`.exe`, `.msi`), macOS
+[Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) page: Windows (`.exe`), macOS
 (universal `.dmg`) or Linux (`.AppImage`, `.deb`, `.rpm`). Each release has a `SHA256SUMS` file.
 
 **The installers are not signed by a registered publisher**, so your system will warn you:
@@ -75,7 +75,7 @@ Requirements: stable Rust (1.95 or newer), Node.js 22.22.2 or newer, npm (versio
 
 ```sh
 npm ci
-npx tauri dev      # desktop app with live reload
+npm run app:dev    # desktop app with live reload, on data of its own
 npm start          # UI alone in a browser, on sample data
 npx tauri build    # installers
 ```

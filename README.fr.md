@@ -46,7 +46,7 @@ Ces écrans montrent des données d'exemple.
 ## Installation
 
 Téléchargez l'installeur de votre système depuis la page
-[Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) : Windows (`.exe`, `.msi`), macOS
+[Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) : Windows (`.exe`), macOS
 (`.dmg` universel) ou Linux (`.AppImage`, `.deb`, `.rpm`). Chaque release contient un fichier `SHA256SUMS`.
 
 **Les installeurs ne sont pas signés par un éditeur enregistré** : votre système vous avertira.
@@ -77,7 +77,7 @@ Prérequis : Rust stable (1.95 ou plus), Node.js 22.22.2 ou plus, npm (version f
 
 ```sh
 npm ci
-npx tauri dev      # application de bureau avec rechargement à chaud
+npm run app:dev    # application de bureau avec rechargement à chaud, sur ses propres données
 npm start          # interface seule dans un navigateur, avec des données fictives
 npx tauri build    # installeurs
 ```

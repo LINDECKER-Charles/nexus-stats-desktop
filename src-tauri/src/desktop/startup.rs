@@ -3,7 +3,17 @@
 use tauri::AppHandle;
 use tauri_plugin_autostart::ManagerExt;
 
+/// A test version never starts by itself, next to the installed one.
+const TEST_SUFFIX: &str = ".test";
+
+pub fn is_test_version(app: &AppHandle) -> bool {
+    app.config().identifier.ends_with(TEST_SUFFIX)
+}
+
 pub fn set(app: &AppHandle, enabled: bool) -> Result<(), String> {
+    if is_test_version(app) {
+        return Ok(());
+    }
     let autostart = app.autolaunch();
     let change = || {
         if enabled {
@@ -24,7 +34,7 @@ pub fn set(app: &AppHandle, enabled: bool) -> Result<(), String> {
 pub fn restore(app: &AppHandle, wanted: bool) {
     let restore = || -> Result<bool, String> {
         let enabled = app.autolaunch().is_enabled().map_err(|e| e.to_string())?;
-        let missing = wanted && !enabled && !windows::is_refused(&app.package_info().name)?;
+        let missing = wanted && !enabled && !is_test_version(app) && !windows::is_refused(&app.package_info().name)?;
         if missing {
             set(app, true)?;
         }
