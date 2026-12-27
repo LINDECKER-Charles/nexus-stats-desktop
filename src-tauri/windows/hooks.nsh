@@ -20,7 +20,7 @@
   ; Up to 0.2.1, an .msi was published too. It is installed for every user: Windows asks to confirm.
   Call FindWixInstall
   ${If} $WixSearchResult != ""
-    ExecWait 'msiexec.exe /x $WixSearchKey /passive' $UninstallExitCode
+    ExecWait '"$SYSDIR\msiexec.exe" /x $WixSearchKey /passive' $UninstallExitCode
     Call FindWixInstall
     ${If} $WixSearchResult != ""
       !insertmacro RefuseSecondVersion
