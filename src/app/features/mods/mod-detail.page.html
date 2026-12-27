@@ -56,6 +56,7 @@
         [trackedSince]="trackedSince()"
       />
       <app-mod-endorsements [endorsements]="mod.recentEndorsements" />
+      <app-mod-videos class="videos" [modUid]="uid()" />
     </div>
   } @else if (detail.error(); as error) {
     <app-error-state [error]="error" [retryable]="error.code !== 'modNotFound'" (retry)="load()" />

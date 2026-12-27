@@ -28,6 +28,10 @@
   --nsd-chart-height: 280px;
 }
 
+.videos {
+  grid-column: 1 / -1;
+}
+
 .back {
   margin-top: -96px;
   text-align: center;
