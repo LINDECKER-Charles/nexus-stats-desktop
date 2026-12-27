@@ -31,9 +31,9 @@ export class LanguageService {
   }
 
   private async use(language: Language): Promise<void> {
-    await firstValueFrom(this.transloco.load(language));
-    // The preference may have changed while the file was loading.
-    if (language !== this.wanted()) {
+    const loaded = await firstValueFrom(this.transloco.load(language), { defaultValue: null });
+    // The app may have been closed, or the preference changed, while the file was loading.
+    if (loaded === null || language !== this.wanted()) {
       return;
     }
     this.transloco.setActiveLang(language);
