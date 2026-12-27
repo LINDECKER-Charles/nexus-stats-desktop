@@ -13,10 +13,18 @@
       <span class="nsd-sr-only">{{ 'activity.unread' | transloco }}, </span>
     }
     <!-- prettier-ignore -->
-    @for (part of sentence(); track $index) {@switch (part.role) {@case ('mod') {<a class="row__link" [routerLink]="['/mods', item().mod.uid]" [attr.title]="part.text === item().mod.name ? null : item().mod.name">{{ part.text }}</a>} @case ('member') {<a class="row__link" [appExternalLink]="member()?.memberProfileUrl ?? ''">{{ part.text }}</a>} @default {{{ part.text }}}}}
+    @for (part of sentence(); track $index) {@switch (part.role) {@case ('subject') {<a class="row__link" [routerLink]="subject().route" [attr.title]="part.text === subject().name ? null : subject().name">{{ part.text }}</a>} @case ('member') {<a class="row__link" [appExternalLink]="member()?.memberProfileUrl ?? ''">{{ part.text }}</a>} @default {{{ part.text }}}}}
   </p>
   @if (since(); as date) {
     <p class="row__note">{{ 'activity.alert.since' | transloco: { date } }}</p>
+  }
+  @if (previous(); as reading) {
+    <p class="row__note">
+      {{
+        'videos.previous'
+          | transloco: { value: reading.value | fullNumber, date: reading.day | nearDate }
+      }}
+    </p>
   }
 </div>
 

@@ -63,7 +63,7 @@
         </h2>
         <ul class="rows">
           @for (item of day.items; track item.id) {
-            <li class="row" [appRowTarget]="['/mods', item.mod.uid]">
+            <li class="row" [appRowTarget]="routeOf(item)">
               <app-activity-row [item]="item" />
             </li>
           }

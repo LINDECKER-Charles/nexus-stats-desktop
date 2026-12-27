@@ -19,6 +19,7 @@ import { Translator } from '../../core/i18n/translator';
 import type { AlertRule } from '../../core/ipc/bindings/AlertRule';
 import type { ErrorCode } from '../../core/ipc/bindings/ErrorCode';
 import type { Metric } from '../../core/ipc/bindings/Metric';
+import type { VideoCounter } from '../../core/ipc/bindings/VideoCounter';
 import { toIpcError } from '../../core/ipc/ipc-error';
 import { AlertsStore } from '../../core/state/alerts.store';
 import { ModsStore } from '../../core/state/mods.store';
@@ -33,20 +34,29 @@ import {
   alertFormOf,
   type AlertFormErrors,
   type AlertScope,
+  type AlertSubject,
   type AlertType,
   hasMetric,
   hasTarget,
   METRICS,
   newAlertForm,
   readAlertForm,
+  subjectOf,
   totalPastGoal,
   triggerOf,
 } from './alert-form';
+import { VIDEO_COUNTERS } from '../videos/video-counters';
 import { ModPicker } from './mod-picker';
 import { RadioGroup, type RadioOption } from './radio-group';
 import { ruleSentence } from './rule-sentence';
 
 let nextId = 0;
+
+const SUBJECTS: readonly AlertSubject[] = ['mods', 'videos'];
+const SCOPES = {
+  mods: { all: 'alerts.allMods', one: 'alerts.oneMod' },
+  videos: { all: 'alerts.allVideos', one: 'alerts.videosOfMod' },
+} as const;
 
 /** Creates or edits a rule. */
 @Component({
@@ -85,12 +95,19 @@ export class AlertDialog {
   protected readonly targetLeft = signal(false);
   private readonly submitted = signal(false);
 
+  protected readonly subject = computed(() => subjectOf(this.form().type));
+  protected readonly subjects = computed<RadioOption<AlertSubject>[]>(() =>
+    SUBJECTS.map((value) => ({
+      value,
+      label: this.translator.translate(`alerts.subjects.${value}`),
+    })),
+  );
   protected readonly scopes = computed<RadioOption<AlertScope>[]>(() => [
-    { value: 'all', label: this.translator.translate('alerts.allMods') },
-    { value: 'one', label: this.translator.translate('alerts.oneMod') },
+    { value: 'all', label: this.translator.translate(SCOPES[this.subject()].all) },
+    { value: 'one', label: this.translator.translate(SCOPES[this.subject()].one) },
   ]);
   protected readonly types = computed<RadioOption<AlertType>[]>(() =>
-    ALERT_TYPES.map((value) => ({
+    ALERT_TYPES[this.subject()].map((value) => ({
       value,
       label: this.translator.translate(`alerts.types.${value}`),
       hint: this.translator.translate(`alerts.typeHints.${value}`),
@@ -98,6 +115,12 @@ export class AlertDialog {
   );
   protected readonly metrics = computed<RadioOption<Metric>[]>(() =>
     METRICS.map((value) => ({ value, label: this.translator.translate(`metrics.${value}`) })),
+  );
+  protected readonly counters = computed<RadioOption<VideoCounter>[]>(() =>
+    VIDEO_COUNTERS.map((value) => ({
+      value,
+      label: this.translator.translate(`counters.${value}`),
+    })),
   );
   protected readonly withMetric = computed(() => hasMetric(this.form().type));
   protected readonly withTarget = computed(() => hasTarget(this.form().type));
@@ -129,6 +152,14 @@ export class AlertDialog {
       ? ruleSentence(this.translator, trigger, modName)
       : null;
   });
+
+  /** The type chosen for the other subject means nothing for this one. */
+  protected watch(subject: AlertSubject): void {
+    const [type] = ALERT_TYPES[subject];
+    if (type !== undefined && subject !== this.subject()) {
+      this.edit({ type });
+    }
+  }
 
   protected edit(changes: Partial<AlertForm>): void {
     this.form.update((form) => ({ ...form, ...changes }));
