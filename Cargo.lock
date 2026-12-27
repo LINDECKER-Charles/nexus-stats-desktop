@@ -2422,6 +2422,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tokio",
+ "windows-registry",
  "zbus 6.9.0",
 ]
 

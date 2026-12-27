@@ -1,10 +1,10 @@
 //! Everything that only makes sense on a computer: tray, window lifecycle, start with the system.
 
+pub mod startup;
 mod tray;
 
 use nexus_stats_core::domain::Settings;
 use tauri::{AppHandle, Manager, Window, WindowEvent, Wry};
-use tauri_plugin_autostart::ManagerExt;
 
 use crate::language::Language;
 use crate::state::AppState;
@@ -27,12 +27,13 @@ pub fn plugins(builder: tauri::Builder<Wry>) -> tauri::Builder<Wry> {
 }
 
 pub fn setup(app: &tauri::App, state: &AppState) {
-    let preference = state
+    let settings = state
         .services()
         .map(|services| services.profiles.settings())
-        .unwrap_or_default()
-        .language;
-    if let Err(error) = tray::create(app.handle(), Language::resolve(preference)) {
+        .unwrap_or_default();
+    #[cfg(windows)]
+    startup::restore(app.handle(), settings.launch_at_startup);
+    if let Err(error) = tray::create(app.handle(), Language::resolve(settings.language)) {
         log::warn!("the system tray is unavailable: {error}");
     }
     let start_hidden = std::env::args().any(|argument| argument == START_HIDDEN);
@@ -63,21 +64,6 @@ pub fn apply_settings(app: &AppHandle, previous: &Settings, current: &Settings) 
     if previous.language != current.language {
         tray::translate(app, Language::resolve(current.language));
     }
-}
-
-pub fn set_launch_at_startup(app: &AppHandle, enabled: bool) -> Result<(), String> {
-    let autostart = app.autolaunch();
-    let change = || {
-        if enabled {
-            autostart.enable()
-        } else if autostart.is_enabled()? {
-            autostart.disable()
-        } else {
-            // Already removed by hand: disabling again would fail.
-            Ok(())
-        }
-    };
-    change().map_err(|error| format!("could not change the start with the system: {error}"))
 }
 
 /// macOS keeps the app running without a window: a click on its Dock icon must bring it back.
