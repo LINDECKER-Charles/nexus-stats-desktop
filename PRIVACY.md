@@ -11,18 +11,17 @@ Always:
 | `api.nexusmods.com` | The usernames or member numbers you follow, the identifiers of its mods, the name and version of the app | Read public figures |
 | Nexus Mods' image servers | Requests for thumbnails and avatars | Display them |
 
-Only if you connect an account of the platform:
+Only if you connect a YouTube channel:
 
 | To | What | Why |
 |---|---|---|
 | Google: `accounts.google.com` (in your browser), `oauth2.googleapis.com`, `www.googleapis.com`, `youtubeanalytics.googleapis.com` | The access you created, the identifiers of your videos | Read your channel, your videos and their figures |
-| Instagram: `graph.instagram.com` | The access you created, the identifiers of your videos | Read your account, your videos and their figures |
-| The image servers of both | Requests for thumbnails | Display them |
+| YouTube's image server: `i.ytimg.com` | Requests for thumbnails | Display them |
 
 As with any website, each of them sees your IP address and applies its own privacy policy: [Nexus Mods][nexus],
-[Google][google], [Instagram][instagram]. The app uses YouTube API Services: by connecting a channel, you agree to the
-[YouTube Terms of Service][youtube]. The app only reads: it cannot publish, change or delete anything there. It never asks for
-a password. Links you click open in your browser.
+[Google][google]. The app uses YouTube API Services: by connecting a channel, you agree to the
+[YouTube Terms of Service][youtube]. The app only reads: it cannot publish, change or delete anything there. It never asks
+for a password, and shares what it read with nobody. Links you click open in your browser.
 
 ## What the app stores
 
@@ -33,7 +32,7 @@ SQLite files, in the application data folder:
   - the endorsements received: public name, member number, avatar address and time;
   - the activity feed and your alerts;
   - the number of posts of your mods, that you typed;
-  - if you connected a platform: the channel, the title, description, address and thumbnail address of its videos, and
+  - if you connected YouTube: the channel, the title, description, address and thumbnail address of its videos, and
     the figures of those you follow;
 - `app.db`: the list of those accounts and your settings. If it gets damaged, the app keeps it under the name
   `app.damaged-1.db` and starts a new one.
@@ -60,16 +59,20 @@ sharing it.
 
 *Settings > Profiles > Stop following* deletes the file of that account: its statistics, its activity, its alerts, its
 videos and their accesses. If another program holds the file at that moment, the app deletes it at its next start. The
-settings and the other accounts are kept. To erase everything, disconnect the platforms, quit the app and delete the
+settings and the other accounts are kept. To erase everything, disconnect YouTube, quit the app and delete the
 folder above.
 
 ## Withdraw an access
 
-*Settings > Platforms > Disconnect* withdraws the access and erases at once everything read with it. You can also
-withdraw it at the platform: [Google](https://myaccount.google.com/connections), or *Settings > Website permissions* on
-Instagram. The app then erases what it had read there within 30 days, unless you connect again.
+*Settings > Platforms > Disconnect* withdraws the access and erases at once everything the app read with it. Nothing
+changes on YouTube. You can also withdraw it from the [security settings of your Google
+account](https://security.google.com/settings/security/permissions). The app then erases what it had read there within 30
+days, unless you connect again. If it did not run meanwhile, it does so at its next start.
+
+## Questions
+
+Ask them, or complain, through the [support page](SUPPORT.md).
 
 [nexus]: https://help.nexusmods.com/article/20-privacy-policy
 [google]: https://policies.google.com/privacy
-[instagram]: https://privacycenter.instagram.com/policy
 [youtube]: https://www.youtube.com/t/terms

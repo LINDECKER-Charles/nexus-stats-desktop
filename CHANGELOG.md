@@ -10,7 +10,7 @@ All notable changes are documented here. The format follows
 
 ### Added
 
-- Videos about the mods, from the YouTube channel and the Instagram account of the author. Connect an account, pick all
+- Videos about the mods, from the YouTube channel of the author. Connect the channel, pick all
   the videos to follow at once, then say which mod each one is about. Views, likes and comments are then read by
   themselves, with their history ([how to connect](docs/user-guide.md#videos)).
 - Alerts on videos: new likes or comments, total reached, milestones. Two rules exist from the start.
@@ -23,7 +23,7 @@ All notable changes are documented here. The format follows
 
 - On Windows, only one version can be installed: the installer removes the former one wherever it is, and the `.msi` is
   no longer published.
-- Once an account is connected, the app also contacts its platform. The access is kept by the credential store of the
+- Once a channel is connected, the app also contacts Google. The access is kept by the credential store of the
   system ([privacy](PRIVACY.md)).
 - **A database opened by this version cannot be opened by 0.2.x again.** Copy the
   [data folder](PRIVACY.md#what-the-app-stores) first if you may want to go back.

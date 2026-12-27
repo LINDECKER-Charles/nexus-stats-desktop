@@ -35,7 +35,7 @@ Ces écrans montrent des données d'exemple.
 - Analyse sur la période de votre choix, pour tous les mods, un jeu ou une sélection : évolution, comparaisons,
   répartition, habitudes d'endorsement, avant et après chaque mise à jour.
 - Historique et derniers endorsements de chaque mod.
-- Vidéos sur vos mods, sur YouTube et Instagram : connectez votre propre compte, choisissez les vidéos, reliez-les à vos
+- Vidéos YouTube sur vos mods : connectez votre propre chaîne, choisissez les vidéos, reliez-les à vos
   mods et suivez leurs vues, leurs « J'aime » et leurs commentaires.
 - Posts sous chaque mod : vous saisissez le nombre, qu'aucun accès public ne donne, et l'application garde l'historique.
 - Fil d'activité : endorsements, mods publiés ou mis à jour, « J'aime » et commentaires de vos vidéos, alertes.
@@ -67,7 +67,7 @@ Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compil
 - Tout reste sur votre ordinateur. Aucune télémétrie, aucun serveur à nous.
 - L'application contacte Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
   les images. Comme l'exige la politique de l'API, les requêtes indiquent le nom et la version de l'application.
-- Si vous connectez un compte YouTube ou Instagram, l'application contacte aussi cette plateforme, directement, avec un
+- Si vous connectez une chaîne YouTube, l'application contacte aussi Google, directement, avec un
   accès que garde le coffre d'identifiants de votre système. Sinon, aucun autre serveur n'est contacté.
 - Les liens cliqués s'ouvrent dans votre navigateur.
 

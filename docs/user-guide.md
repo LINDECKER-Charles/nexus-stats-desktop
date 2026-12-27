@@ -41,33 +41,24 @@ notification, which lists the downloads and endorsements of those that gained so
 
 ## Videos
 
-Connect your YouTube channel or your Instagram account to a profile: the app then follows the views, likes and comments
-of your videos by itself, like the figures of your mods. It reads your own account only, and cannot change anything
-there.
+Connect your YouTube channel to a profile: the app then follows the views, likes and comments of your videos by itself,
+like the figures of your mods. It reads your own channel only, and cannot change anything there.
 
 ### Connect YouTube
 
-About 10 minutes, once. You need the Google account that owns the channel.
+About 5 minutes, once. You need the Google account that owns the channel.
 
-1. Open the [Google Auth Platform in Personal mode](https://console.cloud.google.com/auth/overview/personal), create a
-   project if Google asks for one, and choose the Personal mode. This choice cannot be undone, so use a project made for
-   this.
-2. Create a client of type **Desktop app**. Keep its identifier and its secret at hand: the secret is shown only once.
-3. Enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and the
-   [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) in the same
-   project.
-4. In the app, open *Settings > Platforms > Connect YouTube*, paste the identifier and the secret, then continue.
-5. Your browser opens: choose the channel and accept both permissions, which are read-only.
+1. Open the [Personal mode of Google Auth Platform](https://console.cloud.google.com/auth/overview/personal). Leave
+   *Create a project*, choose the type **Desktop app**, type a name, accept the policy of Google and continue. A window
+   gives an identifier and a secret: keep them at hand, the secret is shown only once.
+2. Enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and the
+   [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) in the project
+   that Google just created.
+3. In the app, open *Settings > Platforms > Connect YouTube*, paste the identifier and the secret, then continue.
+4. Your browser opens: choose the channel and accept both permissions, which are read-only.
 
-### Connect Instagram
-
-About 10 minutes, once. Your account has to be a Business or Creator account: a personal one cannot be read.
-
-1. In [Meta for Developers](https://developers.facebook.com/apps/), create an application with the use case *Manage
-   messaging and content on Instagram*.
-2. In *API setup with Instagram login*, add your account, then choose **Generate token**.
-3. In the app, open *Settings > Platforms > Connect Instagram* and paste the token. The app renews it by itself, as long
-   as it runs at least once every 60 days.
+This access is yours: it works for your Google account only, and Google neither reviews it nor makes it expire. Other
+profiles of the app reuse it.
 
 ### Choose the videos and link them
 
@@ -81,7 +72,7 @@ About 10 minutes, once. Your account has to be a Business or Creator account: a 
   hid the likes.
 - The app shows the previous reading rather than a gain: the terms of YouTube forbid computing one. The gains per day of
   the chart come from YouTube itself, two or three days late.
-- A video that you delete on the platform disappears from the app too.
+- A video that you delete on YouTube disappears from the app a week later.
 
 ### Let an agent link the videos
 

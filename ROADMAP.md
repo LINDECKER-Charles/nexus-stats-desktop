@@ -6,7 +6,7 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Next
 
 - Try the installed version on macOS and Linux.
-- Videos from TikTok ([specification](docs/specs/social-videos.md#accesses)).
+- Videos from TikTok and Instagram ([specification](docs/specs/social-videos.md#accesses)).
 
 ## Later
 

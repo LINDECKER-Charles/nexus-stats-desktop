@@ -42,35 +42,27 @@ seule notification, qui liste les téléchargements et endorsements de ceux qui 
 
 ## Vidéos
 
-Connectez votre chaîne YouTube ou votre compte Instagram à un profil : l'application suit alors d'elle-même les vues,
-les « J'aime » et les commentaires de vos vidéos, comme les chiffres de vos mods. Elle ne lit que votre propre compte et
-ne peut rien y modifier.
+Connectez votre chaîne YouTube à un profil : l'application suit alors d'elle-même les vues, les « J'aime » et les
+commentaires de vos vidéos, comme les chiffres de vos mods. Elle ne lit que votre propre chaîne et ne peut rien y
+modifier.
 
 ### Connecter YouTube
 
-Environ 10 minutes, une seule fois. Il faut le compte Google auquel appartient la chaîne.
+Environ 5 minutes, une seule fois. Il faut le compte Google auquel appartient la chaîne.
 
-1. Ouvrez [Google Auth Platform en mode personnel](https://console.cloud.google.com/auth/overview/personal), créez un
-   projet si Google le demande, et choisissez le mode personnel. Ce choix est définitif : prenez un projet réservé à cet
-   usage.
-2. Créez un client de type **Application de bureau**. Gardez son identifiant et son code secret sous la main : le code
-   n'est affiché qu'une fois.
-3. Activez [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) et [YouTube
-   Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) dans le même projet.
-4. Dans l'application, ouvrez *Réglages > Plateformes > Connecter YouTube*, collez l'identifiant et le code secret, puis
+1. Ouvrez le [mode personnel de Google Auth Platform](https://console.cloud.google.com/auth/overview/personal). Laissez
+   *Créer un projet*, choisissez le type **Application de bureau**, saisissez un nom, acceptez le règlement de Google et
+   continuez. Une fenêtre donne un identifiant et un code secret : gardez-les sous la main, le code n'est affiché qu'une
+   fois.
+2. Activez [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) et
+   [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) dans le projet
+   que Google vient de créer.
+3. Dans l'application, ouvrez *Réglages > Plateformes > Connecter YouTube*, collez l'identifiant et le code secret, puis
    continuez.
-5. Votre navigateur s'ouvre : choisissez la chaîne et acceptez les deux autorisations, en lecture seule.
+4. Votre navigateur s'ouvre : choisissez la chaîne et acceptez les deux autorisations, en lecture seule.
 
-### Connecter Instagram
-
-Environ 10 minutes, une seule fois. Votre compte doit être un compte Business ou Créateur : un compte personnel ne peut
-pas être lu.
-
-1. Dans [Meta for Developers](https://developers.facebook.com/apps/), créez une application avec le cas d'usage *Gérer
-   les messages et le contenu sur Instagram*.
-2. Dans *Configuration de l'API avec connexion Instagram*, ajoutez votre compte, puis choisissez **Générer un token**.
-3. Dans l'application, ouvrez *Réglages > Plateformes > Connecter Instagram* et collez le token. L'application le
-   renouvelle d'elle-même, à condition de tourner au moins une fois tous les 60 jours.
+Cet accès est le vôtre : il ne marche que pour votre compte Google, et Google ne le contrôle ni ne le fait expirer. Les
+autres profils de l'application le réutilisent.
 
 ### Choisir les vidéos et les relier
 
@@ -84,7 +76,7 @@ pas être lu.
   commentaires ou masqué les « J'aime ».
 - L'application affiche le relevé précédent plutôt qu'un gain : les conditions de YouTube interdisent d'en calculer un.
   Les gains par jour du graphique viennent de YouTube même, avec deux ou trois jours de retard.
-- Une vidéo que vous supprimez sur la plateforme disparaît aussi de l'application.
+- Une vidéo que vous supprimez de YouTube disparaît de l'application une semaine plus tard.
 
 ### Laisser un agent relier les vidéos
 

@@ -18,7 +18,8 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 
 - **Channel.** One per platform and per profile. Connecting another account of the same platform erases the former one.
 - **Library.** Every video of the channel is stored, followed or not, and refreshed at each reading. One that the
-  platform no longer lists was removed by its author: it goes, with its figures.
+  platform no longer lists was removed by its author: it goes, with its figures. A followed one goes after seven days,
+  so that an incomplete answer does not cost its history.
 - **Followed.** Only a followed video has a history and alerts. It may have no mod. No longer following it erases its
   figures and its mods.
 - **Reading of a day.** The last values read that day. `previous` is the last value of an earlier day.
@@ -30,13 +31,17 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 - **Alerts.** The first reading of a video is silent. Then `videoActivity` fires each time the counter is higher than at
   the previous reading, `videoTotalReached` once, `videoMilestone` once per step. A rule with a mod watches the videos
   linked to it. The counter and its former value are given, not their difference.
-- **Access lost.** `PlatformRefused` sets `erased_on` 30 days after the last accepted access. Everything read on that
-  platform is erased that day if the access was not given again. A temporary failure changes nothing.
-- **Disconnection.** The access is withdrawn at the platform when it can be, then everything read there is erased, at once.
+- **Access lost.** `PlatformRefused` sets `erased_on` 30 days after the last accepted access, as
+  the policies of YouTube ask. Everything read on that platform is erased that day if the access was not given again. A
+  temporary failure changes nothing.
+- **Disconnection.** The access is withdrawn at the platform when it can be, then everything read there is erased, at
+  once.
 - **Independence.** Videos are read after a synchronisation is due, at the same interval, in a task of their own, one
   profile at a time, with their own delay after a failure. They never touch the status of the synchronisation.
 
 ## Accesses
+
+Version 0.3.0 offers YouTube only: the two others were never tried with a real account.
 
 | | YouTube | Instagram | TikTok |
 |---|---|---|---|
@@ -68,15 +73,15 @@ Every change is announced by `data-changed`.
 
 ## Interface
 
-- **Videos** (`/videos`). Without a channel: what it does and *Connect YouTube*. With one: totals per platform, filters by
-  mod and platform, the followed videos with their three counters, *Add videos* and *Update now*. A banner says how many
-  videos are not followed, when an access has to be given again and when its figures will be erased.
+- **Videos** (`/videos`). Without a channel: what it does and *Connect YouTube*. With one: totals per platform, filters
+  by mod and platform, the followed videos with their three counters, *Add videos* and *Update now*. A banner says how
+  many videos are not followed, when an access has to be given again and when its figures will be erased.
 - **Adding** (`/videos/add`), two steps on one page. *1. Pick*: the library with check boxes, *Pick all*, search and
   platform, those already followed left out. *2. Link*: one line per picked video with its mods, filled with the
   suggestions and marked as such. One mod can be given to several picked lines at once. A video may stay without a mod.
   Nothing is saved before *Follow N videos*.
-- **Video** (`/videos/:id`). Counters, mods to edit, and a chart per counter: the gains of each day when the platform gives
-  them, else the value at the end of each day.
+- **Video** (`/videos/:id`). Counters, mods to edit, and a chart per counter: the gains of each day when the platform
+  gives them, else the value at the end of each day.
 - **Mod**, tab *Videos*: the videos about it and their totals.
 - **Alerts**: a rule may be about the videos. **Activity**: a filter *Videos*.
 - **Settings**, *Platforms*: connect, state of each channel, disconnect with a confirmation that says what is erased.
