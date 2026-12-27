@@ -8,6 +8,8 @@ mod live;
 mod loopback;
 mod oauth;
 mod services;
+#[cfg(test)]
+mod tests;
 mod transport;
 mod vault;
 mod youtube;

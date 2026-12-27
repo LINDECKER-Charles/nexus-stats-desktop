@@ -3,7 +3,7 @@
 mod fake_api;
 mod left_aside;
 mod profile_support;
-mod support;
+pub mod support;
 mod video_support;
 
 mod account_gains;
