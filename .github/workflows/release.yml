@@ -103,7 +103,6 @@ jobs:
           name: installers-${{ matrix.os }}
           path: |
             target/release/bundle/nsis/*.exe
-            target/release/bundle/msi/*.msi
             target/release/bundle/appimage/*.AppImage
             target/release/bundle/deb/*.deb
             target/release/bundle/rpm/*.rpm

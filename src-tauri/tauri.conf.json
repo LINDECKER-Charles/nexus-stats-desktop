@@ -40,7 +40,12 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": ["nsis", "app", "dmg", "deb", "rpm", "appimage"],
+    "windows": {
+      "nsis": {
+        "installerHooks": "windows/hooks.nsh"
+      }
+    },
     "category": "Utility",
     "copyright": "Copyright © 2026 Charles Lindecker",
     "license": "MIT",
