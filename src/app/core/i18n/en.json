@@ -292,6 +292,9 @@
     "previous": "Previously {{value}} ({{date}})",
     "unknown": "Unknown",
     "unknownWhy": "The platform does not give this number",
+    "noFigure": "No figure",
+    "noFigureWhy": "Not read yet, or the platform gives no figure for this video",
+    "unknownTotal": "This number is not known for any of these videos",
     "editMods": "Edit the mods",
     "editModsOf": "Edit the mods of “{{title}}”",
     "modsHint": "Tick every mod the video is about. It may stay without any.",
@@ -353,7 +356,7 @@
       "late": "Given by YouTube two or three days late.",
       "notGiven": "Not given by the platform",
       "nothing": "No figure to show yet",
-      "nothingWhy": "The platform has given none for this video."
+      "nothingWhy": "None has been received for this video yet."
     }
   },
   "connect": {
@@ -755,7 +758,7 @@
       "remove": "Stop following",
       "removeNamed": "Stop following {{name}}",
       "removeTitle": "Stop following {{name}}?",
-      "removeMessage": "All the statistics recorded for {{name}}, along with its activity, alerts, videos and access to the platforms, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered.",
+      "removeMessage": "All the statistics recorded for {{name}}, along with its activity, alerts, videos and access to the platforms, will be permanently erased from this computer. The Nexus Mods API does not give past downloads per day: they cannot be recovered. Other profiles connected to a platform with the same account will have to be connected again.",
       "kept": "Your settings are kept.",
       "keptWithOthers": "Your settings and your other profiles are kept.",
       "removed": "{{name}} is no longer followed"
@@ -772,7 +775,7 @@
       "disconnect": "Disconnect",
       "disconnectNamed": "Disconnect {{platform}}",
       "disconnectTitle": "Disconnect {{platform}}?",
-      "disconnectMessage": "The access to {{name}} is withdrawn. Its followers, its videos, all their figures and their links to your mods are erased from this computer at once. This cannot be undone.",
+      "disconnectMessage": "The app forgets the access to {{name}} and asks the platform to withdraw it: your other profiles connected with the same account will have to be connected again. The followers of the channel, its videos, all their figures and their links to your mods are erased from this computer at once. This cannot be undone.",
       "disconnected": "{{platform}} is disconnected"
     },
     "language": {
@@ -882,6 +885,10 @@
       "title": "Follow your videos",
       "message": "Connect your channel once: the app lists your videos, then follows the views, likes and comments of those you choose, day after day."
     },
+    "unread": {
+      "title": "Videos not read yet",
+      "message": "The first reading of your channel is not over."
+    },
     "library": {
       "title": "No video published yet",
       "message": "They will appear here once published."
@@ -896,9 +903,17 @@
       "title": "Account not found",
       "message": "Check the username or the profile link."
     },
+    "apiNotEnabled": {
+      "title": "A service is not enabled",
+      "message": "Enable YouTube Data API v3 and YouTube Analytics API in your Google Cloud project, wait a few minutes, then try again."
+    },
     "connectionInterrupted": {
       "title": "Connection not finished",
       "message": "No consent came from the browser. Try again."
+    },
+    "consentIncomplete": {
+      "title": "Some permissions are missing",
+      "message": "Every box of the consent page has to be ticked. Try again."
     },
     "invalidInput": {
       "title": "Invalid value",
@@ -915,6 +930,10 @@
     "nexusUnavailable": {
       "title": "Nexus Mods is unavailable",
       "message": "Try again in a moment."
+    },
+    "noChannel": {
+      "title": "No YouTube channel",
+      "message": "This Google account has no YouTube channel. Try again with the account that owns yours."
     },
     "notConnected": {
       "title": "Platform not connected",
