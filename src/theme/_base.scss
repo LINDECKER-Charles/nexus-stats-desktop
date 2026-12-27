@@ -81,3 +81,8 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+// What takes the focus must not end up under the bar that stays at the bottom of a form.
+app-page:has(app-action-bar) :is(a, button, input, [tabindex]) {
+  scroll-margin-block: 24px 128px;
+}
