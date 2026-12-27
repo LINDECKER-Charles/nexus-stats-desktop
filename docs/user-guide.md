@@ -57,8 +57,9 @@ About 5 minutes, once. You need the Google account that owns the channel.
 3. In the app, open *Settings > Platforms > Connect YouTube*, paste the identifier and the secret, then continue.
 4. Your browser opens: choose the channel and accept both permissions, which are read-only.
 
-This access is yours: it works for your Google account only, and Google neither reviews it nor makes it expire. Other
-profiles of the app reuse it.
+This access is yours: it works for your Google account only, without any review by Google, which deletes it after six
+months without use. Other profiles of the app reuse it. Disconnecting one of them also cuts off those that read a channel
+of the same Google account: connect them again.
 
 ### Choose the videos and link them
 

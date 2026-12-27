@@ -61,8 +61,9 @@ Environ 5 minutes, une seule fois. Il faut le compte Google auquel appartient la
    continuez.
 4. Votre navigateur s'ouvre : choisissez la chaîne et acceptez les deux autorisations, en lecture seule.
 
-Cet accès est le vôtre : il ne marche que pour votre compte Google, et Google ne le contrôle ni ne le fait expirer. Les
-autres profils de l'application le réutilisent.
+Cet accès est le vôtre : il ne marche que pour votre compte Google, sans contrôle de Google, qui le supprime après six
+mois sans utilisation. Les autres profils de l'application le réutilisent. Déconnecter l'un d'eux coupe aussi ceux qui
+lisent une chaîne du même compte Google : connectez-les à nouveau.
 
 ### Choisir les vidéos et les relier
 
