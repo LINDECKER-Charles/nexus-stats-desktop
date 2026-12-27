@@ -75,12 +75,12 @@ export function videosOfMod(world: FakeWorld, uid: string): ModVideos {
 export function preview(world: FakeWorld, link: string, online: boolean): VideoPreview {
   const { platform, url, externalId } = readLink(link, 'video');
   const known = world.social.videos.find((video) => video.url === url);
+  if (known) {
+    const { title, thumbnailUrl } = known;
+    return { platform, url, title, thumbnailUrl, known: videoOf(world, known) };
+  }
   const title = platform === 'youtube' && online ? `Lantern workshop ${externalId}` : null;
-  return {
-    ...{ platform, url, title },
-    thumbnailUrl: title && thumbnail(title, 200),
-    known: known ? videoOf(world, known) : null,
-  };
+  return { platform, url, title, thumbnailUrl: title && thumbnail(title, 200), known: null };
 }
 
 function find(world: FakeWorld, id: number): FakeVideo {
@@ -122,6 +122,10 @@ export function saveVideo(
     throw fail('invalidInput', 'a video cannot become another one');
   }
   const { thumbnailUrl, publishedOn, accountId, modUids } = draft;
+  const account = world.social.accounts.find((candidate) => candidate.id === accountId);
+  if (accountId !== null && account?.platform !== platform) {
+    throw fail('invalidInput', 'the account is on another platform');
+  }
   const details = { title: draft.title.trim(), thumbnailUrl, publishedOn, accountId, modUids };
   let video = known;
   if (video) {

@@ -25,7 +25,7 @@ function video(platform: Platform, externalId: string | null | undefined, url: s
 }
 
 function youtubeVideo(id: string | null | undefined): SocialLink | null {
-  return video('youtube', id, 'https://www.youtube.com/watch?v=');
+  return id?.length === 11 ? video('youtube', id, 'https://www.youtube.com/watch?v=') : null;
 }
 
 function readYoutube(path: readonly string[], query: URLSearchParams): SocialLink | null {
@@ -83,14 +83,15 @@ const READERS: Readonly<Record<string, Reader>> = {
 
 /** Rejects as the core does when the link does not name what is expected. */
 export function readLink(link: string, kind: LinkKind): SocialLink {
-  const address = URL.parse(link.trim());
-  if (address?.protocol !== 'https:') {
-    throw fail('unsupportedLink', `not an https link: ${link}`);
+  const text = link.trim();
+  const address = URL.parse(text.includes('://') ? text : `https://${text}`);
+  if (!address || !/^https?:$/.test(address.protocol)) {
+    throw fail('unsupportedLink', `not the address of a page: ${link}`);
   }
+  const path = address.pathname.split('/').filter((part) => part !== '');
   if (SHORT_HOSTS.includes(address.host)) {
     throw fail('shortLink', `short link: ${link}`);
   }
-  const path = address.pathname.split('/').filter((part) => part !== '');
   const read = READERS[address.host.replace(/^(www|m)\./, '')]?.(path, address.searchParams);
   if (read?.kind !== kind) {
     throw fail('unsupportedLink', `not the link of a known ${kind}: ${link}`);

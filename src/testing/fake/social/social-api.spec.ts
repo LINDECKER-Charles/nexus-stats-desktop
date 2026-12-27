@@ -23,11 +23,16 @@ function setup(options: FakeOptions = {}) {
 describe('videos, accounts and posts of the double', () => {
   it('takes the forms of a link for one video', async () => {
     const { api } = setup();
-    const { id } = await api.saveVideo(FIRST_PROFILE, null, draft('https://youtu.be/abc_12?t=4'));
+    const { id } = await api.saveVideo(
+      FIRST_PROFILE,
+      null,
+      draft('https://youtu.be/abcdefgh_12?t=4'),
+    );
     for (const link of [
-      'https://www.youtube.com/watch?v=abc_12&utm_source=x',
-      'https://m.youtube.com/shorts/abc_12',
-      'https://youtube.com/live/abc_12',
+      'https://www.youtube.com/watch?v=abcdefgh_12&utm_source=x',
+      'https://m.youtube.com/shorts/abcdefgh_12',
+      'http://youtube.com/live/abcdefgh_12',
+      ' youtu.be/abcdefgh_12 ',
     ]) {
       expect((await api.previewVideo(FIRST_PROFILE, link)).known?.id, link).toBe(id);
       await expect(api.saveVideo(FIRST_PROFILE, null, draft(link))).rejects.toMatchObject({
@@ -41,7 +46,8 @@ describe('videos, accounts and posts of the double', () => {
     ['https://vt.tiktok.com/ZM8abc/', 'shortLink'],
     ['https://vimeo.com/42', 'unsupportedLink'],
     ['https://www.youtube.com/@LanternSmith', 'unsupportedLink'],
-    ['http://www.youtube.com/watch?v=abc', 'unsupportedLink'],
+    ['https://www.youtube.com/watch?v=tooshort', 'unsupportedLink'],
+    ['ftp://www.youtube.com/watch?v=abcdefgh_12', 'unsupportedLink'],
     ['a video', 'unsupportedLink'],
   ])('refuses %s', async (link, code) => {
     const { api } = setup();
@@ -50,7 +56,7 @@ describe('videos, accounts and posts of the double', () => {
   });
 
   it('only finds the titles of YouTube, when online', async () => {
-    const youtube = 'https://youtu.be/abc';
+    const youtube = 'https://youtu.be/abcdefgh_12';
     const tiktok = 'https://www.tiktok.com/@someone/video/42';
     const online = setup().api;
     expect((await online.previewVideo(FIRST_PROFILE, youtube)).title).not.toBeNull();
@@ -65,7 +71,7 @@ describe('videos, accounts and posts of the double', () => {
 
   it('counts gains between days, and replaces what was typed the same day', async () => {
     const { api, goTo, video } = setup();
-    const { id } = await api.saveVideo(FIRST_PROFILE, null, draft('https://youtu.be/abc'));
+    const { id } = await api.saveVideo(FIRST_PROFILE, null, draft('https://youtu.be/abcdefgh_12'));
     const type = (counts: Partial<typeof NOTHING | Record<string, number>>) =>
       api.recordVideoStats(FIRST_PROFILE, [{ videoId: id, counts: { ...NOTHING, ...counts } }]);
     await type({});
@@ -104,13 +110,17 @@ describe('videos, accounts and posts of the double', () => {
     const before = await api.socialOverview(FIRST_PROFILE);
     const modUids = [first?.uid ?? '', second?.uid ?? ''];
     const counts = { ...NOTHING, views: 1_000 };
-    await api.saveVideo(FIRST_PROFILE, null, draft('https://youtu.be/abc', { modUids, counts }));
+    await api.saveVideo(
+      FIRST_PROFILE,
+      null,
+      draft('https://youtu.be/abcdefgh_12', { modUids, counts }),
+    );
     const { totals } = await api.socialOverview(FIRST_PROFILE);
     expect(totals.views.value).toBe((before.totals.views.value ?? 0) + 1_000);
     expect(totals.likes.unknown).toBe(before.totals.likes.unknown + 1);
     for (const uid of modUids) {
       const { videos } = await api.modVideos(FIRST_PROFILE, uid);
-      expect(videos.some(({ video }) => video.url.endsWith('=abc'))).toBe(true);
+      expect(videos.some(({ video }) => video.url.endsWith('=abcdefgh_12'))).toBe(true);
     }
   });
 
