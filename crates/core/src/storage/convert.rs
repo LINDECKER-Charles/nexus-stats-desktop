@@ -7,7 +7,7 @@ use rusqlite::types::{Assign, FromSql, FromSqlError, FromSqlResult, ToSql, Type,
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use crate::domain::Platform;
+use crate::domain::{Platform, Visibility};
 use crate::error::{CoreError, CoreResult};
 
 pub fn to_db(count: u64) -> i64 {
@@ -48,33 +48,47 @@ pub fn json<T: DeserializeOwned>(row: &Row<'_>, column: &str) -> rusqlite::Resul
     serde_json::from_str(&value).map_err(invalid)
 }
 
+pub fn optional_json<T: DeserializeOwned>(
+    row: &Row<'_>,
+    column: &str,
+) -> rusqlite::Result<Option<T>> {
+    let value: Option<String> = row.get(column)?;
+    value
+        .map(|text| serde_json::from_str(&text).map_err(invalid))
+        .transpose()
+}
+
 pub fn to_json<T: Serialize>(value: &T) -> CoreResult<String> {
     serde_json::to_string(value).map_err(|error| CoreError::Internal(error.to_string()))
 }
 
-impl ToSql for Platform {
-    fn to_sql(&self, assign: Assign<'_>) -> rusqlite::Result<()> {
-        let name = match self {
-            Self::Youtube => "youtube",
-            Self::Tiktok => "tiktok",
-            Self::Instagram => "instagram",
-        };
-        name.to_sql(assign)
-    }
+/// Stores each value of an enumeration under a name of its own.
+macro_rules! stored_by_name {
+    ($type:ident { $($variant:ident => $name:literal),+ $(,)? }) => {
+        impl ToSql for $type {
+            fn to_sql(&self, assign: Assign<'_>) -> rusqlite::Result<()> {
+                let name = match self {
+                    $(Self::$variant => $name),+
+                };
+                name.to_sql(assign)
+            }
+        }
+
+        impl FromSql for $type {
+            fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
+                match value.as_str()? {
+                    $($name => Ok(Self::$variant),)+
+                    other => Err(FromSqlError::Other(
+                        format!("unknown name '{other}'").into(),
+                    )),
+                }
+            }
+        }
+    };
 }
 
-impl FromSql for Platform {
-    fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
-        match value.as_str()? {
-            "youtube" => Ok(Self::Youtube),
-            "tiktok" => Ok(Self::Tiktok),
-            "instagram" => Ok(Self::Instagram),
-            other => Err(FromSqlError::Other(
-                format!("unknown platform '{other}'").into(),
-            )),
-        }
-    }
-}
+stored_by_name!(Platform { Youtube => "youtube", Instagram => "instagram", Tiktok => "tiktok" });
+stored_by_name!(Visibility { Public => "public", Unlisted => "unlisted", Private => "private" });
 
 fn from_epoch(secs: i64, column: &str) -> rusqlite::Result<Timestamp> {
     Timestamp::from_second(secs)

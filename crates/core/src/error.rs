@@ -1,8 +1,8 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 /// Stable, translatable identifier of a failure. The UI maps it to a localised message.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub enum ErrorCode {
@@ -49,7 +49,7 @@ pub enum CoreError {
     PlatformRefused(String),
     #[error("the platform answered with an error: {0}")]
     PlatformUnavailable(String),
-    #[error("Nexus Mods rate limit reached")]
+    #[error("rate limit reached")]
     RateLimited { retry_after_secs: Option<u64> },
     #[error("storage error: {0}")]
     Storage(String),
@@ -100,7 +100,7 @@ impl CoreError {
 }
 
 /// Error payload every IPC command rejects with.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct IpcError {

@@ -13,6 +13,7 @@ pub mod account;
 pub mod account_stats;
 pub mod activity;
 pub mod alerts;
+pub mod channels;
 pub mod convert;
 pub mod endorsement_history;
 pub mod endorsements;
@@ -23,6 +24,7 @@ pub mod posts;
 pub mod profiles;
 pub mod settings;
 pub mod stats;
+pub mod video_stats;
 pub mod videos;
 
 const BUSY_TIMEOUT: Duration = Duration::from_secs(5);

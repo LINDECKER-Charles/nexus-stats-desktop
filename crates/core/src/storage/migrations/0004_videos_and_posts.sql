@@ -14,10 +14,11 @@ CREATE TABLE channels (
     last_error    TEXT
 ) STRICT;
 
+-- One row per local day, as for the videos: NULL is a number that the author hides.
 CREATE TABLE channel_stats (
     channel_id INTEGER NOT NULL REFERENCES channels (id) ON DELETE CASCADE,
     day        TEXT    NOT NULL,
-    followers  INTEGER NOT NULL,
+    followers  INTEGER,
     PRIMARY KEY (channel_id, day)
 ) STRICT, WITHOUT ROWID;
 
@@ -94,6 +95,8 @@ ALTER TABLE activity_with_videos RENAME TO activity;
 
 CREATE INDEX activity_by_time ON activity (occurred_at, id);
 CREATE INDEX activity_unread ON activity (id) WHERE read = 0;
+-- Erasing a video looks for its events: without it, a whole channel would scan the feed once per video.
+CREATE INDEX activity_by_video ON activity (video_id) WHERE video_id IS NOT NULL;
 
 CREATE TABLE video_alert_firings (
     rule_id  INTEGER NOT NULL REFERENCES alert_rules (id) ON DELETE CASCADE,
