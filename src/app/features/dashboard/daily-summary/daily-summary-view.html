@@ -27,16 +27,30 @@
     [value]="summary().observed ? summary().totals.activeMods : null"
     [delta]="change()?.activeMods"
   />
+  <app-stat-tile
+    [label]="'metrics.kudos' | transloco"
+    [icon]="icons.kudos"
+    [value]="summary().accountGains?.kudos ?? null"
+    [unknown]="accountUnknown()"
+    [delta]="accountChange()?.kudos"
+  />
+  <app-stat-tile
+    [label]="'metrics.profileViews' | transloco"
+    [icon]="icons.profileViews"
+    [value]="summary().accountGains?.profileViews ?? null"
+    [unknown]="accountUnknown()"
+    [delta]="accountChange()?.profileViews"
+  />
 </div>
 
 <p class="caption">
   {{ caption() | transloco }}
 </p>
 
-@if (summary().downloadsSince; as since) {
+@for (catchUp of catchUps(); track catchUp.key) {
   <p class="since">
     <app-icon [path]="icons.since" />
-    {{ 'summary.downloadsSince' | transloco: { date: since | longDate } }}
+    {{ catchUp.key | transloco: { date: catchUp.since | longDate } }}
   </p>
 }
 

@@ -13,6 +13,7 @@ import type { DayTotals } from '../../app/core/ipc/bindings/DayTotals';
 import type { ModDayStats } from '../../app/core/ipc/bindings/ModDayStats';
 import type { ModDetail } from '../../app/core/ipc/bindings/ModDetail';
 import type { ModOverview } from '../../app/core/ipc/bindings/ModOverview';
+import { accountDays, accountGains } from './account-gains';
 import { ENDORSEMENT_DAYS } from './endorsements';
 import { monthsOf } from './months';
 import type { FakeMod, FakeWorld } from './world';
@@ -74,6 +75,7 @@ export function dailySummary(world: FakeWorld, day: string, now: Date): DailySum
   }
   const previousDay = addDays(day, -1);
   const hasPrevious = ago + 1 < world.observedDays && observed(world, ago + 1);
+  const ofAccount = accountGains(world, now);
   return {
     day,
     observed: observed(world, ago),
@@ -82,6 +84,8 @@ export function dailySummary(world: FakeWorld, day: string, now: Date): DailySum
     previousTotals: hasPrevious
       ? totalsOf(world.mods.map((mod) => modDay(mod, ago + 1, previousDay)))
       : null,
+    accountGains: ofAccount(ago),
+    previousAccountGains: ofAccount(ago + 1),
     mods,
     firstDay: addDays(today, 1 - world.observedDays),
     lastDay: today,
@@ -187,6 +191,7 @@ export function dashboard(world: FakeWorld, now: Date): Dashboard {
     },
     today: dailySummary(world, toLocalDay(now), now),
     history: history(world, world.mods, 30, now),
+    accountHistory: accountDays(world, 30, now),
     monthly: monthsOf(world, now).slice(-12),
     recentActivity: world.activity.slice(0, 10),
     unreadActivity: unread(world),

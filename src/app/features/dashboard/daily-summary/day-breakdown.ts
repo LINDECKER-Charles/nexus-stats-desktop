@@ -1,6 +1,13 @@
+import type { AccountGains } from '../../../core/ipc/bindings/AccountGains';
 import type { DailySummary } from '../../../core/ipc/bindings/DailySummary';
 import type { DayTotals } from '../../../core/ipc/bindings/DayTotals';
 import type { ModDayStats } from '../../../core/ipc/bindings/ModDayStats';
+
+/** Gains that go back further than the day before, because the application did not run. */
+export interface CatchUp {
+  readonly key: 'summary.downloadsSince' | 'summary.accountSince' | 'summary.everythingSince';
+  readonly since: string;
+}
 
 export interface DayBreakdown {
   /** Mods whose counters moved, in the order of the summary. */
@@ -26,4 +33,34 @@ export function compareTotals(summary: DailySummary): DayTotals | null {
     endorsements: totals.endorsements - previousTotals.endorsements,
     activeMods: totals.activeMods - previousTotals.activeMods,
   };
+}
+
+/** The same for the counters of the account. */
+export function compareAccount({
+  accountGains,
+  previousAccountGains,
+}: DailySummary): Omit<AccountGains, 'since'> | null {
+  if (accountGains === null || previousAccountGains === null) {
+    return null;
+  }
+  return {
+    kudos: accountGains.kudos - previousAccountGains.kudos,
+    profileViews: accountGains.profileViews - previousAccountGains.profileViews,
+  };
+}
+
+/** Both kinds of counters are read together, so a single sentence is nearly always enough. */
+export function catchUpsOf({ downloadsSince, accountGains }: DailySummary): CatchUp[] {
+  const accountSince = accountGains?.since ?? null;
+  if (downloadsSince !== null && downloadsSince === accountSince) {
+    return [{ key: 'summary.everythingSince', since: downloadsSince }];
+  }
+  return [
+    ...(downloadsSince === null
+      ? []
+      : [{ key: 'summary.downloadsSince', since: downloadsSince } as const]),
+    ...(accountSince === null
+      ? []
+      : [{ key: 'summary.accountSince', since: accountSince } as const]),
+  ];
 }

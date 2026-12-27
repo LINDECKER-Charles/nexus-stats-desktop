@@ -88,6 +88,8 @@ export class SyncControl {
     const changes = [
       { key: 'units.newDownloads', count: report.downloadsGained },
       { key: 'units.newEndorsements', count: report.newEndorsements },
+      { key: 'units.newKudos', count: report.kudosGained },
+      { key: 'units.newProfileViews', count: report.profileViewsGained },
       { key: 'units.newMods', count: report.newMods },
       { key: 'units.alertsTriggered', count: report.alertsTriggered },
     ] as const;

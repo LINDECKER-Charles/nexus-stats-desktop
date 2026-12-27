@@ -23,6 +23,8 @@ import { SyncStore } from './sync.store';
 const REPORT: SyncReport = {
   downloadsGained: 5,
   newEndorsements: 0,
+  kudosGained: 0,
+  profileViewsGained: 0,
   newMods: 0,
   alertsTriggered: 0,
 };

@@ -55,6 +55,44 @@ describe('HistoryChart', () => {
     expect(root().querySelector('app-bar-chart')).not.toBeNull();
   });
 
+  const press = async (label: string): Promise<void> => {
+    const buttons = [...root().querySelectorAll('button')];
+    buttons.find((button) => button.textContent.trim() === label)?.click();
+    await fixture.whenStable();
+  };
+
+  it('plots the counters of an account, but not those of a mod', async () => {
+    const history = [point('2026-03-01', 5), point('2026-03-02', 6)];
+    await show(history, null);
+    const tabs = () => [...root().querySelectorAll('.tab')].map((tab) => tab.textContent.trim());
+    expect(tabs()).toEqual(['Downloads', 'Endorsements']);
+
+    fixture.componentRef.setInput('accountHistory', [
+      { day: '2026-03-01', gains: { kudos: 1, profileViews: 40, since: null } },
+      { day: '2026-03-02', gains: { kudos: 2, profileViews: 25, since: null } },
+    ]);
+    await fixture.whenStable();
+    expect(tabs()).toEqual(['Downloads', 'Endorsements', 'Kudos', 'Views']);
+    const total = () => root().querySelector('.total .nsd-heading-sm')?.textContent.trim();
+    await press('Views');
+    expect(total()).toBe('65');
+    await press('Kudos');
+    expect(total()).toBe('3');
+  });
+
+  it('waits for the second day to plot what is compared with the day before', async () => {
+    fixture.componentRef.setInput('accountHistory', [{ day: '2026-03-02', gains: null }]);
+    await show([point('2026-03-02', 0)], '2026-03-02');
+    for (const [label, waits] of [
+      ['Kudos', true],
+      ['Views', true],
+      ['Endorsements', false],
+    ] as const) {
+      await press(label);
+      expect(root().querySelector('app-empty-state') !== null, label).toBe(waits);
+    }
+  });
+
   it('plots a correction below zero and lists it in the table', async () => {
     await show([point('2026-03-01', 3000), point('2026-03-02', -1000)], null);
     const bars = [...root().querySelectorAll<HTMLElement>('.bar')];

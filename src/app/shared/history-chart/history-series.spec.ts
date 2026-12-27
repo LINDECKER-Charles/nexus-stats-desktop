@@ -1,4 +1,11 @@
-import { dailySeries, monthlySeries, type PointLabels, seriesTotal } from './history-series';
+import {
+  accountSeries,
+  dailySeries,
+  metricsOf,
+  monthlySeries,
+  type PointLabels,
+  seriesTotal,
+} from './history-series';
 
 const labels: PointLabels = {
   shortDay: (day) => `short ${day}`,
@@ -20,6 +27,24 @@ describe('history series', () => {
       2,
       null,
     ]);
+  });
+
+  it('reads the counters of the account, unknown on a day without a reading', () => {
+    const history = [
+      { day: '2026-01-01', gains: null },
+      { day: '2026-01-02', gains: { kudos: 0, profileViews: 31, since: null } },
+    ];
+    expect(accountSeries(history, 'profileViews', labels)).toEqual([
+      { label: 'short 2026-01-01', title: 'long 2026-01-01', value: null },
+      { label: 'short 2026-01-02', title: 'long 2026-01-02', value: 31 },
+    ]);
+    expect(accountSeries(history, 'kudos', labels).map((point) => point.value)).toEqual([null, 0]);
+  });
+
+  it('only offers the counters of the account per day, for a whole account', () => {
+    expect(metricsOf('days', true)).toEqual(['downloads', 'endorsements', 'kudos', 'profileViews']);
+    expect(metricsOf('days', false)).toEqual(['downloads', 'endorsements']);
+    expect(metricsOf('months', true)).toEqual(metricsOf('months', false));
   });
 
   it('reads the requested monthly metric', () => {

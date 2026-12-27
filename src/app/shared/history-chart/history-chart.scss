@@ -11,6 +11,13 @@
   gap: 8px;
 }
 
+.metrics {
+  // Room for four of them on a phone.
+  @include mobile {
+    gap: 12px;
+  }
+}
+
 .total {
   display: flex;
   flex-wrap: wrap;
