@@ -97,6 +97,7 @@ ALTER TABLE activity_with_videos RENAME TO activity;
 
 CREATE INDEX activity_by_time ON activity (occurred_at, id);
 CREATE INDEX activity_unread ON activity (id) WHERE read = 0;
+CREATE INDEX activity_of_mods ON activity (occurred_at) WHERE category = 'mod';
 -- Erasing a video looks for its events: without it, a whole channel would scan the feed once per video.
 CREATE INDEX activity_by_video ON activity (video_id) WHERE video_id IS NOT NULL;
 
@@ -106,6 +107,8 @@ CREATE TABLE video_alert_firings (
     key      TEXT    NOT NULL,
     PRIMARY KEY (rule_id, video_id, key)
 ) STRICT, WITHOUT ROWID;
+
+CREATE INDEX video_alert_firings_by_video ON video_alert_firings (video_id);
 
 -- Existing profiles get the rules that a new one starts with.
 INSERT INTO alert_rules (mod_uid, trigger, enabled)
