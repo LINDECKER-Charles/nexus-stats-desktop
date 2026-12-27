@@ -1,5 +1,7 @@
 //! Looking up a link before the video is saved: the title is a help, never a condition.
 
+use std::sync::Arc;
+
 use super::profile_support::{Installation, NOW, Running};
 use super::support::{AUTHOR, day};
 use super::videos::draft;
@@ -63,11 +65,31 @@ async fn without_an_answer_the_title_is_left_to_the_user() {
         let preview = preview.unwrap();
         assert_eq!((preview.url.as_str(), preview.title), (CANONICAL, None));
     }
+    assert_eq!(installation.api.remote().video_requests.len(), 3);
     let next = running.coordinator.status(AUTHOR).next_sync_at.unwrap();
     assert!(
         next >= super::support::at("2026-03-10T13:00:00Z"),
         "the limit counts for the synchronisations too: {next}"
     );
+
+    installation.clock.set("2026-03-10T12:30:00Z");
+    let preview = running.coordinator.preview_video(AUTHOR, LINK).await;
+    assert_eq!(preview.unwrap().title, None);
+    let requests = installation.api.remote().video_requests.len();
+    assert_eq!(requests, 3, "nothing is asked while the limit lasts");
+    assert_eq!(running.coordinator.status(AUTHOR).next_sync_at, Some(next));
+}
+
+#[tokio::test]
+async fn does_not_wait_forever_for_a_title() {
+    let (installation, running) = started().await;
+    *installation.api.video_gate.lock().unwrap() = Some(Arc::default());
+    tokio::time::pause();
+    let asked_at = tokio::time::Instant::now();
+    let preview = running.coordinator.preview_video(AUTHOR, LINK).await;
+    let preview = preview.unwrap();
+    assert_eq!((preview.url.as_str(), preview.title), (CANONICAL, None));
+    assert!(asked_at.elapsed().as_secs() < 10);
 }
 
 #[tokio::test]

@@ -42,7 +42,7 @@ pub fn one(conn: &Connection, clock: &dyn Clock, id: i64) -> CoreResult<Video> {
     histories(conn, clock, Selection::One(id))?
         .pop()
         .map(|history| history.video)
-        .ok_or_else(|| CoreError::InvalidInput(format!("no video {id}")))
+        .ok_or_else(|| videos::unknown(id))
 }
 
 pub fn of_mod(conn: &Connection, clock: &dyn Clock, mod_uid: &str) -> CoreResult<ModVideos> {

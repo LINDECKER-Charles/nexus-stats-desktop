@@ -93,9 +93,10 @@ pub struct FakeNexusApi {
     remote: Mutex<Remote>,
     /// When set, listing mods signals `entered` then waits for `leave`.
     pub gate: Mutex<Option<Arc<Gate>>>,
-    /// Same, for looking up an account and for reading older endorsements.
+    /// Same, for looking up an account, reading older endorsements and describing a video.
     pub account_gate: Mutex<Option<Arc<Gate>>>,
     pub history_gate: Mutex<Option<Arc<Gate>>>,
+    pub video_gate: Mutex<Option<Arc<Gate>>>,
 }
 
 #[derive(Default)]
@@ -227,8 +228,9 @@ impl NexusApi for FakeNexusApi {
     }
 
     async fn external_video(&self, url: &str) -> CoreResult<RemoteVideo> {
-        let mut remote = self.remote();
-        remote.video_requests.push(url.to_owned());
+        self.remote().video_requests.push(url.to_owned());
+        pass(&self.video_gate).await;
+        let remote = self.remote();
         match &remote.video {
             Some(Ok(video)) => Ok(video.clone()),
             Some(Err(error)) => Err(error()),

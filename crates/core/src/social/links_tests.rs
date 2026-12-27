@@ -103,6 +103,42 @@ fn every_form_of_a_link_is_the_same_account() {
 }
 
 #[test]
+fn names_of_accounts_exist_in_every_script() {
+    for handle in [
+        "ช่างภาพ",
+        "ผู้เล่น",
+        "हिन्दी",
+        "İzmir",
+        "名前",
+        "e\u{301}te\u{301}",
+        "l·l",
+    ] {
+        let found = account(&format!("https://www.youtube.com/@{handle}")).unwrap();
+        assert_eq!(found.name, handle);
+        let again = account(&found.url).unwrap();
+        assert_eq!(
+            again.url, found.url,
+            "{handle}: a stored link is still a link"
+        );
+    }
+    let composed = account("youtube.com/@\u{e9}t\u{e9}").unwrap();
+    let decomposed = account("youtube.com/@e\u{301}te\u{301}").unwrap();
+    assert_eq!(composed.url, decomposed.url);
+}
+
+#[test]
+fn a_tiktok_video_can_come_without_its_author() {
+    let link = "https://www.tiktok.com/@/video/7300000000000000001";
+    let found = video(&format!("{link}?_r=1&_t=tracking")).unwrap();
+    assert_eq!(
+        (found.id.as_str(), found.url.as_str()),
+        ("7300000000000000001", link)
+    );
+    assert_eq!(video(&found.url).unwrap(), found);
+    assert!(account("https://www.tiktok.com/@").is_err());
+}
+
+#[test]
 fn short_links_ask_for_the_full_one() {
     for link in [
         "https://vm.tiktok.com/ZMabcdef/",

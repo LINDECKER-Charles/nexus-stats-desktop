@@ -61,6 +61,18 @@ pub fn identify(conn: &Connection, link: &VideoLink) -> CoreResult<Option<i64>> 
         .optional()?)
 }
 
+/// A reading of an unknown video would be refused by the database, without saying which one.
+pub fn require(conn: &Connection, id: i64) -> CoreResult<()> {
+    let known: bool = conn
+        .prepare_cached("SELECT EXISTS (SELECT 1 FROM videos WHERE id = ?1)")?
+        .query_row([id], |row| row.get(0))?;
+    known.then_some(()).ok_or_else(|| unknown(id))
+}
+
+pub fn unknown(id: i64) -> CoreError {
+    CoreError::InvalidInput(format!("no video {id}"))
+}
+
 pub fn insert(conn: &Connection, link: &VideoLink, video: &Description) -> CoreResult<i64> {
     if identify(conn, link)?.is_some() {
         return Err(CoreError::AlreadyExists("this video".to_owned()));

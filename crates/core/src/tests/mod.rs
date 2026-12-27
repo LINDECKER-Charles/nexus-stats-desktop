@@ -30,4 +30,5 @@ mod removing;
 mod scheduling;
 mod social_accounts;
 mod syncing;
+mod video_figures;
 mod videos;

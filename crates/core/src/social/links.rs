@@ -1,5 +1,6 @@
 //! What a pasted link leads to. Read from the link alone: no platform is ever contacted.
 
+use icu_normalizer::ComposingNormalizerBorrowed;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
 use reqwest::Url;
 
@@ -182,10 +183,16 @@ fn youtube_video(id: &str) -> Option<Link> {
 
 fn tiktok(path: &[&str]) -> Option<Link> {
     let (author, rest) = path.split_first()?;
-    let author = author.strip_prefix('@').and_then(name)?;
-    let page = format!("https://www.tiktok.com/@{}", canonical(author));
+    let author = author.strip_prefix('@')?;
+    // Short links lead to an address without the name of the author.
+    let known = if author.is_empty() {
+        String::new()
+    } else {
+        canonical(name(author)?)
+    };
+    let page = format!("https://www.tiktok.com/@{known}");
     match rest {
-        [] => Some(account_link(Platform::Tiktok, author, page)),
+        [] if !known.is_empty() => Some(account_link(Platform::Tiktok, author, page)),
         ["video", id] if is_code(id) && id.bytes().all(|byte| byte.is_ascii_digit()) => Some(
             video_link(Platform::Tiktok, id, format!("{page}/video/{id}")),
         ),
@@ -246,17 +253,27 @@ fn is_code(text: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
 }
 
+/// Names exist in every script, with marks that are not letters. Only what separates the parts of an
+/// address is refused.
 fn name(text: &str) -> Option<&str> {
-    let valid = (1..=MAX_NAME_CHARS).contains(&text.chars().count())
-        && text
-            .chars()
-            .all(|character| character.is_alphanumeric() || "-_.·".contains(character));
+    let is_allowed = |character: char| {
+        if character.is_ascii() {
+            character.is_ascii_alphanumeric() || "-_.".contains(character)
+        } else {
+            !character.is_control() && !character.is_whitespace()
+        }
+    };
+    let valid =
+        (1..=MAX_NAME_CHARS).contains(&text.chars().count()) && text.chars().all(is_allowed);
     valid.then_some(text)
 }
 
-/// The three platforms ignore the case of the names of accounts.
+/// The three platforms ignore the case of the names of accounts. An accent can also be written in two
+/// ways that look the same.
 fn canonical(name: &str) -> String {
-    utf8_percent_encode(&name.to_lowercase(), PATH_SEGMENT).to_string()
+    let lowercase = name.to_lowercase();
+    let composed = ComposingNormalizerBorrowed::new_nfc().normalize(&lowercase);
+    utf8_percent_encode(&composed, PATH_SEGMENT).to_string()
 }
 
 fn unsupported(reason: &str) -> CoreError {

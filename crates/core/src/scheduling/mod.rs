@@ -3,6 +3,7 @@
 
 mod agenda;
 mod allowance;
+mod preview;
 mod schedule;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -10,7 +11,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use tokio::sync::Mutex as AsyncMutex;
 
 use crate::clock::Clock;
-use crate::domain::{Account, SyncReport, SyncStatus, VideoPreview};
+use crate::domain::{Account, SyncReport, SyncStatus};
 use crate::error::{CoreError, CoreResult};
 use crate::profiles::Profiles;
 use crate::sync::{Notice, SyncOutcome};
@@ -84,20 +85,6 @@ impl SyncCoordinator {
     /// Follows an account, see `Profiles::add`. A limit met here counts for every synchronisation.
     pub async fn add(&self, member_id: u32) -> CoreResult<()> {
         self.heed(self.profiles.add(member_id).await)
-    }
-
-    /// Tells what a link leads to. The title is only a help: without an answer, the user types it.
-    /// A limit met here counts for every synchronisation.
-    pub async fn preview_video(&self, member_id: u32, link: &str) -> CoreResult<VideoPreview> {
-        let service = self.profiles.service(member_id).await?;
-        let preview = service.recognise_video(link).await?;
-        match self.heed(service.complete_preview(preview.clone()).await) {
-            Ok(complete) => Ok(complete),
-            Err(error) => {
-                log::info!("the title of a video was not found: {error}");
-                Ok(preview)
-            }
-        }
     }
 
     /// Synchronises a profile at the request of the user. Waits for the one of another profile, that

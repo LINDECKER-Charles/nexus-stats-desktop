@@ -82,6 +82,10 @@ async fn followers_are_compared_with_the_previous_number() {
     };
     assert_eq!(accounts(&world).await[0].followers, Some(expected));
 
+    world.clock.set(NOW);
+    let after_the_clock_went_back = accounts(&world).await[0].followers.unwrap();
+    assert_eq!(after_the_clock_went_back.value, 1_000);
+
     let unknown = world.service.record_followers(99, 1).await;
     assert!(matches!(unknown, Err(CoreError::InvalidInput(_))));
     let absurd = world.service.record_followers(id, u64::MAX).await;
@@ -117,6 +121,14 @@ async fn nothing_typed_survives_a_change_of_author() {
     world.service.save_video(None, alone).await.unwrap();
 
     world.track(OTHER_AUTHOR).await;
+    for table in [
+        "social_accounts",
+        "social_account_stats",
+        "videos",
+        "video_stats",
+    ] {
+        assert_eq!(world.rows(table), 0, "{table}");
+    }
     let overview = world.service.social_overview().await.unwrap();
     assert!(overview.accounts.is_empty() && overview.videos.is_empty());
     world.track(AUTHOR).await;

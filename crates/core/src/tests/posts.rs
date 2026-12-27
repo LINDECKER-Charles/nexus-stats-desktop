@@ -164,6 +164,24 @@ async fn the_total_tells_how_many_mods_are_unknown_and_leaves_out_archived_ones(
 }
 
 #[tokio::test]
+async fn a_day_ignores_what_was_typed_after_it() {
+    let world = three_mods().await;
+    type_at(&world, NOW, &[("a", 40)]).await;
+    world.sync_at("2026-03-11T12:00:00Z").await;
+    type_at(&world, "2026-03-11T12:00:00Z", &[("a", 60)]).await;
+    let past = world
+        .service
+        .daily_summary(day("2026-03-10"))
+        .await
+        .unwrap();
+    assert_eq!(past.posts.unwrap().total.value, Some(40));
+
+    world.clock.set(NOW);
+    let after_the_clock_went_back = posts_of(&world, "a").await.unwrap();
+    assert_eq!(after_the_clock_went_back.value, 40);
+}
+
+#[tokio::test]
 async fn records_everything_or_nothing() {
     let world = three_mods().await;
     let unknown_mod = vec![reading("a", 1), reading("nope", 2)];

@@ -15,6 +15,7 @@ workspace = true
 [dependencies]
 async-trait.workspace = true
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 jiff.workspace = true
 log.workspace = true
 percent-encoding = "2.3"
@@ -28,5 +29,5 @@ ts-rs = { version = "12", features = ["no-serde-warnings"] }
 
 [dev-dependencies]
 tempfile = "3"
-tokio = { workspace = true, features = ["rt-multi-thread"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "test-util"] }
 wiremock = "0.6"

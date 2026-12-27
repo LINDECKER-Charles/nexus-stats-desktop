@@ -138,7 +138,7 @@ impl StatsService {
         }
         self.change(move |tx, clock| {
             for VideoReading { video_id, counts } in &readings {
-                queries::videos::one(tx, clock, *video_id)?;
+                videos::require(tx, *video_id)?;
                 record_counts(tx, clock, *video_id, counts)?;
             }
             Ok(())

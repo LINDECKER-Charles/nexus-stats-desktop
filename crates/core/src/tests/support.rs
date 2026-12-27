@@ -4,6 +4,7 @@ use std::sync::{Arc, Mutex};
 use jiff::Timestamp;
 use jiff::civil::{Date, Time};
 use jiff::tz::TimeZone;
+use rusqlite::Connection;
 use tempfile::TempDir;
 
 use crate::clock::{Clock, start_of_day};
@@ -99,7 +100,7 @@ pub struct World {
     pub service: Arc<StatsService>,
     pub api: Arc<FakeNexusApi>,
     pub clock: Arc<FixedClock>,
-    _directory: TempDir,
+    directory: TempDir,
 }
 
 impl World {
@@ -127,8 +128,15 @@ impl World {
             service: Arc::new(service),
             api,
             clock,
-            _directory: directory,
+            directory,
         }
+    }
+
+    /// Rows of a table, those that no query shows included.
+    pub fn rows(&self, table: &str) -> i64 {
+        let conn = Connection::open(self.directory.path().join("test.db")).unwrap();
+        let count = format!("SELECT COUNT(*) FROM {table}");
+        conn.query_row(&count, [], |row| row.get(0)).unwrap()
     }
 
     /// Tracks an account owning mod `a`, and runs the first synchronisation.
