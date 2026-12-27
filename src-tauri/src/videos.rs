@@ -3,7 +3,9 @@
 use std::sync::Arc;
 
 use nexus_stats_core::VideoCoordinator;
+use nexus_stats_core::domain::{Channel, Platform};
 use nexus_stats_core::error::CoreResult;
+use nexus_stats_core::platforms::RemoteChannel;
 
 use crate::sync::ticks;
 
@@ -23,6 +25,19 @@ impl VideoRunner {
     pub fn start(&self, member_id: u32) {
         let runner = self.clone();
         tauri::async_runtime::spawn(async move { runner.run(member_id).await });
+    }
+
+    pub async fn connect(
+        &self,
+        member_id: u32,
+        platform: Platform,
+        remote: &RemoteChannel,
+    ) -> CoreResult<Channel> {
+        self.0.connect(member_id, platform, remote).await
+    }
+
+    pub async fn disconnect(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
+        self.0.disconnect(member_id, platform).await
     }
 
     pub async fn forget(&self, member_id: u32) {

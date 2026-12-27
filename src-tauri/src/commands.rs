@@ -1,6 +1,7 @@
 //! IPC surface. Commands only translate between the UI and `Profiles`; see
 //! `src/app/core/ipc/nexus-stats-api.ts` for the documented contract.
 
+mod platforms;
 mod posts;
 mod videos;
 
@@ -62,6 +63,10 @@ pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         videos::video_history,
         videos::mod_videos,
         videos::read_videos,
+        platforms::platform_access,
+        platforms::connect_platform,
+        platforms::cancel_connection,
+        platforms::disconnect_platform,
         posts::record_mod_posts,
     ]
 }
