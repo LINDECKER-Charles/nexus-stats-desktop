@@ -11,6 +11,7 @@ Recipes for the usual changes. [CONTRIBUTING.md](../CONTRIBUTING.md) covers the 
 | `crates/core/src/nexus` | GraphQL client, behind the `NexusApi` trait |
 | `crates/core/src/profiles` | List of profiles: opening, adding, removing, finding it again, taking over an earlier database |
 | `crates/core/src/scheduling` | Which profile is synchronised, and when |
+| `crates/core/src/social` | Links of videos and social accounts |
 | `crates/core/src/sync` | Reading, comparing and recording a synchronisation |
 | `crates/core/src/storage` | Tables, one file each, and migrations |
 | `crates/core/src/queries` | What the screens read |
@@ -67,7 +68,7 @@ It uses the real API and a temporary folder. Tests never do: they use `wiremock`
    about one account.
 2. Put the types it returns in `crates/core/src/domain`, with `#[ts(export)]`.
 3. Run `cargo test -p nexus-stats-core` to generate the TypeScript types. Commit them.
-4. Declare the command in `src-tauri/src/commands.rs` and register it in its `handler`. About
+4. Declare the command in `src-tauri/src/commands.rs`, or in a file of its folder, and register it in its `handler`. About
    statistics, it takes the `member_id` of the profile.
 5. Add it to `NexusStatsApi`, `TauriNexusStatsApi` and its spec, and to `FakeNexusStatsApi`.
 6. List it in [architecture.md](architecture.md#ipc-contract).

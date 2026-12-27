@@ -34,6 +34,8 @@ These screens show sample data.
 - Analytics over any period, for all mods, a game or a selection: trends, comparisons, breakdown, endorsement habits,
   before and after each update.
 - Per-mod history and latest endorsements.
+- Posts under each mod, and videos about it on YouTube, TikTok and Instagram: you type the figures, which no public access
+  gives, and the app keeps the history, the gains and the totals.
 - Activity feed: endorsements, mods published or updated, alerts.
 - Alert rules, for one mod or all of them: new endorsement, daily gain, total reached, milestones.
 - System notifications and an optional daily digest.
@@ -58,8 +60,10 @@ Only do this for a file downloaded from this repository. If you would rather not
 ## Privacy
 
 - Everything stays on your computer. There is no account, no key, no telemetry and no server of ours.
-- The app only talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
+- The app talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
   API policy asks, requests carry the application name and version.
+- If you add YouTube videos, their links go to that same API to find their titles, and their thumbnails come from
+  `i.ytimg.com`. No other host is contacted.
 - Links you click open in your browser.
 
 What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).
@@ -90,6 +94,8 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
   welcome.
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not tracked.
 - Unique downloads are published for the whole account only, not per mod.
+- Posts, video counters and followers are typed by hand: no public access gives them.
+  [Why](docs/adr/0005-figures-typed-by-the-user.md).
 - The API has no history of downloads: yours starts when you start using the app. If the app was off for several days,
   the gain is counted on the day it came back. [Why not read it from the website](docs/adr/0003-stay-within-the-api.md).
 - The first synchronisation loads the last 30 days of endorsements. Older ones follow, a few pages at a time.

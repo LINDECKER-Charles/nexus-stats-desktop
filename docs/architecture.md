@@ -27,8 +27,8 @@
 | `src-tauri` | Tauri, system integration, `Profiles`, `SyncCoordinator` | SQL, GraphQL |
 | `src` | `NexusStatsApi` (the bridge) and the generated types | Tauri (outside `core/ipc`), the network |
 
-The UI makes no network request except loading images from Nexus Mods' CDN: the content security
-policy enforces it.
+The UI makes no network request except loading images from Nexus Mods' CDN and thumbnails from
+YouTube (`i.ytimg.com`): the content security policy enforces it.
 
 ## IPC contract
 
@@ -42,6 +42,7 @@ Commands reject with an `IpcError { code, message }`.
 | `bootstrap`, `find_account`, `update_settings`, `send_test_notification` | The application |
 | `profiles`, `add_profile`, `activate_profile`, `remove_profile` | The list of profiles, which they return |
 | `dashboard`, `daily_summary`, `mods`, `mod_detail`, `analytics`, `activity`, `mark_activity_read`, `alert_rules`, `save_alert_rule`, `delete_alert_rule`, `sync_now` | One profile, named by its `memberId` |
+| `social_overview`, `save_social_account`, `delete_social_account`, `record_followers`, `preview_video`, `save_video`, `delete_video`, `record_video_stats`, `mod_videos`, `record_mod_posts` | What the user types about a profile, named the same way |
 
 Events: `sync-status-changed` (`SyncStatusChanged`) and `data-changed` (`DataChanged`). Both carry the
 `memberId` of the profile concerned, whichever is on screen.
@@ -152,6 +153,26 @@ per observed day in `account_stats`. The dashboard and the daily digest read the
 and profile views there. The first day has no gain: it is unknown, not zero. A gain can be negative,
 which the screens show and the digest leaves out.
 
+## Figures typed by the user
+
+No public access gives the posts under a mod, nor the counters of a video or of a social account
+([decision record 5](adr/0005-figures-typed-by-the-user.md)). `mod_posts`, `video_stats` and
+`social_account_stats` hold one value per local day, apart from `daily_stats`, whose rows only exist
+for days with a synchronisation.
+
+- A gain is the difference with the previous value of the **same counter**, and always comes with
+  its day: views typed today may be compared with last week while likes go back to last month.
+- `null` in a reading leaves the counter as it was that day. A row without any number is never
+  written. A whole table is recorded in one transaction.
+- A total adds the latest known values and says how many items have none. The total of a profile
+  is computed from its videos, never from the totals of its mods, since a video can be attached to
+  several of them. The posts of mods removed from the public list are left out.
+- `social/links.rs` turns every form of a link into one address and one identifier, without any
+  request. Only `https` addresses it wrote itself are stored, and only those of the three platforms
+  can be opened (`src-tauri/capabilities/default.json`).
+- `preview_video` asks Nexus Mods for the title of a YouTube video. A failure is not an error: the
+  answer comes without a title. A rate limit met there counts for the synchronisations.
+
 ## Analytics
 
 `analytics` takes a period (last days, last year, everything, two dates) and a scope (all mods, a
@@ -186,6 +207,8 @@ mods, and computes everything in memory.
 
 ## Known limits
 
+- Posts and the figures of videos are only known for the days they were typed. They are left out of
+  alerts, notifications and analytics.
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not
   tracked.
 - Unique downloads are published for the whole account only, not per mod.

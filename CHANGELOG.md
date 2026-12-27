@@ -6,6 +6,24 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
+### Added
+
+- Posts of each mod: the number shown on its page, typed by hand since the API does not give it. Total and gain on the page
+  of the mod, in its chart, in the table of mods and in the daily summary.
+- Videos about the mods, from YouTube, TikTok and Instagram: attach a video to one or several mods, type its views, likes
+  and comments, and see its gains and the totals of each mod and of the profile. The title and thumbnail of a YouTube video
+  come from the API of Nexus Mods.
+- One table to update every figure in one go.
+- Social accounts of a profile, with their followers.
+
+### Changed
+
+- The app also contacts `i.ytimg.com`, for the thumbnails of YouTube videos, and only once one was added.
+- **A database opened by this version cannot be opened by 0.2.x again.** Copy the
+  [data folder](PRIVACY.md#what-the-app-stores) first if you may want to go back.
+
 ## [0.2.1] - 2026-12-27
 
 ### Fixed
@@ -52,7 +70,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/tag/v0.1.0

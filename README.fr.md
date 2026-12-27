@@ -35,6 +35,8 @@ Ces écrans montrent des données d'exemple.
 - Analyse sur la période de votre choix, pour tous les mods, un jeu ou une sélection : évolution, comparaisons,
   répartition, habitudes d'endorsement, avant et après chaque mise à jour.
 - Historique et derniers endorsements de chaque mod.
+- Posts sous chaque mod, et vidéos qui en parlent sur YouTube, TikTok et Instagram : vous saisissez les chiffres, qu'aucun
+  accès public ne donne, et l'application garde l'historique, les gains et les totaux.
 - Fil d'activité : endorsements, mods publiés ou mis à jour, alertes.
 - Règles d'alerte, pour un mod ou pour tous : nouvel endorsement, gain sur la journée, total atteint, paliers.
 - Notifications système et résumé quotidien facultatif.
@@ -60,8 +62,10 @@ Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compil
 ## Confidentialité
 
 - Tout reste sur votre ordinateur. Aucun compte, aucune clé, aucune télémétrie, aucun serveur à nous.
-- L'application ne contacte que Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
+- L'application contacte Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
   les images. Comme l'exige la politique de l'API, les requêtes indiquent le nom et la version de l'application.
+- Si vous ajoutez des vidéos YouTube, leur lien est envoyé à cette même API pour trouver leur titre, et leur miniature
+  vient de `i.ytimg.com`. Aucun autre serveur n'est contacté.
 - Les liens cliqués s'ouvrent dans votre navigateur.
 
 Ce qui est enregistré, où, et comment l'effacer : [PRIVACY.md](PRIVACY.md) (en anglais).
@@ -93,6 +97,8 @@ l'interface (`src`) est en Angular 22 et Ionic 9 et passe par un pont typé. Dé
   retours sont les bienvenus.
 - Les mods masqués, non publiés ou modérés sont invisibles sans authentification : ils ne sont pas suivis.
 - Les téléchargements uniques ne sont publiés que pour le compte entier, pas par mod.
+- Les posts, les compteurs des vidéos et les abonnés se saisissent à la main : aucun accès public ne les donne.
+  [Pourquoi](docs/adr/0005-figures-typed-by-the-user.md) (en anglais).
 - L'API ne fournit pas d'historique des téléchargements : le vôtre commence quand vous utilisez l'application. Après
   plusieurs jours d'arrêt, le gain est compté sur le jour du retour.
   [Pourquoi ne pas le lire sur le site](docs/adr/0003-stay-within-the-api.md) (en anglais).

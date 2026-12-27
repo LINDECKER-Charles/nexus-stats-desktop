@@ -6,14 +6,14 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Next
 
 - Try the installed version on macOS and Linux.
-- Posts under each mod, and videos about it from YouTube, TikTok and Instagram with what they achieved
-  ([specification](docs/specs/social-videos.md)).
 
 ## Later
 
 - Signed installers and automatic updates.
 - Android and iOS. The domain and the interface are ready for it; background synchronisation is not.
 - Export of the recorded figures.
+- Figures of videos read automatically, if a way that respects the terms of the platforms is found
+  ([specification](docs/specs/social-videos.md#the-open-decision)).
 
 ## Not planned
 
