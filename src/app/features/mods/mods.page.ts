@@ -1,12 +1,14 @@
 import { Component, inject } from '@angular/core';
-import type { ViewWillEnter } from '@ionic/angular';
+import { RouterLink } from '@angular/router';
+import { IonRouterLinkWithHref, type ViewWillEnter } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiMagnify } from '@mdi/js';
+import { mdiMagnify, mdiPlayBoxMultiple } from '@mdi/js';
 
 import { ModsStore } from '../../core/state/mods.store';
 import { Button } from '../../shared/button/button';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
+import { Icon } from '../../shared/icon/icon';
 import { NoMods } from '../../shared/no-mods/no-mods';
 import { Page } from '../../shared/page/page';
 import { Panel } from '../../shared/panel/panel';
@@ -22,6 +24,8 @@ import { ModsViewPreference } from './mods-view';
     Button,
     EmptyState,
     ErrorState,
+    Icon,
+    IonRouterLinkWithHref,
     ModsGrid,
     ModsGridSkeleton,
     ModsTable,
@@ -29,14 +33,16 @@ import { ModsViewPreference } from './mods-view';
     NoMods,
     Page,
     Panel,
+    RouterLink,
     TranslocoPipe,
   ],
   templateUrl: './mods.page.html',
+  styleUrl: './mods.page.scss',
 })
 export class ModsPage implements ViewWillEnter {
   protected readonly mods = inject(ModsStore);
   protected readonly preference = inject(ModsViewPreference);
-  protected readonly icons = { search: mdiMagnify };
+  protected readonly icons = { search: mdiMagnify, videos: mdiPlayBoxMultiple };
 
   ionViewWillEnter(): void {
     void this.mods.load();

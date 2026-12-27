@@ -1,0 +1,37 @@
+.totals {
+  margin-bottom: 24px;
+}
+
+.totals__title {
+  margin-bottom: 12px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--nsd-text-moderate);
+}
+
+.video + .video {
+  border-top: 1px solid var(--nsd-stroke-weak);
+}
+
+.video--loading {
+  display: flex;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.video__lines {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 8px;
+}

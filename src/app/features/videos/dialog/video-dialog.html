@@ -1,0 +1,150 @@
+<app-modal-frame
+  [heading]="
+    (target() ? 'videos.form.edit' : modUid() ? 'videos.attach' : 'videos.add') | transloco
+  "
+  (closed)="close()"
+>
+  <form class="form" novalidate [id]="formId" (submit)="submit($event)">
+    <div>
+      <label class="nsd-label" [attr.for]="formId + '-link'">
+        {{ 'videos.form.link' | transloco }}
+      </label>
+      <input
+        #link
+        class="nsd-field"
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        spellcheck="false"
+        maxlength="2000"
+        [id]="formId + '-link'"
+        [value]="form().link"
+        [readOnly]="target() !== null"
+        [attr.aria-invalid]="linkError() || known() ? true : null"
+        [attr.aria-describedby]="formId + '-link-status'"
+        (input)="typeLink(link.value)"
+        (paste)="pasted()"
+        (blur)="leaveLink()"
+      />
+      <div [id]="formId + '-link-status'">
+        @if (known(); as video) {
+          <div class="known" role="alert">
+            <p>{{ 'videos.form.known' | transloco: { title: video.title } }}</p>
+            <button #edit type="button" appButton="secondary" size="sm" (click)="editKnown(video)">
+              {{ 'videos.form.editKnown' | transloco }}
+            </button>
+          </div>
+        } @else if (linkError(); as message) {
+          <p class="nsd-field-error" role="alert">{{ message | transloco }}</p>
+        } @else if (!target()) {
+          <p class="nsd-hint" aria-live="polite">{{ linkStatus() }}</p>
+        }
+      </div>
+    </div>
+
+    <div>
+      <label class="nsd-label" [attr.for]="formId + '-title'">
+        {{ 'videos.form.title' | transloco }}
+      </label>
+      <input
+        #title
+        class="nsd-field"
+        type="text"
+        autocomplete="off"
+        maxlength="200"
+        [id]="formId + '-title'"
+        [value]="form().title"
+        [attr.aria-invalid]="titleMissing() || null"
+        [attr.aria-describedby]="titleMissing() ? formId + '-title-error' : null"
+        (input)="typeTitle(title.value)"
+      />
+      @if (titleMissing()) {
+        <p class="nsd-field-error" role="alert" [id]="formId + '-title-error'">
+          {{ 'videos.form.missingTitle' | transloco }}
+        </p>
+      }
+    </div>
+
+    @if (mods().length > 0) {
+      <fieldset class="group">
+        <legend class="nsd-label">{{ 'videos.form.mods' | transloco }}</legend>
+        <app-mods-checklist
+          class="mods"
+          [mods]="mods()"
+          [selected]="form().modUids"
+          [pinned]="pinnedMods()"
+          (selectedChange)="edit({ modUids: $event })"
+        />
+      </fieldset>
+    }
+
+    <div class="pair">
+      @if (accounts().length > 0) {
+        <div>
+          <p class="nsd-label" aria-hidden="true">{{ 'videos.form.account' | transloco }}</p>
+          <app-select-menu
+            appearance="field"
+            [label]="'videos.form.account' | transloco"
+            [options]="accountOptions()"
+            [value]="accountId()"
+            (valueChange)="edit({ accountId: $event })"
+          />
+        </div>
+      }
+      <div>
+        <label class="nsd-label" [attr.for]="formId + '-day'">
+          {{ 'videos.form.publishedOn' | transloco }}
+        </label>
+        <input
+          #day
+          class="nsd-field"
+          type="date"
+          [id]="formId + '-day'"
+          [max]="today()"
+          [value]="form().publishedOn"
+          [attr.aria-invalid]="dayWrong() || null"
+          [attr.aria-describedby]="dayWrong() ? formId + '-day-error' : null"
+          (input)="edit({ publishedOn: day.value })"
+          (blur)="checkDay()"
+        />
+        @if (dayWrong()) {
+          <p class="nsd-field-error" role="alert" [id]="formId + '-day-error'">
+            {{ 'videos.form.invalidDay' | transloco }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <fieldset class="group">
+      <legend class="nsd-label">{{ 'videos.form.figures' | transloco }}</legend>
+      <div class="counts">
+        @for (counter of counters; track counter) {
+          <app-count-field
+            [label]="'counters.' + counter | transloco"
+            [text]="form().counts[counter]"
+            [last]="target() ? target()?.figures?.[counter] : undefined"
+            [checked]="submitted()"
+            (textChange)="editCount(counter, $event)"
+          />
+        }
+      </div>
+      <p class="nsd-hint">{{ 'videos.form.figuresHint' | transloco }}</p>
+    </fieldset>
+
+    @if (failure(); as code) {
+      <p class="nsd-field-error" role="alert">
+        {{ 'errors.' + code + '.title' | transloco }}.
+        {{ 'errors.' + code + '.message' | transloco }}
+      </p>
+    }
+  </form>
+
+  <ng-container modalFooter>
+    <button type="button" appButton="secondary" (click)="close()">
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button type="submit" appButton="primary" [attr.form]="formId" [busy]="saving()">
+      {{ (target() ? 'common.save' : 'videos.form.create') | transloco }}
+    </button>
+  </ng-container>
+</app-modal-frame>

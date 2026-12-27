@@ -18,6 +18,8 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
   it.each([
     ['/dashboard', ['dailySummary', 'dashboard']],
     ['/mods', ['mods']],
+    ['/videos', ['mods', 'socialOverview']],
+    ['/videos/figures', ['mods', 'socialOverview']],
     ['/analytics', ['analytics', 'mods']],
     ['/activity', ['activity']],
     ['/alerts', ['alertRules', 'mods']],

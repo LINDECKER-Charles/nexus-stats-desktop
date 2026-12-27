@@ -1,6 +1,7 @@
 import type { Routes } from '@angular/router';
 
 import { requireAccount, requireNoAccount, requireSession } from './core/routing/account.guards';
+import { confirmLeaving } from './core/routing/leave.guard';
 
 export const routes: Routes = [
   {
@@ -33,6 +34,16 @@ export const routes: Routes = [
       {
         path: 'mods/:uid',
         loadComponent: () => import('./features/mods/mod-detail.page').then((m) => m.ModDetailPage),
+      },
+      {
+        path: 'videos',
+        loadComponent: () => import('./features/videos/videos.page').then((m) => m.VideosPage),
+      },
+      {
+        path: 'videos/figures',
+        canDeactivate: [confirmLeaving],
+        loadComponent: () =>
+          import('./features/videos/figures/figures.page').then((m) => m.FiguresPage),
       },
       {
         path: 'analytics',

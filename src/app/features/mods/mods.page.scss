@@ -1,0 +1,11 @@
+@use '../../../theme/mixins' as *;
+
+// Only where the tab bar replaces the sidebar, which has an entry for them.
+.videos {
+  display: none;
+
+  @include mobile {
+    display: flex;
+    margin-bottom: 16px;
+  }
+}

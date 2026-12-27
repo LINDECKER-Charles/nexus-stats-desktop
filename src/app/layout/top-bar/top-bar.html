@@ -1,12 +1,12 @@
 <div class="place">
   <div class="place__path">
     @if (section(); as current) {
-      @if (modCrumb(); as crumb) {
-        <a class="place__parent" routerLink="/mods" routerDirection="back">
+      @if (crumb(); as title) {
+        <a class="place__parent" [routerLink]="current.path" routerDirection="back">
           {{ current.label | transloco }}
         </a>
         <app-icon class="place__separator" [path]="separator" [size]="20" />
-        <h1 class="place__title">{{ crumb.name ?? ('modDetail.title' | transloco) }}</h1>
+        <h1 class="place__title">{{ title }}</h1>
       } @else {
         <h1 class="place__title">{{ current.label | transloco }}</h1>
       }
