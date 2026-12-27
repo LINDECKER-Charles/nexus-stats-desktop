@@ -65,14 +65,6 @@
       "one": "{{count}} unread item",
       "other": "{{count}} unread items"
     },
-    "kudos": {
-      "one": "{{count}} kudos",
-      "other": "{{count}} kudos"
-    },
-    "profileViews": {
-      "one": "{{count}} profile view",
-      "other": "{{count}} profile views"
-    },
     "minutes": {
       "one": "{{count}} minute",
       "other": "{{count}} minutes"
@@ -88,13 +80,20 @@
     "newDownloads": {
       "one": "{{count}} new download",
       "other": "{{count}} new downloads"
+    },
+    "newKudos": {
+      "one": "{{count}} new kudos",
+      "other": "{{count}} new kudos"
+    },
+    "newProfileViews": {
+      "one": "{{count}} new profile view",
+      "other": "{{count}} new profile views"
     }
   },
   "metrics": {
     "downloads": "Downloads",
     "uniqueDownloads": "Unique downloads",
     "endorsements": "Endorsements",
-    "mods": "Mods",
     "kudos": "Kudos",
     "profileViews": "Profile views",
     "uniqueShare": "Unique share"
@@ -129,13 +128,16 @@
   },
   "dashboard": {
     "recentActivity": "Recent activity",
-    "gainPeriod": "today"
+    "gainPeriod": "today",
+    "uniqueDownloads": "Unique downloads"
   },
   "summary": {
     "title": "Daily summary",
     "previousDay": "Previous day",
     "nextDay": "Next day",
     "downloadsSince": "Downloads counted since {{date}}: the app did not run in between.",
+    "accountSince": "Kudos and profile views counted since {{date}}: the app did not run in between.",
+    "everythingSince": "Downloads, kudos and profile views counted since {{date}}: the app did not run in between.",
     "versusPrevious": "Compared with the previous day",
     "noPrevious": "No data for the previous day",
     "quietDay": "No new downloads or endorsements.",
@@ -143,10 +145,10 @@
     "total": "Total",
     "changeDay": "Browse days",
     "firstDayTitle": "First day of tracking",
-    "firstDayMessage": "The Nexus Mods API does not give past downloads per day: gains are counted from now on. Endorsements of the last 30 days are already here.",
+    "firstDayMessage": "The Nexus Mods API does not give the downloads, kudos and profile views of past days: gains are counted from now on. Endorsements of the last 30 days are already here.",
     "activeMods": "Active mods",
-    "notObserved": "The app did not run that day: its downloads are unknown.",
-    "notObservedYet": "Downloads have not been read yet today."
+    "notObserved": "The app did not run that day: its downloads, kudos and profile views are unknown.",
+    "notObservedYet": "Downloads, kudos and profile views have not been read yet today."
   },
   "chart": {
     "metric": "Statistic",
@@ -539,7 +541,7 @@
       "enabled": "System notifications",
       "enabledHint": "For your alerts and the daily summary.",
       "dailyDigest": "Daily summary",
-      "dailyDigestHint": "What each mod gained during the day, in one notification.",
+      "dailyDigestHint": "What your mods and your profile gained during the day, in one notification.",
       "dailyDigestTime": "Summary time",
       "test": "Send a test",
       "testRow": "Check that notifications work",
@@ -584,7 +586,7 @@
     },
     "history": {
       "title": "History is building up",
-      "message": "Download gains appear from the second day of tracking."
+      "message": "Gains appear from the second day of tracking."
     },
     "firstSync": {
       "title": "Waiting for the first synchronisation",

@@ -65,14 +65,6 @@
       "one": "{{count}} élément non lu",
       "other": "{{count}} éléments non lus"
     },
-    "kudos": {
-      "one": "{{count}} kudos",
-      "other": "{{count}} kudos"
-    },
-    "profileViews": {
-      "one": "{{count}} vue du profil",
-      "other": "{{count}} vues du profil"
-    },
     "minutes": {
       "one": "{{count}} minute",
       "other": "{{count}} minutes"
@@ -88,13 +80,20 @@
     "newDownloads": {
       "one": "{{count}} nouveau téléchargement",
       "other": "{{count}} nouveaux téléchargements"
+    },
+    "newKudos": {
+      "one": "{{count}} nouveau kudos",
+      "other": "{{count}} nouveaux kudos"
+    },
+    "newProfileViews": {
+      "one": "{{count}} nouvelle vue du profil",
+      "other": "{{count}} nouvelles vues du profil"
     }
   },
   "metrics": {
     "downloads": "Téléchargements",
     "uniqueDownloads": "Téléchargements uniques",
     "endorsements": "Endorsements",
-    "mods": "Mods",
     "kudos": "Kudos",
     "profileViews": "Vues du profil",
     "uniqueShare": "Part d’uniques"
@@ -129,13 +128,16 @@
   },
   "dashboard": {
     "recentActivity": "Activité récente",
-    "gainPeriod": "aujourd’hui"
+    "gainPeriod": "aujourd’hui",
+    "uniqueDownloads": "Dont uniques"
   },
   "summary": {
     "title": "Résumé du jour",
     "previousDay": "Jour précédent",
     "nextDay": "Jour suivant",
     "downloadsSince": "Téléchargements comptés depuis le {{date}} : l’application n’a pas tourné entre-temps.",
+    "accountSince": "Kudos et vues du profil comptés depuis le {{date}} : l’application n’a pas tourné entre-temps.",
+    "everythingSince": "Téléchargements, kudos et vues du profil comptés depuis le {{date}} : l’application n’a pas tourné entre-temps.",
     "versusPrevious": "Par rapport à la veille",
     "noPrevious": "Aucune donnée pour la veille",
     "quietDay": "Aucun nouveau téléchargement ni endorsement.",
@@ -143,10 +145,10 @@
     "total": "Total",
     "changeDay": "Parcourir les jours",
     "firstDayTitle": "Premier jour de suivi",
-    "firstDayMessage": "L’API de Nexus Mods ne donne pas les téléchargements des jours passés : les gains sont comptés à partir de maintenant. Les endorsements des 30 derniers jours sont déjà là.",
+    "firstDayMessage": "L’API de Nexus Mods ne donne pas les téléchargements, kudos et vues du profil des jours passés : les gains sont comptés à partir de maintenant. Les endorsements des 30 derniers jours sont déjà là.",
     "activeMods": "Mods actifs",
-    "notObserved": "L’application n’a pas tourné ce jour-là : ses téléchargements sont inconnus.",
-    "notObservedYet": "Les téléchargements n’ont pas encore été relevés aujourd’hui."
+    "notObserved": "L’application n’a pas tourné ce jour-là : ses téléchargements, kudos et vues du profil sont inconnus.",
+    "notObservedYet": "Les téléchargements, kudos et vues du profil n’ont pas encore été relevés aujourd’hui."
   },
   "chart": {
     "metric": "Statistique",
@@ -539,7 +541,7 @@
       "enabled": "Notifications système",
       "enabledHint": "Pour vos alertes et le résumé quotidien.",
       "dailyDigest": "Résumé quotidien",
-      "dailyDigestHint": "Ce que chaque mod a gagné dans la journée, en une notification.",
+      "dailyDigestHint": "Ce que vos mods et votre profil ont gagné dans la journée, en une notification.",
       "dailyDigestTime": "Heure du résumé",
       "test": "Envoyer un test",
       "testRow": "Vérifier que les notifications fonctionnent",
@@ -584,7 +586,7 @@
     },
     "history": {
       "title": "L’historique se construit",
-      "message": "Les gains de téléchargements apparaissent à partir du deuxième jour de suivi."
+      "message": "Les gains apparaissent à partir du deuxième jour de suivi."
     },
     "firstSync": {
       "title": "En attente de la première synchronisation",
