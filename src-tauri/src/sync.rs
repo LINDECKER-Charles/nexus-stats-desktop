@@ -1,24 +1,18 @@
-//! Puts `SyncCoordinator` to work: a timer, events for the UI and notifications for the user.
+//! Puts `SyncCoordinator` to work: timers, and commands of the UI.
 
 use std::sync::Arc;
 use std::time::Duration;
 
 use nexus_stats_core::clock::Clock;
-use nexus_stats_core::domain::{
-    Account, DataChanged, SyncReport, SyncStatus, SyncStatusChanged, VideoPreview,
-};
+use nexus_stats_core::domain::{Account, SyncReport, SyncStatus};
 use nexus_stats_core::error::CoreResult;
-use nexus_stats_core::{Notice, Profiles, SyncCoordinator, SyncObserver};
-use tauri::{AppHandle, Emitter};
+use nexus_stats_core::{Profiles, SyncCoordinator};
 use tokio::time::{Interval, MissedTickBehavior};
 
-use crate::notifications;
+use crate::announcer::Announcer;
 
-const STATUS_CHANGED: &str = "sync-status-changed";
-const DATA_CHANGED: &str = "data-changed";
-
-/// The scheduler compares wall-clock times at this pace rather than sleeping until the next
-/// synchronisation: a long sleep drifts when the computer is suspended.
+/// The schedulers compare wall-clock times at this pace rather than sleeping until the next
+/// reading: a long sleep drifts when the computer is suspended.
 const TICK: Duration = Duration::from_secs(20);
 
 #[derive(Clone)]
@@ -27,18 +21,12 @@ pub struct SyncRunner {
     coordinator: Arc<SyncCoordinator>,
 }
 
-/// Tells the UI and the user which profile something happened to.
-struct Announcer {
-    app: AppHandle,
-    profiles: Arc<Profiles>,
-}
-
 impl SyncRunner {
-    pub async fn new(app: AppHandle, profiles: Arc<Profiles>, clock: Arc<dyn Clock>) -> Self {
-        let announcer = Arc::new(Announcer {
-            app,
-            profiles: Arc::clone(&profiles),
-        });
+    pub async fn new(
+        announcer: Arc<Announcer>,
+        profiles: Arc<Profiles>,
+        clock: Arc<dyn Clock>,
+    ) -> Self {
         let coordinator = SyncCoordinator::new(profiles, clock, announcer.clone()).await;
         Self {
             announcer,
@@ -56,10 +44,6 @@ impl SyncRunner {
 
     pub async fn add(&self, member_id: u32) -> CoreResult<()> {
         self.coordinator.add(member_id).await
-    }
-
-    pub async fn preview_video(&self, member_id: u32, link: &str) -> CoreResult<VideoPreview> {
-        self.coordinator.preview_video(member_id, link).await
     }
 
     pub async fn run(&self, member_id: u32) -> CoreResult<SyncReport> {
@@ -86,10 +70,6 @@ impl SyncRunner {
 
     pub fn reschedule(&self) {
         self.coordinator.reschedule();
-    }
-
-    pub fn notify_data_changed(&self, member_id: u32) {
-        self.announcer.data_changed(member_id);
     }
 
     pub fn start_scheduler(&self) {
@@ -122,40 +102,8 @@ impl SyncRunner {
     }
 }
 
-fn ticks() -> Interval {
+pub fn ticks() -> Interval {
     let mut ticks = tokio::time::interval(TICK);
     ticks.set_missed_tick_behavior(MissedTickBehavior::Delay);
     ticks
-}
-
-impl Announcer {
-    async fn show_digests(&self) {
-        let digests = self.profiles.take_due_digests().await;
-        if !digests.is_empty() {
-            let followed = self.profiles.list().len();
-            notifications::show_digests(&self.app, &self.profiles.settings(), &digests, followed);
-        }
-    }
-
-    fn emit<T: serde::Serialize + Clone>(&self, event: &str, payload: T) {
-        if let Err(error) = self.app.emit(event, payload) {
-            log::warn!("could not emit '{event}': {error}");
-        }
-    }
-}
-
-impl SyncObserver for Announcer {
-    fn status_changed(&self, member_id: u32, status: SyncStatus) {
-        self.emit(STATUS_CHANGED, SyncStatusChanged { member_id, status });
-    }
-
-    fn data_changed(&self, member_id: u32) {
-        self.emit(DATA_CHANGED, DataChanged { member_id });
-    }
-
-    fn found(&self, member_id: u32, notices: &[Notice]) {
-        let profile = self.profiles.distinctive_name(member_id);
-        let settings = self.profiles.settings();
-        notifications::show_notices(&self.app, &settings, profile.as_deref(), notices);
-    }
 }

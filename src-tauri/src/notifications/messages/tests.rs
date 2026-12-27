@@ -27,7 +27,7 @@ fn alert(trigger: AlertTrigger, value: u64, since: Option<Date>) -> Notice {
         id: 1,
         occurred_at: Timestamp::UNIX_EPOCH,
         read: false,
-        reference: reference(),
+        subject: ActivitySubject::Mod(reference()),
         kind: ActivityKind::AlertTriggered {
             trigger,
             value,

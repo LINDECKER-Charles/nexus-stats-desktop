@@ -1,12 +1,15 @@
 //! Application shell: windows, tray, notifications, scheduling and IPC around `nexus-stats-core`.
 
+mod announcer;
 mod commands;
 #[cfg(desktop)]
 mod desktop;
 mod language;
+mod no_connections;
 mod notifications;
 mod state;
 mod sync;
+mod videos;
 
 use tauri::Manager;
 
@@ -25,6 +28,7 @@ pub fn run() {
             desktop::setup(app, &state);
             if let Ok(services) = state.services() {
                 services.sync.start_scheduler();
+                services.videos.start_scheduler();
             }
             app.manage(state);
             Ok(())
