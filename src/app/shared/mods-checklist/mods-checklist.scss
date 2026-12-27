@@ -1,0 +1,38 @@
+@use '../../../theme/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.search {
+  padding: 6px 12px;
+}
+
+.list {
+  max-height: var(--nsd-checklist-height, 280px);
+  overflow-y: auto;
+}
+
+.check {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--nsd-primary);
+}
+
+.names {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.names__game,
+.none {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.none {
+  padding: 12px;
+}
