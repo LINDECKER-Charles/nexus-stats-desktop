@@ -1,4 +1,4 @@
-# Videos and social accounts
+# Videos, social accounts and posts under the mods
 
 Status: **ready to build with option A**. Options B and C need the answer to [the open decision](#the-open-decision) first.
 Written on 2026-12-27, on top of version 0.2.1.
@@ -9,7 +9,8 @@ A mod author also publishes videos about their mods. They want to:
 
 1. attach a YouTube channel, a TikTok account and an Instagram account to a followed profile;
 2. attach videos to mods: "all these videos are about that mod";
-3. see what those videos achieved, per mod and for the whole profile, day after day.
+3. see what those videos achieved, per mod and for the whole profile, day after day;
+4. follow the number of posts (comments) under each mod on Nexus Mods, as one more figure of the mod.
 
 The app remains a Nexus Mods tracker. Videos explain the figures of a mod; they do not become a second product.
 
@@ -20,7 +21,7 @@ key or a login**, so what works for Nexus Mods cannot simply be repeated.
 
 | | Without key or login | With credentials of the user |
 |---|---|---|
-| YouTube | oEmbed: title, author, thumbnail of a video. No counter. | Data API v3, free key: views, likes, comments, subscribers (3 significant digits). 10,000 units a day, 1 unit per call. |
+| YouTube | Title and thumbnail of a video, from the API of Nexus Mods itself (below). No counter. | Data API v3, free key: views, likes, comments, subscribers (3 significant digits). 10,000 units a day, 1 unit per call. |
 | TikTok | oEmbed: embed code, nothing usable for figures. | Display API has the counters, but needs a client secret and a review that [refuses apps for personal use][tt-review]. |
 | Instagram | oEmbed: embed code, and [analytics use is prohibited][ig-oembed]. | Business or Creator accounts only. Followers, likes, comments, and views through insights. Token of 60 days. |
 
@@ -34,6 +35,18 @@ Traps already found:
 - The same policies restrict derived metrics and totals mixing sources. A total of views per mod made of YouTube API data has
   to be checked against them before it is coded.
 - Credentials of the app cannot be shipped in an open source repository.
+
+### What Nexus Mods gives
+
+Checked on 2026-12-27 on the public GraphQL API, without a key:
+
+- **Posts under a mod: not available.** The type `Mod` has no counter of posts and no link to a thread. `commentThread` only
+  hangs from collections and their bug reports, `searchComments` only filters by text or by the identifier of a thread, which a
+  mod does not give, and no field leads to `ForumTopic`. The number is on the page of the mod, but reading the website is ruled out by
+  [decision record 3](../adr/0003-stay-within-the-api.md). Posts are therefore **typed by the user**, like the figures of the videos.
+  Look at the schema again before starting: if `Mod` gained a counter, read it in `MODS_OF` at each synchronisation instead.
+- **Preview of a YouTube video: available.** `externalVideo(url)` returns `platform`, `id`, `title`, `thumbnailUrl` and `embedUrl`. YouTube
+  is the only platform it knows. No new host to contact for the title.
 
 ## The open decision
 
@@ -53,10 +66,12 @@ In:
 - Social accounts of a profile: platform, link, optional name. Several per platform are allowed. Follower count typed by hand.
 - Videos: link, title, publication day, optional account, zero to many mods.
 - Readings: one row per video and per day with views, likes and comments, each optional. Typing twice on the same day replaces.
-- Title and thumbnail of a YouTube video filled in from its oEmbed address. If that request fails, the user types the title.
+- Title and thumbnail of a YouTube video filled in by the API of Nexus Mods. If that request fails, the user types the title.
+- Posts of a mod: one number per mod and per day, the one shown on the *Posts* tab of its page.
 - A panel on the page of a mod, a *Videos* screen, totals per mod and for the profile.
+- Posts beside the downloads and endorsements of a mod: total, gain and history.
 
-Out: automatic readings, alerts and notifications about videos, videos in Analytics, import of files, publishing anything.
+Out: automatic readings, alerts and notifications about videos or posts, both in Analytics, the text of the posts, import of files, publishing anything.
 
 ## Rules
 
@@ -67,12 +82,15 @@ Out: automatic readings, alerts and notifications about videos, videos in Analyt
 - The total of a mod adds the **latest known** reading of each of its videos and says how many videos have no figure.
 - A video attached to two mods counts for both, but only once in the total of the profile. Never add up totals of mods.
 - Never add views to downloads, nor suggest that a video caused downloads. Both can be shown side by side by date.
+- Posts follow the same rules. The number includes the answers of the author: the screen says so. The total of the profile says how
+  many mods have no figure, and leaves out archived mods.
+- Never mix the posts under a mod with the comments under its videos: two figures, two names (*Posts*, *Comments*).
 - Deleting a video deletes its readings: ask for confirmation. Detaching it from a mod does not.
 - Following a profile stops: its database file goes, and all of this with it. Nothing goes to `app.db`.
 
 ## Data
 
-Migration `0004_videos.sql` of the database of a **profile** (`crates/core/src/storage/migrations.rs`). It only adds tables:
+Migration `0004_videos_and_posts.sql` of the database of a **profile** (`crates/core/src/storage/migrations.rs`). It only adds tables:
 
 ```sql
 CREATE TABLE social_accounts (
@@ -119,6 +137,14 @@ CREATE TABLE video_stats (
     comments INTEGER,
     PRIMARY KEY (video_id, day)
 ) STRICT, WITHOUT ROWID;
+
+-- Posts under a mod, typed by the user. Apart from daily_stats, whose rows only exist for days with a synchronisation.
+CREATE TABLE mod_posts (
+    mod_uid TEXT    NOT NULL REFERENCES mods (uid) ON DELETE CASCADE,
+    day     TEXT    NOT NULL,
+    posts   INTEGER NOT NULL,
+    PRIMARY KEY (mod_uid, day)
+) STRICT, WITHOUT ROWID;
 ```
 
 A database opened by 0.3.0 cannot be reopened by 0.2.x: say so in the changelog.
@@ -131,8 +157,9 @@ A database opened by 0.3.0 cannot be reopened by 0.2.x: say so in the changelog.
   `tiktok.com/@name/video/<id>`, `/@name`; `instagram.com/reel/<code>`, `/p/<code>`, `/<name>`; with or without `www`, `m.` and
   tracking parameters. Short TikTok links (`vm.tiktok.com`) are refused with a message asking for the full link: following them
   would be a request to the website.
-- `social/previews.rs`: trait `VideoPreviews`, one method, implemented over `https://www.youtube.com/oembed`. It is called only
-  when the user adds a video, never in the background. Fixed host, short timeout, bounded answer, no redirect to another host.
+- Preview: one more method on the `NexusApi` trait, over `externalVideo`. It is called only when the user adds a video, never in the
+  background. The thumbnail is kept only if its host is `i.ytimg.com`.
+- `storage/posts.rs`, `queries/posts.rs`: readings, gains and history of the posts, with the same helpers.
 - `storage/social.rs`, `queries/social.rs`: writes and reads. Reuse `counters::difference`, and follow `queries/account_gains.rs` for gains.
 - Validation in the core, not only in the interface: `https` links of the known hosts, counters from 0 to 2^53, title of 1 to 200
   characters, no reading in the future.
@@ -149,6 +176,10 @@ As described in the [development guide](../development.md#add-a-command). All ta
 | `save_video(id?, draft)`, `delete_video` | the video, or nothing |
 | `record_video_stats(readings[])` | nothing. One transaction for the whole table of the screen |
 | `mod_videos(modUid)` | the videos of a mod with their history, and its totals |
+| `record_mod_posts(readings[])` | nothing. One transaction, as above |
+
+The existing answers gain the posts: latest value and gain in the list of mods, history in the detail of a mod, total and gain in the
+dashboard. All are optional: unknown until typed.
 
 `dataChanged` is emitted after each write, so that open screens refresh.
 
@@ -159,7 +190,10 @@ As described in the [development guide](../development.md#add-a-command). All ta
   entries: reach the screen from Mods there instead of adding a seventh.
 - **Add a video** (dialog): paste the link, check the title, tick the mods, type the first figures if wanted.
 - **Update the figures**: one table with a row per video and three fields, prefilled with nothing, the previous value beside each.
-  Tab goes from field to field, one button saves everything. This is the screen used every week: it has to be fast.
+  Tab goes from field to field, one button saves everything. This is the screen used every week: it has to be fast. A second tab,
+  *Mods*, has one field per mod for its posts, with a link that opens the page of the mod in the browser to read the number.
+- **Posts**: a tile on the page of a mod, a tab in its chart, a sortable column in the table of mods, and a tile in the daily summary once
+  one number has been typed.
 - **Page of a mod**: a *Videos* panel under the endorsements, with totals, the list, and *Attach a video*.
 - **Social accounts**: in *Settings > Profiles*, under each profile.
 - Empty states say what to do. Everything works at 390 px and with the keyboard. All texts exist in English and French.
@@ -179,7 +213,7 @@ The first one fixes the contract; two and three then run side by side, each in i
 | 5 | Independent review of the whole: rules above, migration, privacy, links given by the user | nothing | Demanding |
 
 With little time, stop after a first useful version: packages 1 and 2 without social accounts, then the panel on the page of a mod
-and the table to update the figures.
+and the table to update the figures. The posts alone, without any video, also make a useful first version.
 
 ## Done when
 
@@ -187,8 +221,9 @@ and the table to update the figures.
 - A mod with two videos, one without figures, shows the total of the other and "1 video without figures".
 - A video attached to two mods counts once in the total of the profile.
 - An existing 0.2.1 database opens, keeps every row, and moves to `user_version` 4. Tested in `storage/migrations.rs` as before.
+- A mod without a number of posts shows a dash, never 0. Two readings four days apart show the gain and its starting day.
 - Adding a video works offline, with a title typed by hand. No test uses the network.
-- The only new host contacted is `www.youtube.com`, on an action of the user, plus `i.ytimg.com` for images.
+- The only new host contacted is `i.ytimg.com`, for thumbnails. The link of a video is sent to `api.nexusmods.com` to get its title.
   `PRIVACY.md`, the README and the user guides say so.
 - The checks of [CONTRIBUTING.md](../../CONTRIBUTING.md) pass.
 
