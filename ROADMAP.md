@@ -6,6 +6,8 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Next
 
 - Try the installed version on macOS and Linux.
+- Videos about a mod, from YouTube, TikTok and Instagram, and what they achieved
+  ([specification](docs/specs/social-videos.md)).
 
 ## Later
 
