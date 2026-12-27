@@ -9,6 +9,7 @@
     <app-read-figure
       [label]="'counters.' + counter | transloco"
       [reading]="video().figures[counter]"
+      [missing]="missing()"
     />
   }
 </div>

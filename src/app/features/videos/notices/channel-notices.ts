@@ -9,7 +9,7 @@ import { PlatformsStore } from '../../../core/state/platforms.store';
 import { Button } from '../../../shared/button/button';
 import { Icon } from '../../../shared/icon/icon';
 import { PLATFORMS } from '../../../shared/platform/platforms';
-import { connectable } from '../../platforms/guides';
+import { accessTo } from '../../platforms/guides';
 
 /** What goes wrong with the channels: an access that was lost, a reading that failed. */
 @Component({
@@ -93,6 +93,6 @@ export class ChannelNotices {
   );
 
   protected accessTo({ platform }: Channel) {
-    return connectable(this.accesses() ?? []).find((access) => access.platform === platform);
+    return accessTo(this.accesses(), platform);
   }
 }

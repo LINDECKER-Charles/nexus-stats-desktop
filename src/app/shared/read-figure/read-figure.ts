@@ -5,6 +5,12 @@ import { FullNumberPipe } from '../../core/format/format.pipes';
 import type { CounterReading } from '../../core/ipc/bindings/CounterReading';
 import { PreviousReading } from './previous-reading';
 
+/**
+ * Why a counter is not known. The platform hides it (`unknown`), or no counter of the video is known
+ * (`noFigure`): the core does not tell a video that was never read from one without any number.
+ */
+export type MissingFigure = 'unknown' | 'noFigure';
+
 /** Counter of a platform: its label, its latest value and the previous one. */
 @Component({
   selector: 'app-read-figure',
@@ -15,8 +21,8 @@ import { PreviousReading } from './previous-reading';
       <p class="value">{{ latest.value | fullNumber }}</p>
       <app-previous-reading [reading]="latest" />
     } @else {
-      <p class="unknown" [title]="'videos.unknownWhy' | transloco">
-        {{ 'videos.unknown' | transloco }}
+      <p class="unknown" [title]="'videos.' + missing() + 'Why' | transloco">
+        {{ 'videos.' + missing() | transloco }}
       </p>
     }
   `,
@@ -46,6 +52,7 @@ import { PreviousReading } from './previous-reading';
 })
 export class ReadFigure {
   readonly label = input.required<string>();
-  /** `null` when the platform does not give it, which is not zero. */
+  /** `null` when it is not known, which is not zero. */
   readonly reading = input.required<CounterReading | null>();
+  readonly missing = input<MissingFigure>('unknown');
 }

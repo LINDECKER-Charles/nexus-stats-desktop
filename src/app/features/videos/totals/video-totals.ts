@@ -32,7 +32,7 @@ import { COUNTER_ICONS, VIDEO_COUNTERS } from '../video-counters';
               [label]="'counters.' + counter | transloco"
               [icon]="icons[counter]"
               [value]="entry[counter].value"
-              [unknown]="'videos.unknownWhy' | transloco"
+              [unknown]="'videos.unknownTotal' | transloco"
             >
               @if (entry[counter].unknown > 0) {
                 <p class="missing">

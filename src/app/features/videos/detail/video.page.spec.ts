@@ -7,8 +7,7 @@ import { fakeApi, FIRST_PROFILE } from '../../../../testing/provide-fake-api';
 import { buttonOf } from '../../../../testing/submit';
 import { VideoPage } from './video.page';
 
-async function render(title: string) {
-  const api = fakeApi();
+async function render(title: string, api = fakeApi()) {
   const id = (await api.videos(FIRST_PROFILE)).videos.find((video) =>
     video.title.startsWith(title),
   )?.id;
@@ -47,6 +46,15 @@ describe('page of a video', () => {
     const { root } = await render('Building an orbital greenhouse');
     expect(textOf(root.querySelectorAll('.tiles app-stat-tile')[1])).toContain('Unknown');
     expect(textOf(root.querySelectorAll('app-video-chart')[1])).toContain('No figure to show yet');
+  });
+
+  it('does not blame the platform before the first reading', async () => {
+    const api = fakeApi({ scenario: 'offline' });
+    const [video] = (await api.videoLibrary(FIRST_PROFILE)).filter(({ followed }) => !followed);
+    await api.followVideos(FIRST_PROFILE, [{ videoId: video?.id ?? 0, modUids: [] }]);
+    const { root } = await render(video?.title ?? '', api);
+    expect(textOf(root.querySelector('.tiles app-stat-tile'))).toContain('Not read yet, or');
+    expect(textOf(root)).not.toContain('does not give this number');
   });
 
   it('leads back to the list when the video is not followed', async () => {

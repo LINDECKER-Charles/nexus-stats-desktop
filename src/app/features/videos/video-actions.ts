@@ -8,7 +8,7 @@ import { Dialogs } from '../../shared/dialog/dialogs';
 import { Toasts } from '../../shared/toast/toasts';
 import { VideoModsDialog } from './mods-dialog/video-mods-dialog';
 
-/** What can be done to a followed video, wherever it is shown. Tells whether something changed. */
+/** What can be done to the followed videos, wherever they are shown. Tells whether something changed. */
 @Injectable({ providedIn: 'root' })
 export class VideoActions {
   private readonly profile = inject(ActiveProfile);
@@ -18,6 +18,22 @@ export class VideoActions {
   private readonly translator = inject(Translator);
   /** `profile/video` of those being given up. */
   private readonly leaving = new Set<string>();
+
+  /** Asks the platforms for their figures now. */
+  async read(): Promise<boolean> {
+    if (this.commands.reading()) {
+      return false;
+    }
+    const toasts = this.toasts.ofProfile();
+    try {
+      await this.commands.read(this.profile.require());
+      toasts.success(this.translator.translate('videos.updated'));
+      return true;
+    } catch (error) {
+      toasts.showError(error);
+      return false;
+    }
+  }
 
   async editMods(video: Video): Promise<boolean> {
     const saved = await this.dialogs.open<boolean>(VideoModsDialog, {
