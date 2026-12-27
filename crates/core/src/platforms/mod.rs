@@ -101,8 +101,12 @@ pub trait Connections: Send + Sync {
         refused: &Secret,
     ) -> CoreResult<Secret>;
 
-    /// Forgets the access, then tells the platform when it can be told.
-    async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<()>;
+    /// Forgets the access, and hands it over for `withdraw`.
+    async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<Option<Secret>>;
+
+    /// Asks the platform to end an access that was forgotten. Best effort, and may take a while:
+    /// whatever has to be erased goes first, since the application may be closed meanwhile.
+    async fn withdraw(&self, platform: Platform, access: Secret);
 
     /// Forgets the client that the profiles share. Each access keeps working with its own.
     async fn forget_client(&self, platform: Platform) -> CoreResult<()>;

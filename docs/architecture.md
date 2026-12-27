@@ -185,7 +185,7 @@ client that the profiles share goes with the last channel that is read with it.
 
 Following a video starts a reading: until then its figures are unknown.
 
-Accesses are `Secret` values: they print as `***`, so that neither a log nor an error can show one.
+Accesses are `Secret` values: they print as `Secret(..)`, so that neither a log nor an error can show one.
 
 `Accesses` (`crates/core/src/platforms`) implements `Connections`. It opens the consent page in the browser, waits for
 the answer on 127.0.0.1, checks the access by reading the channel, and only then stores it through `SecretStore`. Only

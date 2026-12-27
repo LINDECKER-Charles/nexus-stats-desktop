@@ -116,10 +116,14 @@ async fn activate_profile(state: State<'_, AppState>, member_id: u32) -> IpcResu
 #[tauri::command]
 async fn remove_profile(state: State<'_, AppState>, member_id: u32) -> IpcResult<Vec<Profile>> {
     let services = state.services()?;
-    services.videos.forget(member_id).await?;
-    services.profiles.remove(member_id).await?;
-    services.sync.forget(member_id);
-    services.videos.removed(member_id).await;
+    let accesses = services.videos.forget(member_id).await?;
+    let removed = services.profiles.remove(member_id).await;
+    if removed.is_ok() {
+        services.sync.forget(member_id);
+        services.videos.removed(member_id).await;
+    }
+    services.videos.withdraw(accesses).await;
+    removed?;
     Ok(services.profile_list().await)
 }
 

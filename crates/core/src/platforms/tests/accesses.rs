@@ -218,11 +218,7 @@ async fn forgets_an_access_whatever_google_answers() {
             .expects("POST", "/revoke", ResponseTemplate::new(status), 1)
             .await;
         stage.connect_youtube(MEMBER).await;
-        stage
-            .accesses
-            .forget(MEMBER, Platform::Youtube)
-            .await
-            .unwrap();
+        stage.part(MEMBER, Platform::Youtube).await;
         assert_eq!(stage.store.text(GOOGLE_ACCESS), None);
         assert!(stage.store.text("client/youtube").is_some());
         let sent = stage.requests("/revoke").await.remove(0);
@@ -242,7 +238,7 @@ async fn forgets_every_access_of_a_profile_and_no_other() {
     let instagram = stored_instagram(NOW, "2026-05-01T00:00:00Z");
     stage.store.put(INSTAGRAM_ACCESS, &instagram);
     for platform in Platform::ALL {
-        stage.accesses.forget(MEMBER, platform).await.unwrap();
+        stage.part(MEMBER, platform).await;
     }
     let mut left: Vec<_> = stage
         .store

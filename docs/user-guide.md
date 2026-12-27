@@ -31,7 +31,8 @@ Open the menu at the top right, on the name of the account.
 - **Add a profile** follows another account, up to ten. The button is in the settings too. Its dashboard opens at once
   and fills in after the first synchronisation.
 - **Choose a profile** to see its figures. The number beside the others counts what you have not read yet.
-- **Stop following**, in the settings, erases everything recorded about that profile. The others are not touched.
+- **Stop following**, in the settings, erases everything recorded about that profile. The others keep theirs. Those that
+  read a YouTube channel of the same Google account have to be connected again.
 
 All the profiles are read in the background, even those that are not on screen. Each has its own alerts and activity.
 Language, interval and notification settings are shared.

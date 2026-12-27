@@ -6,6 +6,7 @@ use nexus_stats_core::VideoCoordinator;
 use nexus_stats_core::domain::{Channel, Platform};
 use nexus_stats_core::error::CoreResult;
 use nexus_stats_core::platforms::RemoteChannel;
+use nexus_stats_core::secrets::Secret;
 
 use crate::sync::ticks;
 
@@ -46,8 +47,12 @@ impl VideoRunner {
         self.0.disconnect(member_id, platform).await
     }
 
-    pub async fn forget(&self, member_id: u32) -> CoreResult<()> {
+    pub async fn forget(&self, member_id: u32) -> CoreResult<Vec<(Platform, Secret)>> {
         self.0.forget(member_id).await
+    }
+
+    pub async fn withdraw(&self, accesses: Vec<(Platform, Secret)>) {
+        self.0.withdraw(accesses).await;
     }
 
     pub async fn removed(&self, member_id: u32) {

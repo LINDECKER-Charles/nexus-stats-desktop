@@ -104,11 +104,7 @@ async fn a_whole_connection_tells_no_secret() {
     assert_hidden(&token);
     assert_eq!(stage.requests("/token").await.len(), 2);
     assert_hidden(&stage.store.read("access/101/youtube"));
-    stage
-        .accesses
-        .forget(MEMBER, Platform::Youtube)
-        .await
-        .unwrap();
+    stage.part(MEMBER, Platform::Youtube).await;
     assert_journal("Google was not told");
 }
 
@@ -162,7 +158,7 @@ async fn assert_everything_fails_silently(stage: &Stage) {
         assert_silent(&error);
     }
     for platform in Platform::ALL {
-        accesses.forget(MEMBER, platform).await.unwrap();
+        stage.part(MEMBER, platform).await;
     }
     assert!(!JOURNAL.0.lock().unwrap().contains(MARK));
 }

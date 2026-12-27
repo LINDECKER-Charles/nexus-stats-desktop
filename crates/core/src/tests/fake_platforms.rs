@@ -30,6 +30,9 @@ pub struct RemotePlatform {
     /// Profiles whose access was asked for, in order: one entry per reading.
     pub readings: Vec<u32>,
     pub forgotten: Vec<u32>,
+    pub withdrawn: usize,
+    /// When set, the platform is slow to answer: `entered` is signaled, then `leave` awaited.
+    pub farewell: Option<Arc<Gate>>,
     pub client_forgotten: bool,
     /// How many times the token is refused before the platform accepts it.
     pub refusals: u32,
@@ -73,6 +76,8 @@ impl FakePlatform {
             gains_requests: Vec::new(),
             readings: Vec::new(),
             forgotten: Vec::new(),
+            withdrawn: 0,
+            farewell: None,
             client_forgotten: false,
             refusals: 0,
         };
@@ -178,9 +183,19 @@ impl Connections for FakeConnections {
         Ok(())
     }
 
-    async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
+    async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<Option<Secret>> {
         let mut remote = self.on(platform).remote();
         remote.forgotten.push(member_id);
-        remote.forget_error.map_or(Ok(()), |error| Err(error()))
+        match remote.forget_error {
+            Some(error) => Err(error()),
+            None => Ok(Some(Secret::new(TOKEN.to_owned()))),
+        }
+    }
+
+    async fn withdraw(&self, platform: Platform, access: Secret) {
+        assert_eq!(access.expose(), TOKEN);
+        let farewell = Mutex::new(self.on(platform).remote().farewell.clone());
+        pass(&farewell).await;
+        self.on(platform).remote().withdrawn += 1;
     }
 }

@@ -141,26 +141,26 @@ impl Accesses {
     }
 
     async fn ask_google(&self, access: String, grant: AccessGrant) -> CoreResult<Obtained> {
-        let (client, new) = match consent(grant)? {
-            ConsentWith::Client(client) => (client, true),
+        let client = match consent(grant)? {
+            ConsentWith::Client(client) => client,
             ConsentWith::KnownClient => {
                 let known = self.client(Platform::Youtube).await?;
                 let missing = || CoreError::InvalidInput("no client is known yet".to_owned());
-                (known.ok_or_else(missing)?, false)
+                known.ok_or_else(missing)?
             }
         };
         let consent = self.services.google.consent(&client, &self.browser).await?;
         let live = Live::new(consent.access.token, self.clock.now(), consent.access.lasts)?;
-        let mut entries = Vec::new();
-        if new {
-            entries.push((client_name(Platform::Youtube), client.to_secret()?));
-        }
+        // Even when it was known: it may have been forgotten with another channel meanwhile.
+        let known = (client_name(Platform::Youtube), client.to_secret()?);
         let lasting = LastingAccess {
             client,
             refresh: consent.refresh,
         };
-        entries.push((access, lasting.to_secret()?));
-        Ok(Obtained { entries, live })
+        Ok(Obtained {
+            entries: vec![known, (access, lasting.to_secret()?)],
+            live,
+        })
     }
 
     fn accept_token(&self, access: String, grant: &AccessGrant) -> CoreResult<Obtained> {
@@ -243,20 +243,21 @@ impl Connections for Accesses {
         self.token(member_id, platform).await
     }
 
-    async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
+    async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<Option<Secret>> {
         let slot = self.slot(member_id, platform);
         let mut live = slot.lock().await;
         *live = None;
         let name = access_name(member_id, platform);
         let stored = self.vault.read(name.clone()).await;
-        // First: the application may be closed while the platform is slow to answer.
         self.vault.delete(name).await?;
-        match stored {
-            Ok(Some(stored)) => self.services.withdraw(platform, &stored).await,
-            Ok(None) => {}
-            Err(error) => log::warn!("an access was not withdrawn, it could not be read: {error}"),
-        }
-        Ok(())
+        Ok(stored.unwrap_or_else(|error| {
+            log::warn!("an access will not be withdrawn, it could not be read: {error}");
+            None
+        }))
+    }
+
+    async fn withdraw(&self, platform: Platform, access: Secret) {
+        self.services.withdraw(platform, &access).await;
     }
 
     async fn forget_client(&self, platform: Platform) -> CoreResult<()> {

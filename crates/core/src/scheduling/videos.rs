@@ -14,6 +14,7 @@ use crate::domain::{Channel, Platform};
 use crate::error::{CoreError, CoreResult};
 use crate::platforms::{Connections, RemoteChannel};
 use crate::profiles::Profiles;
+use crate::secrets::Secret;
 use crate::videos::ReadingOutcome;
 
 /// Reads the videos of the profiles, one channel at a time.
@@ -112,6 +113,7 @@ impl VideoCoordinator {
         if let Err(error) = self.record(member_id, platform, remote).await {
             // The profile may have been removed meanwhile: nothing else would forget its access.
             self.forget_access(member_id, platform).await;
+            self.forget_unused_client(platform).await;
             return Err(error);
         }
         // A failure is already logged, and kept on the channel.
@@ -123,12 +125,13 @@ impl VideoCoordinator {
     /// Erases nothing when the access cannot be forgotten: the user has to be able to try again.
     pub async fn disconnect(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
         let service = self.profiles.service(member_id).await?;
-        self.connections.forget(member_id, platform).await?;
-        service.forget_channel(platform).await?;
+        let access = self.connections.forget(member_id, platform).await?;
+        let erased = service.forget_channel(platform).await;
         self.channels().remove(&(member_id, platform));
         self.forget_unused_client(platform).await;
         self.observer.data_changed(member_id);
-        Ok(())
+        self.withdraw(access.map(|access| (platform, access))).await;
+        erased
     }
 
     async fn record(
@@ -151,14 +154,24 @@ impl VideoCoordinator {
     }
 
     /// Forgets the accesses of a profile that is about to be removed: once it is gone, nothing
-    /// tells that they are still there. Fails when one that it uses cannot be forgotten.
-    pub async fn forget(&self, member_id: u32) -> CoreResult<()> {
+    /// tells that they are still there. Fails when one that it uses cannot be forgotten. They are
+    /// handed over for `withdraw`.
+    pub async fn forget(&self, member_id: u32) -> CoreResult<Vec<(Platform, Secret)>> {
         // A profile that is out of reach has to be removable all the same.
         let used = self.platforms_of(member_id).await.unwrap_or_default();
+        let mut accesses = Vec::new();
         for platform in used {
-            self.connections.forget(member_id, platform).await?;
+            let access = self.connections.forget(member_id, platform).await?;
+            accesses.extend(access.map(|access| (platform, access)));
         }
-        Ok(())
+        Ok(accesses)
+    }
+
+    /// To be called last: a platform may be slow to answer.
+    pub async fn withdraw(&self, accesses: impl IntoIterator<Item = (Platform, Secret)>) {
+        for (platform, access) in accesses {
+            self.connections.withdraw(platform, access).await;
+        }
     }
 
     /// To be called once a profile was removed: a connection may have ended since `forget`.
@@ -187,8 +200,9 @@ impl VideoCoordinator {
     }
 
     async fn forget_access(&self, member_id: u32, platform: Platform) {
-        if let Err(error) = self.connections.forget(member_id, platform).await {
-            log::warn!("an access could not be forgotten: {error}");
+        match self.connections.forget(member_id, platform).await {
+            Ok(access) => self.withdraw(access.map(|access| (platform, access))).await,
+            Err(error) => log::warn!("an access could not be forgotten: {error}"),
         }
     }
 

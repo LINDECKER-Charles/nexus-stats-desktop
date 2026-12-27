@@ -32,7 +32,8 @@ Ouvrez le menu en haut à droite, sur le nom du compte.
 - **Ajouter un profil** suit un autre compte, dix au plus. Le bouton est aussi dans les réglages. Son tableau de bord
   s'ouvre tout de suite et se remplit après la première synchronisation.
 - **Choisissez un profil** pour voir ses chiffres. Le nombre à côté des autres compte ce que vous n'avez pas encore lu.
-- **Ne plus suivre**, dans les réglages, efface tout ce qui a été enregistré sur ce profil. Les autres ne changent pas.
+- **Ne plus suivre**, dans les réglages, efface tout ce qui a été enregistré sur ce profil. Les autres gardent le leur.
+  Ceux qui lisent une chaîne YouTube du même compte Google sont à reconnecter.
 
 Tous les profils sont relevés en arrière-plan, même ceux qui ne sont pas affichés. Chacun a ses alertes et son activité.
 La langue, l'intervalle et les réglages de notification sont communs.

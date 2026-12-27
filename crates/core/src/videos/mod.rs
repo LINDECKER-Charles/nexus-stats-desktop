@@ -112,9 +112,12 @@ async fn settle(
         .await?;
     if erased {
         log::info!("the figures of a platform were erased: its access was lost for too long");
+        let forgotten = connections.forget(member_id, platform).await;
         db.scrub().await;
-        if let Err(error) = connections.forget(member_id, platform).await {
-            log::warn!("an access that no longer works could not be forgotten: {error}");
+        match forgotten {
+            Ok(Some(access)) => connections.withdraw(platform, access).await,
+            Ok(None) => {}
+            Err(error) => log::warn!("an access that no longer works was not forgotten: {error}"),
         }
     }
     Ok(error)

@@ -87,7 +87,9 @@ impl StatsService {
             let id = channels::require(tx, platform)?.id;
             channels::record_followers(tx, id, clock.today(), remote.followers)
         })
-        .await
+        .await?;
+        self.db.scrub().await;
+        Ok(())
     }
 
     /// Erases everything read on the platform. The access itself belongs to `Connections`.

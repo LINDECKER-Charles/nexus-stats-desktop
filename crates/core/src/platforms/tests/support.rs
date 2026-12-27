@@ -16,7 +16,7 @@ use crate::platforms::oauth::{Authority, Endpoints};
 use crate::platforms::services::Services;
 use crate::platforms::transport::Transport;
 use crate::platforms::youtube::YoutubeClient;
-use crate::platforms::{Accesses, Browser};
+use crate::platforms::{Accesses, Browser, Connections};
 use crate::secrets::{Secret, SecretStore};
 use crate::tests::support::FixedClock;
 
@@ -223,6 +223,14 @@ impl Stage {
             .await;
         self.answers("GET", "/data/channels", youtube_channel())
             .await;
+    }
+
+    /// Forgets an access, then has it withdrawn.
+    pub async fn part(&self, member_id: u32, platform: Platform) {
+        let access = self.accesses.forget(member_id, platform).await.unwrap();
+        if let Some(access) = access {
+            self.accesses.withdraw(platform, access).await;
+        }
     }
 
     pub async fn connect_youtube(&self, member_id: u32) {

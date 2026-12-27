@@ -69,7 +69,7 @@ withdraw it. Nothing changes on YouTube. Offline, Google cannot be told: withdra
 of your Google account](https://security.google.com/settings/security/permissions).
 
 - Google withdraws all the accesses that you gave to the app with the same Google account: connect the other profiles
-  that use it again.
+  that use it again. The same goes when you stop following a profile.
 - The client ID and secret are erased with the last profile that is connected.
 
 If you only withdraw the access from your Google account, the app erases what it read 30 days after Google last accepted

@@ -1,7 +1,9 @@
 //! What happens once an access was given, and when it is taken back.
 
+use std::sync::Arc;
+
 use super::profile_support::{NOW, Told};
-use super::support::{AUTHOR, OTHER_AUTHOR};
+use super::support::{AUTHOR, Gate, OTHER_AUTHOR};
 use super::video_scheduling::Studios;
 use super::video_support::{counts, remote_channel, remote_video};
 use crate::domain::Platform;
@@ -121,4 +123,38 @@ async fn a_profile_whose_access_stays_is_not_to_be_removed() {
     studios.connections.on(TIKTOK).remote().forget_error = Some(DOWN);
     studios.connections.on(YOUTUBE).remote().forget_error = None;
     studios.videos.forget(AUTHOR).await.unwrap();
+}
+
+#[tokio::test]
+async fn nothing_waits_for_a_platform_that_is_slow_to_part() {
+    let studios = Studios::new().await;
+    let gate = Arc::new(Gate::default());
+    studios.connections.on(YOUTUBE).remote().farewell = Some(Arc::clone(&gate));
+    let videos = Arc::clone(&studios.videos);
+    let leaving = tokio::spawn(async move { videos.disconnect(AUTHOR, YOUTUBE).await });
+    gate.entered.notified().await;
+    let service = studios.running.profiles.service(AUTHOR).await.unwrap();
+    assert!(service.connected_platforms().await.unwrap().is_empty());
+    assert_eq!(studios.told(), [Told::Data(AUTHOR)]);
+    gate.leave.notify_one();
+    leaving.await.unwrap().unwrap();
+    assert_eq!(studios.connections.on(YOUTUBE).remote().withdrawn, 1);
+}
+
+#[tokio::test]
+async fn a_connection_that_ends_after_the_removal_leaves_nothing() {
+    let studios = Studios::new().await;
+    studios
+        .videos
+        .disconnect(OTHER_AUTHOR, YOUTUBE)
+        .await
+        .unwrap();
+    let profiles = &studios.running.profiles;
+    profiles.remove(AUTHOR).await.unwrap();
+    let mine = remote_channel("mine");
+    let late = studios.videos.connect(AUTHOR, YOUTUBE, &mine).await;
+    assert!(late.is_err());
+    let youtube = studios.connections.on(YOUTUBE).remote();
+    assert_eq!(youtube.forgotten.last(), Some(&AUTHOR));
+    assert!(youtube.client_forgotten);
 }

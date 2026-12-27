@@ -134,12 +134,13 @@ impl Database {
     /// Empties the write-ahead log, where what was just erased can still be read. Best effort:
     /// another process may be reading it.
     pub async fn scrub(&self) {
-        let emptied = self.run(|conn| {
-            conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
-            Ok(())
+        let is_busy = self.run(|conn| {
+            let checkpoint = "PRAGMA wal_checkpoint(TRUNCATE)";
+            Ok(conn.query_row(checkpoint, [], |row| row.get::<_, bool>(0))?)
         });
-        if let Err(error) = emptied.await {
-            log::warn!("what was erased may still be in the log of the database: {error}");
+        // One that is prevented is not an error for SQLite.
+        if is_busy.await.unwrap_or(true) {
+            log::warn!("what was erased may still be in the log of a database");
         }
     }
 
