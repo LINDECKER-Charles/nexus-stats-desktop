@@ -25,6 +25,7 @@
     "main": "Navigation principale",
     "dashboard": "Tableau de bord",
     "mods": "Mods",
+    "videos": "Vidéos",
     "analytics": "Analytics",
     "activity": "Activité",
     "alerts": "Alertes",
@@ -88,6 +89,26 @@
     "newProfileViews": {
       "one": "{{count}} nouvelle vue du profil",
       "other": "{{count}} nouvelles vues du profil"
+    },
+    "videos": {
+      "one": "{{count}} vidéo",
+      "other": "{{count}} vidéos"
+    },
+    "videosWithoutFigures": {
+      "one": "{{count}} vidéo sans chiffres",
+      "other": "{{count}} vidéos sans chiffres"
+    },
+    "videosWithoutThisNumber": {
+      "one": "{{count}} vidéo sans ce nombre",
+      "other": "{{count}} vidéos sans ce nombre"
+    },
+    "modsWithoutPosts": {
+      "one": "{{count}} mod sans nombre",
+      "other": "{{count}} mods sans nombre"
+    },
+    "numbersTyped": {
+      "one": "{{count}} nombre saisi",
+      "other": "{{count}} nombres saisis"
     }
   },
   "metrics": {
@@ -96,7 +117,21 @@
     "endorsements": "Endorsements",
     "kudos": "Kudos",
     "profileViews": "Vues du profil",
-    "uniqueShare": "Part d’uniques"
+    "uniqueShare": "Part d’uniques",
+    "posts": "Posts"
+  },
+  "counters": {
+    "views": "Vues",
+    "likes": "J’aime",
+    "comments": "Commentaires",
+    "followers": "Abonnés"
+  },
+  "typed": {
+    "since": "depuis le {{date}}",
+    "last": "Dernier : {{value}} ({{date}})",
+    "on": "Saisi le {{date}}",
+    "never": "Pas encore saisi",
+    "invalid": "Saisissez un nombre entier, par exemple 12500."
   },
   "onboarding": {
     "addTitle": "Suivre un autre compte",
@@ -138,6 +173,9 @@
     "downloadsSince": "Téléchargements comptés depuis le {{date}} : l’application n’a pas tourné entre-temps.",
     "accountSince": "Kudos et vues du profil comptés depuis le {{date}} : l’application n’a pas tourné entre-temps.",
     "everythingSince": "Téléchargements, kudos et vues du profil comptés depuis le {{date}} : l’application n’a pas tourné entre-temps.",
+    "postsSince": "Posts comptés depuis le {{date}}, jour du nombre auquel ils sont comparés.",
+    "postsTotal": "{{total}} au total",
+    "postsUnknown": "Aucun gain saisi ce jour-là",
     "versusPrevious": "Par rapport à la veille",
     "noPrevious": "Aucune donnée pour la veille",
     "quietDay": "Aucun nouveau téléchargement ni endorsement.",
@@ -162,6 +200,8 @@
     "total": "Total sur la période",
     "gains": "Gains",
     "estimated": "Estimation, répartie sur les jours sans relevé",
+    "countedSince": "Comptés depuis le {{date}}",
+    "notTyped": "Aucun gain saisi ce jour-là",
     "markers": {
       "release": "Mod publié",
       "update": "Mod mis à jour"
@@ -179,6 +219,7 @@
       "endorsementsToday": "Endorsements du jour",
       "downloadsLast7Days": "Téléchargements sur 7 jours",
       "endorsementsLast7Days": "Endorsements sur 7 jours",
+      "posts": "Posts",
       "updatedAt": "Dernière mise à jour",
       "name": "Nom"
     },
@@ -204,7 +245,65 @@
     "noEndorsements": "Aucun endorsement pour l’instant",
     "createAlert": "Créer une alerte pour ce mod",
     "viewOnNexus": "Voir sur Nexus Mods",
-    "analyse": "Analyser ce mod"
+    "analyse": "Analyser ce mod",
+    "postsHint": "Vos réponses comprises"
+  },
+  "videos": {
+    "intro": "Vos vidéos sur vos mods, avec les chiffres que vous lisez sur leurs pages.",
+    "add": "Ajouter une vidéo",
+    "attach": "Associer une vidéo",
+    "update": "Mettre à jour les chiffres",
+    "totals": "Toutes les vidéos du profil",
+    "platform": "Plateforme",
+    "allPlatforms": "Toutes les plateformes",
+    "publishedOn": "Publiée le {{date}}",
+    "noMod": "Aucun mod associé",
+    "editNamed": "Modifier « {{title}} »",
+    "deleteNamed": "Supprimer « {{title}} »",
+    "history": "Chiffres passés",
+    "historyOf": "Chiffres passés de « {{title}} »",
+    "deleted": "Vidéo supprimée",
+    "deleteTitle": "Supprimer cette vidéo ?",
+    "deleteMessage": "« {{title}} » sera supprimée, avec tous les chiffres saisis pour elle. Cette action est définitive.",
+    "form": {
+      "edit": "Modifier la vidéo",
+      "link": "Lien de la vidéo",
+      "linkHint": "YouTube, TikTok ou Instagram. Le titre des vidéos YouTube est demandé à Nexus Mods.",
+      "looking": "Recherche du titre…",
+      "typeTitle": "Vidéo {{platform}}. Son titre n’a pas été trouvé : saisissez-le ci-dessous.",
+      "found": "Vidéo {{platform}} trouvée.",
+      "missingLink": "Collez le lien d’une vidéo.",
+      "unsupported": "Ce lien ne mène pas à une vidéo YouTube, TikTok ou Instagram.",
+      "short": "Ce lien est raccourci. Ouvrez-le dans un navigateur, puis collez l’adresse complète de la vidéo.",
+      "exists": "Cette vidéo est déjà dans votre liste.",
+      "known": "Cette vidéo est déjà dans votre liste, sous le titre « {{title}} ».",
+      "editKnown": "Modifier cette vidéo",
+      "title": "Titre",
+      "missingTitle": "Saisissez un titre.",
+      "mods": "Mods montrés dans la vidéo",
+      "account": "Compte",
+      "noAccount": "Aucun compte",
+      "publishedOn": "Jour de publication (facultatif)",
+      "invalidDay": "Choisissez un jour complet, qui ne soit pas dans le futur.",
+      "figures": "Chiffres du jour (facultatif)",
+      "figuresHint": "Tels qu’affichés sur la page de la vidéo. Laissez vide ce que vous ne connaissez pas.",
+      "create": "Ajouter la vidéo",
+      "created": "Vidéo ajoutée",
+      "saved": "Vidéo enregistrée"
+    },
+    "figures": {
+      "intro": "Saisissez les nombres lus aujourd’hui. Un champ vide garde son dernier nombre.",
+      "kind": "Chiffres à mettre à jour",
+      "postsHint": "Recopiez le nombre affiché sur l’onglet Posts de chaque mod. Il comprend vos propres réponses.",
+      "openPosts": "Ouvrir les posts",
+      "openPostsOf": "Ouvrir les posts de {{mod}}",
+      "saved": "Chiffres enregistrés",
+      "videosFailed": "Les chiffres des vidéos n’ont pas été enregistrés.",
+      "modsFailed": "Les posts des mods n’ont pas été enregistrés.",
+      "leaveTitle": "Quitter sans enregistrer ?",
+      "leaveMessage": "Les nombres que vous avez saisis seront perdus.",
+      "leave": "Quitter"
+    }
   },
   "analytics": {
     "range": "{{first}} au {{last}}",
@@ -516,10 +615,33 @@
       "remove": "Ne plus suivre",
       "removeNamed": "Ne plus suivre {{name}}",
       "removeTitle": "Ne plus suivre {{name}} ?",
-      "removeMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que son activité et ses alertes, seront effacées définitivement de cet ordinateur. L’API de Nexus Mods ne donne pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés.",
+      "removeMessage": "Toutes les statistiques enregistrées pour {{name}}, ainsi que son activité, ses alertes, ses vidéos et ses comptes sociaux, seront effacées définitivement de cet ordinateur. L’API de Nexus Mods ne donne pas les téléchargements passés jour par jour : ils ne pourront pas être récupérés.",
       "kept": "Vos réglages sont conservés.",
       "keptWithOthers": "Vos réglages et vos autres profils sont conservés.",
       "removed": "{{name}} n’est plus suivi"
+    },
+    "social": {
+      "title": "Comptes sociaux",
+      "titleOf": "Comptes sociaux de {{name}}",
+      "none": "Aucun compte pour l’instant. Ajoutez votre compte YouTube, TikTok ou Instagram pour suivre ses abonnés.",
+      "add": "Ajouter un compte",
+      "edit": "Modifier le compte",
+      "editNamed": "Modifier {{name}}",
+      "deleteNamed": "Supprimer {{name}}",
+      "link": "Lien du compte",
+      "linkHint": "YouTube, TikTok ou Instagram.",
+      "missingLink": "Collez le lien d’un compte.",
+      "unsupported": "Ce lien ne mène pas à un compte YouTube, TikTok ou Instagram.",
+      "short": "Ce lien est raccourci. Ouvrez-le dans un navigateur, puis collez l’adresse complète du compte.",
+      "exists": "Ce compte est déjà dans votre liste.",
+      "name": "Nom (facultatif)",
+      "nameHint": "Laissé vide, celui du lien est utilisé.",
+      "followers": "Abonnés aujourd’hui (facultatif)",
+      "created": "Compte ajouté",
+      "saved": "Compte enregistré",
+      "deleted": "Compte supprimé",
+      "deleteTitle": "Supprimer ce compte ?",
+      "deleteMessage": "{{name}} sera supprimé, avec ses nombres d’abonnés. Ses vidéos restent dans votre liste, sans compte."
     },
     "language": {
       "title": "Langue",
@@ -607,12 +729,32 @@
     "analyticsScope": {
       "title": "Aucun mod dans cette sélection",
       "message": "Les mods ou le jeu choisis ne sont plus suivis."
+    },
+    "videos": {
+      "title": "Aucune vidéo pour l’instant",
+      "message": "Ajoutez une vidéo sur vos mods pour suivre ses vues, ses « J’aime » et ses commentaires."
+    },
+    "videosFiltered": {
+      "title": "Aucune vidéo ne correspond",
+      "message": "Essayez un autre mod ou une autre plateforme."
+    },
+    "modVideos": {
+      "title": "Aucune vidéo sur ce mod",
+      "message": "Associez-en une pour voir ses chiffres ici."
+    },
+    "posts": {
+      "title": "Pas encore de gain de posts",
+      "message": "Saisissez le nombre de posts à deux jours différents pour en voir un, dans Vidéos, Mettre à jour les chiffres."
     }
   },
   "errors": {
     "accountNotFound": {
       "title": "Compte introuvable",
       "message": "Vérifiez le pseudo ou le lien du profil."
+    },
+    "alreadyExists": {
+      "title": "Déjà dans votre liste",
+      "message": "Rien n’a été ajouté."
     },
     "invalidInput": {
       "title": "Valeur non valide",
@@ -638,6 +780,10 @@
       "title": "Trop de requêtes",
       "message": "Nexus Mods demande de patienter un instant avant la prochaine requête."
     },
+    "shortLink": {
+      "title": "Lien raccourci",
+      "message": "Ouvrez-le dans un navigateur, puis collez l’adresse complète."
+    },
     "storage": {
       "title": "Erreur de stockage",
       "message": "Les données locales n’ont pas pu être lues ou écrites."
@@ -653,6 +799,10 @@
     "tooManyProfiles": {
       "title": "Trop de profils",
       "message": "Arrêtez de suivre un profil avant d’en ajouter un autre."
+    },
+    "unsupportedLink": {
+      "title": "Lien non pris en charge",
+      "message": "Collez un lien YouTube, TikTok ou Instagram."
     },
     "internal": {
       "title": "Erreur inattendue",
