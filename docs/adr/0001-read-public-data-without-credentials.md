@@ -28,7 +28,8 @@ The app tracks an account from its username and never asks for a key or a passwo
 - Hidden mods and per-mod unique downloads stay out of reach. They would need the SSO: a second
   `NexusApi` implementation sending the key, plus a slug from Nexus Mods.
 - The policy asks public applications to contact Nexus Mods support with a test build. Done on
-  2026-12-26 with version 0.1.0; the follow-up is on the [roadmap](../../ROADMAP.md).
+  2026-12-26 with version 0.1.0. Support answered on 2026-12-27 that the GraphQL API can be used
+  without registering when no file is downloaded: the app needs no registration and no slug.
 - The schema of the public API is not versioned. The client only requests the fields it uses and
   reports any GraphQL error instead of guessing.
 
