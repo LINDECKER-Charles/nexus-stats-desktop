@@ -11,6 +11,7 @@ import { ErrorState } from '../../../shared/error-state/error-state';
 import { focusKeeper } from '../../../shared/focus/focus-keeper';
 import { Icon } from '../../../shared/icon/icon';
 import { Panel } from '../../../shared/panel/panel';
+import { YoutubeLinks } from '../../platforms/youtube-links';
 import { VideoTotals } from '../totals/video-totals';
 import { VideoList } from '../video-list';
 import { VideoListSkeleton } from '../video-list-skeleton';
@@ -30,6 +31,7 @@ import { VideoListSkeleton } from '../video-list-skeleton';
     VideoList,
     VideoListSkeleton,
     VideoTotals,
+    YoutubeLinks,
   ],
   template: `
     @if (store.data(); as found) {
@@ -54,6 +56,9 @@ import { VideoListSkeleton } from '../video-list-skeleton';
           />
         }
       </app-panel>
+      @if (found.videos.length > 0) {
+        <app-youtube-links />
+      }
     } @else if (store.error(); as error) {
       <app-error-state [error]="error" (retry)="store.load(modUid())" />
     } @else {

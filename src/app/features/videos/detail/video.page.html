@@ -50,6 +50,9 @@
       @for (counter of counters; track counter) {
         <app-video-chart [counter]="counter" [days]="history.days" />
       }
+      @if (video.platform === 'youtube') {
+        <app-youtube-links />
+      }
     </div>
   } @else if (store.error(); as error) {
     <app-error-state [error]="error" (retry)="load()" />

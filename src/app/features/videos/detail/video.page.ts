@@ -27,6 +27,7 @@ import { PLATFORMS } from '../../../shared/platform/platforms';
 import { PreviousReading } from '../../../shared/read-figure/previous-reading';
 import { Skeleton } from '../../../shared/skeleton/skeleton';
 import { StatTile } from '../../../shared/stat-tile/stat-tile';
+import { YoutubeLinks } from '../../platforms/youtube-links';
 import { VideoActions } from '../video-actions';
 import { COUNTER_ICONS, VIDEO_COUNTERS } from '../video-counters';
 import { VideoFacts } from '../video-row/video-facts';
@@ -53,6 +54,7 @@ import { VideoChart } from './video-chart';
     VideoFacts,
     VideoMods,
     VideoThumbnail,
+    YoutubeLinks,
   ],
   templateUrl: './video.page.html',
   styleUrl: './video.page.scss',

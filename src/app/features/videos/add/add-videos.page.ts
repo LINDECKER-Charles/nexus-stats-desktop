@@ -25,6 +25,7 @@ import { Page } from '../../../shared/page/page';
 import { Panel } from '../../../shared/panel/panel';
 import { Toasts } from '../../../shared/toast/toasts';
 import { PlatformConnection } from '../../platforms/platform-connection';
+import { YoutubeLinks } from '../../platforms/youtube-links';
 import { ConnectChannels } from '../notices/connect-channels';
 import { VideoListSkeleton } from '../video-list-skeleton';
 import { PickList } from './pick-list';
@@ -48,6 +49,7 @@ import { VideoPicks } from './video-picks';
     RouterLink,
     TranslocoPipe,
     VideoListSkeleton,
+    YoutubeLinks,
   ],
   providers: [VideoPicks],
   templateUrl: './add-videos.page.html',
