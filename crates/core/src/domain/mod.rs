@@ -11,6 +11,7 @@ mod profile;
 #[cfg(test)]
 mod serialization_tests;
 mod settings;
+mod social;
 mod stats;
 mod sync;
 
@@ -22,5 +23,6 @@ pub use analytics_details::*;
 pub use mods::*;
 pub use profile::*;
 pub use settings::*;
+pub use social::*;
 pub use stats::*;
 pub use sync::*;

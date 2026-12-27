@@ -3,4 +3,4 @@
 /**
  * Stable, translatable identifier of a failure. The UI maps it to a localised message.
  */
-export type ErrorCode = "accountNotFound" | "invalidInput" | "modNotFound" | "network" | "nexusUnavailable" | "notTracking" | "rateLimited" | "storage" | "syncInProgress" | "system" | "tooManyProfiles" | "internal";
+export type ErrorCode = "accountNotFound" | "alreadyExists" | "invalidInput" | "modNotFound" | "network" | "nexusUnavailable" | "notTracking" | "rateLimited" | "shortLink" | "storage" | "syncInProgress" | "system" | "tooManyProfiles" | "unsupportedLink" | "internal";

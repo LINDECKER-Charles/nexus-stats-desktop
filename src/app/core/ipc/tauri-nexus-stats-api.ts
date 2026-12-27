@@ -17,10 +17,19 @@ import type { Dashboard } from './bindings/Dashboard';
 import type { DataChanged } from './bindings/DataChanged';
 import type { ModDetail } from './bindings/ModDetail';
 import type { ModOverview } from './bindings/ModOverview';
+import type { ModPostsReading } from './bindings/ModPostsReading';
+import type { ModVideos } from './bindings/ModVideos';
 import type { Profile } from './bindings/Profile';
 import type { Settings } from './bindings/Settings';
+import type { SocialAccount } from './bindings/SocialAccount';
+import type { SocialAccountDraft } from './bindings/SocialAccountDraft';
+import type { SocialOverview } from './bindings/SocialOverview';
 import type { SyncReport } from './bindings/SyncReport';
 import type { SyncStatusChanged } from './bindings/SyncStatusChanged';
+import type { Video } from './bindings/Video';
+import type { VideoDraft } from './bindings/VideoDraft';
+import type { VideoPreview } from './bindings/VideoPreview';
+import type { VideoReading } from './bindings/VideoReading';
 import { NexusStatsApi } from './nexus-stats-api';
 
 function fromTauriEvent<T>(name: string): Observable<T> {
@@ -106,6 +115,50 @@ export class TauriNexusStatsApi extends NexusStatsApi {
 
   override deleteAlertRule(memberId: number, id: number): Promise<void> {
     return invoke('delete_alert_rule', { memberId, id });
+  }
+
+  override socialOverview(memberId: number): Promise<SocialOverview> {
+    return invoke('social_overview', { memberId });
+  }
+
+  override saveSocialAccount(
+    memberId: number,
+    id: number | null,
+    draft: SocialAccountDraft,
+  ): Promise<SocialAccount> {
+    return invoke('save_social_account', { memberId, id, draft });
+  }
+
+  override deleteSocialAccount(memberId: number, id: number): Promise<void> {
+    return invoke('delete_social_account', { memberId, id });
+  }
+
+  override recordFollowers(memberId: number, accountId: number, followers: number): Promise<void> {
+    return invoke('record_followers', { memberId, accountId, followers });
+  }
+
+  override previewVideo(memberId: number, link: string): Promise<VideoPreview> {
+    return invoke('preview_video', { memberId, link });
+  }
+
+  override saveVideo(memberId: number, id: number | null, draft: VideoDraft): Promise<Video> {
+    return invoke('save_video', { memberId, id, draft });
+  }
+
+  override deleteVideo(memberId: number, id: number): Promise<void> {
+    return invoke('delete_video', { memberId, id });
+  }
+
+  override recordVideoStats(memberId: number, readings: VideoReading[]): Promise<void> {
+    return invoke('record_video_stats', { memberId, readings });
+  }
+
+  override modVideos(memberId: number, modUid: string): Promise<ModVideos> {
+    return invoke('mod_videos', { memberId, modUid });
+  }
+
+  override recordModPosts(memberId: number, readings: ModPostsReading[]): Promise<void> {
+    return invoke('record_mod_posts', { memberId, readings });
   }
 
   override updateSettings(settings: Settings): Promise<Settings> {

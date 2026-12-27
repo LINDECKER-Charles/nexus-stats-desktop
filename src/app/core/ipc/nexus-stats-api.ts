@@ -13,10 +13,19 @@ import type { Dashboard } from './bindings/Dashboard';
 import type { DataChanged } from './bindings/DataChanged';
 import type { ModDetail } from './bindings/ModDetail';
 import type { ModOverview } from './bindings/ModOverview';
+import type { ModPostsReading } from './bindings/ModPostsReading';
+import type { ModVideos } from './bindings/ModVideos';
 import type { Profile } from './bindings/Profile';
 import type { Settings } from './bindings/Settings';
+import type { SocialAccount } from './bindings/SocialAccount';
+import type { SocialAccountDraft } from './bindings/SocialAccountDraft';
+import type { SocialOverview } from './bindings/SocialOverview';
 import type { SyncReport } from './bindings/SyncReport';
 import type { SyncStatusChanged } from './bindings/SyncStatusChanged';
+import type { Video } from './bindings/Video';
+import type { VideoDraft } from './bindings/VideoDraft';
+import type { VideoPreview } from './bindings/VideoPreview';
+import type { VideoReading } from './bindings/VideoReading';
 
 /**
  * Only door between the UI and the Rust core. Every method rejects with an `IpcError`.
@@ -73,12 +82,49 @@ export abstract class NexusStatsApi {
   ): Promise<AlertRule>;
   abstract deleteAlertRule(memberId: number, id: number): Promise<void>;
 
+  /** Social accounts and videos of the profile, with the figures that the user typed. */
+  abstract socialOverview(memberId: number): Promise<SocialOverview>;
+  /**
+   * Rejects with `shortLink` or `unsupportedLink` when the link does not name an account, and with
+   * `alreadyExists` when that account is already recorded.
+   *
+   * @param id `null` to add an account.
+   */
+  abstract saveSocialAccount(
+    memberId: number,
+    id: number | null,
+    draft: SocialAccountDraft,
+  ): Promise<SocialAccount>;
+  /** Its videos stay, without an account. */
+  abstract deleteSocialAccount(memberId: number, id: number): Promise<void>;
+  /** For today: typed again on the same day, it replaces the first number. */
+  abstract recordFollowers(memberId: number, accountId: number, followers: number): Promise<void>;
+  /**
+   * Tells what a pasted link leads to. Rejects with `shortLink` or `unsupportedLink` when it does
+   * not name a video, but not when its title cannot be found: the user then types it.
+   */
+  abstract previewVideo(memberId: number, link: string): Promise<VideoPreview>;
+  /**
+   * Rejects like `previewVideo`, and with `alreadyExists` when that video is already recorded.
+   *
+   * @param id `null` to add a video.
+   */
+  abstract saveVideo(memberId: number, id: number | null, draft: VideoDraft): Promise<Video>;
+  /** Erases its figures too. */
+  abstract deleteVideo(memberId: number, id: number): Promise<void>;
+  /** All or nothing, for today. A counter left `null` keeps what was typed before. */
+  abstract recordVideoStats(memberId: number, readings: VideoReading[]): Promise<void>;
+  /** Videos attached to a mod, with everything typed about them. */
+  abstract modVideos(memberId: number, modUid: string): Promise<ModVideos>;
+  /** All or nothing, for today. */
+  abstract recordModPosts(memberId: number, readings: ModPostsReading[]): Promise<void>;
+
   /** Shared by every profile. */
   abstract updateSettings(settings: Settings): Promise<Settings>;
   abstract sendTestNotification(): Promise<void>;
 
   abstract syncNow(memberId: number): Promise<SyncReport>;
 
-  /** Opens a nexusmods.com or project page in the system browser. */
+  /** Opens a page of Nexus Mods, of the project, or of a video or its author, in the system browser. */
   abstract openExternal(url: string): Promise<void>;
 }

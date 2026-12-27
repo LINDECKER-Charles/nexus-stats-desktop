@@ -7,6 +7,7 @@ pub const PROFILE: &[&str] = &[
     include_str!("migrations/0001_initial.sql"),
     include_str!("migrations/0002_analytics.sql"),
     include_str!("migrations/0003_application_settings.sql"),
+    include_str!("migrations/0004_videos_and_posts.sql"),
 ];
 
 /// Same rules, for the database shared by all the profiles.

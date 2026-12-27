@@ -2,12 +2,17 @@
 import type { DayPoint } from "./DayPoint";
 import type { Endorsement } from "./Endorsement";
 import type { ModOverview } from "./ModOverview";
+import type { PostsDayPoint } from "./PostsDayPoint";
 
 export type ModDetail = { overview: ModOverview, 
 /**
  * One point per day over the last 90 days, oldest first.
  */
 history: Array<DayPoint>, 
+/**
+ * The same days.
+ */
+postsHistory: Array<PostsDayPoint>, 
 /**
  * Most recent first, at most 50.
  */

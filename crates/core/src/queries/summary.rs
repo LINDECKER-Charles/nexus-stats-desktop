@@ -89,6 +89,7 @@ fn build(
         previous_totals,
         account_gains: account_gains.get(&day).copied(),
         previous_account_gains: account_gains.get(&eve).copied(),
+        posts: None,
         mods,
         first_day: bounds.first,
         last_day: bounds.last,

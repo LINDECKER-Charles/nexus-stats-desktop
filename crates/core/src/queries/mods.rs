@@ -32,6 +32,7 @@ pub fn detail(conn: &Connection, clock: &dyn Clock, uid: &str) -> CoreResult<Mod
             clock.today(),
             DETAIL_HISTORY_DAYS,
         )?,
+        posts_history: Vec::new(),
         recent_endorsements: endorsements::latest_of(conn, uid, RECENT_ENDORSEMENTS)?,
     })
 }
@@ -92,5 +93,6 @@ fn overview_from_row(row: &Row<'_>) -> rusqlite::Result<ModOverview> {
         downloads_last_7_days: row.get("downloads_recent")?,
         endorsements_last_7_days: row.get("endorsements_recent")?,
         last_endorsed_at: optional_instant(row, "last_endorsed_at")?,
+        posts: None,
     })
 }
