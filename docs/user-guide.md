@@ -50,11 +50,11 @@ About 5 minutes, once. You need the Google account that owns the channel.
 
 1. Open the [Personal mode of Google Auth Platform](https://console.cloud.google.com/auth/overview/personal). Leave
    *Create a project*, choose the type **Desktop app**, type a name, accept the policy of Google and continue. A window
-   gives an identifier and a secret: keep them at hand, the secret is shown only once.
+   gives a client ID and a client secret: keep them at hand, the secret is shown only once.
 2. Enable the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) and the
    [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) in the project
    that Google just created.
-3. In the app, open *Settings > Platforms > Connect YouTube*, paste the identifier and the secret, then continue.
+3. In the app, open *Settings > Platforms > Connect YouTube*, paste both values, then choose **Connect**.
 4. Your browser opens: choose the channel and accept both permissions, which are read-only.
 
 This access is yours: it works for your Google account only, without any review by Google, which deletes it after six

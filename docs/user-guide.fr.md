@@ -52,13 +52,13 @@ Environ 5 minutes, une seule fois. Il faut le compte Google auquel appartient la
 
 1. Ouvrez le [mode personnel de Google Auth Platform](https://console.cloud.google.com/auth/overview/personal). Laissez
    *Créer un projet*, choisissez le type **Application de bureau**, saisissez un nom, acceptez le règlement de Google et
-   continuez. Une fenêtre donne un identifiant et un code secret : gardez-les sous la main, le code n'est affiché qu'une
+   continuez. Une fenêtre donne un ID client et un code secret : gardez-les sous la main, le code n'est affiché qu'une
    fois.
 2. Activez [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) et
    [YouTube Analytics API](https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com) dans le projet
    que Google vient de créer.
-3. Dans l'application, ouvrez *Réglages > Plateformes > Connecter YouTube*, collez l'identifiant et le code secret, puis
-   continuez.
+3. Dans l'application, ouvrez *Réglages > Plateformes > Connecter YouTube*, collez les deux valeurs, puis
+   choisissez **Connecter**.
 4. Votre navigateur s'ouvre : choisissez la chaîne et acceptez les deux autorisations, en lecture seule.
 
 Cet accès est le vôtre : il ne marche que pour votre compte Google, sans contrôle de Google, qui le supprime après six
