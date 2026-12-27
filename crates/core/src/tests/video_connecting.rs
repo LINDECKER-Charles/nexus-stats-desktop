@@ -80,3 +80,45 @@ async fn a_disconnection_that_fails_can_be_tried_again() {
     studios.videos.disconnect(AUTHOR, YOUTUBE).await.unwrap();
     assert!(service.connected_platforms().await.unwrap().is_empty());
 }
+
+#[tokio::test]
+async fn the_client_goes_with_the_last_channel_that_uses_it() {
+    let studios = Studios::new().await;
+    let kept = || !studios.connections.on(YOUTUBE).remote().client_forgotten;
+    studios.videos.disconnect(AUTHOR, YOUTUBE).await.unwrap();
+    assert!(kept(), "the other profile uses it");
+    studios.videos.forget(OTHER_AUTHOR).await.unwrap();
+    let profiles = &studios.running.profiles;
+    profiles.remove(OTHER_AUTHOR).await.unwrap();
+    assert!(kept(), "only once the profile is gone");
+    studios.videos.removed(OTHER_AUTHOR).await;
+    assert!(!kept());
+}
+
+#[tokio::test]
+async fn a_client_goes_with_a_channel_that_is_erased() {
+    let studios = Studios::new().await;
+    studios
+        .videos
+        .disconnect(OTHER_AUTHOR, YOUTUBE)
+        .await
+        .unwrap();
+    let refused = || CoreError::PlatformRefused("invalid_grant".to_owned());
+    studios.connections.on(YOUTUBE).remote().token_error = Some(refused);
+    studios.readings_at("2026-03-20T12:00:00Z", YOUTUBE).await;
+    assert!(!studios.connections.on(YOUTUBE).remote().client_forgotten);
+    studios.readings_at("2026-04-20T12:00:00Z", YOUTUBE).await;
+    assert!(studios.connections.on(YOUTUBE).remote().client_forgotten);
+}
+
+#[tokio::test]
+async fn a_profile_whose_access_stays_is_not_to_be_removed() {
+    let studios = Studios::new().await;
+    studios.connections.on(YOUTUBE).remote().forget_error = Some(DOWN);
+    assert!(studios.videos.forget(AUTHOR).await.is_err());
+
+    // Without any access, a store that is out of order is in nobody's way.
+    studios.connections.on(TIKTOK).remote().forget_error = Some(DOWN);
+    studios.connections.on(YOUTUBE).remote().forget_error = None;
+    studios.videos.forget(AUTHOR).await.unwrap();
+}

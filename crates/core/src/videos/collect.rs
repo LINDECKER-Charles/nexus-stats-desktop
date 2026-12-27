@@ -30,26 +30,43 @@ pub struct Gains {
     pub retry_after_secs: Option<u64>,
 }
 
+/// An access is only lost once a token that was just renewed is refused: everything read with it is
+/// erased some time after.
 pub async fn collect(
     connections: &dyn Connections,
     clock: &dyn Clock,
     target: &Target,
 ) -> CoreResult<Snapshot> {
-    let platform = target.channel.platform;
-    let token = connections.token(target.member_id, platform).await?;
+    let (member_id, platform) = (target.member_id, target.channel.platform);
     let reader = connections.reader(platform);
-    let channel = reader.channel(&token).await?;
+    let token = connections.token(member_id, platform).await?;
+    match ask(reader, clock, target, &token).await {
+        Err(CoreError::PlatformRefused(_)) => {
+            let token = connections.renew(member_id, platform, &token).await?;
+            ask(reader, clock, target, &token).await
+        }
+        answer => answer,
+    }
+}
+
+async fn ask(
+    reader: &dyn VideoPlatform,
+    clock: &dyn Clock,
+    target: &Target,
+    token: &Secret,
+) -> CoreResult<Snapshot> {
+    let channel = reader.channel(token).await?;
     if channel.external_id != target.channel.external_id {
         return Err(CoreError::PlatformRefused(
             "the access is that of another account".to_owned(),
         ));
     }
-    let videos = reader.videos(&token).await?;
+    let videos = reader.videos(token).await?;
     let requests = plan(clock, &target.followed, &videos);
     Ok(Snapshot {
         channel,
         videos,
-        gains: ask_gains(reader, &token, requests, clock.today()).await?,
+        gains: ask_gains(reader, token, requests, clock.today()).await?,
     })
 }
 

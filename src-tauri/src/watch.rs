@@ -36,9 +36,7 @@ async fn show_changes(
     let service = profiles.service(member_id).await?;
     if service.changed_elsewhere().await? {
         announcer.data_changed(member_id);
-        if service.awaits_figures().await? {
-            videos.start(member_id);
-        }
+        videos.start_followed(member_id);
     }
     Ok(())
 }

@@ -1,6 +1,7 @@
 //! Behaviour of `StatsService`, `Profiles` and `SyncCoordinator` on synthetic data: every name and identifier is made up.
 
 mod fake_api;
+mod fake_platforms;
 mod left_aside;
 mod profile_support;
 pub mod support;
@@ -34,5 +35,6 @@ mod video_access;
 mod video_alerting;
 mod video_connecting;
 mod video_gains;
+mod video_renewal;
 mod video_scheduling;
 mod videos;

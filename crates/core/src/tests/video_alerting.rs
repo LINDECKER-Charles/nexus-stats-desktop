@@ -152,6 +152,31 @@ async fn a_counter_that_climbs_back_repeats_no_milestone_nor_total() {
 }
 
 #[tokio::test]
+async fn a_total_crossed_while_the_counter_was_hidden_is_announced_once() {
+    let total = AlertTrigger::VideoTotalReached {
+        counter: LIKES,
+        value: 100,
+    };
+    let (studio, _) = watching(total, None).await;
+    let hidden = VideoCounts {
+        likes: None,
+        ..counts(1, 0, 1)
+    };
+    let mut fired = Vec::new();
+    for (now, seen) in [
+        (FIRST, counts(1, 90, 1)),
+        (NEXT_DAY, hidden),
+        ("2026-03-12T12:00:00Z", hidden),
+        ("2026-03-13T12:00:00Z", counts(1, 110, 1)),
+        ("2026-03-14T12:00:00Z", hidden),
+        ("2026-03-15T12:00:00Z", counts(1, 120, 1)),
+    ] {
+        fired.extend(alerts(&studio.see(now, "v1", seen).await));
+    }
+    assert_eq!(fired, [(110, 90)]);
+}
+
+#[tokio::test]
 async fn a_day_that_comes_back_repeats_nothing() {
     let (studio, _) = watching(AlertTrigger::VideoActivity { counter: LIKES }, None).await;
     let mut fired = Vec::new();

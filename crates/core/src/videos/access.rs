@@ -23,7 +23,7 @@ pub fn erased_on(channel: &StoredChannel, clock: &dyn Clock) -> Option<Date> {
         })
 }
 
-pub fn is_over(channel: &StoredChannel, clock: &dyn Clock) -> bool {
+fn is_over(channel: &StoredChannel, clock: &dyn Clock) -> bool {
     erased_on(channel, clock).is_some_and(|day| day <= clock.today())
 }
 

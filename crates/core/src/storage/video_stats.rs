@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use jiff::civil::Date;
-use rusqlite::{Connection, Row, named_params};
+use rusqlite::{Connection, OptionalExtension, Row, named_params};
 
 use super::convert::{day as day_column, optional_count, optional_day, to_db};
 use crate::alerts::PreviousCounts;
@@ -135,6 +135,45 @@ pub fn latest_reading(conn: &Connection, today: Date) -> CoreResult<HashMap<i64,
             });
     }
     Ok(latest)
+}
+
+/// Completes the latest reading of a video: a counter that it did not give takes its last known
+/// value, whatever its age.
+pub fn last_known(
+    conn: &Connection,
+    video_id: i64,
+    today: Date,
+    latest: PreviousCounts,
+) -> CoreResult<PreviousCounts> {
+    let find = |reading: Option<PreviousReading>, counter: &str| match reading {
+        Some(reading) => Ok(Some(reading)),
+        None => last_value(conn, video_id, today, counter),
+    };
+    Ok(PreviousCounts {
+        views: find(latest.views, "views")?,
+        likes: find(latest.likes, "likes")?,
+        comments: find(latest.comments, "comments")?,
+    })
+}
+
+fn last_value(
+    conn: &Connection,
+    video_id: i64,
+    today: Date,
+    counter: &str,
+) -> CoreResult<Option<PreviousReading>> {
+    let query = format!(
+        "SELECT day, {counter} AS value FROM video_stats
+         WHERE video_id = ?1 AND day <= ?2 AND {counter} IS NOT NULL
+         ORDER BY day DESC LIMIT 1"
+    );
+    let mut statement = conn.prepare_cached(&query)?;
+    let reading = statement.query_row((video_id, today.to_string()), |row| {
+        let value = optional_count(row, "value")?.unwrap_or_default();
+        let day = day_column(row, "day")?;
+        Ok(PreviousReading { value, day })
+    });
+    Ok(reading.optional()?)
 }
 
 /// A counter that the latest reading did not give stays unknown.

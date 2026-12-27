@@ -79,6 +79,22 @@ impl VideoCoordinator {
         outcome
     }
 
+    /// Reads the videos that another program just followed. A channel that keeps failing is left
+    /// alone until its next reading: each change would ask it again.
+    pub async fn read_followed(&self, member_id: u32) {
+        // Then looked at: the reading that ends may have brought what was missing.
+        let _running = self.running.lock().await;
+        if !self.awaits_figures(member_id).await.unwrap_or_default() {
+            return;
+        }
+        for platform in self.platforms_of(member_id).await.unwrap_or_default() {
+            if !self.is_backing_off(member_id, platform) {
+                // A failure is already logged, and kept on the channel.
+                drop(self.run(member_id, platform).await);
+            }
+        }
+    }
+
     /// Reads one channel now, whenever it is due.
     pub async fn read_channel(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
         let _running = self.running.lock().await;
@@ -110,6 +126,7 @@ impl VideoCoordinator {
         self.connections.forget(member_id, platform).await?;
         service.forget_channel(platform).await?;
         self.channels().remove(&(member_id, platform));
+        self.forget_unused_client(platform).await;
         self.observer.data_changed(member_id);
         Ok(())
     }
@@ -133,13 +150,39 @@ impl VideoCoordinator {
         }
     }
 
-    /// Forgets the accesses of a profile. To be called once it was removed: its files are gone, but
-    /// they never held the accesses.
-    pub async fn forget(&self, member_id: u32) {
+    /// Forgets the accesses of a profile that is about to be removed: once it is gone, nothing
+    /// tells that they are still there. Fails when one that it uses cannot be forgotten.
+    pub async fn forget(&self, member_id: u32) -> CoreResult<()> {
+        // A profile that is out of reach has to be removable all the same.
+        let used = self.platforms_of(member_id).await.unwrap_or_default();
+        for platform in used {
+            self.connections.forget(member_id, platform).await?;
+        }
+        Ok(())
+    }
+
+    /// To be called once a profile was removed: a connection may have ended since `forget`.
+    pub async fn removed(&self, member_id: u32) {
         self.channels()
             .retain(|(member, _), _| *member != member_id);
         for platform in Platform::ALL {
             self.forget_access(member_id, platform).await;
+            self.forget_unused_client(platform).await;
+        }
+    }
+
+    /// The profiles share the client: it goes with the last channel that is read with it.
+    async fn forget_unused_client(&self, platform: Platform) {
+        for member_id in self.profiles.members() {
+            let used = self.platforms_of(member_id).await;
+            // A profile that is out of reach may need it.
+            if used.is_ok_and(|used| !used.contains(&platform)) {
+                continue;
+            }
+            return;
+        }
+        if let Err(error) = self.connections.forget_client(platform).await {
+            log::warn!("a client that is no longer used could not be forgotten: {error}");
         }
     }
 
@@ -147,6 +190,11 @@ impl VideoCoordinator {
         if let Err(error) = self.connections.forget(member_id, platform).await {
             log::warn!("an access could not be forgotten: {error}");
         }
+    }
+
+    async fn awaits_figures(&self, member_id: u32) -> CoreResult<bool> {
+        let service = self.profiles.service(member_id).await?;
+        service.awaits_figures().await
     }
 
     async fn platforms_of(&self, member_id: u32) -> CoreResult<Vec<Platform>> {
@@ -158,6 +206,13 @@ impl VideoCoordinator {
         self.channels()
             .get(&(member_id, platform))
             .is_none_or(|progress| progress.schedule.is_due(self.clock.now()))
+    }
+
+    fn is_backing_off(&self, member_id: u32, platform: Platform) -> bool {
+        let now = self.clock.now();
+        self.channels()
+            .get(&(member_id, platform))
+            .is_some_and(|progress| progress.schedule.is_backing_off(now))
     }
 
     /// `running` is held by the caller.
@@ -179,6 +234,8 @@ impl VideoCoordinator {
             Err(error) => {
                 log::warn!("the videos of a channel could not be read: {error}");
                 self.failed(member_id, platform, &error);
+                // The channel may just have been erased, its access being lost for too long.
+                self.forget_unused_client(platform).await;
                 Err(error)
             }
         }

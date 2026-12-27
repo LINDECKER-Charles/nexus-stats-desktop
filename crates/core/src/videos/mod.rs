@@ -71,11 +71,6 @@ pub async fn read(
 ) -> CoreResult<ReadingOutcome> {
     let target = db.read(move |conn| Target::load(conn, platform)).await?;
     let target = Arc::new(target);
-    if access::is_over(&target.channel, clock.as_ref()) {
-        // Nothing else to try: only the user can give the access again.
-        settle(db, connections, clock, &target, CoreError::NotConnected).await?;
-        return Err(CoreError::NotConnected);
-    }
     match attempt(db, connections, Arc::clone(&clock), &target).await {
         Ok(outcome) => Ok(outcome),
         Err(CoreError::NotTracking) => Err(CoreError::NotTracking),
@@ -117,6 +112,7 @@ async fn settle(
         .await?;
     if erased {
         log::info!("the figures of a platform were erased: its access was lost for too long");
+        db.scrub().await;
         if let Err(error) = connections.forget(member_id, platform).await {
             log::warn!("an access that no longer works could not be forgotten: {error}");
         }

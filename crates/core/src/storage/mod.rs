@@ -52,7 +52,7 @@ pub fn connect(path: &Path, schema: Schema) -> CoreResult<Connection> {
     conn.busy_timeout(patience)?;
     conn.pragma_update(None, "journal_mode", "WAL")?;
     conn.pragma_update(None, "synchronous", synchronous)?;
-    conn.pragma_update(None, "foreign_keys", true)?;
+    configure(&conn)?;
     migrations::apply(&mut conn, migrations)?;
     conn.busy_timeout(BUSY_TIMEOUT)?;
     Ok(conn)
@@ -67,13 +67,21 @@ pub fn join(path: &Path, schema: Schema) -> CoreResult<Connection> {
     let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
     let conn = Connection::open_with_flags(path, flags)?;
     conn.busy_timeout(BUSY_TIMEOUT)?;
-    conn.pragma_update(None, "foreign_keys", true)?;
+    configure(&conn)?;
     if migrations::version(&conn)? != expected.len() {
         return Err(CoreError::Storage(
             "start this version of the application once, then try again".to_owned(),
         ));
     }
     Ok(conn)
+}
+
+/// What is not kept in the file itself.
+fn configure(conn: &Connection) -> CoreResult<()> {
+    conn.pragma_update(None, "foreign_keys", true)?;
+    // Otherwise, what is erased stays readable in the file until something takes its place.
+    conn.pragma_update(None, "secure_delete", true)?;
+    Ok(())
 }
 
 /// One connection, used from the blocking thread pool so queries never stall the async runtime.
@@ -121,6 +129,18 @@ impl Database {
             Ok(value)
         })
         .await
+    }
+
+    /// Empties the write-ahead log, where what was just erased can still be read. Best effort:
+    /// another process may be reading it.
+    pub async fn scrub(&self) {
+        let emptied = self.run(|conn| {
+            conn.query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+            Ok(())
+        });
+        if let Err(error) = emptied.await {
+            log::warn!("what was erased may still be in the log of the database: {error}");
+        }
     }
 
     async fn run<T, F>(&self, work: F) -> CoreResult<T>

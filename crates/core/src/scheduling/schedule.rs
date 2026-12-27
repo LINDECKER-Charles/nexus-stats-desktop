@@ -33,6 +33,11 @@ impl Schedule {
         clock_went_back || self.next_at.is_none_or(|next| next <= now)
     }
 
+    /// Whether the last attempt failed, and the next one has to wait.
+    pub fn is_backing_off(&self, now: Timestamp) -> bool {
+        self.failures > 0 && !self.is_due(now)
+    }
+
     /// `retry_after` comes from the server, in seconds.
     pub fn succeeded(&mut self, now: Timestamp, interval_minutes: u32, retry_after: Option<u64>) {
         self.failures = 0;

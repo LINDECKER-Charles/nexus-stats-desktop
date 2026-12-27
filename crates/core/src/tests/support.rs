@@ -144,6 +144,17 @@ impl World {
         Connection::open(self.directory.path().join("test.db")).unwrap()
     }
 
+    /// Whether the text can be read in the files, the log of the database included.
+    pub fn files_contain(&self, text: &str) -> bool {
+        let files = std::fs::read_dir(self.directory.path()).unwrap();
+        files.map(|file| file.unwrap().path()).any(|path| {
+            let bytes = std::fs::read(path).unwrap();
+            bytes
+                .windows(text.len())
+                .any(|part| part == text.as_bytes())
+        })
+    }
+
     /// Tracks an account owning mod `a`, and runs the first synchronisation.
     pub async fn tracking(now: &str, downloads: u64) -> Self {
         let world = Self::new(now);

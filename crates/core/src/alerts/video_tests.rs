@@ -12,13 +12,15 @@ fn reading(value: u64) -> PreviousReading {
 }
 
 fn likes(before: Option<u64>, after: Option<u64>) -> VideoObservation {
+    let before = PreviousCounts {
+        likes: before.map(reading),
+        ..PreviousCounts::default()
+    };
     VideoObservation {
         video_id: 7,
         mod_uids: vec!["a".to_owned()],
-        before: PreviousCounts {
-            likes: before.map(reading),
-            ..PreviousCounts::default()
-        },
+        before,
+        known: before,
         after: VideoCounts {
             likes: after,
             ..VideoCounts::default()

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use jiff::civil::Date;
 use rusqlite::Transaction;
 
 use super::collect::{Gains, Snapshot};
@@ -27,7 +28,12 @@ pub fn record(
     // Read again: the user may have followed other videos during the requests.
     let followed = videos::followed(tx, channel.id)?;
     let observations = record_counters(tx, clock, &followed, snapshot)?;
-    record_gains(tx, clock, &followed, &snapshot.gains)?;
+    record_gains(
+        tx,
+        clock,
+        &answered(target, &followed, &snapshot.gains),
+        &snapshot.gains,
+    )?;
     Ok(ReadingOutcome {
         notices: fire_alerts(tx, clock, &observations)?,
         retry_after_secs: snapshot.gains.retry_after_secs,
@@ -54,13 +60,16 @@ fn record_counters(
         let Some(after) = counts.get(video.external_id.as_str()).copied() else {
             continue;
         };
+        let before = before.get(&video.id).copied();
+        let known = before.map(|before| video_stats::last_known(tx, video.id, today, before));
         video_stats::record(tx, video.id, today, &after)?;
-        if let Some(before) = before.get(&video.id).copied() {
+        if let Some((before, known)) = before.zip(known.transpose()?) {
             let mods = mods.remove(&video.id).unwrap_or_default();
             observations.push(VideoObservation {
                 video_id: video.id,
                 mod_uids: mods.into_iter().map(|reference| reference.uid).collect(),
                 before,
+                known,
                 after,
             });
         }
@@ -68,17 +77,32 @@ fn record_counters(
     Ok(observations)
 }
 
+/// Leaves out a video that was unfollowed then followed again during the requests: only its latest
+/// days may have been asked, and all its past is needed.
+fn answered<'a>(
+    target: &Target,
+    followed: &'a [FollowedVideo],
+    gains: &Gains,
+) -> HashMap<&'a str, i64> {
+    let asked: HashMap<i64, Option<Date>> = target
+        .followed
+        .iter()
+        .map(|video| (video.id, video.gains_until))
+        .collect();
+    followed
+        .iter()
+        .filter(|video| gains.answered.contains(&video.external_id))
+        .filter(|video| asked.get(&video.id) == Some(&video.gains_until))
+        .map(|video| (video.external_id.as_str(), video.id))
+        .collect()
+}
+
 fn record_gains(
     tx: &Transaction<'_>,
     clock: &dyn Clock,
-    followed: &[FollowedVideo],
+    ids: &HashMap<&str, i64>,
     gains: &Gains,
 ) -> CoreResult<()> {
-    let ids: HashMap<&str, i64> = followed
-        .iter()
-        .filter(|video| gains.answered.contains(&video.external_id))
-        .map(|video| (video.external_id.as_str(), video.id))
-        .collect();
     for gain in &gains.days {
         if let Some(id) = ids.get(gain.external_id.as_str()) {
             video_stats::record_gain(tx, *id, gain.day, &gain.counts)?;

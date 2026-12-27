@@ -4,8 +4,9 @@ use std::sync::Arc;
 
 use rusqlite::Connection;
 
+use super::fake_platforms::TOKEN;
 use super::support::{AUTHOR, Gate, OTHER_AUTHOR, day};
-use super::video_support::{FIRST, Studio, TOKEN, counts, remote_channel};
+use super::video_support::{FIRST, Studio, counts, remote_channel};
 use crate::domain::{Channel, Platform};
 use crate::error::{CoreError, CoreResult, ErrorCode};
 use crate::videos::ReadingOutcome;
@@ -74,7 +75,7 @@ async fn a_lost_access_is_erased_thirty_days_after_it_last_worked() {
     assert!(studio.youtube().forgotten.is_empty());
 
     let over = studio.try_read_at("2026-04-09T00:00:00Z").await;
-    assert!(matches!(over, Err(CoreError::NotConnected)));
+    assert!(matches!(over, Err(CoreError::Network(_))));
     for table in [
         "channels",
         "channel_stats",
@@ -174,7 +175,7 @@ async fn followers_that_are_hidden_are_unknown() {
 }
 
 /// Changes something while the videos are being listed.
-async fn meanwhile(
+pub async fn meanwhile(
     studio: &Studio,
     change: impl Future<Output = ()>,
 ) -> CoreResult<ReadingOutcome> {
@@ -184,6 +185,8 @@ async fn meanwhile(
     let change = async {
         gate.entered.notified().await;
         change.await;
+        // A reading that is refused asks a second time.
+        *youtube.gate.lock().unwrap() = None;
         gate.leave.notify_one();
     };
     let connections = studio.connections.as_ref();

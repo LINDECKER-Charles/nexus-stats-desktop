@@ -27,6 +27,12 @@ impl VideoRunner {
         tauri::async_runtime::spawn(async move { runner.run(member_id).await });
     }
 
+    /// The same, for what another program just followed.
+    pub fn start_followed(&self, member_id: u32) {
+        let coordinator = Arc::clone(&self.0);
+        tauri::async_runtime::spawn(async move { coordinator.read_followed(member_id).await });
+    }
+
     pub async fn connect(
         &self,
         member_id: u32,
@@ -40,8 +46,12 @@ impl VideoRunner {
         self.0.disconnect(member_id, platform).await
     }
 
-    pub async fn forget(&self, member_id: u32) {
-        self.0.forget(member_id).await;
+    pub async fn forget(&self, member_id: u32) -> CoreResult<()> {
+        self.0.forget(member_id).await
+    }
+
+    pub async fn removed(&self, member_id: u32) {
+        self.0.removed(member_id).await;
     }
 
     pub fn reschedule(&self) {

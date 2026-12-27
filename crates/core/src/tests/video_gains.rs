@@ -1,6 +1,7 @@
 //! Gains of each day, as the platform gives them.
 
 use super::support::{at, day};
+use super::video_access::meanwhile;
 use super::video_support::{FIRST, Studio, counts, remote_video};
 use crate::domain::{Platform, VideoDay};
 use crate::error::CoreError;
@@ -72,6 +73,24 @@ async fn gains_are_asked_once_a_day_and_the_latest_days_again() {
     // After two weeks without the application, nothing is missing.
     studio.read_at("2026-03-25T12:00:00Z").await;
     assert_eq!(requests(&studio), [request(&["v1", "v2"], "2026-03-04")]);
+}
+
+#[tokio::test]
+async fn a_video_followed_again_during_a_reading_gets_all_its_past() {
+    let studio = Studio::new().await;
+    studio.follow("v1", &[]).await;
+    studio.read_at(FIRST).await;
+    let id = studio.id("v1").await;
+    studio.world.clock.set("2026-03-11T12:00:00Z");
+    let service = &studio.world.service;
+    let outcome = meanwhile(&studio, async {
+        service.unfollow_videos(vec![id]).await.unwrap();
+        studio.follow("v1", &[]).await;
+    });
+    outcome.await.unwrap();
+    requests(&studio);
+    studio.read_at("2026-03-11T12:30:00Z").await;
+    assert_eq!(requests(&studio), [request(&["v1"], "2026-02-28")]);
 }
 
 #[tokio::test]

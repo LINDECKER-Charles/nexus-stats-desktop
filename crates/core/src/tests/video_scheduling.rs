@@ -2,9 +2,10 @@
 
 use std::sync::Arc;
 
+use super::fake_platforms::FakeConnections;
 use super::profile_support::{Installation, NOW, Running, Told};
 use super::support::{AUTHOR, Gate, OTHER_AUTHOR, at};
-use super::video_support::{FakeConnections, counts, link, remote_channel, remote_video};
+use super::video_support::{counts, link, remote_channel, remote_video};
 use crate::domain::{Platform, SyncStatus};
 use crate::error::{CoreError, ErrorCode};
 use crate::scheduling::VideoCoordinator;
@@ -263,16 +264,18 @@ async fn a_removed_profile_leaves_no_access_behind() {
     gate.entered.notified().await;
     studios.told();
     // Does not wait for the platform.
+    studios.videos.forget(AUTHOR).await.unwrap();
     studios.running.profiles.remove(AUTHOR).await.unwrap();
     assert!(matches!(
         reading.await.unwrap(),
         Err(CoreError::NotTracking)
     ));
-    studios.videos.forget(AUTHOR).await;
+    studios.videos.removed(AUTHOR).await;
     assert!(studios.told().is_empty());
     for platform in Platform::ALL {
         let forgotten = studios.connections.on(platform).remote().forgotten.clone();
-        assert_eq!(forgotten, [AUTHOR]);
+        assert_eq!(forgotten.last(), Some(&AUTHOR));
+        assert!(!forgotten.contains(&OTHER_AUTHOR));
     }
     *youtube.gate.lock().unwrap() = None;
     studios.readings(YOUTUBE);

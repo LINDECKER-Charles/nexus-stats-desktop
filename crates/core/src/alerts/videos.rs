@@ -28,6 +28,8 @@ pub struct VideoObservation {
     /// Mods the video is linked to.
     pub mod_uids: Vec<String>,
     pub before: PreviousCounts,
+    /// `before`, where a counter that was not given has its last known value.
+    pub known: PreviousCounts,
     pub after: VideoCounts,
 }
 
@@ -79,7 +81,11 @@ fn evaluate_rule(
         | AlertTrigger::TotalReached { .. }
         | AlertTrigger::Milestone { .. } => return None,
     };
-    let previous = observation.before.get(counter)?;
+    let previous = match rule.trigger {
+        AlertTrigger::VideoActivity { .. } => observation.before.get(counter)?,
+        // Crossed while the counter was hidden, a total would never be announced.
+        _ => observation.known.get(counter)?,
+    };
     let (before, after) = (previous.value, observation.after.get(counter)?);
     let key = match rule.trigger {
         AlertTrigger::VideoTotalReached { value, .. } => {

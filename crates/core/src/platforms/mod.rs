@@ -92,8 +92,20 @@ pub trait Connections: Send + Sync {
     /// `PlatformRefused` when the platform took it back.
     async fn token(&self, member_id: u32, platform: Platform) -> CoreResult<Secret>;
 
-    /// Forgets the access, after telling the platform when it can be told.
+    /// Another token than the one that the platform just refused, which may only be out of date: the
+    /// clock of the computer is wrong, or it slept. Fails as `token` does.
+    async fn renew(
+        &self,
+        member_id: u32,
+        platform: Platform,
+        refused: &Secret,
+    ) -> CoreResult<Secret>;
+
+    /// Forgets the access, then tells the platform when it can be told.
     async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<()>;
+
+    /// Forgets the client that the profiles share. Each access keeps working with its own.
+    async fn forget_client(&self, platform: Platform) -> CoreResult<()>;
 }
 
 /// Shows a page of a platform to the user.

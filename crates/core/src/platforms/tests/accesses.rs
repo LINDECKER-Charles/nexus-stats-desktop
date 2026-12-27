@@ -10,16 +10,16 @@ use crate::domain::{AccessKind, Platform, PlatformAccess};
 use crate::error::{CoreError, CoreResult};
 use crate::platforms::Connections;
 
-const GOOGLE_ACCESS: &str = "access/101/youtube";
+pub const GOOGLE_ACCESS: &str = "access/101/youtube";
 const INSTAGRAM_ACCESS: &str = "access/101/instagram";
 const RENEWAL: &str = "/instagram/refresh_access_token";
 
-async fn token(stage: &Stage, platform: Platform) -> CoreResult<String> {
+pub async fn token(stage: &Stage, platform: Platform) -> CoreResult<String> {
     let token = stage.accesses.token(MEMBER, platform).await?;
     Ok(token.expose().to_owned())
 }
 
-fn stored_google(client_id: &str, client_secret: &str) -> Value {
+pub fn stored_google(client_id: &str, client_secret: &str) -> Value {
     json!({ "clientId": client_id, "clientSecret": client_secret, "refreshToken": REFRESH_TOKEN })
 }
 

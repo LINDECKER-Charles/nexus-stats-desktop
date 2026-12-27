@@ -55,7 +55,7 @@ impl StatsService {
     }
 
     /// Whether a followed video was never read. An agent follows some without reading them.
-    pub async fn awaits_figures(&self) -> CoreResult<bool> {
+    pub(crate) async fn awaits_figures(&self) -> CoreResult<bool> {
         self.read_tracked(videos::awaits_figures).await
     }
 
@@ -93,7 +93,9 @@ impl StatsService {
     /// Erases everything read on the platform. The access itself belongs to `Connections`.
     pub async fn forget_channel(&self, platform: Platform) -> CoreResult<()> {
         self.write_tracked(move |tx| channels::erase(tx, platform))
-            .await
+            .await?;
+        self.db.scrub().await;
+        Ok(())
     }
 
     /// Reads the channel and all its videos, then evaluates the rules. Waits for the reading in

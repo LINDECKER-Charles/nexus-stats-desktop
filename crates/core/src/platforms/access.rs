@@ -230,17 +230,37 @@ impl Connections for Accesses {
         Ok(token)
     }
 
+    async fn renew(
+        &self,
+        member_id: u32,
+        platform: Platform,
+        refused: &Secret,
+    ) -> CoreResult<Secret> {
+        self.slot(member_id, platform)
+            .lock()
+            .await
+            .take_if(|live| live.token == *refused);
+        self.token(member_id, platform).await
+    }
+
     async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
         let slot = self.slot(member_id, platform);
         let mut live = slot.lock().await;
         *live = None;
         let name = access_name(member_id, platform);
-        match self.vault.read(name.clone()).await {
+        let stored = self.vault.read(name.clone()).await;
+        // First: the application may be closed while the platform is slow to answer.
+        self.vault.delete(name).await?;
+        match stored {
             Ok(Some(stored)) => self.services.withdraw(platform, &stored).await,
             Ok(None) => {}
-            Err(error) => log::warn!("an access could not be read before it goes: {error}"),
+            Err(error) => log::warn!("an access was not withdrawn, it could not be read: {error}"),
         }
-        self.vault.delete(name).await
+        Ok(())
+    }
+
+    async fn forget_client(&self, platform: Platform) -> CoreResult<()> {
+        self.vault.delete(client_name(platform)).await
     }
 }
 

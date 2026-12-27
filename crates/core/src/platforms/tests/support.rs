@@ -86,6 +86,9 @@ impl SecretStore for MemoryStore {
     }
 
     fn delete(&self, name: &str) -> CoreResult<()> {
+        if self.refused.lock().unwrap().as_deref() == Some(name) {
+            return Err(CoreError::System("the store is locked".to_owned()));
+        }
         self.entries.lock().unwrap().remove(name);
         Ok(())
     }
