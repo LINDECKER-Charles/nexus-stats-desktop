@@ -4,20 +4,31 @@ use rusqlite::{Connection, OptionalExtension, Row};
 use super::convert::{json, to_json};
 use super::mods;
 use crate::alerts::{FiredLog, Firing, FiringKey, Rule};
-use crate::domain::{AlertRule, AlertRuleDraft, AlertTrigger, Metric};
+use crate::domain::{AlertRule, AlertRuleDraft, AlertTrigger, Metric, VideoCounter};
 use crate::error::{CoreError, CoreResult};
 
+const MOD_TRIGGERS: [AlertTrigger; 3] = [
+    AlertTrigger::NewEndorsement,
+    AlertTrigger::Milestone {
+        metric: Metric::Downloads,
+    },
+    AlertTrigger::Milestone {
+        metric: Metric::Endorsements,
+    },
+];
+
+/// Silent as long as no video is followed. Migration 4 gives them to the older profiles.
+pub const VIDEO_TRIGGERS: [AlertTrigger; 2] = [
+    AlertTrigger::VideoActivity {
+        counter: VideoCounter::Likes,
+    },
+    AlertTrigger::VideoActivity {
+        counter: VideoCounter::Comments,
+    },
+];
+
 pub fn insert_defaults(conn: &Connection) -> CoreResult<()> {
-    let triggers = [
-        AlertTrigger::NewEndorsement,
-        AlertTrigger::Milestone {
-            metric: Metric::Downloads,
-        },
-        AlertTrigger::Milestone {
-            metric: Metric::Endorsements,
-        },
-    ];
-    for trigger in triggers {
+    for trigger in MOD_TRIGGERS.into_iter().chain(VIDEO_TRIGGERS) {
         insert(
             conn,
             &AlertRuleDraft {

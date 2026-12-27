@@ -4,7 +4,7 @@ use std::ops::RangeInclusive;
 
 use jiff::civil::Time;
 
-use crate::domain::{AlertTrigger, Settings, VideoCounts};
+use crate::domain::{AlertTrigger, Settings};
 use crate::error::{CoreError, CoreResult};
 
 const SYNC_INTERVAL_MINUTES: RangeInclusive<u32> = 15..=720;
@@ -13,7 +13,6 @@ const TARGET: RangeInclusive<u64> = 1..=i64::MAX as u64;
 
 /// Beyond it, `JavaScript` loses the units.
 const MAX_TYPED_COUNT: u64 = 1 << 53;
-const MAX_LABEL_CHARS: usize = 200;
 
 pub fn settings(settings: &Settings) -> CoreResult<()> {
     if !SYNC_INTERVAL_MINUTES.contains(&settings.sync_interval_minutes) {
@@ -37,8 +36,12 @@ pub fn digest_time(text: &str) -> CoreResult<Time> {
 pub fn alert_trigger(trigger: &AlertTrigger) -> CoreResult<()> {
     let target = match trigger {
         AlertTrigger::DailyGain { threshold, .. } => *threshold,
-        AlertTrigger::TotalReached { value, .. } => *value,
-        AlertTrigger::NewEndorsement | AlertTrigger::Milestone { .. } => return Ok(()),
+        AlertTrigger::TotalReached { value, .. }
+        | AlertTrigger::VideoTotalReached { value, .. } => *value,
+        AlertTrigger::NewEndorsement
+        | AlertTrigger::Milestone { .. }
+        | AlertTrigger::VideoActivity { .. }
+        | AlertTrigger::VideoMilestone { .. } => return Ok(()),
     };
     if TARGET.contains(&target) {
         Ok(())
@@ -49,7 +52,7 @@ pub fn alert_trigger(trigger: &AlertTrigger) -> CoreResult<()> {
     }
 }
 
-/// A number read by the user on the page of a mod, a video or an account.
+/// A number read by the user on the page of a mod.
 pub fn typed_count(count: u64) -> CoreResult<()> {
     if count > MAX_TYPED_COUNT {
         return Err(CoreError::InvalidInput(format!(
@@ -57,36 +60,6 @@ pub fn typed_count(count: u64) -> CoreResult<()> {
         )));
     }
     Ok(())
-}
-
-pub fn video_counts(counts: &VideoCounts) -> CoreResult<()> {
-    [counts.views, counts.likes, counts.comments]
-        .into_iter()
-        .flatten()
-        .try_for_each(typed_count)
-}
-
-/// Name of an account or title of a video, without the spaces around.
-pub fn label(text: &str) -> CoreResult<String> {
-    let text = text.trim();
-    let valid = (1..=MAX_LABEL_CHARS).contains(&text.chars().count())
-        && !text.chars().any(char::is_control);
-    valid.then(|| text.to_owned()).ok_or_else(|| {
-        CoreError::InvalidInput(format!(
-            "a title or a name takes 1 to {MAX_LABEL_CHARS} characters"
-        ))
-    })
-}
-
-/// The part of a text found elsewhere that can be used as a label. `None` when nothing remains.
-pub fn shortened_label(text: &str) -> Option<String> {
-    let text: String = text
-        .trim()
-        .chars()
-        .filter(|character| !character.is_control())
-        .take(MAX_LABEL_CHARS)
-        .collect();
-    label(&text).ok()
 }
 
 #[cfg(test)]
@@ -123,15 +96,6 @@ mod tests {
         assert!(typed_count(0).is_ok());
         assert!(typed_count(1 << 53).is_ok());
         assert!(typed_count((1 << 53) + 1).is_err());
-
-        assert_eq!(label("  Some title ").unwrap(), "Some title");
-        assert!(label(&"é".repeat(200)).is_ok());
-        for refused in ["", "   ", "two\nlines", &"é".repeat(201)] {
-            assert!(label(refused).is_err(), "{refused:?}");
-        }
-        let long = format!(" two\nlines {}", "é".repeat(300));
-        assert_eq!(shortened_label(&long).unwrap().chars().count(), 200);
-        assert_eq!(shortened_label(" \n "), None);
     }
 
     #[test]

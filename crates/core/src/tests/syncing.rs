@@ -63,7 +63,10 @@ async fn reports_what_changed_since_the_previous_one() {
     let feed = world.feed(ActivityFilter::All).await;
     let kinds: Vec<_> = feed
         .iter()
-        .map(|item| (item.reference.uid.as_str(), &item.kind, item.occurred_at))
+        .map(|item| {
+            let reference = item.subject.as_mod().unwrap();
+            (reference.uid.as_str(), &item.kind, item.occurred_at)
+        })
         .collect();
     assert!(matches!(
         kinds.as_slice(),
@@ -76,7 +79,7 @@ async fn reports_what_changed_since_the_previous_one() {
     assert!(feed.iter().all(|item| !item.read));
     let adult: Vec<bool> = feed
         .iter()
-        .map(|item| item.reference.adult_content)
+        .map(|item| item.subject.as_mod().unwrap().adult_content)
         .collect();
     assert_eq!(adult, [true, false, false]);
 }

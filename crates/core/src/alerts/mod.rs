@@ -110,8 +110,8 @@ pub struct Firing {
     pub since: Option<Date>,
 }
 
-/// Rules that fire for the observed mods. `NewEndorsement` never does: see
-/// [`announces_endorsements`].
+/// Rules that fire for the observed mods. `NewEndorsement` never does, see
+/// [`announces_endorsements`], nor do the rules about videos.
 pub fn evaluate(
     rules: &[Rule],
     observations: &[Observation],
@@ -149,7 +149,10 @@ fn evaluate_rule(
     today: Date,
 ) -> Option<Firing> {
     let outcome = match &rule.trigger {
-        AlertTrigger::NewEndorsement => None,
+        AlertTrigger::NewEndorsement
+        | AlertTrigger::VideoActivity { .. }
+        | AlertTrigger::VideoTotalReached { .. }
+        | AlertTrigger::VideoMilestone { .. } => None,
         AlertTrigger::DailyGain { metric, threshold } => {
             daily_gain(observation.of(*metric), *threshold, today)
         }

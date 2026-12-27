@@ -4,7 +4,7 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use serde_json::json;
 
-use super::{ActivityItem, ActivityKind, AlertTrigger, DayPoint, Metric, ModRef};
+use super::{ActivityItem, ActivityKind, ActivitySubject, AlertTrigger, DayPoint, Metric, ModRef};
 
 #[test]
 fn instants_are_rfc_3339_in_utc_and_days_are_iso_dates() {
@@ -14,14 +14,14 @@ fn instants_are_rfc_3339_in_utc_and_days_are_iso_dates() {
         id: 7,
         occurred_at,
         read: false,
-        reference: ModRef {
+        subject: ActivitySubject::Mod(ModRef {
             uid: "7318624000001".to_owned(),
             name: "Some Mod".to_owned(),
             game_name: "Some Game".to_owned(),
             url: "https://www.nexusmods.com/somegame/mods/1".to_owned(),
             thumbnail_url: None,
             adult_content: true,
-        },
+        }),
         kind: ActivityKind::AlertTriggered {
             trigger: AlertTrigger::DailyGain {
                 metric: Metric::Downloads,

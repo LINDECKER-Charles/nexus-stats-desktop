@@ -1,5 +1,6 @@
 import type { Observable } from 'rxjs';
 
+import type { AccessGrant } from './bindings/AccessGrant';
 import type { Account } from './bindings/Account';
 import type { ActivityFilter } from './bindings/ActivityFilter';
 import type { ActivityPage } from './bindings/ActivityPage';
@@ -8,6 +9,7 @@ import type { AlertRuleDraft } from './bindings/AlertRuleDraft';
 import type { Analytics } from './bindings/Analytics';
 import type { AnalyticsQuery } from './bindings/AnalyticsQuery';
 import type { Bootstrap } from './bindings/Bootstrap';
+import type { Channel } from './bindings/Channel';
 import type { DailySummary } from './bindings/DailySummary';
 import type { Dashboard } from './bindings/Dashboard';
 import type { DataChanged } from './bindings/DataChanged';
@@ -15,17 +17,16 @@ import type { ModDetail } from './bindings/ModDetail';
 import type { ModOverview } from './bindings/ModOverview';
 import type { ModPostsReading } from './bindings/ModPostsReading';
 import type { ModVideos } from './bindings/ModVideos';
+import type { Platform } from './bindings/Platform';
+import type { PlatformAccess } from './bindings/PlatformAccess';
 import type { Profile } from './bindings/Profile';
 import type { Settings } from './bindings/Settings';
-import type { SocialAccount } from './bindings/SocialAccount';
-import type { SocialAccountDraft } from './bindings/SocialAccountDraft';
-import type { SocialOverview } from './bindings/SocialOverview';
 import type { SyncReport } from './bindings/SyncReport';
 import type { SyncStatusChanged } from './bindings/SyncStatusChanged';
 import type { Video } from './bindings/Video';
-import type { VideoDraft } from './bindings/VideoDraft';
-import type { VideoPreview } from './bindings/VideoPreview';
-import type { VideoReading } from './bindings/VideoReading';
+import type { VideoHistory } from './bindings/VideoHistory';
+import type { VideoLink } from './bindings/VideoLink';
+import type { VideosOverview } from './bindings/VideosOverview';
 
 /**
  * Only door between the UI and the Rust core. Every method rejects with an `IpcError`.
@@ -82,40 +83,40 @@ export abstract class NexusStatsApi {
   ): Promise<AlertRule>;
   abstract deleteAlertRule(memberId: number, id: number): Promise<void>;
 
-  /** Social accounts and videos of the profile, with the figures that the user typed. */
-  abstract socialOverview(memberId: number): Promise<SocialOverview>;
-  /**
-   * Rejects with `shortLink` or `unsupportedLink` when the link does not name an account, and with
-   * `alreadyExists` when that account is already recorded.
-   *
-   * @param id `null` to add an account.
-   */
-  abstract saveSocialAccount(
-    memberId: number,
-    id: number | null,
-    draft: SocialAccountDraft,
-  ): Promise<SocialAccount>;
-  /** Its videos stay, without an account. */
-  abstract deleteSocialAccount(memberId: number, id: number): Promise<void>;
-  /** For today: typed again on the same day, it replaces the first number. */
-  abstract recordFollowers(memberId: number, accountId: number, followers: number): Promise<void>;
-  /**
-   * Tells what a pasted link leads to. Rejects with `shortLink` or `unsupportedLink` when it does
-   * not name a video, but not when its title cannot be found: the user then types it.
-   */
-  abstract previewVideo(memberId: number, link: string): Promise<VideoPreview>;
-  /**
-   * Rejects like `previewVideo`, and with `alreadyExists` when that video is already recorded.
-   *
-   * @param id `null` to add a video.
-   */
-  abstract saveVideo(memberId: number, id: number | null, draft: VideoDraft): Promise<Video>;
-  /** Erases its figures too. */
-  abstract deleteVideo(memberId: number, id: number): Promise<void>;
-  /** All or nothing, for today. A counter left `null` keeps what was typed before. */
-  abstract recordVideoStats(memberId: number, readings: VideoReading[]): Promise<void>;
-  /** Videos attached to a mod, with everything typed about them. */
+  /** Channels and followed videos, as last read. Asks nothing to the platforms. */
+  abstract videos(memberId: number): Promise<VideosOverview>;
+  /** Every video of the channels, followed or not, most recently published first. */
+  abstract videoLibrary(memberId: number): Promise<Video[]>;
+  /** Follows each video and replaces the mods it is about. All or nothing. */
+  abstract followVideos(memberId: number, links: VideoLink[]): Promise<void>;
+  /** Erases their figures and what they were linked to. All or nothing. */
+  abstract unfollowVideos(memberId: number, videoIds: number[]): Promise<void>;
+  abstract videoHistory(memberId: number, videoId: number): Promise<VideoHistory>;
+  /** Followed videos about a mod. */
   abstract modVideos(memberId: number, modUid: string): Promise<ModVideos>;
+  /**
+   * Reads the connected platforms now. Rejects with the first failure, once all of them were tried;
+   * each channel keeps its own.
+   */
+  abstract readVideos(memberId: number): Promise<void>;
+
+  /** Platforms that can be connected, shared by every profile. */
+  abstract platformAccess(): Promise<PlatformAccess[]>;
+  /**
+   * Resolves once the user agreed in the browser and the videos were listed: it may take minutes.
+   * Replaces the channel of that platform, if any. Rejects with `platformRefused` when what the user
+   * gave is not accepted, and with `connectionInterrupted` when it is cancelled or never answered.
+   */
+  abstract connectPlatform(
+    memberId: number,
+    platform: Platform,
+    grant: AccessGrant,
+  ): Promise<Channel>;
+  /** Does nothing when no connection is pending. */
+  abstract cancelConnection(): Promise<void>;
+  /** Withdraws the access, then erases everything read with it. */
+  abstract disconnectPlatform(memberId: number, platform: Platform): Promise<void>;
+
   /** All or nothing, for today. */
   abstract recordModPosts(memberId: number, readings: ModPostsReading[]): Promise<void>;
 

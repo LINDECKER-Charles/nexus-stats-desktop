@@ -22,7 +22,6 @@ pub mod monthly;
 pub mod posts;
 pub mod profiles;
 pub mod settings;
-pub mod social_accounts;
 pub mod stats;
 pub mod videos;
 

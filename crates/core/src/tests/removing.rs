@@ -80,7 +80,7 @@ async fn following_it_again_starts_from_scratch() {
     profiles.add(AUTHOR).await.unwrap();
     let service = profiles.service(AUTHOR).await.unwrap();
     assert!(service.mods().await.unwrap().is_empty());
-    assert_eq!(service.alert_rules().await.unwrap().len(), 3);
+    assert_eq!(service.alert_rules().await.unwrap().len(), 5);
     assert_eq!(service.last_sync_at().await.unwrap(), None);
     assert_eq!(profiles.members(), [OTHER_AUTHOR, AUTHOR]);
 }

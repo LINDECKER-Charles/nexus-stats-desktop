@@ -4,7 +4,7 @@
 use jiff::civil::Date;
 
 use crate::counters::difference;
-use crate::domain::{TypedCounter, TypedGain, TypedTotal};
+use crate::domain::{CounterTotal, TypedCounter, TypedGain};
 
 /// The latest number, compared with the one before. Readings go from the oldest to the latest.
 pub fn latest<I>(readings: I) -> Option<TypedCounter>
@@ -26,17 +26,17 @@ pub fn gain_between(before: (Date, u64), after: (Date, u64)) -> TypedGain {
     }
 }
 
-pub fn total<'a>(counters: impl Iterator<Item = Option<&'a TypedCounter>>) -> TypedTotal {
-    counters.fold(TypedTotal::default(), plus)
+pub fn total<'a>(counters: impl Iterator<Item = Option<&'a TypedCounter>>) -> CounterTotal {
+    counters.fold(CounterTotal::default(), plus)
 }
 
-pub fn plus(total: TypedTotal, counter: Option<&TypedCounter>) -> TypedTotal {
+pub fn plus(total: CounterTotal, counter: Option<&TypedCounter>) -> CounterTotal {
     match counter {
-        Some(counter) => TypedTotal {
+        Some(counter) => CounterTotal {
             value: Some(total.value.unwrap_or(0).saturating_add(counter.value)),
             ..total
         },
-        None => TypedTotal {
+        None => CounterTotal {
             unknown: total.unknown.saturating_add(1),
             ..total
         },

@@ -7,19 +7,20 @@ use ts_rs::TS;
 #[ts(export)]
 pub enum ErrorCode {
     AccountNotFound,
-    AlreadyExists,
+    ConnectionInterrupted,
     InvalidInput,
     ModNotFound,
     Network,
     NexusUnavailable,
+    NotConnected,
     NotTracking,
+    PlatformRefused,
+    PlatformUnavailable,
     RateLimited,
-    ShortLink,
     Storage,
     SyncInProgress,
     System,
     TooManyProfiles,
-    UnsupportedLink,
     Internal,
 }
 
@@ -27,9 +28,6 @@ pub enum ErrorCode {
 pub enum CoreError {
     #[error("no Nexus Mods account matches '{0}'")]
     AccountNotFound(String),
-    /// The same account or video is already recorded, maybe from another form of its link.
-    #[error("{0} is already recorded")]
-    AlreadyExists(String),
     #[error("invalid input: {0}")]
     InvalidInput(String),
     #[error("mod {0} is not tracked")]
@@ -40,11 +38,19 @@ pub enum CoreError {
     NexusUnavailable(String),
     #[error("no account is being tracked")]
     NotTracking,
+    /// The user never gave access to the platform, or took it back.
+    #[error("no access to this platform")]
+    NotConnected,
+    /// Cancelled by the user, or no answer came from the browser.
+    #[error("the connection was not completed")]
+    ConnectionInterrupted,
+    /// The platform does not accept the access, or no longer.
+    #[error("the platform refused the access: {0}")]
+    PlatformRefused(String),
+    #[error("the platform answered with an error: {0}")]
+    PlatformUnavailable(String),
     #[error("Nexus Mods rate limit reached")]
     RateLimited { retry_after_secs: Option<u64> },
-    /// Only the website knows where such a link leads, and it is never asked.
-    #[error("a short link does not tell what it leads to")]
-    ShortLink,
     #[error("storage error: {0}")]
     Storage(String),
     /// The file is not a database, or no longer a complete one: trying again is useless.
@@ -57,9 +63,6 @@ pub enum CoreError {
     System(String),
     #[error("no more than {0} profiles can be followed")]
     TooManyProfiles(usize),
-    /// Another website, or another page than the one expected.
-    #[error("unsupported link: {0}")]
-    UnsupportedLink(String),
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -70,19 +73,20 @@ impl CoreError {
     pub const fn code(&self) -> ErrorCode {
         match self {
             Self::AccountNotFound(_) => ErrorCode::AccountNotFound,
-            Self::AlreadyExists(_) => ErrorCode::AlreadyExists,
             Self::InvalidInput(_) => ErrorCode::InvalidInput,
             Self::ModNotFound(_) => ErrorCode::ModNotFound,
             Self::Network(_) => ErrorCode::Network,
             Self::NexusUnavailable(_) => ErrorCode::NexusUnavailable,
             Self::NotTracking => ErrorCode::NotTracking,
+            Self::NotConnected => ErrorCode::NotConnected,
+            Self::ConnectionInterrupted => ErrorCode::ConnectionInterrupted,
+            Self::PlatformRefused(_) => ErrorCode::PlatformRefused,
+            Self::PlatformUnavailable(_) => ErrorCode::PlatformUnavailable,
             Self::RateLimited { .. } => ErrorCode::RateLimited,
-            Self::ShortLink => ErrorCode::ShortLink,
             Self::Storage(_) | Self::Damaged(_) => ErrorCode::Storage,
             Self::SyncInProgress => ErrorCode::SyncInProgress,
             Self::System(_) => ErrorCode::System,
             Self::TooManyProfiles(_) => ErrorCode::TooManyProfiles,
-            Self::UnsupportedLink(_) => ErrorCode::UnsupportedLink,
             Self::Internal(_) => ErrorCode::Internal,
         }
     }

@@ -53,7 +53,3 @@ pub const ENDORSEMENTS_AFTER: &str =
     pageInfo { hasNextPage hasPreviousPage startCursor endCursor }
   }
 }";
-
-pub const EXTERNAL_VIDEO: &str = "query ExternalVideo($url: String!) {
-  externalVideo(url: $url) { title thumbnailUrl }
-}";

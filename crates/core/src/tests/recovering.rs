@@ -98,7 +98,7 @@ async fn a_power_cut_right_after_an_addition_leaves_a_working_profile() {
 
     let profiles = cut.open();
     let service = profiles.service(AUTHOR).await.unwrap();
-    assert_eq!(service.alert_rules().await.unwrap().len(), 3);
+    assert_eq!(service.alert_rules().await.unwrap().len(), 5);
     let state = Running::start(&cut, profiles).await;
     assert!(state.coordinator.sync_due().await);
     assert_eq!(state.coordinator.status(AUTHOR).last_error, None);

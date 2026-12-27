@@ -68,7 +68,7 @@ async fn nothing_recorded_for_one_profile_reaches_another() {
     assert_eq!(mods_of(&first).await, ["a"]);
     assert_eq!(mods_of(&second).await, ["b"]);
     assert_eq!(second.dashboard().await.unwrap().today.totals.downloads, 0);
-    assert_eq!(second.alert_rules().await.unwrap().len(), 3);
+    assert_eq!(second.alert_rules().await.unwrap().len(), 5);
     assert_eq!(first.unread_activity().await.unwrap(), 2);
     assert_eq!(second.unread_activity().await.unwrap(), 0);
     let feed = second.activity(ActivityFilter::All, None).await.unwrap();

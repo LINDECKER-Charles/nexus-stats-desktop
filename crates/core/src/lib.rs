@@ -17,11 +17,12 @@ mod digest;
 pub mod domain;
 pub mod error;
 pub mod nexus;
+pub mod platforms;
 mod profiles;
 mod queries;
 mod scheduling;
+pub mod secrets;
 mod service;
-mod social;
 mod storage;
 mod sync;
 #[cfg(test)]

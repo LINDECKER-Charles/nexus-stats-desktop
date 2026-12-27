@@ -86,7 +86,7 @@ pub fn mark_digest_sent(conn: &Connection, day: Date) -> CoreResult<()> {
 pub fn erase(conn: &Connection) -> CoreResult<()> {
     conn.execute_batch(
         "DELETE FROM videos;
-         DELETE FROM social_accounts;
+         DELETE FROM channels;
          DELETE FROM alert_rules;
          DELETE FROM activity;
          DELETE FROM mods;

@@ -15,7 +15,6 @@ workspace = true
 [dependencies]
 async-trait.workspace = true
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
-icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 jiff.workspace = true
 log.workspace = true
 percent-encoding = "2.3"

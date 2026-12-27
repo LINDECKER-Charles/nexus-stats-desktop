@@ -2,13 +2,18 @@
 import type { ModRef } from "./ModRef";
 import type { Platform } from "./Platform";
 import type { VideoFigures } from "./VideoFigures";
+import type { Visibility } from "./Visibility";
 
-export type Video = { id: number, platform: Platform, url: string, title: string, thumbnailUrl: string | null, publishedOn: string | null, 
+export type Video = { visibility: Visibility, publishedAt: string, 
 /**
- * One of the social accounts.
+ * Only the followed ones keep a history and trigger alerts.
  */
-accountId: number | null, 
+followed: boolean, 
 /**
  * Those that left the public list included.
  */
-mods: Array<ModRef>, figures: VideoFigures, };
+mods: Array<ModRef>, 
+/**
+ * Tracked mods that its description or its title names, when it is linked to none.
+ */
+suggestedMods: Array<ModRef>, figures: VideoFigures, id: number, platform: Platform, url: string, title: string, thumbnailUrl: string | null, };

@@ -3,7 +3,7 @@
 /**
  * Sum of the latest number of several items. Those without any are counted apart, never as zero.
  */
-export type TypedTotal = { 
+export type CounterTotal = { 
 /**
  * `null` when no item has a number.
  */

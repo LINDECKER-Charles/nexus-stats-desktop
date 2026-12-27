@@ -3,6 +3,10 @@ import type { VideoCounts } from "./VideoCounts";
 
 export type VideoDay = { day: string, 
 /**
- * What was typed that day.
+ * Last values read that day. All `null` on a day without a reading.
  */
-counts: VideoCounts, };
+totals: VideoCounts, 
+/**
+ * What the platform says the video gained that day. `null` when it does not say.
+ */
+gained: VideoCounts | null, };

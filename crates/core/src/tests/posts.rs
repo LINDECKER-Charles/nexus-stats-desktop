@@ -1,7 +1,7 @@
 //! Posts under the mods, typed by the user.
 
 use super::support::{World, at, day};
-use crate::domain::{ModPostsReading, PostsSummary, TypedCounter, TypedGain, TypedTotal};
+use crate::domain::{CounterTotal, ModPostsReading, PostsSummary, TypedCounter, TypedGain};
 use crate::error::CoreError;
 
 const NOW: &str = "2026-03-10T12:00:00Z";
@@ -133,7 +133,7 @@ async fn the_total_tells_how_many_mods_are_unknown_and_leaves_out_archived_ones(
     type_at(&world, "2026-03-10T12:00:00Z", &[("a", 13), ("b", 4)]).await;
     let today = world.service.dashboard().await.unwrap().today;
     let known = PostsSummary {
-        total: TypedTotal {
+        total: CounterTotal {
             value: Some(1_017),
             unknown: 0,
         },
@@ -147,7 +147,7 @@ async fn the_total_tells_how_many_mods_are_unknown_and_leaves_out_archived_ones(
     world.sync_at("2026-03-11T12:00:00Z").await;
     let today = world.service.dashboard().await.unwrap().today;
     let without_archived = PostsSummary {
-        total: TypedTotal {
+        total: CounterTotal {
             value: Some(17),
             unknown: 1,
         },

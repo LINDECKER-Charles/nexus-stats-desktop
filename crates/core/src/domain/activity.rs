@@ -3,7 +3,7 @@ use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{AlertTrigger, ModRef};
+use super::{AlertTrigger, ModRef, PreviousReading, VideoRef};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(
@@ -31,6 +31,33 @@ pub enum ActivityKind {
         #[ts(type = "string | null")]
         since: Option<Date>,
     },
+    /// A rule about videos fired.
+    VideoAlertTriggered {
+        trigger: AlertTrigger,
+        /// Value of the counter, as the platform gave it.
+        #[ts(type = "number")]
+        value: u64,
+        previous: PreviousReading,
+    },
+}
+
+/// What an event is about.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub enum ActivitySubject {
+    Mod(ModRef),
+    Video(VideoRef),
+}
+
+impl ActivitySubject {
+    /// `None` for a video.
+    pub const fn as_mod(&self) -> Option<&ModRef> {
+        match self {
+            Self::Mod(reference) => Some(reference),
+            Self::Video(_) => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -42,8 +69,8 @@ pub struct ActivityItem {
     #[ts(type = "string")]
     pub occurred_at: Timestamp,
     pub read: bool,
-    #[serde(rename = "mod")]
-    pub reference: ModRef,
+    #[serde(flatten)]
+    pub subject: ActivitySubject,
     pub kind: ActivityKind,
 }
 
@@ -55,6 +82,7 @@ pub enum ActivityFilter {
     Endorsements,
     Mods,
     Alerts,
+    Videos,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

@@ -4,6 +4,6 @@ import type { VideoDay } from "./VideoDay";
 
 export type VideoHistory = { video: Video, 
 /**
- * Only the days with a number, oldest first.
+ * Only the days with a figure, oldest first.
  */
 days: Array<VideoDay>, };

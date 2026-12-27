@@ -10,7 +10,7 @@ use crate::domain::{Account, MonthPoint};
 use crate::error::{CoreError, CoreResult};
 use crate::nexus::{
     EndorsementBatch, EndorsementPage, MONTHS_PER_PAGE, MonthlyPage, NexusApi, RemoteEndorsement,
-    RemoteMod, RemoteVideo,
+    RemoteMod,
 };
 
 /// Endorsements per page when reading the past.
@@ -41,10 +41,6 @@ pub struct Remote {
     pub endorser_errors: HashSet<String>,
     /// Mods whose endorsements were requested, in order.
     pub endorser_requests: Vec<String>,
-    /// What Nexus Mods knows of a video, or how it refuses. `None` is a refusal too.
-    pub video: Option<Result<RemoteVideo, fn() -> CoreError>>,
-    /// Links of the videos that were looked up, in order.
-    pub video_requests: Vec<String>,
 }
 
 impl Remote {
@@ -93,10 +89,9 @@ pub struct FakeNexusApi {
     remote: Mutex<Remote>,
     /// When set, listing mods signals `entered` then waits for `leave`.
     pub gate: Mutex<Option<Arc<Gate>>>,
-    /// Same, for looking up an account, reading older endorsements and describing a video.
+    /// Same, for looking up an account and for reading older endorsements.
     pub account_gate: Mutex<Option<Arc<Gate>>>,
     pub history_gate: Mutex<Option<Arc<Gate>>>,
-    pub video_gate: Mutex<Option<Arc<Gate>>>,
 }
 
 #[derive(Default)]
@@ -225,17 +220,6 @@ impl NexusApi for FakeNexusApi {
             oldest_at: all[start..end].first().map(|item| item.endorsed_at),
             older: (start > 0).then(|| start.to_string()),
         })
-    }
-
-    async fn external_video(&self, url: &str) -> CoreResult<RemoteVideo> {
-        self.remote().video_requests.push(url.to_owned());
-        pass(&self.video_gate).await;
-        let remote = self.remote();
-        match &remote.video {
-            Some(Ok(video)) => Ok(video.clone()),
-            Some(Err(error)) => Err(error()),
-            None => Err(CoreError::NexusUnavailable("invalid video".to_owned())),
-        }
     }
 }
 

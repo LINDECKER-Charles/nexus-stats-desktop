@@ -3,7 +3,6 @@
 
 mod agenda;
 mod allowance;
-mod preview;
 mod schedule;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};

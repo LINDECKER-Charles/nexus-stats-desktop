@@ -1,6 +1,6 @@
 use super::support::{World, at, day};
 use crate::domain::{
-    ActivityFilter, ActivityKind, AlertRule, AlertRuleDraft, AlertTrigger, Metric,
+    ActivityFilter, ActivityKind, AlertRule, AlertRuleDraft, AlertTrigger, Metric, VideoCounter,
 };
 use crate::error::CoreError;
 use crate::sync::{Notice, SyncOutcome};
@@ -44,7 +44,7 @@ fn alerts(outcome: &SyncOutcome) -> Vec<(u64, Option<String>)> {
 }
 
 #[tokio::test]
-async fn default_rules_watch_endorsements_and_milestones() {
+async fn default_rules_watch_endorsements_milestones_and_videos() {
     let world = World::tracking(FIRST, 95).await;
     let rules = world.service.alert_rules().await.unwrap();
     assert!(
@@ -62,6 +62,12 @@ async fn default_rules_watch_endorsements_and_milestones() {
             },
             AlertTrigger::Milestone {
                 metric: Metric::Endorsements
+            },
+            AlertTrigger::VideoActivity {
+                counter: VideoCounter::Likes
+            },
+            AlertTrigger::VideoActivity {
+                counter: VideoCounter::Comments
             },
         ]
     );
@@ -200,5 +206,5 @@ async fn refuses_rules_that_make_no_sense() {
         .save_alert_rule(Some(99), draft(None, daily(1)))
         .await;
     assert!(matches!(unknown_rule, Err(CoreError::InvalidInput(_))));
-    assert_eq!(service.alert_rules().await.unwrap().len(), 3);
+    assert_eq!(service.alert_rules().await.unwrap().len(), 5);
 }

@@ -100,20 +100,29 @@ mod tests {
         INSERT INTO alert_rules (mod_uid, trigger, enabled) VALUES ('a', '{}', 1);
         INSERT INTO alert_firings VALUES (1, 'a', 'x');";
 
-    /// Rows of every table, as text.
-    fn content(conn: &Connection, tables: &[String]) -> Vec<Vec<String>> {
-        let rows_of = |table: &String| {
-            let mut statement = conn.prepare(&format!("SELECT * FROM {table}")).unwrap();
-            let width = statement.column_count();
-            let rows = statement.query_map([], |row| {
-                (0..width)
-                    .map(|index| Ok(format!("{:?}", row.get_ref(index)?)))
-                    .collect::<rusqlite::Result<Vec<_>>>()
-            });
-            let rows = rows.unwrap().map(|row| row.unwrap().join("|"));
-            rows.collect::<Vec<_>>()
-        };
-        tables.iter().map(rows_of).collect()
+    /// Tables that can be filled, with their columns.
+    fn columns(conn: &Connection) -> Vec<(String, String)> {
+        let query = "SELECT t.name, group_concat(c.name)
+                     FROM sqlite_schema t JOIN pragma_table_info(t.name) c
+                     WHERE t.type = 'table' AND t.name NOT LIKE 'sqlite_%'
+                     GROUP BY t.name";
+        let mut statement = conn.prepare(query).unwrap();
+        let tables = statement.query_map([], |row| Ok((row.get(0)?, row.get(1)?)));
+        tables.unwrap().map(Result::unwrap).collect()
+    }
+
+    /// Rows of a table, as text.
+    fn rows(conn: &Connection, table: &str, columns: &str) -> Vec<String> {
+        let mut statement = conn
+            .prepare(&format!("SELECT {columns} FROM {table}"))
+            .unwrap();
+        let width = statement.column_count();
+        let rows = statement.query_map([], |row| {
+            (0..width)
+                .map(|index| Ok(format!("{:?}", row.get_ref(index)?)))
+                .collect::<rusqlite::Result<Vec<_>>>()
+        });
+        rows.unwrap().map(|row| row.unwrap().join("|")).collect()
     }
 
     #[test]
@@ -122,26 +131,33 @@ mod tests {
         conn.pragma_update(None, "foreign_keys", true).unwrap();
         apply(&mut conn, &PROFILE[..3]).unwrap();
         conn.execute_batch(RELEASED_ROWS).unwrap();
-        let released: Vec<String> = conn
-            .prepare(
-                "SELECT name FROM sqlite_schema
-                 WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
-            )
-            .unwrap()
-            .query_map([], |row| row.get(0))
-            .unwrap()
-            .map(Result::unwrap)
+        let released: Vec<_> = columns(&conn)
+            .into_iter()
+            .map(|(table, columns)| {
+                let rows = rows(&conn, &table, &columns);
+                assert!(!rows.is_empty(), "{table}");
+                (table, columns, rows)
+            })
             .collect();
-        let before = content(&conn, &released);
-        assert!(before.iter().all(|rows| !rows.is_empty()), "{released:?}");
 
         apply(&mut conn, PROFILE).unwrap();
 
-        assert_eq!(content(&conn, &released), before);
         assert_eq!(version(&conn).unwrap(), 4);
-        for table in ["social_accounts", "videos", "video_stats", "mod_posts"] {
-            assert_eq!(content(&conn, &[table.to_owned()]), [Vec::<String>::new()]);
+        for (table, columns, before) in &released {
+            let after = rows(&conn, table, columns);
+            assert!(after.starts_with(before), "{table}: {after:?}");
+            // The rules about videos join those of the user.
+            let added = if table == "alert_rules" { 2 } else { 0 };
+            assert_eq!(after.len(), before.len() + added, "{table}");
         }
+        for table in ["channels", "videos", "video_stats", "mod_posts"] {
+            assert_eq!(rows(&conn, table, "*"), Vec::<String>::new());
+        }
+        let rules = crate::storage::alerts::VIDEO_TRIGGERS.map(|trigger| {
+            let trigger = serde_json::to_string(&trigger).unwrap();
+            format!("Text({:?})|Integer(1)", trigger.as_bytes())
+        });
+        assert_eq!(rows(&conn, "alert_rules", "trigger, enabled")[1..], rules);
     }
 
     #[test]

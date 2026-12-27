@@ -2,6 +2,7 @@
 import type { AlertTrigger } from "./AlertTrigger";
 
 /**
- * `mod_uid` is `None` when the rule watches every mod of the account.
+ * `mod_uid` is `None` when the rule watches every mod of the account, or every followed video.
+ * Otherwise, a rule about videos watches those linked to that mod.
  */
 export type AlertRuleDraft = { modUid: string | null, trigger: AlertTrigger, enabled: boolean, };
