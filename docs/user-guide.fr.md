@@ -52,7 +52,8 @@ l'historique, calcule les gains et dit toujours depuis quel jour.
    d'un champ au suivant. Un champ laissé vide garde son dernier nombre.
 3. **Comptes sociaux**, dans *Réglages > Profils* : ajoutez vos comptes et leur nombre d'abonnés.
 
-- Une saisie par jour et par chiffre : la dernière de la journée remplace les précédentes.
+- Une saisie par jour et par chiffre : la dernière de la journée remplace les précédentes. Une erreur se corrige donc le jour
+  même, avec le bon nombre.
 - Le premier nombre n'a pas de gain, faute de comparaison.
 - Une vidéo associée à deux mods compte pour chacun, mais une seule fois dans le total du profil.
 - Les **posts** sont ceux de la page du mod, vos réponses comprises. Les **commentaires** sont ceux d'une vidéo.

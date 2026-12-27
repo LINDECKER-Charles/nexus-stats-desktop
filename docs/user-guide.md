@@ -51,7 +51,8 @@ gains and always says since which day.
    field. A field left empty keeps its last number.
 3. **Social accounts**, in *Settings > Profiles*: add your accounts and their number of followers.
 
-- One value per day and per figure: the last one of the day replaces the others.
+- One value per day and per figure: the last one of the day replaces the others. So a mistake is corrected on the same day,
+  with the right number.
 - The first number has no gain, since there is nothing to compare it with.
 - A video attached to two mods counts for each, but only once in the total of the profile.
 - **Posts** are those on the page of the mod, your answers included. **Comments** are those of a video.
