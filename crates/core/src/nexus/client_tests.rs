@@ -266,3 +266,27 @@ async fn stops_when_the_pagination_does_not_progress() {
     assert!(client.latest_endorsements(UID, since).await.is_err());
     assert!(client.endorsements_after(UID, "0").await.is_err());
 }
+
+#[tokio::test]
+async fn describes_a_video() {
+    let server = MockServer::start().await;
+    let link = "https://www.youtube.com/watch?v=a-b_C123456";
+    Mock::given(method("POST"))
+        .and(body_partial_json(json!({ "variables": { "url": link } })))
+        .respond_with(data(&json!({ "externalVideo": {
+            "title": "Some video", "thumbnailUrl": "https://i.ytimg.com/vi/x/hqdefault.jpg"
+        } })))
+        .mount(&server)
+        .await;
+    let video = client(&server).external_video(link).await.unwrap();
+    assert_eq!(video.title, "Some video");
+    assert!(video.thumbnail_url.is_some());
+
+    let unknown = ResponseTemplate::new(200).set_body_json(json!({
+        "data": null,
+        "errors": [{ "message": "Invalid YouTube video URL" }]
+    }));
+    let (_server, client) = answering(unknown).await;
+    let refused = client.external_video(link).await;
+    assert!(matches!(refused, Err(CoreError::NexusUnavailable(_))));
+}

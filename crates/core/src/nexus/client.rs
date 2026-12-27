@@ -4,10 +4,14 @@ use async_trait::async_trait;
 use jiff::Timestamp;
 use serde_json::{Value, json};
 
-use super::dto::{AccountData, EndorserEdge, EndorserPage, EndorsersData, ModsData, MonthlyData};
+use super::dto::{
+    AccountData, EndorserEdge, EndorserPage, EndorsersData, ExternalVideoData, ModsData,
+    MonthlyData,
+};
 use super::transport::Transport;
 use super::{
-    EndorsementBatch, EndorsementPage, MONTHS_PER_PAGE, MonthlyPage, NexusApi, RemoteMod, queries,
+    EndorsementBatch, EndorsementPage, MONTHS_PER_PAGE, MonthlyPage, NexusApi, RemoteMod,
+    RemoteVideo, queries,
 };
 use crate::domain::Account;
 use crate::error::{CoreError, CoreResult};
@@ -188,6 +192,14 @@ impl NexusApi for NexusClient {
             next_cursor(page.page_info.start_cursor.clone(), cursor)?;
         }
         Ok(page.into())
+    }
+
+    async fn external_video(&self, url: &str) -> CoreResult<RemoteVideo> {
+        let data: ExternalVideoData = self
+            .transport
+            .query(queries::EXTERNAL_VIDEO, json!({ "url": url }))
+            .await?;
+        Ok(data.external_video.into())
     }
 }
 

@@ -81,6 +81,69 @@ mod tests {
         assert_eq!(version(&conn).unwrap(), 2);
     }
 
+    /// Every table that 0.2.1 could fill, in an order that respects the references.
+    const RELEASED_ROWS: &str = "
+        INSERT INTO account (member_id, name, avatar_url, profile_url, public_mod_count,
+                             unique_downloads, kudos, profile_views, monthly_complete)
+        VALUES (101, 'Some Author', '', '', 1, 2, 3, 4, 1);
+        INSERT INTO mods (uid, name, game_name, url, version, adult_content, created_at, updated_at,
+                          downloads, endorsements, archived_on)
+        VALUES ('a', 'Mod a', 'Some Game', '', '1.0', 0, 1, 2, 300, 4, NULL),
+               ('b', 'Mod b', 'Some Game', '', '1.0', 1, 1, 2, 500, 6, '2026-02-01');
+        INSERT INTO daily_stats VALUES ('a', '2026-01-01', NULL, 100, 200, 3),
+                                       ('a', '2026-01-02', '2026-01-01', 200, 300, 4);
+        INSERT INTO endorsements VALUES ('a', 9, 'Ada', NULL, 1700000000);
+        INSERT INTO monthly_downloads VALUES (2026, 1, 40, 30);
+        INSERT INTO account_stats VALUES ('2026-01-01', 1, 2, 3);
+        INSERT INTO activity (occurred_at, read, mod_uid, category, kind)
+        VALUES (1700000000, 0, 'a', 'mod', '{}');
+        INSERT INTO alert_rules (mod_uid, trigger, enabled) VALUES ('a', '{}', 1);
+        INSERT INTO alert_firings VALUES (1, 'a', 'x');";
+
+    /// Rows of every table, as text.
+    fn content(conn: &Connection, tables: &[String]) -> Vec<Vec<String>> {
+        let rows_of = |table: &String| {
+            let mut statement = conn.prepare(&format!("SELECT * FROM {table}")).unwrap();
+            let width = statement.column_count();
+            let rows = statement.query_map([], |row| {
+                (0..width)
+                    .map(|index| Ok(format!("{:?}", row.get_ref(index)?)))
+                    .collect::<rusqlite::Result<Vec<_>>>()
+            });
+            let rows = rows.unwrap().map(|row| row.unwrap().join("|"));
+            rows.collect::<Vec<_>>()
+        };
+        tables.iter().map(rows_of).collect()
+    }
+
+    #[test]
+    fn a_database_of_the_previous_release_keeps_every_row() {
+        let mut conn = Connection::open_in_memory().unwrap();
+        conn.pragma_update(None, "foreign_keys", true).unwrap();
+        apply(&mut conn, &PROFILE[..3]).unwrap();
+        conn.execute_batch(RELEASED_ROWS).unwrap();
+        let released: Vec<String> = conn
+            .prepare(
+                "SELECT name FROM sqlite_schema
+                 WHERE type = 'table' AND name NOT LIKE 'sqlite_%'",
+            )
+            .unwrap()
+            .query_map([], |row| row.get(0))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        let before = content(&conn, &released);
+        assert!(before.iter().all(|rows| !rows.is_empty()), "{released:?}");
+
+        apply(&mut conn, PROFILE).unwrap();
+
+        assert_eq!(content(&conn, &released), before);
+        assert_eq!(version(&conn).unwrap(), 4);
+        for table in ["social_accounts", "videos", "video_stats", "mod_posts"] {
+            assert_eq!(content(&conn, &[table.to_owned()]), [Vec::<String>::new()]);
+        }
+    }
+
     #[test]
     fn a_failing_migration_leaves_the_previous_schema() {
         let mut conn = Connection::open_in_memory().unwrap();

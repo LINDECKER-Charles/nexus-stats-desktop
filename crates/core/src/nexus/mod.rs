@@ -79,6 +79,13 @@ pub struct MonthlyPage {
     pub has_older: bool,
 }
 
+/// A video published elsewhere, as Nexus Mods describes it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RemoteVideo {
+    pub title: String,
+    pub thumbnail_url: Option<String>,
+}
+
 /// What the application needs from Nexus Mods. Implementations are read-only.
 #[async_trait]
 pub trait NexusApi: Send + Sync {
@@ -109,4 +116,8 @@ pub trait NexusApi: Send + Sync {
         mod_uid: &str,
         cursor: Option<&str>,
     ) -> CoreResult<EndorsementPage>;
+
+    /// Describes a `YouTube` video, the only kind that Nexus Mods reads. One that does not exist is
+    /// an error.
+    async fn external_video(&self, url: &str) -> CoreResult<RemoteVideo>;
 }

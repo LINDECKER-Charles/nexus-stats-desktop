@@ -3,10 +3,11 @@
 use jiff::Timestamp;
 use jiff::civil::Date;
 use rusqlite::Row;
-use rusqlite::types::Type;
+use rusqlite::types::{Assign, FromSql, FromSqlError, FromSqlResult, ToSql, Type, ValueRef};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
+use crate::domain::Platform;
 use crate::error::{CoreError, CoreResult};
 
 pub fn to_db(count: u64) -> i64 {
@@ -16,6 +17,11 @@ pub fn to_db(count: u64) -> i64 {
 pub fn count(row: &Row<'_>, column: &str) -> rusqlite::Result<u64> {
     let value: i64 = row.get(column)?;
     Ok(u64::try_from(value).unwrap_or(0))
+}
+
+pub fn optional_count(row: &Row<'_>, column: &str) -> rusqlite::Result<Option<u64>> {
+    let value: Option<i64> = row.get(column)?;
+    Ok(value.map(|value| u64::try_from(value).unwrap_or(0)))
 }
 
 pub fn instant(row: &Row<'_>, column: &str) -> rusqlite::Result<Timestamp> {
@@ -44,6 +50,30 @@ pub fn json<T: DeserializeOwned>(row: &Row<'_>, column: &str) -> rusqlite::Resul
 
 pub fn to_json<T: Serialize>(value: &T) -> CoreResult<String> {
     serde_json::to_string(value).map_err(|error| CoreError::Internal(error.to_string()))
+}
+
+impl ToSql for Platform {
+    fn to_sql(&self, assign: Assign<'_>) -> rusqlite::Result<()> {
+        let name = match self {
+            Self::Youtube => "youtube",
+            Self::Tiktok => "tiktok",
+            Self::Instagram => "instagram",
+        };
+        name.to_sql(assign)
+    }
+}
+
+impl FromSql for Platform {
+    fn column_result(value: ValueRef<'_>) -> FromSqlResult<Self> {
+        match value.as_str()? {
+            "youtube" => Ok(Self::Youtube),
+            "tiktok" => Ok(Self::Tiktok),
+            "instagram" => Ok(Self::Instagram),
+            other => Err(FromSqlError::Other(
+                format!("unknown platform '{other}'").into(),
+            )),
+        }
+    }
 }
 
 fn from_epoch(secs: i64, column: &str) -> rusqlite::Result<Timestamp> {

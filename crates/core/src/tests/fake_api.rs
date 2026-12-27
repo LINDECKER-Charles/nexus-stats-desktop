@@ -10,7 +10,7 @@ use crate::domain::{Account, MonthPoint};
 use crate::error::{CoreError, CoreResult};
 use crate::nexus::{
     EndorsementBatch, EndorsementPage, MONTHS_PER_PAGE, MonthlyPage, NexusApi, RemoteEndorsement,
-    RemoteMod,
+    RemoteMod, RemoteVideo,
 };
 
 /// Endorsements per page when reading the past.
@@ -41,6 +41,10 @@ pub struct Remote {
     pub endorser_errors: HashSet<String>,
     /// Mods whose endorsements were requested, in order.
     pub endorser_requests: Vec<String>,
+    /// What Nexus Mods knows of a video, or how it refuses. `None` is a refusal too.
+    pub video: Option<Result<RemoteVideo, fn() -> CoreError>>,
+    /// Links of the videos that were looked up, in order.
+    pub video_requests: Vec<String>,
 }
 
 impl Remote {
@@ -220,6 +224,16 @@ impl NexusApi for FakeNexusApi {
             oldest_at: all[start..end].first().map(|item| item.endorsed_at),
             older: (start > 0).then(|| start.to_string()),
         })
+    }
+
+    async fn external_video(&self, url: &str) -> CoreResult<RemoteVideo> {
+        let mut remote = self.remote();
+        remote.video_requests.push(url.to_owned());
+        match &remote.video {
+            Some(Ok(video)) => Ok(video.clone()),
+            Some(Err(error)) => Err(error()),
+            None => Err(CoreError::NexusUnavailable("invalid video".to_owned())),
+        }
     }
 }
 

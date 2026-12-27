@@ -4,7 +4,7 @@ use jiff::Timestamp;
 use serde::{Deserialize, Deserializer, de};
 
 use super::links::profile_url;
-use super::{EndorsementPage, MonthlyPage, RemoteEndorsement, RemoteMod};
+use super::{EndorsementPage, MonthlyPage, RemoteEndorsement, RemoteMod, RemoteVideo};
 use crate::domain::{Account, MonthPoint};
 
 #[derive(Debug, Deserialize)]
@@ -238,6 +238,28 @@ impl EndorserEdge {
             member_avatar_url: filled(member.avatar),
             endorsed_at: self.endorsed_at,
         })
+    }
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExternalVideoData {
+    pub external_video: VideoNode,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct VideoNode {
+    title: String,
+    thumbnail_url: Option<String>,
+}
+
+impl From<VideoNode> for RemoteVideo {
+    fn from(node: VideoNode) -> Self {
+        Self {
+            title: node.title,
+            thumbnail_url: filled(node.thumbnail_url),
+        }
     }
 }
 
