@@ -23,6 +23,13 @@ const SCOPES: [&str; 2] = [
     "https://www.googleapis.com/auth/youtube.readonly",
     "https://www.googleapis.com/auth/yt-analytics.readonly",
 ];
+/// Errors that call for a correction of the application.
+const TELLING: [&str; 4] = [
+    "invalid_request",
+    "invalid_scope",
+    "redirect_uri_mismatch",
+    "unsupported_grant_type",
+];
 /// 43 characters once written, the least that PKCE accepts.
 const RANDOM_BYTES: usize = 32;
 
@@ -250,6 +257,10 @@ fn refusal(answer: &Answer) -> CoreError {
         _ if answer.status == StatusCode::TOO_MANY_REQUESTS => CoreError::RateLimited {
             retry_after_secs: answer.retry_after_secs,
         },
-        error => failure(answer.status, error),
+        // Only a known word is sure to hold no secret.
+        error => failure(
+            answer.status,
+            TELLING.into_iter().find(|known| error == Some(*known)),
+        ),
     }
 }

@@ -31,7 +31,7 @@ async fn reads_the_gains_whatever_the_order_of_the_columns() {
             { "name": "day" }, { "name": "video" }, { "name": "comments" },
             { "name": "views" }, { "name": "likes" }
         ],
-        "rows": [["2026-03-01", "v0", 1, 20, 3], ["2026-03-02", "v1", 0, 5, -1]]
+        "rows": [["2026-03-01", "v0", 1, 20, 3], ["2026-03-02", "v1", 0.0, 5.0, -1]]
     });
     Mock::given(method("GET"))
         .and(path("/analytics/reports"))

@@ -100,16 +100,9 @@ pub(super) fn with_parameters(address: &str, parameters: &[(&str, &str)]) -> Cor
         .map_err(|_| CoreError::Internal("invalid address of a platform".to_owned()))
 }
 
-/// What a platform calls a failure, unless it could be anything else than a name.
+/// `reason` never is a text of the platform, which could repeat what it was sent.
 pub(super) fn failure(status: StatusCode, reason: Option<&str>) -> CoreError {
-    const MAX_LENGTH: usize = 64;
-    let named = reason.filter(|reason| {
-        reason.len() <= MAX_LENGTH
-            && reason
-                .chars()
-                .all(|letter| letter.is_ascii_alphanumeric() || letter == '_')
-    });
-    CoreError::PlatformUnavailable(match named {
+    CoreError::PlatformUnavailable(match reason {
         Some(reason) => format!("HTTP {status} ({reason})"),
         None => format!("HTTP {status}"),
     })

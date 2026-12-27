@@ -17,6 +17,21 @@ const LIMITS: [&str; 5] = [
 /// The first one is the older way to say it.
 const NOT_ENABLED: [&str; 2] = ["accessNotConfigured", "SERVICE_DISABLED"];
 const PLAYLIST_NOT_FOUND: &str = "playlistNotFound";
+/// Worth repeating in a message. The others are not: only a known word is sure to hold no secret.
+const TELLING: [&str; 12] = [
+    "forbidden",
+    "insufficientPermissions",
+    "authenticatedUserNotChannel",
+    "authenticatedUserAccountClosed",
+    "authenticatedUserAccountSuspended",
+    "channelClosed",
+    "channelSuspended",
+    "playlistItemsNotAccessible",
+    PLAYLIST_NOT_FOUND,
+    "badRequest",
+    "invalidPageToken",
+    "backendError",
+];
 
 #[derive(Deserialize)]
 struct Body {
@@ -58,7 +73,8 @@ pub fn refusal(answer: &Answer, api: &str) -> CoreError {
              API library, then wait a few minutes"
         ));
     }
-    failure(answer.status, reasons.first().map(String::as_str))
+    let reason = TELLING.into_iter().find(|known| told(&[*known]));
+    failure(answer.status, reason)
 }
 
 pub fn is_missing_playlist(answer: &Answer) -> bool {

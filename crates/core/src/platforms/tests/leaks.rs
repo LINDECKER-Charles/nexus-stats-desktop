@@ -67,10 +67,14 @@ fn assert_hidden(value: &impl Debug) {
 }
 
 /// What a platform may answer, repeating what it was sent.
-fn indiscreet(status: u16) -> [ResponseTemplate; 4] {
+fn indiscreet(status: u16) -> [ResponseTemplate; 6] {
     let words = format!("{CODE} {CLIENT_SECRET} {REFRESH_TOKEN} {ACCESS_TOKEN} {LONG_TOKEN}");
     let answer = || ResponseTemplate::new(status);
     [
+        // A secret alone looks like the name of an error.
+        answer().set_body_json(json!({ "error": REFRESH_TOKEN })),
+        answer().set_body_json(json!({ "error": { "code": 1,
+            "errors": [{ "reason": ACCESS_TOKEN }], "details": [{ "reason": LONG_TOKEN }] } })),
         answer().set_body_string(words.clone()),
         answer().set_body_json(json!({ "error": words, "error_description": words })),
         answer().set_body_json(json!({ "error": {

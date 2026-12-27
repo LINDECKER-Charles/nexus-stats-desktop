@@ -47,8 +47,7 @@ impl Report {
         let (views, likes, comments) = (column("views")?, column("likes")?, column("comments")?);
         let read = |row: &Vec<Value>| {
             let text = |position: usize| row.get(position).and_then(Value::as_str);
-            // One that goes down, when likes are taken back, cannot be told.
-            let count = |position: usize| row.get(position).and_then(Value::as_u64);
+            let count = |position: usize| row.get(position).and_then(whole);
             Some(RemoteGain {
                 external_id: text(video)?.to_owned(),
                 day: text(day)?.parse().ok()?,
@@ -64,6 +63,14 @@ impl Report {
             .map(|row| read(row).ok_or_else(unexpected))
             .collect()
     }
+}
+
+/// The documentation shows counts with a decimal point. One that goes down, when likes are taken
+/// back, cannot be told.
+fn whole(value: &Value) -> Option<u64> {
+    value
+        .as_u64()
+        .or_else(|| value.as_f64()?.to_string().parse().ok())
 }
 
 fn unexpected() -> CoreError {
