@@ -20,6 +20,10 @@ pub enum Platform {
     Tiktok,
 }
 
+impl Platform {
+    pub const ALL: [Self; 3] = [Self::Youtube, Self::Instagram, Self::Tiktok];
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -29,7 +33,7 @@ pub enum VideoCounter {
     Comments,
 }
 
-/// Last value of an earlier day.
+/// Last value of an earlier day or, in an alert, of the reading before.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
@@ -168,6 +172,20 @@ pub struct VideoCounts {
     pub likes: Option<u64>,
     #[ts(type = "number | null")]
     pub comments: Option<u64>,
+}
+
+impl VideoCounts {
+    pub const fn get(&self, counter: VideoCounter) -> Option<u64> {
+        match counter {
+            VideoCounter::Views => self.views,
+            VideoCounter::Likes => self.likes,
+            VideoCounter::Comments => self.comments,
+        }
+    }
+
+    pub fn is_unknown(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]

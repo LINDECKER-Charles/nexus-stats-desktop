@@ -1,9 +1,12 @@
+use std::hash::Hash;
+
 use jiff::civil::Date;
+use rusqlite::types::FromSql;
 use rusqlite::{Connection, OptionalExtension, Row};
 
 use super::convert::{json, to_json};
 use super::mods;
-use crate::alerts::{FiredLog, Firing, FiringKey, Rule};
+use crate::alerts::{FiredLog, Firing, FiringKey, Rule, VideoFiring};
 use crate::domain::{AlertRule, AlertRuleDraft, AlertTrigger, Metric, VideoCounter};
 use crate::error::{CoreError, CoreResult};
 
@@ -63,6 +66,7 @@ pub fn replace(conn: &Connection, id: i64, draft: &AlertRuleDraft) -> CoreResult
     )?;
     if (&current.mod_uid, &current.trigger) != (&draft.mod_uid, &draft.trigger) {
         conn.execute("DELETE FROM alert_firings WHERE rule_id = ?1", [id])?;
+        conn.execute("DELETE FROM video_alert_firings WHERE rule_id = ?1", [id])?;
     }
     Ok(())
 }
@@ -96,17 +100,28 @@ pub fn list(conn: &Connection) -> CoreResult<Vec<AlertRule>> {
         .collect()
 }
 
-pub fn fired(conn: &Connection) -> CoreResult<FiredLog> {
-    let mut statement = conn.prepare_cached("SELECT rule_id, mod_uid, key FROM alert_firings")?;
-    let rows = statement.query_map([], |row| {
-        let key: String = row.get("key")?;
-        Ok((row.get("rule_id")?, row.get("mod_uid")?, key))
-    })?;
+/// By mod uid.
+pub fn fired(conn: &Connection) -> CoreResult<FiredLog<String>> {
+    log_of(conn, "SELECT rule_id, mod_uid, key FROM alert_firings")
+}
+
+/// By video id.
+pub fn fired_for_videos(conn: &Connection) -> CoreResult<FiredLog<i64>> {
+    log_of(
+        conn,
+        "SELECT rule_id, video_id, key FROM video_alert_firings",
+    )
+}
+
+/// Expects a rule, a subject and a key, in this order.
+fn log_of<S: FromSql + Eq + Hash>(conn: &Connection, query: &str) -> CoreResult<FiredLog<S>> {
+    let mut statement = conn.prepare_cached(query)?;
+    let mut rows = statement.query([])?;
     let mut log = FiredLog::default();
-    for row in rows {
-        let (rule_id, mod_uid, key): (i64, String, String) = row?;
+    while let Some(row) = rows.next()? {
+        let key: String = row.get(2)?;
         if let Some(key) = FiringKey::parse(&key) {
-            log.insert(rule_id, mod_uid, key);
+            log.insert(row.get(0)?, row.get(1)?, key);
         }
     }
     Ok(log)
@@ -117,6 +132,18 @@ pub fn record(conn: &Connection, firing: &Firing) -> CoreResult<()> {
         "INSERT OR IGNORE INTO alert_firings (rule_id, mod_uid, key) VALUES (?1, ?2, ?3)",
     )?
     .execute((firing.rule_id, &firing.mod_uid, firing.key.encode()))?;
+    Ok(())
+}
+
+/// Remembers nothing about a rule that may fire again.
+pub fn record_for_video(conn: &Connection, firing: &VideoFiring) -> CoreResult<()> {
+    let Some(key) = firing.key else {
+        return Ok(());
+    };
+    conn.prepare_cached(
+        "INSERT OR IGNORE INTO video_alert_firings (rule_id, video_id, key) VALUES (?1, ?2, ?3)",
+    )?
+    .execute((firing.rule_id, firing.video_id, key.encode()))?;
     Ok(())
 }
 
