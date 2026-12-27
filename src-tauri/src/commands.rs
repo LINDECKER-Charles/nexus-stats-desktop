@@ -1,6 +1,8 @@
 //! IPC surface. Commands only translate between the UI and `Profiles`; see
 //! `src/app/core/ipc/nexus-stats-api.ts` for the documented contract.
 
+mod social;
+
 use std::sync::Arc;
 
 use jiff::civil::Date;
@@ -46,6 +48,16 @@ pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
         update_settings,
         send_test_notification,
         sync_now,
+        social::social_overview,
+        social::save_social_account,
+        social::delete_social_account,
+        social::record_followers,
+        social::preview_video,
+        social::save_video,
+        social::delete_video,
+        social::record_video_stats,
+        social::mod_videos,
+        social::record_mod_posts,
     ]
 }
 

@@ -9,6 +9,9 @@
       "identifier": "opener:allow-open-url",
       "allow": [
         { "url": "https://www.nexusmods.com/*" },
+        { "url": "https://www.youtube.com/*" },
+        { "url": "https://www.tiktok.com/*" },
+        { "url": "https://www.instagram.com/*" },
         { "url": "https://github.com/LINDECKER-Charles/nexus-stats-desktop*" }
       ]
     }

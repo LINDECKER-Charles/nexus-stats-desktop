@@ -4,7 +4,9 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use nexus_stats_core::clock::Clock;
-use nexus_stats_core::domain::{Account, DataChanged, SyncReport, SyncStatus, SyncStatusChanged};
+use nexus_stats_core::domain::{
+    Account, DataChanged, SyncReport, SyncStatus, SyncStatusChanged, VideoPreview,
+};
 use nexus_stats_core::error::CoreResult;
 use nexus_stats_core::{Notice, Profiles, SyncCoordinator, SyncObserver};
 use tauri::{AppHandle, Emitter};
@@ -54,6 +56,10 @@ impl SyncRunner {
 
     pub async fn add(&self, member_id: u32) -> CoreResult<()> {
         self.coordinator.add(member_id).await
+    }
+
+    pub async fn preview_video(&self, member_id: u32, link: &str) -> CoreResult<VideoPreview> {
+        self.coordinator.preview_video(member_id, link).await
     }
 
     pub async fn run(&self, member_id: u32) -> CoreResult<SyncReport> {
