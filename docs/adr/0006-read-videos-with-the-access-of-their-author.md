@@ -26,7 +26,8 @@ No platform gives these counters without a key or a login. Checked at the source
 - Only the account of the user is read, with read-only scopes.
 - Accesses are kept in the credential store of the system, never in a database, a log or the UI.
 - A counter is shown as the platform gave it, next to the previous one. Gains per day come from the platform, or are
-  not shown. Totals never add two platforms together.
+  not shown. The total of several videos is: the guide of YouTube accepts it, and only the owner of the channel sees it.
+  Totals never add two platforms together.
 - What was read on a platform is erased when the user disconnects it, and 30 days after its last accepted access.
 - Videos are read apart from Nexus Mods. A platform that fails never delays nor fails a synchronisation.
 
