@@ -12,15 +12,13 @@ import type { VideoLink } from '../../../app/core/ipc/bindings/VideoLink';
 import type { VideosOverview } from '../../../app/core/ipc/bindings/VideosOverview';
 import { FakeApiCore, type FakeOptions } from '../api-core';
 import { fail } from '../profiles';
+import type { FakeWorld } from '../world';
 import * as platforms from './platforms';
 import { recordPosts } from './posts';
-import { SEEDS } from './seeds';
 import * as videos from './videos';
 
 /** Videos and platforms of the double, and the posts that the user types. */
 export abstract class FakeSocialApi extends FakeApiCore {
-  /** Platforms whose client was given once. */
-  private readonly clients = new Set<Platform>();
   /** How long the user takes to agree in the browser, in milliseconds. */
   private readonly consent: number;
   private interrupt: (() => void) | null = null;
@@ -28,8 +26,10 @@ export abstract class FakeSocialApi extends FakeApiCore {
   constructor(options: FakeOptions = {}) {
     super(options);
     this.consent = options.consent ?? this.latency * 25;
-    SEEDS[this.scenario]?.channels.forEach(({ platform }) => this.clients.add(platform));
   }
+
+  /** Those of every profile followed. */
+  protected abstract worlds(): FakeWorld[];
 
   override videos(memberId: number): Promise<VideosOverview> {
     return this.read(memberId, videos.overview);
@@ -40,7 +40,9 @@ export abstract class FakeSocialApi extends FakeApiCore {
   }
 
   override followVideos(memberId: number, links: VideoLink[]): Promise<void> {
-    return this.write(memberId, (world) => videos.follow(world, links, this.today()));
+    return this.write(memberId, (world) =>
+      videos.follow(world, links, this.syncFailure() ? null : this.today()),
+    );
   }
 
   override unfollowVideos(memberId: number, videoIds: number[]): Promise<void> {
@@ -70,7 +72,7 @@ export abstract class FakeSocialApi extends FakeApiCore {
       (Object.entries(platforms.KINDS) as [Platform, AccessKind][]).map(([platform, kind]) => ({
         platform,
         kind,
-        clientKnown: kind === 'consent' && this.clients.has(platform),
+        clientKnown: kind === 'consent' && this.isClientKnown(platform),
       })),
     );
   }
@@ -80,17 +82,14 @@ export abstract class FakeSocialApi extends FakeApiCore {
     platform: Platform,
     grant: AccessGrant,
   ): Promise<Channel> {
-    platforms.requireGrant(platform, grant, this.clients.has(platform));
+    platforms.requireGrant(platform, grant, this.isClientKnown(platform));
     this.interrupt?.();
     await this.agreement();
     this.requireNetwork();
     if (this.scenario === 'access-refused') {
       throw fail('platformRefused', `${platform} refused the access`);
     }
-    return this.write(memberId, (world) => {
-      this.clients.add(platform);
-      return platforms.connect(world, platform, this.now());
-    });
+    return this.write(memberId, (world) => platforms.connect(world, platform, this.now()));
   }
 
   override cancelConnection(): Promise<void> {
@@ -104,6 +103,13 @@ export abstract class FakeSocialApi extends FakeApiCore {
 
   override recordModPosts(memberId: number, readings: ModPostsReading[]): Promise<void> {
     return this.write(memberId, (world) => recordPosts(world, readings, this.today()));
+  }
+
+  /** Kept as long as a channel uses it, whatever the profile. */
+  private isClientKnown(platform: Platform): boolean {
+    return this.worlds().some(({ social }) =>
+      social.channels.some((channel) => channel.platform === platform),
+    );
   }
 
   private agreement(): Promise<void> {

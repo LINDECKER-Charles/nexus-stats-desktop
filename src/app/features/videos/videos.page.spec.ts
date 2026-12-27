@@ -81,6 +81,34 @@ describe('videos page', () => {
     });
   });
 
+  it('says why nothing is listed when the first reading failed, and tries again', async () => {
+    const { root } = await render(fakeApi({ scenario: 'first-reading-failed' }));
+    expect(textOf(root.querySelector('app-empty-library [role=alert]'))).toContain('No connection');
+    expect(textOf(root)).not.toMatch(/No video published|last known figures/);
+    const button = buttonOf(root, 'Retry');
+    button.focus();
+    button.click();
+    await vi.waitFor(() => expect(textOf(root)).toContain('Choose the videos to follow'));
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(root.querySelector('app-page-header a')),
+    );
+  });
+
+  it('does not blame the platform for a video that has no figure at all', async () => {
+    const api = fakeApi({ scenario: 'offline' });
+    const [video] = (await api.videoLibrary(FIRST_PROFILE)).filter(({ followed }) => !followed);
+    await api.followVideos(FIRST_PROFILE, [{ videoId: video?.id ?? 0, modUids: [] }]);
+    const { row } = await render(api);
+    const figures = row(video?.title ?? '')?.querySelectorAll('app-read-figure');
+    expect([...(figures ?? [])].map(textOf)).toEqual([
+      'Views No figure',
+      'Likes No figure',
+      'Comments No figure',
+    ]);
+    const unknown = row('Building an orbital greenhouse')?.querySelector('.unknown');
+    expect(unknown?.getAttribute('title')).toBe('The platform does not give this number');
+  });
+
   it('stops following a video once confirmed, and gives the focus back', async () => {
     const { api, dialogs, root, rows } = await render();
     dialogs.confirm.mockResolvedValue(true);

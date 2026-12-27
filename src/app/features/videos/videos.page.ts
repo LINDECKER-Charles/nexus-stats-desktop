@@ -9,7 +9,6 @@ import { Translator } from '../../core/i18n/translator';
 import type { Channel } from '../../core/ipc/bindings/Channel';
 import type { Platform } from '../../core/ipc/bindings/Platform';
 import type { PlatformAccess } from '../../core/ipc/bindings/PlatformAccess';
-import { ActiveProfile } from '../../core/state/active-profile';
 import { ModsStore } from '../../core/state/mods.store';
 import { PlatformsStore } from '../../core/state/platforms.store';
 import { VideoCommands } from '../../core/state/video-commands';
@@ -23,12 +22,13 @@ import { Page } from '../../shared/page/page';
 import { PageHeader } from '../../shared/page-header/page-header';
 import { Panel } from '../../shared/panel/panel';
 import { SelectMenu, type SelectOption } from '../../shared/select-menu/select-menu';
-import { Toasts } from '../../shared/toast/toasts';
 import { PlatformConnection } from '../platforms/platform-connection';
 import { YoutubeLinks } from '../platforms/youtube-links';
 import { ChannelNotices } from './notices/channel-notices';
 import { ConnectChannels } from './notices/connect-channels';
+import { EmptyLibrary } from './notices/empty-library';
 import { VideoTotals } from './totals/video-totals';
+import { VideoActions } from './video-actions';
 import { filterVideos, listed, modsOf, platformOptions } from './video-filter';
 import { VideoList } from './video-list';
 import { VideoListSkeleton } from './video-list-skeleton';
@@ -39,6 +39,7 @@ import { VideoListSkeleton } from './video-list-skeleton';
     Button,
     ChannelNotices,
     ConnectChannels,
+    EmptyLibrary,
     EmptyState,
     ErrorState,
     Icon,
@@ -59,9 +60,8 @@ import { VideoListSkeleton } from './video-list-skeleton';
   styleUrl: './videos.page.scss',
 })
 export class VideosPage implements ViewWillEnter {
-  private readonly profile = inject(ActiveProfile);
+  private readonly actions = inject(VideoActions);
   private readonly mods = inject(ModsStore);
-  private readonly toasts = inject(Toasts);
   private readonly translator = inject(Translator);
   private readonly adder = viewChild<unknown, ElementRef<HTMLElement>>('adder', {
     read: ElementRef,
@@ -110,16 +110,7 @@ export class VideosPage implements ViewWillEnter {
   }
 
   protected async read(): Promise<void> {
-    if (this.commands.reading()) {
-      return;
-    }
-    const toasts = this.toasts.ofProfile();
-    try {
-      await this.commands.read(this.profile.require());
-      toasts.success(this.translator.translate('videos.updated'));
-    } catch (error) {
-      toasts.showError(error);
-    }
+    await this.settle(await this.actions.read());
   }
 
   protected async connect(access: PlatformAccess, channel: Channel | null = null): Promise<void> {

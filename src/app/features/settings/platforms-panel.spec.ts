@@ -32,6 +32,17 @@ describe('platforms in the settings', () => {
     expect(rows()).toEqual(['YouTubeNot connected Connect']);
   });
 
+  it('asks for the client again once its last channel is disconnected', async () => {
+    const { dialogs, root, rows } = await render();
+    dialogs.confirm.mockResolvedValue(true);
+    buttonOf(root, 'Disconnect YouTube').click();
+    await vi.waitFor(() => expect(rows()).toEqual(['YouTubeNot connected Connect']));
+    buttonOf(root, 'Connect YouTube').click();
+    expect(dialogs.open.mock.calls[0]?.[1].inputs).toMatchObject({
+      access: { platform: 'youtube', clientKnown: false },
+    });
+  });
+
   it('erases a channel only once, when confirmed', async () => {
     const { api, dialogs, fixture, root } = await render();
     dialogs.confirm.mockResolvedValue(true);
@@ -43,7 +54,9 @@ describe('platforms in the settings', () => {
     buttonOf(root, 'Disconnect YouTube').click();
     await new Promise((resolve) => setTimeout(resolve));
     expect(disconnect).toHaveBeenCalledExactlyOnceWith(FIRST_PROFILE, 'youtube');
-    expect(dialogs.confirm.mock.calls[0]?.[0].message).toContain('are erased');
+    expect(dialogs.confirm.mock.calls[0]?.[0].message).toMatch(
+      /other profiles .+ connected again\. .+ are erased/,
+    );
     answer.resolve(undefined);
   });
 });

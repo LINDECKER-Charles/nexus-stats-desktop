@@ -121,9 +121,18 @@ export function sampleSocial(scenario: Scenario, mods: readonly FakeMod[], now: 
   if (scenario === 'access-lost' && first) {
     loseAccess(first, now);
   }
+  const isUnread = scenario === 'first-reading-failed';
+  if (isUnread && first) {
+    Object.assign(first, {
+      followers: [],
+      lastReadAt: null,
+      lastError: fail('network', 'timed out'),
+    });
+  }
+  const listed = isUnread ? [] : seed.channels;
   const seeds = [
     ...seed.videos,
-    ...seed.channels.flatMap(({ platform }) => unfollowedVideos(platform, mods)),
+    ...listed.flatMap(({ platform }) => unfollowedVideos(platform, mods)),
   ];
   const posts = Object.entries(seed.posts).map(([position, numbers]) => {
     const typed = numbers.map(([ago, value]) => ({ day: addDays(toLocalDay(now), -ago), value }));

@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { mdiEyeOff, mdiPuzzleEdit } from '@mdi/js';
@@ -8,7 +8,7 @@ import { Button } from '../../../shared/button/button';
 import { Icon } from '../../../shared/icon/icon';
 import { ReadFigure } from '../../../shared/read-figure/read-figure';
 import { Tooltip } from '../../../shared/tooltip/tooltip';
-import { VIDEO_COUNTERS } from '../video-counters';
+import { missingFigure, VIDEO_COUNTERS } from '../video-counters';
 import { VideoFacts } from './video-facts';
 import { VideoMods } from './video-mods';
 import { VideoThumbnail } from './video-thumbnail';
@@ -39,4 +39,6 @@ export class VideoRow {
   readonly onPageOf = input<string | null>(null);
   readonly edited = output();
   readonly unfollowed = output();
+
+  protected readonly missing = computed(() => missingFigure(this.video().figures));
 }

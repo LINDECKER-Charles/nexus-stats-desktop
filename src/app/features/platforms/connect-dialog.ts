@@ -37,7 +37,8 @@ let nextId = 0;
 
 /**
  * Guides the user through a platform, then waits for its answer. What is typed stays in the fields,
- * out of any signal, and leaves them as soon as it is sent or the dialog closes.
+ * out of any signal, until the platform accepts it or the dialog closes: Google shows the secret
+ * once, and a failure must not cost the user another one.
  */
 @Component({
   selector: 'app-connect-dialog',
@@ -130,9 +131,8 @@ export class ConnectDialog {
     this.waiting.set(true);
     this.focus(() => this.canceller());
     try {
-      const answer = this.platforms.connect(this.memberId(), platform, this.grant());
+      await this.platforms.connect(this.memberId(), platform, this.grant());
       this.forget();
-      await answer;
       toasts.success(
         this.translator.translate('connect.connected', { platform: this.platform().name }),
       );
@@ -143,7 +143,10 @@ export class ConnectDialog {
       }
     } finally {
       this.waiting.set(false);
-      this.focus(() => this.inputs()[0] ?? this.sender());
+      // Only what was refused has to be typed again.
+      this.focus(() =>
+        this.failure() === 'platformRefused' ? (this.inputs()[0] ?? this.sender()) : this.sender(),
+      );
     }
   }
 

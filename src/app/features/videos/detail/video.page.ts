@@ -29,7 +29,7 @@ import { Skeleton } from '../../../shared/skeleton/skeleton';
 import { StatTile } from '../../../shared/stat-tile/stat-tile';
 import { YoutubeLinks } from '../../platforms/youtube-links';
 import { VideoActions } from '../video-actions';
-import { COUNTER_ICONS, VIDEO_COUNTERS } from '../video-counters';
+import { COUNTER_ICONS, missingFigure, VIDEO_COUNTERS } from '../video-counters';
 import { VideoFacts } from '../video-row/video-facts';
 import { VideoMods } from '../video-row/video-mods';
 import { VideoThumbnail } from '../video-row/video-thumbnail';
@@ -71,6 +71,7 @@ export class VideoPage implements ViewWillEnter {
   protected readonly store = inject(VideoHistoryStore);
   protected readonly platforms = PLATFORMS;
   protected readonly counters = VIDEO_COUNTERS;
+  protected readonly missingFigure = missingFigure;
   protected readonly counterIcons = COUNTER_ICONS;
   protected readonly icons = {
     edit: mdiPuzzleEdit,

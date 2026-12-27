@@ -171,6 +171,36 @@ describe('videos and platforms of the double', () => {
     expect((await refused.videos(FIRST_PROFILE)).channels).toEqual([]);
   });
 
+  it('knows nothing of a channel whose first reading failed, until the next one', async () => {
+    const { api } = setup({ scenario: 'first-reading-failed' });
+    const [channel] = (await api.videos(FIRST_PROFILE)).channels;
+    expect(channel).toMatchObject({ lastReadAt: null, lastError: { code: 'network' } });
+    expect(await api.videoLibrary(FIRST_PROFILE)).toEqual([]);
+    await api.readVideos(FIRST_PROFILE);
+    const { channels, notFollowed } = await api.videos(FIRST_PROFILE);
+    expect(channels[0]?.lastError).toBeNull();
+    expect(notFollowed).toBeGreaterThan(0);
+  });
+
+  it('follows a video without any figure when it cannot be read', async () => {
+    const { api, find } = setup({ scenario: 'offline' });
+    const { id } = await find('Workshop diary, week by week');
+    await api.followVideos(FIRST_PROFILE, [{ videoId: id, modUids: [] }]);
+    const { days, video } = await api.videoHistory(FIRST_PROFILE, id);
+    expect(days).toEqual([]);
+    expect(video.figures).toEqual({ views: null, likes: null, comments: null });
+  });
+
+  it('forgets a client with the last channel that uses it, in any profile', async () => {
+    const { api } = setup({ scenario: 'two-profiles' });
+    const clientKnown = async () => (await api.platformAccess())[0]?.clientKnown;
+    await api.connectPlatform(SECOND_PROFILE, 'youtube', { type: 'knownClient' });
+    await api.disconnectPlatform(FIRST_PROFILE, 'youtube');
+    expect(await clientKnown()).toBe(true);
+    await api.removeProfile(SECOND_PROFILE);
+    expect(await clientKnown()).toBe(false);
+  });
+
   it('erases everything read on a platform that is disconnected', async () => {
     const { api } = setup();
     await api.disconnectPlatform(FIRST_PROFILE, 'youtube');

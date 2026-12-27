@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 
 import { ExternalLink } from '../../shared/external-link/external-link';
 
-const LINKS = [
+export const YOUTUBE_LINKS = [
   { key: 'terms', url: 'https://www.youtube.com/t/terms' },
   { key: 'privacy', url: 'https://policies.google.com/privacy' },
   { key: 'withdraw', url: 'https://myaccount.google.com/connections' },
@@ -36,5 +36,5 @@ const LINKS = [
   `,
 })
 export class YoutubeLinks {
-  protected readonly links = LINKS;
+  protected readonly links = YOUTUBE_LINKS;
 }

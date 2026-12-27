@@ -46,12 +46,22 @@
     <app-video-list-skeleton />
   } @else if (error(); as failed) {
     <app-error-state [error]="failed" (retry)="load()" />
+  } @else if (state() === 'library') {
+    <app-panel>
+      <app-empty-library
+        [channels]="channels() ?? []"
+        (asked)="read()"
+        (renewed)="connect($event.access, $event.channel)"
+      >
+        <a appButton="secondary" routerLink="/videos">{{ 'common.back' | transloco }}</a>
+      </app-empty-library>
+    </app-panel>
   } @else {
     <app-panel>
       <app-empty-state
         [icon]="icon"
-        [heading]="'empty.' + state() + '.title' | transloco"
-        [message]="'empty.' + state() + '.message' | transloco"
+        [heading]="'empty.allFollowed.title' | transloco"
+        [message]="'empty.allFollowed.message' | transloco"
       >
         <a appButton="secondary" routerLink="/videos">{{ 'common.back' | transloco }}</a>
       </app-empty-state>

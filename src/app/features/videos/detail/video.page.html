@@ -1,6 +1,7 @@
 <app-page>
   @if (shown(); as history) {
     @let video = history.video;
+    @let missing = missingFigure(video.figures);
     <app-panel>
       <div class="hero">
         <app-video-thumbnail class="picture" [video]="video" />
@@ -33,13 +34,13 @@
           [label]="'counters.' + counter | transloco"
           [icon]="counterIcons[counter]"
           [value]="video.figures[counter]?.value ?? null"
-          [unknown]="'videos.unknownWhy' | transloco"
+          [unknown]="'videos.' + missing + 'Why' | transloco"
         >
           @if (video.figures[counter]; as reading) {
             <app-previous-reading [reading]="reading" />
           } @else {
             <p class="nsd-body-sm nsd-subdued" aria-hidden="true">
-              {{ 'videos.unknown' | transloco }}
+              {{ 'videos.' + missing | transloco }}
             </p>
           }
         </app-stat-tile>

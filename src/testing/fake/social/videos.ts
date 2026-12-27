@@ -132,7 +132,8 @@ export function recordDay(video: FakeVideo, day: string): void {
   ];
 }
 
-export function follow(world: FakeWorld, links: readonly VideoLink[], day: string): void {
+/** @param day `null` when the reading that comes next fails. */
+export function follow(world: FakeWorld, links: readonly VideoLink[], day: string | null): void {
   // Every link is checked before any is applied.
   const checked = links.map(({ videoId, modUids }) => {
     modUids.forEach((uid) => {
@@ -144,7 +145,9 @@ export function follow(world: FakeWorld, links: readonly VideoLink[], day: strin
     video.modUids = [...modUids];
     if (!video.followed) {
       video.followed = true;
-      recordDay(video, day);
+      if (day !== null) {
+        recordDay(video, day);
+      }
     }
   }
 }

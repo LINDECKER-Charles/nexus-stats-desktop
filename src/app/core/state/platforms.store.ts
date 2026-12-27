@@ -27,19 +27,25 @@ export class PlatformsStore {
    * @param grant only passed on: it must not be kept anywhere.
    */
   async connect(memberId: number, platform: Platform, grant: AccessGrant): Promise<Channel> {
-    try {
-      return await rejectingWithIpcError(() => this.api.connectPlatform(memberId, platform, grant));
-    } finally {
-      // The client may be known from now on, even when the user did not agree.
-      void this.resource.refresh();
-    }
+    const channel = await rejectingWithIpcError(() =>
+      this.api.connectPlatform(memberId, platform, grant),
+    );
+    // A client is only known once it has worked.
+    void this.refresh();
+    return channel;
   }
 
   cancelConnection(): Promise<void> {
     return rejectingWithIpcError(() => this.api.cancelConnection());
   }
 
-  disconnect(memberId: number, platform: Platform): Promise<void> {
-    return rejectingWithIpcError(() => this.api.disconnectPlatform(memberId, platform));
+  async disconnect(memberId: number, platform: Platform): Promise<void> {
+    await rejectingWithIpcError(() => this.api.disconnectPlatform(memberId, platform));
+    await this.refresh();
+  }
+
+  /** The client of a platform is forgotten with the last channel that uses it, in any profile. */
+  refresh(): Promise<void> {
+    return this.resource.refresh();
   }
 }

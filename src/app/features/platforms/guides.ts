@@ -39,3 +39,10 @@ export const GUIDES: Readonly<Partial<Record<Platform, readonly GuideStep[]>>> =
 export function connectable(accesses: readonly PlatformAccess[]): PlatformAccess[] {
   return accesses.filter(({ platform }) => GUIDES[platform] !== undefined);
 }
+
+export function accessTo(
+  accesses: readonly PlatformAccess[] | null,
+  platform: Platform,
+): PlatformAccess | undefined {
+  return connectable(accesses ?? []).find((access) => access.platform === platform);
+}

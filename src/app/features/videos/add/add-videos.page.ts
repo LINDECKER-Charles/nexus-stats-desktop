@@ -6,6 +6,7 @@ import { mdiPlayBoxMultiple } from '@mdi/js';
 
 import { PluralPipe } from '../../../core/i18n/plural.pipe';
 import { Translator } from '../../../core/i18n/translator';
+import type { Channel } from '../../../core/ipc/bindings/Channel';
 import type { ErrorCode } from '../../../core/ipc/bindings/ErrorCode';
 import type { PlatformAccess } from '../../../core/ipc/bindings/PlatformAccess';
 import type { Leavable } from '../../../core/routing/leave.guard';
@@ -27,6 +28,8 @@ import { Toasts } from '../../../shared/toast/toasts';
 import { PlatformConnection } from '../../platforms/platform-connection';
 import { YoutubeLinks } from '../../platforms/youtube-links';
 import { ConnectChannels } from '../notices/connect-channels';
+import { EmptyLibrary } from '../notices/empty-library';
+import { VideoActions } from '../video-actions';
 import { VideoListSkeleton } from '../video-list-skeleton';
 import { PickList } from './pick-list';
 import { PickedLines } from './picked-lines';
@@ -39,6 +42,7 @@ import { VideoPicks } from './video-picks';
     ActionBar,
     Button,
     ConnectChannels,
+    EmptyLibrary,
     EmptyState,
     ErrorState,
     Page,
@@ -57,6 +61,7 @@ import { VideoPicks } from './video-picks';
 })
 export class AddVideosPage implements Leavable, ViewWillEnter {
   private readonly profile = inject(ActiveProfile);
+  private readonly actions = inject(VideoActions);
   private readonly library = inject(VideoLibraryStore);
   private readonly videos = inject(VideosStore);
   private readonly mods = inject(ModsStore);
@@ -75,17 +80,23 @@ export class AddVideosPage implements Leavable, ViewWillEnter {
   protected readonly icon = mdiPlayBoxMultiple;
 
   protected readonly failure = signal<ErrorCode | null>(null);
+  /** Without any channel, nothing can be done as long as the platforms are not known. */
+  private readonly platformsFailure = computed(() =>
+    this.channels()?.length === 0 && this.platforms.data() === null ? this.platforms.error() : null,
+  );
+  protected readonly channels = computed(() => this.videos.data()?.channels);
   protected readonly error = computed(
-    () => this.library.error() ?? this.videos.error() ?? this.mods.error(),
+    () =>
+      this.platformsFailure() ?? this.library.error() ?? this.videos.error() ?? this.mods.error(),
   );
   protected readonly state = computed(() => {
     const library = this.library.data();
-    const channels = this.videos.data()?.channels;
+    const channels = this.channels();
     if (!library || !channels || !this.mods.data()) {
       return this.error() ? 'error' : 'loading';
     }
     if (channels.length === 0) {
-      return 'connect';
+      return this.platformsFailure() ? 'error' : 'connect';
     }
     if (library.length === 0) {
       return 'library';
@@ -113,11 +124,12 @@ export class AddVideosPage implements Leavable, ViewWillEnter {
   }
 
   /** The videos of the channel take the place of the button that had the focus. */
-  protected async connect(access: PlatformAccess): Promise<void> {
-    if (await this.connection.connect(access)) {
-      await Promise.all([this.library.refresh(), this.videos.refresh()]);
-    }
-    this.keepFocus();
+  protected async connect(access: PlatformAccess, channel: Channel | null = null): Promise<void> {
+    await this.settle(await this.connection.connect(access, channel));
+  }
+
+  protected async read(): Promise<void> {
+    await this.settle(await this.actions.read());
   }
 
   protected async save(): Promise<void> {
@@ -135,6 +147,13 @@ export class AddVideosPage implements Leavable, ViewWillEnter {
         await this.navigation.navigateBack('/videos');
       }
     }
+  }
+
+  private async settle(changed: boolean): Promise<void> {
+    if (changed) {
+      await Promise.all([this.library.refresh(), this.videos.refresh()]);
+    }
+    this.keepFocus();
   }
 
   private async confirmLeaving(): Promise<boolean> {

@@ -180,4 +180,5 @@ export const SEEDS: Partial<Record<Scenario, SocialSeed>> = {
   'no-platform': UNCONNECTED,
   'access-refused': UNCONNECTED,
   'edge-cases': EDGE_CASES,
+  'first-reading-failed': { ...DEFAULT, videos: [] },
 };

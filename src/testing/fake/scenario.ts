@@ -12,6 +12,7 @@ export const SCENARIOS = [
   'no-platform',
   'access-lost',
   'access-refused',
+  'first-reading-failed',
 ] as const;
 
 export type Scenario = (typeof SCENARIOS)[number];

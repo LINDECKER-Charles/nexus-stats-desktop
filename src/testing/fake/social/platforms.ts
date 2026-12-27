@@ -31,6 +31,12 @@ function channelOf({ followers, ...channel }: FakeChannel): Channel {
   return { ...channel, followers: readingOf(followers) };
 }
 
+/** What the first reading of a channel finds. */
+function listVideos({ mods, removedMods, social }: FakeWorld, platform: Platform, now: Date): void {
+  const firstIndex = Math.max(0, ...social.videos.map(({ id }) => id));
+  social.videos.push(...sampleLibrary(platform, [...mods, ...removedMods], firstIndex, now));
+}
+
 /** An access given again brings back the same channel, and what was read there stays. */
 export function connect(world: FakeWorld, platform: Platform, now: Date): Channel {
   const { social } = world;
@@ -40,10 +46,8 @@ export function connect(world: FakeWorld, platform: Platform, now: Date): Channe
     return channelOf(lost);
   }
   const channel = sampleChannel(YOUTUBE, now);
-  const mods = [...world.mods, ...world.removedMods];
-  const firstIndex = Math.max(0, ...social.videos.map(({ id }) => id));
   social.channels.push(channel);
-  social.videos.push(...sampleLibrary(platform, mods, firstIndex, now));
+  listVideos(world, platform, now);
   return channelOf(channel);
 }
 
@@ -62,16 +66,20 @@ export function disconnect({ social }: FakeWorld, platform: Platform): void {
  * @returns the first failure, once all of them were tried.
  */
 export function readAll(
-  { social }: FakeWorld,
+  world: FakeWorld,
   failure: IpcError | null,
   now: Date,
   day: string,
 ): IpcError | null {
+  const { social } = world;
   for (const channel of social.channels) {
     // An access that was withdrawn only comes back with a new one.
     channel.lastError = channel.erasedOn === null ? failure : channel.lastError;
     if (channel.lastError) {
       continue;
+    }
+    if (channel.lastReadAt === null) {
+      listVideos(world, channel.platform, now);
     }
     channel.lastReadAt = now.toISOString();
     const followers = channel.followers.at(-1);

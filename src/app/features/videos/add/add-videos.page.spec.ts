@@ -142,6 +142,31 @@ describe('adding videos', () => {
     await expect(fixture.componentInstance.canLeave()).resolves.toBe(true);
   });
 
+  it('says why nothing is listed when the first reading failed, and tries again', async () => {
+    const { boxes, root } = await render(fakeApi({ scenario: 'first-reading-failed' }));
+    expect(textOf(root.querySelector('app-empty-library'))).toMatch(/^No connection.+Back$/);
+    expect(textOf(root)).not.toContain('No video published');
+    buttonOf(root, 'Retry').click();
+    await vi.waitFor(() => expect(boxes().length).toBeGreaterThan(0));
+  });
+
+  it('says that nothing is published once the channel was read', async () => {
+    const api = fakeApi();
+    vi.spyOn(api, 'videoLibrary').mockResolvedValue([]);
+    const { root } = await render(api);
+    expect(textOf(root.querySelector('app-empty-library'))).toContain('No video published yet');
+    expect(root.querySelector('app-empty-library button')).toBeNull();
+  });
+
+  it('says that the platforms could not be read, and tries again', async () => {
+    const api = fakeApi({ scenario: 'no-platform' });
+    vi.spyOn(api, 'platformAccess').mockRejectedValueOnce({ code: 'storage', message: '' });
+    const { root } = await render(api);
+    expect(textOf(root.querySelector('app-error-state'))).toContain('Storage error');
+    buttonOf(root, 'Retry').click();
+    await vi.waitFor(() => expect(textOf(root)).toContain('Connect YouTube'));
+  });
+
   it('starts with a channel when there is none', async () => {
     const { root } = await render(fakeApi({ scenario: 'no-platform' }));
     expect(root.querySelector('app-connect-channels')).not.toBeNull();

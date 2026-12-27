@@ -14,6 +14,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Translator } from '../../core/i18n/translator';
 import type { Account } from '../../core/ipc/bindings/Account';
 import { ProfileNavigation } from '../../core/routing/profile-navigation';
+import { PlatformsStore } from '../../core/state/platforms.store';
 import { SessionStore } from '../../core/state/session.store';
 import { Button } from '../../shared/button/button';
 import { Dialogs } from '../../shared/dialog/dialogs';
@@ -90,6 +91,7 @@ export class ProfilesPanel {
   private readonly adder = viewChild.required<unknown, ElementRef<HTMLElement>>('adder', {
     read: ElementRef,
   });
+  private readonly platforms = inject(PlatformsStore);
   protected readonly session = inject(SessionStore);
 
   /** Member ids of the profiles being removed. */
@@ -123,6 +125,7 @@ export class ProfilesPanel {
     this.removing.update((members) => [...members, memberId]);
     try {
       await this.session.removeProfile(memberId);
+      void this.platforms.refresh();
       this.toasts.success(this.translator.translate('settings.profiles.removed', { name }));
       await this.leaveOrKeepFocus();
     } catch (error) {
