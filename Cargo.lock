@@ -2386,7 +2386,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nexus-stats-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "async-trait",
  "futures-util",
@@ -2406,7 +2406,7 @@ dependencies = [
 
 [[package]]
 name = "nexus-stats-desktop"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "jiff",
  "log",
@@ -2422,6 +2422,7 @@ dependencies = [
  "tauri-plugin-opener",
  "tauri-plugin-single-instance",
  "tokio",
+ "windows-registry",
  "zbus 6.9.0",
 ]
 

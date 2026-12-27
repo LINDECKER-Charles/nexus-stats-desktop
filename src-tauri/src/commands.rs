@@ -201,7 +201,7 @@ async fn update_settings(
     // First, so that a refusal by the system does not leave a setting that lies.
     #[cfg(desktop)]
     if previous.launch_at_startup != settings.launch_at_startup {
-        crate::desktop::set_launch_at_startup(&app, settings.launch_at_startup)
+        crate::desktop::startup::set(&app, settings.launch_at_startup)
             .map_err(CoreError::System)?;
     }
     let saved = services.profiles.update_settings(settings).await?;
