@@ -1,7 +1,14 @@
 //! Application shell: windows, tray, notifications, scheduling and IPC around `nexus-stats-core`.
 
 mod announcer;
+#[expect(dead_code, reason = "used once platforms can be connected")]
+mod browser;
 mod commands;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used once platforms can be connected")
+)]
+mod credentials;
 #[cfg(desktop)]
 mod desktop;
 mod language;
