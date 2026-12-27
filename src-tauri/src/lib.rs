@@ -3,11 +3,12 @@
 #[cfg(desktop)]
 mod agent;
 mod announcer;
+mod browser;
 mod commands;
+mod credentials;
 #[cfg(desktop)]
 mod desktop;
 mod language;
-mod no_connections;
 mod notifications;
 mod state;
 mod sync;

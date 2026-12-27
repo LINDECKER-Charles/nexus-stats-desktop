@@ -43,8 +43,9 @@ Commands reject with an `IpcError { code, message }`.
 | `profiles`, `add_profile`, `activate_profile`, `remove_profile` | The list of profiles, which they return |
 | `dashboard`, `daily_summary`, `mods`, `mod_detail`, `analytics`, `activity`, `mark_activity_read`, `alert_rules`, `save_alert_rule`, `delete_alert_rule`, `sync_now` | One profile, named by its `memberId` |
 | `videos`, `video_library`, `follow_videos`, `unfollow_videos`, `video_history`, `mod_videos`, `read_videos` | The videos of a profile, named the same way |
-| `platform_access`, `connect_platform`, `cancel_connection`, `disconnect_platform` | The accesses to the platforms. No answer contains one |
-| `record_mod_posts` | The posts of its mods, typed by the user |
+| `connect_platform`, `disconnect_platform` | The channel of a profile on a platform, named the same way |
+| `platform_access`, `cancel_connection` | What can be connected, and the connection that waits for the user |
+| `record_mod_posts` | The posts typed under the mods of a profile, named the same way |
 
 Events: `sync-status-changed` (`SyncStatusChanged`) and `data-changed` (`DataChanged`). Both carry the
 `memberId` of the profile concerned, whichever is on screen.
@@ -182,9 +183,13 @@ removed has its accesses forgotten.
 
 Following a video starts a reading: until then its figures are unknown.
 
-Accesses are `Secret` values: they print as `***`, so that neither a log nor an error can show one. `SecretStore` says
-what a store has to do, the one of the system is in the shell. The consent in the browser uses PKCE and a listener on
-`127.0.0.1` that lives as long as the request.
+Accesses are `Secret` values: they print as `***`, so that neither a log nor an error can show one.
+
+`Accesses` (`crates/core/src/platforms`) implements `Connections`. It opens the consent page in the browser, waits for the
+answer on 127.0.0.1, checks the access by reading the channel, and only then stores it through `SecretStore`. Only the
+refresh token and the client are stored; the tokens that read the platform stay in memory. `src-tauri` provides the
+credential store of the system and the browser. Only YouTube is offered: the Instagram client was never tried with a real
+account, and TikTok has none yet.
 
 Counters are stored as they were read, once per day. Nothing computed from them reaches the UI: it gets the reading and
 the previous one. `video_gains` holds the gains that YouTube itself gives.

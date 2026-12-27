@@ -3,7 +3,7 @@
 mod fake_api;
 mod left_aside;
 mod profile_support;
-mod support;
+pub mod support;
 mod video_support;
 
 mod account_gains;
@@ -32,6 +32,7 @@ mod scheduling;
 mod syncing;
 mod video_access;
 mod video_alerting;
+mod video_connecting;
 mod video_gains;
 mod video_scheduling;
 mod videos;

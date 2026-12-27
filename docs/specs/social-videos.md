@@ -41,7 +41,7 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 
 ## Accesses
 
-Version 0.3.0 offers YouTube only: the two others were never tried with a real account.
+This version only offers YouTube. The other two wait until they are tried with a real account.
 
 | | YouTube | Instagram | TikTok |
 |---|---|---|---|

@@ -1,0 +1,82 @@
+//! What happens once an access was given, and when it is taken back.
+
+use super::profile_support::{NOW, Told};
+use super::support::{AUTHOR, OTHER_AUTHOR};
+use super::video_scheduling::Studios;
+use super::video_support::{counts, remote_channel, remote_video};
+use crate::domain::Platform;
+use crate::error::{CoreError, ErrorCode};
+
+const YOUTUBE: Platform = Platform::Youtube;
+const TIKTOK: Platform = Platform::Tiktok;
+const DOWN: fn() -> CoreError = || CoreError::Network("timed out".to_owned());
+
+#[tokio::test]
+async fn a_new_channel_is_read_at_once() {
+    let studios = Studios::new().await;
+    let listed = vec![remote_video("t1", counts(1, 1, 1))];
+    studios.connections.on(TIKTOK).remote().videos = listed;
+    let remote = remote_channel("mine");
+    let channel = studios.videos.connect(AUTHOR, TIKTOK, &remote).await;
+    let channel = channel.unwrap();
+    assert_eq!(channel.name, "Channel mine");
+    assert!(channel.last_read_at.is_some());
+    assert_eq!(studios.told(), [Told::Data(AUTHOR)]);
+    let service = studios.running.profiles.service(AUTHOR).await.unwrap();
+    assert_eq!(service.video_library().await.unwrap().len(), 1);
+    assert_eq!(
+        studios.readings_at(NOW, TIKTOK).await,
+        [AUTHOR],
+        "not due again"
+    );
+}
+
+#[tokio::test]
+async fn an_access_outlives_a_first_reading_that_fails() {
+    let studios = Studios::new().await;
+    studios.connections.on(TIKTOK).remote().videos_error = Some(DOWN);
+    let remote = remote_channel("mine");
+    let channel = studios.videos.connect(AUTHOR, TIKTOK, &remote).await;
+    let error = channel.unwrap().last_error.unwrap();
+    assert_eq!(error.code, ErrorCode::Network);
+    assert!(studios.connections.on(TIKTOK).remote().forgotten.is_empty());
+}
+
+#[tokio::test]
+async fn a_profile_removed_meanwhile_keeps_no_access() {
+    let studios = Studios::new().await;
+    studios.running.profiles.remove(AUTHOR).await.unwrap();
+    let remote = remote_channel("mine");
+    let connected = studios.videos.connect(AUTHOR, YOUTUBE, &remote).await;
+    assert!(matches!(connected, Err(CoreError::NotTracking)));
+    assert_eq!(studios.connections.on(YOUTUBE).remote().forgotten, [AUTHOR]);
+}
+
+#[tokio::test]
+async fn disconnecting_erases_everything_of_that_profile_only() {
+    let studios = Studios::new().await;
+    studios.videos.read_due().await;
+    studios.told();
+    studios.videos.disconnect(AUTHOR, YOUTUBE).await.unwrap();
+    assert_eq!(studios.told(), [Told::Data(AUTHOR)]);
+    assert_eq!(studios.connections.on(YOUTUBE).remote().forgotten, [AUTHOR]);
+    for (member_id, videos) in [(AUTHOR, 0), (OTHER_AUTHOR, 1)] {
+        let service = studios.running.profiles.service(member_id).await.unwrap();
+        assert_eq!(service.video_library().await.unwrap().len(), videos);
+        let channels = service.connected_platforms().await.unwrap();
+        assert_eq!(channels.len(), videos);
+    }
+}
+
+#[tokio::test]
+async fn a_disconnection_that_fails_can_be_tried_again() {
+    let studios = Studios::new().await;
+    studios.connections.on(YOUTUBE).remote().forget_error = Some(DOWN);
+    let failed = studios.videos.disconnect(AUTHOR, YOUTUBE).await;
+    assert!(matches!(failed, Err(CoreError::Network(_))));
+    let service = studios.running.profiles.service(AUTHOR).await.unwrap();
+    assert_eq!(service.connected_platforms().await.unwrap(), [YOUTUBE]);
+    studios.connections.on(YOUTUBE).remote().forget_error = None;
+    studios.videos.disconnect(AUTHOR, YOUTUBE).await.unwrap();
+    assert!(service.connected_platforms().await.unwrap().is_empty());
+}

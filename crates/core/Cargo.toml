@@ -14,7 +14,9 @@ workspace = true
 
 [dependencies]
 async-trait.workspace = true
+base64 = "0.23"
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+getrandom = "0.4"
 jiff.workspace = true
 log.workspace = true
 percent-encoding = "2.3"
@@ -22,9 +24,11 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "rus
 rusqlite = { version = "0.44", features = ["bundled"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2 = "0.11"
 thiserror.workspace = true
-tokio.workspace = true
+tokio = { workspace = true, features = ["io-util", "net"] }
 ts-rs = { version = "12", features = ["no-serde-warnings"] }
+url = "2.5"
 
 [dev-dependencies]
 tempfile = "3"

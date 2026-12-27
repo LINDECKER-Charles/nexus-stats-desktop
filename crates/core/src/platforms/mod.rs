@@ -1,6 +1,21 @@
 //! Platforms on which authors publish their videos, read with the access that each user gives to
 //! their own account.
 
+mod access;
+#[doc(hidden)]
+pub mod client_check;
+mod grant;
+mod instagram;
+mod live;
+mod loopback;
+mod oauth;
+mod services;
+#[cfg(test)]
+mod tests;
+mod transport;
+mod vault;
+mod youtube;
+
 use async_trait::async_trait;
 use jiff::Timestamp;
 use jiff::civil::Date;
@@ -8,6 +23,8 @@ use jiff::civil::Date;
 use crate::domain::{AccessKind, Platform, VideoCounts, Visibility};
 use crate::error::CoreResult;
 use crate::secrets::Secret;
+
+pub use access::Accesses;
 
 /// Account that the access belongs to.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,4 +94,10 @@ pub trait Connections: Send + Sync {
 
     /// Forgets the access, after telling the platform when it can be told.
     async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<()>;
+}
+
+/// Shows a page of a platform to the user.
+pub trait Browser: Send + Sync {
+    /// The address must not be written in a log, nor repeated in an error.
+    fn open(&self, url: &str) -> CoreResult<()>;
 }

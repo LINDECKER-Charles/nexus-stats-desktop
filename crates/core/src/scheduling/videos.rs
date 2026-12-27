@@ -10,9 +10,9 @@ use tokio::sync::Mutex as AsyncMutex;
 use super::SyncObserver;
 use super::schedule::Schedule;
 use crate::clock::Clock;
-use crate::domain::Platform;
+use crate::domain::{Channel, Platform};
 use crate::error::{CoreError, CoreResult};
-use crate::platforms::Connections;
+use crate::platforms::{Connections, RemoteChannel};
 use crate::profiles::Profiles;
 use crate::videos::ReadingOutcome;
 
@@ -79,10 +79,49 @@ impl VideoCoordinator {
         outcome
     }
 
-    /// Reads one channel now, whenever it is due. To be called once it was connected.
+    /// Reads one channel now, whenever it is due.
     pub async fn read_channel(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
         let _running = self.running.lock().await;
         self.run(member_id, platform).await
+    }
+
+    /// Reads the channel of an access that was just kept. The access stays when that reading fails:
+    /// the channel says why.
+    pub async fn connect(
+        &self,
+        member_id: u32,
+        platform: Platform,
+        remote: &RemoteChannel,
+    ) -> CoreResult<Channel> {
+        if let Err(error) = self.record(member_id, platform, remote).await {
+            // The profile may have been removed meanwhile: nothing else would forget its access.
+            self.forget_access(member_id, platform).await;
+            return Err(error);
+        }
+        // A failure is already logged, and kept on the channel.
+        drop(self.read_channel(member_id, platform).await);
+        let service = self.profiles.service(member_id).await?;
+        service.channel(platform).await
+    }
+
+    /// Erases nothing when the access cannot be forgotten: the user has to be able to try again.
+    pub async fn disconnect(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
+        let service = self.profiles.service(member_id).await?;
+        self.connections.forget(member_id, platform).await?;
+        service.forget_channel(platform).await?;
+        self.channels().remove(&(member_id, platform));
+        self.observer.data_changed(member_id);
+        Ok(())
+    }
+
+    async fn record(
+        &self,
+        member_id: u32,
+        platform: Platform,
+        remote: &RemoteChannel,
+    ) -> CoreResult<()> {
+        let service = self.profiles.service(member_id).await?;
+        service.replace_channel(platform, remote).await
     }
 
     /// Applies a new interval without waiting for the next reading.
@@ -100,9 +139,13 @@ impl VideoCoordinator {
         self.channels()
             .retain(|(member, _), _| *member != member_id);
         for platform in Platform::ALL {
-            if let Err(error) = self.connections.forget(member_id, platform).await {
-                log::warn!("an access of a removed profile could not be forgotten: {error}");
-            }
+            self.forget_access(member_id, platform).await;
+        }
+    }
+
+    async fn forget_access(&self, member_id: u32, platform: Platform) {
+        if let Err(error) = self.connections.forget(member_id, platform).await {
+            log::warn!("an access could not be forgotten: {error}");
         }
     }
 
