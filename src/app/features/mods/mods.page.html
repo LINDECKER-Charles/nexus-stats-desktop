@@ -1,8 +1,16 @@
 <app-page>
-  <a class="videos" appButton="secondary" routerLink="/videos" routerDirection="root">
-    <app-icon [path]="icons.videos" />
-    {{ 'nav.videos' | transloco }}
-  </a>
+  <div class="ways">
+    <a class="videos" appButton="secondary" routerLink="/videos" routerDirection="root">
+      <app-icon [path]="icons.videos" />
+      {{ 'nav.videos' | transloco }}
+    </a>
+    @if (mods.data()?.length) {
+      <a appButton="secondary" routerLink="/mods/posts">
+        <app-icon [path]="icons.posts" />
+        {{ 'posts.update' | transloco }}
+      </a>
+    }
+  </div>
   @if (mods.data(); as all) {
     @if (all.length === 0) {
       <app-no-mods />
