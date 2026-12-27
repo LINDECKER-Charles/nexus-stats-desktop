@@ -18,20 +18,20 @@
     [(value)]="metric"
   />
 
-  @if (!building()) {
+  @if (!nothing()) {
     <p class="total">
       <span class="nsd-heading-sm">{{ total() | fullNumber }}</span>
       <span class="nsd-body-sm nsd-subdued">{{ 'chart.total' | transloco }}</span>
     </p>
   }
 
-  @if (building() && !asTable()) {
+  @if (!asTable() && nothing(); as reason) {
     <app-empty-state
       compact
       class="building"
       [icon]="chartIcon"
-      [heading]="'empty.history.title' | transloco"
-      [message]="'empty.history.message' | transloco"
+      [heading]="'empty.' + reason + '.title' | transloco"
+      [message]="'empty.' + reason + '.message' | transloco"
     />
   } @else {
     <app-chart-view

@@ -1,7 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiArrowDown, mdiArrowUp, mdiDownload, mdiThumbUp } from '@mdi/js';
+import { mdiArrowDown, mdiArrowUp, mdiDownload, mdiForum, mdiThumbUp } from '@mdi/js';
 
 import { FullNumberPipe } from '../../../core/format/format.pipes';
 import type { TranslationKey } from '../../../core/i18n/translation-key';
@@ -12,9 +12,10 @@ import { Delta } from '../../../shared/delta/delta';
 import { Icon } from '../../../shared/icon/icon';
 import { ModThumbnail } from '../../../shared/mod-thumbnail/mod-thumbnail';
 import { RelativeTime } from '../../../shared/relative-time/relative-time';
+import { UnknownValue } from '../../../shared/unknown-value/unknown-value';
 
 interface NumberColumn {
-  readonly sort: Exclude<ModSort, 'name' | 'updatedAt'>;
+  readonly sort: Exclude<ModSort, 'name' | 'updatedAt' | 'posts'>;
   readonly label: TranslationKey;
   readonly metric: Metric;
   readonly kind: 'gain' | 'total';
@@ -52,7 +53,16 @@ const NUMBER_COLUMNS: readonly NumberColumn[] = [
 /** Every mod on one line, sortable from the column headers. */
 @Component({
   selector: 'app-mods-table',
-  imports: [Delta, FullNumberPipe, Icon, ModThumbnail, RelativeTime, RouterLink, TranslocoPipe],
+  imports: [
+    Delta,
+    FullNumberPipe,
+    Icon,
+    ModThumbnail,
+    RelativeTime,
+    RouterLink,
+    TranslocoPipe,
+    UnknownValue,
+  ],
   templateUrl: './mods-table.html',
   styleUrl: './mods-table.scss',
 })
@@ -63,6 +73,7 @@ export class ModsTable {
     ascending: mdiArrowUp,
     downloads: mdiDownload,
     endorsements: mdiThumbUp,
+    posts: mdiForum,
   };
 
   readonly mods = input.required<readonly ModOverview[]>();

@@ -6,6 +6,7 @@ import {
   formatHour,
   formatLongDate,
   formatMonth,
+  formatNearDate,
   formatRelative,
   formatShortDate,
   formatTime,
@@ -64,6 +65,11 @@ export class Formatter {
 
   shortDate(value: string): string {
     return formatShortDate(value, this.language.locale());
+  }
+
+  /** Short, with the year when it is not the current one. */
+  nearDate(value: string): string {
+    return formatNearDate(value, this.clock.now(), this.language.locale());
   }
 
   month(year: number, month: number): string {

@@ -25,6 +25,8 @@ import { Skeleton } from '../../shared/skeleton/skeleton';
     <app-skeleton height="440px" />
   `,
   styles: `
+    @use '../../../theme/mixins' as *;
+
     .hero {
       display: grid;
       gap: 24px;
@@ -46,18 +48,16 @@ import { Skeleton } from '../../shared/skeleton/skeleton';
     }
 
     .tiles {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
       margin-bottom: 24px;
+      @include five-tiles;
 
       @media (width >= 1200px) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        @include five-tiles-in-line;
       }
     }
   `,
   host: { 'aria-busy': 'true' },
 })
 export class ModDetailSkeleton {
-  protected readonly tiles = [0, 1, 2, 3];
+  protected readonly tiles = [0, 1, 2, 3, 4];
 }

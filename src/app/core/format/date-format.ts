@@ -14,6 +14,14 @@ export function formatShortDate(value: string, locale: string): string {
   return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(toDate(value));
 }
 
+/** The same with the year, when it is not the current one. */
+export function formatNearDate(value: string, now: number, locale: string): string {
+  const date = toDate(value);
+  return date.getFullYear() === new Date(now).getFullYear()
+    ? formatShortDate(value, locale)
+    : new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date);
+}
+
 export function formatMonth(year: number, month: number, locale: string): string {
   const date = new Date(year, month - 1, 1);
   return new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(date);

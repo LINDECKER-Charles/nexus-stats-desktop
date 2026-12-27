@@ -111,7 +111,17 @@ $wide: 1281px;
   }
 }
 
-// On top of the previous one, where there is room for all of them.
+@mixin six-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (width >= 600px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// On top of `five-tiles`, where there is room for all of them.
 @mixin five-tiles-in-line {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 

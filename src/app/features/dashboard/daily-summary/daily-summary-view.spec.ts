@@ -8,8 +8,10 @@ const api = fakeApi({ now: () => new Date(2026, 2, 10, 15) });
 async function show(changes: Partial<DailySummary>) {
   const { today } = await api.dashboard(FIRST_PROFILE);
   const { root } = await mount(DailySummaryView, { summary: { ...today, ...changes } }, api);
+  const tiles = [...root.querySelectorAll('app-stat-tile')];
   return {
-    account: [...root.querySelectorAll('app-stat-tile')].slice(3),
+    account: tiles.slice(3, 5),
+    posts: tiles[5],
     since: [...root.querySelectorAll('.since')].map(textOf),
   };
 }
@@ -40,6 +42,30 @@ describe('DailySummaryView', () => {
     const unknown = { accountGains: null, previousAccountGains: null };
     const missed = await show(unknown);
     expect(textOf(missed.account[0])).toBe('Kudos—Not observed');
+  });
+
+  it('leaves the posts out until a number is typed', async () => {
+    const { posts, since } = await show({ posts: null });
+    expect(posts).toBeUndefined();
+    expect(since).toEqual([]);
+  });
+
+  it('gives the posts gained, their total and the mods left out', async () => {
+    const total = { value: 512, unknown: 1 };
+    const { posts, since } = await show({
+      posts: { total, gain: { amount: 9, since: '2026-03-03' } },
+    });
+    expect(textOf(posts)).toBe('Posts 9 512 in total 1 mod without a number');
+    expect(since).toEqual([
+      'Posts counted since March 3, 2026, the day of the number they are compared with.',
+    ]);
+  });
+
+  it('shows no gain of posts rather than none gained', async () => {
+    const total = { value: 512, unknown: 0 };
+    const { posts, since } = await show({ posts: { total, gain: null } });
+    expect(textOf(posts)).toBe('Posts—No gain typed that day 512 in total');
+    expect(since).toEqual([]);
   });
 
   it('does not take the first day for one that was missed', async () => {

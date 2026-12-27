@@ -2,8 +2,9 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { ViewWillEnter } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiCalendarWeek, mdiDownload, mdiThumbUp } from '@mdi/js';
+import { mdiCalendarWeek, mdiDownload, mdiForum, mdiThumbUp } from '@mdi/js';
 
+import { NearDatePipe } from '../../core/format/format.pipes';
 import { DashboardStore } from '../../core/state/dashboard.store';
 import { ModDetailStore } from '../../core/state/mod-detail.store';
 import { Button } from '../../shared/button/button';
@@ -24,6 +25,7 @@ import { ModHero } from './mod-hero/mod-hero';
     ModDetailSkeleton,
     ModEndorsements,
     ModHero,
+    NearDatePipe,
     Page,
     RouterLink,
     StatTile,
@@ -40,6 +42,7 @@ export class ModDetailPage implements ViewWillEnter {
   protected readonly icons = {
     downloads: mdiDownload,
     endorsements: mdiThumbUp,
+    posts: mdiForum,
     week: mdiCalendarWeek,
   };
 

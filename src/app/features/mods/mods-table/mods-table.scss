@@ -51,9 +51,10 @@ thead {
   text-align: right;
   white-space: nowrap;
 
-  // The endorsement columns stand apart from the download ones.
+  // Downloads, endorsements, posts and the last update stand apart.
   &:nth-child(5),
-  &:nth-child(8) {
+  &:nth-child(8),
+  &:nth-child(9) {
     padding-left: 16px;
   }
 }

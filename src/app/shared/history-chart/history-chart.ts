@@ -8,6 +8,7 @@ import { Translator } from '../../core/i18n/translator';
 import type { AccountDayPoint } from '../../core/ipc/bindings/AccountDayPoint';
 import type { DayPoint } from '../../core/ipc/bindings/DayPoint';
 import type { MonthPoint } from '../../core/ipc/bindings/MonthPoint';
+import type { PostsDayPoint } from '../../core/ipc/bindings/PostsDayPoint';
 import { ChartView } from '../chart-view/chart-view';
 import { ChartViewToggle } from '../chart-view/chart-view-toggle';
 import { EmptyState } from '../empty-state/empty-state';
@@ -21,7 +22,8 @@ import {
   isAccountMetric,
   metricsOf,
   monthlySeries,
-  type PointLabels,
+  type PostsLabels,
+  postsSeries,
   seriesTotal,
 } from './history-series';
 
@@ -31,6 +33,7 @@ const COLORS: Readonly<Record<HistoryMetric, string>> = {
   endorsements: 'var(--nsd-chart-endorsements)',
   kudos: 'var(--nsd-chart-endorsements)',
   profileViews: 'var(--nsd-chart-views)',
+  posts: 'var(--nsd-chart-views)',
 };
 
 /** Panel plotting daily gains, and monthly ones when the account provides them. */
@@ -49,13 +52,18 @@ export class HistoryChart {
   readonly history = input.required<readonly DayPoint[]>();
   /** The same days for the counters of the account. None for a single mod. */
   readonly accountHistory = input<readonly AccountDayPoint[]>([]);
+  /** The same days for the posts of a mod, instead of the counters of the account. */
+  readonly postsHistory = input<readonly PostsDayPoint[] | null>(null);
   readonly monthly = input<readonly MonthPoint[]>([]);
   /** First day the account was observed, `YYYY-MM-DD`; `null` when unknown. */
   readonly trackedSince = input<string | null>(null);
 
   protected readonly range = signal<HistoryRange>('days');
   private readonly offered = computed(() =>
-    metricsOf(this.range(), this.accountHistory().length > 0),
+    metricsOf(this.range(), {
+      account: this.accountHistory().length > 0,
+      posts: this.postsHistory() !== null,
+    }),
   );
   protected readonly metric = linkedSignal<readonly HistoryMetric[], HistoryMetric>({
     source: this.offered,
@@ -64,10 +72,14 @@ export class HistoryChart {
   });
   protected readonly asTable = signal(false);
 
-  private readonly labels: PointLabels = {
+  private readonly labels: PostsLabels = {
     shortDay: (day) => this.formatter.shortDate(day),
     longDay: (day) => this.formatter.longDate(day),
     month: (year, month) => this.formatter.month(year, month),
+    countedSince: (day) =>
+      this.translator.translate('chart.countedSince', { date: this.formatter.longDate(day) }),
+    // Read again at each use, in the current language.
+    notTyped: () => this.translator.translate('chart.notTyped'),
   };
 
   protected readonly metrics = computed<TabOption<HistoryMetric>[]>(() =>
@@ -91,6 +103,9 @@ export class HistoryChart {
     if (this.range() === 'months') {
       return monthlySeries(this.monthly(), metric, this.labels);
     }
+    if (metric === 'posts') {
+      return postsSeries(this.postsHistory() ?? [], this.labels);
+    }
     return isAccountMetric(metric)
       ? accountSeries(this.accountHistory(), metric, this.labels)
       : dailySeries(this.history(), metric, this.labels);
@@ -101,13 +116,20 @@ export class HistoryChart {
    * dated. Few observed days are not enough to
    * tell: the application may just have stayed closed for weeks.
    */
-  protected readonly building = computed(
+  private readonly building = computed(
     () =>
       this.range() === 'days' &&
-      this.metric() !== 'endorsements' &&
+      !['endorsements', 'posts'].includes(this.metric()) &&
       this.trackedSince() !== null &&
       this.trackedSince() === this.history().at(-1)?.day,
   );
+  /** Why there is nothing to plot yet. */
+  protected readonly nothing = computed(() => {
+    if (this.metric() === 'posts') {
+      return this.total() === null ? 'posts' : null;
+    }
+    return this.building() ? 'history' : null;
+  });
   protected readonly color = computed(() => COLORS[this.metric()]);
   protected readonly metricLabel = computed(() =>
     this.translator.translate(`metrics.${this.metric()}`),
