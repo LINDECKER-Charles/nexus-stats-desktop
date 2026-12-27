@@ -17,7 +17,7 @@ toutes les 30 minutes tant qu'elle tourne.
 
 | Écran | Contenu |
 |---|---|
-| **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour dit ce que chaque mod a fait ; les flèches passent d'un jour à l'autre. |
+| **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour dit ce que chaque mod a fait, et combien de kudos et de vues le profil a gagnés ; les flèches passent d'un jour à l'autre. |
 | **Mods** | Tous les mods publics, en grille ou en tableau, avec recherche, filtre par jeu et tri. Ouvrez-en un pour son historique et ses derniers endorsements. |
 | **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
 | **Activité** | Endorsements, mods publiés ou mis à jour, alertes déclenchées. |
@@ -37,7 +37,7 @@ Tous les profils sont relevés en arrière-plan, même ceux qui ne sont pas affi
 La langue, l'intervalle et les réglages de notification sont communs.
 
 Avec plusieurs profils, les notifications commencent par le nom de celui qui est concerné. Le résumé quotidien reste une
-seule notification, qui liste ceux qui ont gagné quelque chose.
+seule notification, qui liste les téléchargements et endorsements de ceux qui ont gagné quelque chose.
 
 ## Alertes
 
@@ -54,8 +54,10 @@ garde la trace.
 Trois alertes existent dès le départ, pour tous les mods : nouveaux endorsements, paliers de téléchargements et paliers
 d'endorsements.
 
-Le **résumé quotidien** est une notification à part, envoyée à 20 h par défaut. Changez l'heure ou désactivez-le dans les
-réglages.
+Le **résumé quotidien** est une notification à part, envoyée à 20 h par défaut. Il donne aussi les kudos et les vues du
+profil gagnés quand un seul profil est concerné. Changez l'heure ou désactivez-le dans les réglages.
+
+Les alertes surveillent des mods : il n'y en a pas sur les kudos et les vues du profil.
 
 ## Analyser vos chiffres
 
@@ -79,8 +81,8 @@ depuis quel jour ils sont connus.
 
 ## Avoir des chiffres complets
 
-L'API de Nexus Mods ne donne pas les téléchargements passés jour par jour. L'application les calcule en comparant ses
-propres relevés : un jour où elle n'a pas tourné reste donc inconnu.
+L'API de Nexus Mods ne donne pas les téléchargements, kudos et vues du profil passés jour par jour. L'application les
+calcule en comparant ses propres relevés : un jour où elle n'a pas tourné reste donc inconnu.
 
 - Activez **Lancer au démarrage**.
 - Laissez **Réduire dans la zone de notification** activé : fermer la fenêtre n'arrête alors pas les relevés.
@@ -90,10 +92,10 @@ propres relevés : un jour où elle n'a pas tourné reste donc inconnu.
 | Vous voyez | Cela veut dire |
 |---|---|
 | **—** | Inconnu : l'application n'a pas relevé ce chiffre. Ce n'est pas zéro. |
-| « Téléchargements comptés depuis le… » | L'application a été fermée plusieurs jours. Le gain les couvre tous. |
+| « Téléchargements comptés depuis le… », « Kudos et vues du profil comptés depuis le… » | L'application a été fermée plusieurs jours. Le gain les couvre tous. |
 | Une barre plus pâle dans Analytics | Une estimation : l'application était fermée, et le gain a été réparti également sur ces jours. Le total est exact. |
 | Des endorsements un jour sans téléchargements | Les endorsements sont datés par Nexus Mods : ils sont connus même quand l'application était fermée. |
-| Un total qui baisse | Nexus Mods a corrigé son compteur, ou un mod a été masqué. |
+| Un total qui baisse | Nexus Mods a corrigé son compteur, un mod a été masqué, ou un kudos a été retiré. |
 
 ## Dépannage
 

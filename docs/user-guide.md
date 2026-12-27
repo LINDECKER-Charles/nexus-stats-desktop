@@ -16,7 +16,7 @@ every 30 minutes while it runs.
 
 | Screen | Content |
 |---|---|
-| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary says what each mod did; the arrows go from day to day. |
+| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary says what each mod did, and how many kudos and views the profile gained; the arrows go from day to day. |
 | **Mods** | Every public mod, as a grid or a table, with search, game filter and sorting. Open one for its history and latest endorsements. |
 | **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
 | **Activity** | Endorsements, mods published or updated, triggered alerts. |
@@ -36,7 +36,7 @@ All the profiles are read in the background, even those that are not on screen. 
 Language, interval and notification settings are shared.
 
 With several profiles, notifications start with the name of the one concerned. The daily summary stays a single
-notification, which lists those that gained something.
+notification, which lists the downloads and endorsements of those that gained something.
 
 ## Alerts
 
@@ -51,8 +51,10 @@ An alert watches one mod or all of them. When it triggers, you get a system noti
 
 Three alerts exist from the start, for all mods: new endorsements, download milestones and endorsement milestones.
 
-The **daily summary** is a separate notification, sent at 20:00 by default. Change the time or turn it off in the
-settings.
+The **daily summary** is a separate notification, sent at 20:00 by default. It also tells the kudos and profile views
+gained when only one profile is concerned. Change the time or turn it off in the settings.
+
+Alerts watch mods: there is none on the kudos and views of the profile.
 
 ## Analyse your figures
 
@@ -76,8 +78,8 @@ they are known.
 
 ## Get complete figures
 
-The Nexus Mods API does not give past downloads per day. The app works them out by comparing its own readings, so a day during
-which it did not run stays unknown.
+The Nexus Mods API does not give past downloads, kudos and profile views per day. The app works them out by comparing its
+own readings, so a day during which it did not run stays unknown.
 
 - Turn on **Open at startup**.
 - Leave **Keep running in the tray** on: closing the window then does not stop the readings.
@@ -87,10 +89,10 @@ which it did not run stays unknown.
 | You see | It means |
 |---|---|
 | **—** | Unknown: the app did not read this figure. It is not zero. |
-| "Downloads counted since…" | The app was off for several days. The gain covers all of them. |
+| "Downloads counted since…", "Kudos and profile views counted since…" | The app was off for several days. The gain covers all of them. |
 | A paler bar in Analytics | An estimate: the app was off, and the gain was spread evenly over those days. The total is exact. |
 | Endorsements on a day without downloads | Endorsements are dated by Nexus Mods, so they are known even when the app was off. |
-| A lower total | Nexus Mods corrected its counter, or a mod was hidden. |
+| A lower total | Nexus Mods corrected its counter, a mod was hidden, or a kudos was withdrawn. |
 
 ## Troubleshooting
 

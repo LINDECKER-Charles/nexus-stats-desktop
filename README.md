@@ -6,8 +6,8 @@
 
 **English** | [Français](README.fr.md)
 
-A desktop app that follows the downloads and endorsements of a Nexus Mods author's mods, sums up each day and alerts
-you when something happens. A username is all it needs: no API key, no login.
+A desktop app that follows the downloads and endorsements of a Nexus Mods author's mods, the kudos and views of the
+profile, sums up each day and alerts you when something happens. A username is all it needs: no API key, no login.
 
 > Unofficial project. Not affiliated with, endorsed by or sponsored by Nexus Mods; names and trademarks belong to
 > their owners.
@@ -29,7 +29,8 @@ These screens show sample data.
 - Set up from a username or a profile URL.
 - Several profiles side by side, each with its own figures, activity and alerts.
 - Dashboard: account totals, today's gains, recent history and monthly downloads.
-- Daily summary: what each mod gained, day by day.
+- Kudos and profile views: gain of the day, comparison with the day before and last 30 days.
+- Daily summary: what each mod and the profile gained, day by day.
 - Analytics over any period, for all mods, a game or a selection: trends, comparisons, breakdown, endorsement habits,
   before and after each update.
 - Per-mod history and latest endorsements.
