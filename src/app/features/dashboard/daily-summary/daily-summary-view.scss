@@ -18,13 +18,7 @@
 }
 
 .tiles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-
-  @media (width < 600px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  @include five-tiles;
 }
 
 .caption {

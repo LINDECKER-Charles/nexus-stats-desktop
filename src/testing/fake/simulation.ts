@@ -1,9 +1,19 @@
-// What a synchronisation of the double discovers: a few downloads and one new endorsement.
+// What a synchronisation of the double discovers: a few downloads and profile views, and one new
+// endorsement.
 
 import type { SyncReport } from '../../app/core/ipc/bindings/SyncReport';
 import { endorsersOf, newEndorser } from './members';
 import { between, pick } from './random';
 import { endorsementActivity, type FakeWorld } from './world';
+
+const NOTHING: SyncReport = {
+  downloadsGained: 0,
+  newEndorsements: 0,
+  kudosGained: 0,
+  profileViewsGained: 0,
+  newMods: 0,
+  alertsTriggered: 0,
+};
 
 export function simulateSync(world: FakeWorld, random: () => number, now: Date): SyncReport {
   let downloadsGained = 0;
@@ -15,7 +25,7 @@ export function simulateSync(world: FakeWorld, random: () => number, now: Date):
     downloadsGained += gain;
   }
   if (world.mods.length === 0) {
-    return { downloadsGained: 0, newEndorsements: 0, newMods: 0, alertsTriggered: 0 };
+    return NOTHING;
   }
   const mod = pick(random, world.mods);
   const endorsement = {
@@ -31,5 +41,8 @@ export function simulateSync(world: FakeWorld, random: () => number, now: Date):
     mod: mod.ref,
     kind: endorsementActivity(endorsement),
   });
-  return { downloadsGained, newEndorsements: 1, newMods: 0, alertsTriggered: 0 };
+  const profileViewsGained = between(random, 0, 3);
+  world.account.profileViews += profileViewsGained;
+  world.viewsSinceOpened += profileViewsGained;
+  return { ...NOTHING, downloadsGained, newEndorsements: 1, profileViewsGained };
 }

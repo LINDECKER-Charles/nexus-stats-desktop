@@ -3,4 +3,4 @@
 /**
  * Outcome of one synchronisation, compared with the previous one.
  */
-export type SyncReport = { downloadsGained: number, newEndorsements: number, newMods: number, alertsTriggered: number, };
+export type SyncReport = { downloadsGained: number, newEndorsements: number, kudosGained: number, profileViewsGained: number, newMods: number, alertsTriggered: number, };

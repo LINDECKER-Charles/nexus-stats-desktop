@@ -70,23 +70,35 @@ pub fn test(language: Language) -> Message {
 
 /// Sums up today, or yesterday when the computer was off at the time of the digest.
 pub fn digest(language: Language, summary: &DailySummary) -> Message {
-    let title = digest_title(language, summary);
-    if summary.totals.active_mods == 0 {
-        return Message {
-            title,
-            body: language
-                .pick(
-                    "No new download or endorsement.",
-                    "Aucun nouveau téléchargement ni endorsement.",
-                )
-                .to_owned(),
-        };
+    let is_quiet = summary.totals.active_mods == 0;
+    let mut message = if is_quiet {
+        quiet_digest(language, summary)
+    } else {
+        Message {
+            title: digest_title(language, summary),
+            body: gains(language, summary),
+        }
+    };
+    let of_account = account_gains(language, summary);
+    let top = summary.mods.first().filter(|_| !is_quiet);
+    let top = top.map(|top| top_mod(language, top));
+    for line in of_account.into_iter().chain(top) {
+        message.body.push('\n');
+        message.body.push_str(&line);
     }
-    let mut body = gains(language, summary);
-    if let Some(top) = summary.mods.first() {
-        body.push_str(&top_mod(language, top));
+    message
+}
+
+fn quiet_digest(language: Language, summary: &DailySummary) -> Message {
+    Message {
+        title: digest_title(language, summary),
+        body: language
+            .pick(
+                "No new download or endorsement.",
+                "Aucun nouveau téléchargement ni endorsement.",
+            )
+            .to_owned(),
     }
-    Message { title, body }
 }
 
 fn digest_title(language: Language, summary: &DailySummary) -> String {
@@ -117,9 +129,29 @@ fn gains(language: Language, summary: &DailySummary) -> String {
     )
 }
 
+/// `None` when neither kudos nor profile views went up, or when it is not known.
+fn account_gains(language: Language, summary: &DailySummary) -> Option<String> {
+    let gains = summary.account_gains?;
+    let (kudos, views) = (unsigned(gains.kudos), unsigned(gains.profile_views));
+    let views_noun = if language.is_plural(views) {
+        language.pick("profile views", "vues du profil")
+    } else {
+        language.pick("profile view", "vue du profil")
+    };
+    let gained: Vec<_> = [(kudos, "kudos"), (views, views_noun)]
+        .into_iter()
+        .filter(|(count, _)| *count > 0)
+        .map(|(count, noun)| format!("+{} {noun}", language.number(count)))
+        .collect();
+    let since = gains
+        .since
+        .map_or_else(String::new, |day| format!(" {}", since(language, day)));
+    (!gained.is_empty()).then(|| format!("{}{since}", gained.join(", ")))
+}
+
 fn top_mod(language: Language, top: &ModDayStats) -> String {
     let label = language.pick("Most active: ", "Le plus actif : ");
-    format!("\n{label}{}", top.reference.name)
+    format!("{label}{}", top.reference.name)
 }
 
 fn endorsements(language: Language, mod_name: &str, members: &[String], total: u32) -> Message {

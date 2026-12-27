@@ -38,6 +38,8 @@ import { Skeleton } from '../../shared/skeleton/skeleton';
     </div>
   `,
   styles: `
+    @use '../../../theme/mixins' as *;
+
     .hero {
       display: flex;
       align-items: center;
@@ -51,13 +53,11 @@ import { Skeleton } from '../../shared/skeleton/skeleton';
     }
 
     .tiles {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
       margin-bottom: 24px;
+      @include five-tiles;
 
       @media (width >= 1200px) {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        @include five-tiles-in-line;
       }
     }
 
@@ -89,6 +89,6 @@ import { Skeleton } from '../../shared/skeleton/skeleton';
   host: { 'aria-busy': 'true' },
 })
 export class DashboardSkeleton {
-  protected readonly tiles = [0, 1, 2, 3];
+  protected readonly tiles = [0, 1, 2, 3, 4];
   protected readonly rows = [0, 1, 2, 3, 4];
 }

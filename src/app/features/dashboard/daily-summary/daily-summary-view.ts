@@ -1,9 +1,11 @@
-import { booleanAttribute, Component, computed, input, signal } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import {
   mdiCalendarBlank,
   mdiChevronDown,
   mdiDownload,
+  mdiEye,
+  mdiHeart,
   mdiInformation,
   mdiThumbUp,
   mdiTrendingUp,
@@ -11,13 +13,14 @@ import {
 
 import { FullNumberPipe, LongDatePipe } from '../../../core/format/format.pipes';
 import { PluralPipe } from '../../../core/i18n/plural.pipe';
+import { Translator } from '../../../core/i18n/translator';
 import type { DailySummary } from '../../../core/ipc/bindings/DailySummary';
 import { Button } from '../../../shared/button/button';
 import { Icon } from '../../../shared/icon/icon';
 import { StatTile } from '../../../shared/stat-tile/stat-tile';
 import { ModGains } from '../mod-gains/mod-gains';
 import { QuietMods } from '../mod-gains/quiet-mods';
-import { compareTotals, splitByActivity } from './day-breakdown';
+import { catchUpsOf, compareAccount, compareTotals, splitByActivity } from './day-breakdown';
 
 const RANKED_AT_FIRST = 5;
 
@@ -39,10 +42,13 @@ const RANKED_AT_FIRST = 5;
   styleUrl: './daily-summary-view.scss',
 })
 export class DailySummaryView {
+  private readonly translator = inject(Translator);
   protected readonly icons = {
     downloads: mdiDownload,
     endorsements: mdiThumbUp,
     activeMods: mdiTrendingUp,
+    kudos: mdiHeart,
+    profileViews: mdiEye,
     since: mdiCalendarBlank,
     info: mdiInformation,
     expand: mdiChevronDown,
@@ -55,6 +61,12 @@ export class DailySummaryView {
   private readonly expanded = signal(false);
   private readonly breakdown = computed(() => splitByActivity(this.summary().mods));
   protected readonly change = computed(() => compareTotals(this.summary()));
+  protected readonly accountChange = computed(() => compareAccount(this.summary()));
+  protected readonly accountUnknown = computed(() => {
+    const { day, firstDay } = this.summary();
+    return day === firstDay ? this.translator.translate('analytics.unknown.firstReading') : '';
+  });
+  protected readonly catchUps = computed(() => catchUpsOf(this.summary()));
   protected readonly caption = computed(() => {
     const { observed, day, lastDay } = this.summary();
     if (!observed) {

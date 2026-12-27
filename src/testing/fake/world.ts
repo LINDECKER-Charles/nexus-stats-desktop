@@ -45,6 +45,8 @@ export interface FakeWorld {
   rules: AlertRule[];
   /** Days of download history, today included. */
   readonly observedDays: number;
+  /** Profile views found by the synchronisations of this session. */
+  viewsSinceOpened: number;
   readonly scenario: Scenario;
 }
 
@@ -216,6 +218,7 @@ function worldOf(
     activity: scenario === 'first-day' ? [] : initialActivity(mods, now),
     rules: defaultRules(mods),
     observedDays,
+    viewsSinceOpened: 0,
     scenario,
   };
 }

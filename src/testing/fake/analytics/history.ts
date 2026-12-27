@@ -136,16 +136,17 @@ export function accountHistory(world: FakeWorld, now: Date): AccountHistory {
     gains.set(ago, (gains.get(ago) ?? 0) + gain);
   }
   const read = [...gains].sort(([left], [right]) => left - right);
-  const derive = (gain: (downloads: number) => number): Counter => ({
+  const derive = (gain: (downloads: number) => number, live = 0): Counter => ({
     life: { published: null, removed: null },
     readings: read.map(([ago, downloads], index) => {
       const from = read[index + 1]?.[0] ?? null;
-      return { ago, from, gain: from === null ? 0 : gain(downloads) };
+      const gained = from === null ? 0 : gain(downloads);
+      return { ago, from, gain: from !== null && ago === 0 ? gained + live : gained };
     }),
   });
   return {
     uniqueDownloads: derive((downloads) => Math.floor(downloads * ACCOUNT_SEED.uniqueShare)),
     kudos: derive(() => (random() < 0.4 ? 1 : 0)),
-    profileViews: derive(() => between(random, 12, 70)),
+    profileViews: derive(() => between(random, 12, 70), world.viewsSinceOpened),
   };
 }

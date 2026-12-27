@@ -66,7 +66,7 @@ describe('adding a profile', { timeout: 30_000 }, () => {
     await vi.waitFor(() => expect(page()).toContain('first synchronisation'), PATIENCE);
     // Nobody counted anything yet, which is not zero.
     const tiles = [...root.querySelectorAll('app-account-hero .tile__value')].map(textOf);
-    expect(tiles).toEqual(['—Not observed', '9,846', '—Not observed', '—Not observed']);
+    expect(tiles).toEqual(['—Not observed', '9,846', '—Not observed', '41', '1,930']);
     expect(focused()).toBe('Account: PewterHeron');
     expect(shown()).toBe(SECOND_PROFILE);
 

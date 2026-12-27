@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiDownload, mdiOpenInNew, mdiPuzzle, mdiThumbUp, mdiTrayArrowDown } from '@mdi/js';
+import { mdiDownload, mdiEye, mdiHeart, mdiOpenInNew, mdiThumbUp, mdiTrayArrowDown } from '@mdi/js';
 
 import type { Account } from '../../../core/ipc/bindings/Account';
 import type { AccountTotals } from '../../../core/ipc/bindings/AccountTotals';
@@ -27,7 +27,8 @@ export class AccountHero {
     downloads: mdiDownload,
     uniqueDownloads: mdiTrayArrowDown,
     endorsements: mdiThumbUp,
-    mods: mdiPuzzle,
+    kudos: mdiHeart,
+    profileViews: mdiEye,
     external: mdiOpenInNew,
   };
 

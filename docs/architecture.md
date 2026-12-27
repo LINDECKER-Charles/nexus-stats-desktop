@@ -148,7 +148,9 @@ makes them accurate even for days the app did not run. The first synchronisation
 Days are the user's local calendar days; instants are stored in UTC.
 
 **Account counters** (unique downloads, kudos, profile views) are diffed the same way, from one row
-per observed day in `account_stats`.
+per observed day in `account_stats`. The dashboard and the daily digest read the gains of the kudos
+and profile views there. The first day has no gain: it is unknown, not zero. A gain can be negative,
+which the screens show and the digest leaves out.
 
 ## Analytics
 

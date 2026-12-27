@@ -87,3 +87,35 @@ $wide: 1281px;
   line-height: 20px;
   letter-spacing: normal;
 }
+
+// The first one alone on a phone, then three above two: no hole in the last row.
+@mixin five-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+
+  > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  @media (width >= 600px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+
+    > :nth-child(n) {
+      grid-column: span 2;
+    }
+
+    > :nth-child(n + 4) {
+      grid-column: span 3;
+    }
+  }
+}
+
+// On top of the previous one, where there is room for all of them.
+@mixin five-tiles-in-line {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+
+  > :nth-child(n) {
+    grid-column: auto;
+  }
+}

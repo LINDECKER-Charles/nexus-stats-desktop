@@ -1,5 +1,5 @@
 use jiff::Timestamp;
-use nexus_stats_core::domain::{DayTotals, ModRef};
+use nexus_stats_core::domain::{AccountGains, DayTotals, ModRef};
 
 use super::*;
 
@@ -51,6 +51,8 @@ pub fn summary(downloads: i64, endorsements: u32, active_mods: u32) -> DailySumm
             active_mods,
         },
         previous_totals: None,
+        account_gains: None,
+        previous_account_gains: None,
         mods: vec![ModDayStats {
             reference: reference(),
             downloads_gained: downloads,
@@ -128,6 +130,35 @@ fn sums_up_the_day() {
     );
     assert_eq!(
         digest(Language::En, &summary(0, 0, 0)).body,
+        "No new download or endorsement."
+    );
+}
+
+#[test]
+fn sums_up_what_the_account_gained() {
+    let with = |mods: DailySummary, kudos, profile_views, since| DailySummary {
+        account_gains: Some(AccountGains {
+            kudos,
+            profile_views,
+            since,
+        }),
+        ..mods
+    };
+    let busy = with(summary(42, 1, 1), 1, 1_250, None);
+    assert_eq!(
+        digest(Language::Fr, &busy).body,
+        "+42 téléchargements, +1 endorsement\n+1 kudos, +1\u{202f}250 vues du profil\n\
+         Le plus actif : Better Lanterns"
+    );
+    // A kudos withdrawn is not worth a line.
+    let quiet = with(summary(0, 0, 0), -1, 1, Some(day("2025-12-20")));
+    assert_eq!(
+        digest(Language::En, &quiet).body,
+        "No new download or endorsement.\n+1 profile view since 2025-12-20"
+    );
+    let still = with(summary(0, 0, 0), 0, 0, None);
+    assert_eq!(
+        digest(Language::En, &still).body,
         "No new download or endorsement."
     );
 }

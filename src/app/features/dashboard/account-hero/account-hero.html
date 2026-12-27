@@ -4,10 +4,10 @@
   <app-avatar [src]="account().avatarUrl" [size]="72" />
   <div class="hero__identity">
     <h2 class="nsd-heading-lg nsd-truncate">{{ account().name }}</h2>
-    <p class="hero__facts nsd-title-sm">
-      <span>{{ account().kudos | plural: 'units.kudos' }}</span>
-      <span>{{ account().profileViews | plural: 'units.profileViews' }}</span>
-    </p>
+    @let mods = counts().mods;
+    @if (mods !== null) {
+      <p class="hero__facts nsd-title-sm">{{ mods | plural: 'units.mods' }}</p>
+    }
   </div>
   <a appButton="secondary" [appExternalLink]="account().profileUrl">
     <app-icon [path]="icons.external" />
@@ -26,7 +26,7 @@
   />
   <app-stat-tile
     size="lg"
-    [label]="'metrics.uniqueDownloads' | transloco"
+    [label]="'dashboard.uniqueDownloads' | transloco"
     [icon]="icons.uniqueDownloads"
     [value]="totals().uniqueDownloads"
   />
@@ -40,8 +40,18 @@
   />
   <app-stat-tile
     size="lg"
-    [label]="'metrics.mods' | transloco"
-    [icon]="icons.mods"
-    [value]="counts().mods"
+    [label]="'metrics.kudos' | transloco"
+    [icon]="icons.kudos"
+    [value]="account().kudos"
+    [delta]="today().accountGains?.kudos"
+    [deltaLabel]="'dashboard.gainPeriod' | transloco"
+  />
+  <app-stat-tile
+    size="lg"
+    [label]="'metrics.profileViews' | transloco"
+    [icon]="icons.profileViews"
+    [value]="account().profileViews"
+    [delta]="today().accountGains?.profileViews"
+    [deltaLabel]="'dashboard.gainPeriod' | transloco"
   />
 </div>

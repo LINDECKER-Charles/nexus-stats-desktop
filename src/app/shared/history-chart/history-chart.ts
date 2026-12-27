@@ -5,6 +5,7 @@ import { mdiChartBar } from '@mdi/js';
 import { FullNumberPipe } from '../../core/format/format.pipes';
 import { Formatter } from '../../core/format/formatter';
 import { Translator } from '../../core/i18n/translator';
+import type { AccountDayPoint } from '../../core/ipc/bindings/AccountDayPoint';
 import type { DayPoint } from '../../core/ipc/bindings/DayPoint';
 import type { MonthPoint } from '../../core/ipc/bindings/MonthPoint';
 import { ChartView } from '../chart-view/chart-view';
@@ -13,10 +14,12 @@ import { EmptyState } from '../empty-state/empty-state';
 import { Panel } from '../panel/panel';
 import { type TabOption, Tabs } from '../tabs/tabs';
 import {
+  accountSeries,
   dailySeries,
   type HistoryMetric,
   type HistoryRange,
-  METRICS_BY_RANGE,
+  isAccountMetric,
+  metricsOf,
   monthlySeries,
   type PointLabels,
   seriesTotal,
@@ -26,6 +29,8 @@ const COLORS: Readonly<Record<HistoryMetric, string>> = {
   downloads: 'var(--nsd-chart-downloads)',
   uniqueDownloads: 'var(--nsd-chart-downloads)',
   endorsements: 'var(--nsd-chart-endorsements)',
+  kudos: 'var(--nsd-chart-endorsements)',
+  profileViews: 'var(--nsd-chart-views)',
 };
 
 /** Panel plotting daily gains, and monthly ones when the account provides them. */
@@ -42,15 +47,20 @@ export class HistoryChart {
 
   readonly heading = input.required<string>();
   readonly history = input.required<readonly DayPoint[]>();
+  /** The same days for the counters of the account. None for a single mod. */
+  readonly accountHistory = input<readonly AccountDayPoint[]>([]);
   readonly monthly = input<readonly MonthPoint[]>([]);
   /** First day the account was observed, `YYYY-MM-DD`; `null` when unknown. */
   readonly trackedSince = input<string | null>(null);
 
   protected readonly range = signal<HistoryRange>('days');
-  protected readonly metric = linkedSignal<HistoryRange, HistoryMetric>({
-    source: this.range,
-    computation: (range, previous) =>
-      previous && METRICS_BY_RANGE[range].includes(previous.value) ? previous.value : 'downloads',
+  private readonly offered = computed(() =>
+    metricsOf(this.range(), this.accountHistory().length > 0),
+  );
+  protected readonly metric = linkedSignal<readonly HistoryMetric[], HistoryMetric>({
+    source: this.offered,
+    computation: (offered, previous) =>
+      previous && offered.includes(previous.value) ? previous.value : 'downloads',
   });
   protected readonly asTable = signal(false);
 
@@ -61,9 +71,12 @@ export class HistoryChart {
   };
 
   protected readonly metrics = computed<TabOption<HistoryMetric>[]>(() =>
-    METRICS_BY_RANGE[this.range()].map((metric) => ({
+    this.offered().map((metric) => ({
       value: metric,
-      label: this.translator.translate(`metrics.${metric}`),
+      // Four of them must fit on a phone.
+      label: this.translator.translate(
+        metric === 'profileViews' ? 'analytics.tabs.profileViews' : `metrics.${metric}`,
+      ),
     })),
   );
   protected readonly ranges = computed<TabOption<HistoryRange>[]>(() => [
@@ -73,20 +86,25 @@ export class HistoryChart {
     },
     { value: 'months', label: this.translator.translate('chart.months') },
   ]);
-  protected readonly points = computed(() =>
-    this.range() === 'days'
-      ? dailySeries(this.history(), this.metric(), this.labels)
-      : monthlySeries(this.monthly(), this.metric(), this.labels),
-  );
+  protected readonly points = computed(() => {
+    const metric = this.metric();
+    if (this.range() === 'months') {
+      return monthlySeries(this.monthly(), metric, this.labels);
+    }
+    return isAccountMetric(metric)
+      ? accountSeries(this.accountHistory(), metric, this.labels)
+      : dailySeries(this.history(), metric, this.labels);
+  });
   protected readonly total = computed(() => seriesTotal(this.points()));
   /**
-   * On the first day of tracking there is no gain to plot yet. Few observed days are not enough to
+   * On the first day of tracking there is no gain to plot yet, except for endorsements, which are
+   * dated. Few observed days are not enough to
    * tell: the application may just have stayed closed for weeks.
    */
   protected readonly building = computed(
     () =>
       this.range() === 'days' &&
-      this.metric() === 'downloads' &&
+      this.metric() !== 'endorsements' &&
       this.trackedSince() !== null &&
       this.trackedSince() === this.history().at(-1)?.day,
   );

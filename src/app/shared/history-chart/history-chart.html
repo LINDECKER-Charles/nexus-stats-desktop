@@ -11,7 +11,12 @@
     <app-chart-view-toggle [(asTable)]="asTable" />
   </div>
 
-  <app-tabs [label]="'chart.metric' | transloco" [options]="metrics()" [(value)]="metric" />
+  <app-tabs
+    class="metrics"
+    [label]="'chart.metric' | transloco"
+    [options]="metrics()"
+    [(value)]="metric"
+  />
 
   @if (!building()) {
     <p class="total">

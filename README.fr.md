@@ -6,8 +6,9 @@
 
 [English](README.md) | **Français**
 
-Une application de bureau qui suit les téléchargements et les endorsements des mods d'un auteur Nexus Mods, résume
-chaque journée et vous alerte quand il se passe quelque chose. Un pseudo suffit : ni clé d'API, ni connexion.
+Une application de bureau qui suit les téléchargements et les endorsements des mods d'un auteur Nexus Mods, les kudos et
+les vues de son profil, résume chaque journée et vous alerte quand il se passe quelque chose. Un pseudo suffit : ni clé
+d'API, ni connexion.
 
 > Projet non officiel. Ni affilié à Nexus Mods, ni approuvé ou sponsorisé par Nexus Mods ; les noms et marques
 > appartiennent à leurs propriétaires.
@@ -29,7 +30,8 @@ Ces écrans montrent des données d'exemple.
 - Configuration à partir d'un pseudo ou d'une URL de profil.
 - Plusieurs profils côte à côte, chacun avec ses chiffres, son activité et ses alertes.
 - Tableau de bord : totaux du compte, gains du jour, historique récent et téléchargements mensuels.
-- Résumé quotidien : ce que chaque mod a gagné, jour par jour.
+- Kudos et vues du profil : gain du jour, comparaison avec la veille et 30 derniers jours.
+- Résumé quotidien : ce que chaque mod et le profil ont gagné, jour par jour.
 - Analyse sur la période de votre choix, pour tous les mods, un jeu ou une sélection : évolution, comparaisons,
   répartition, habitudes d'endorsement, avant et après chaque mise à jour.
 - Historique et derniers endorsements de chaque mod.

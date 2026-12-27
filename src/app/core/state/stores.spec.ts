@@ -64,7 +64,9 @@ describe('stores', () => {
     const session = TestBed.inject(SessionStore);
     const account = await session.findAccount('LanternSmith');
     await session.addProfile(account.memberId);
-    expect(session.account()).toEqual(account);
+    // The first synchronisation, which goes on, may have counted new profile views.
+    const profileViews = session.account()?.profileViews;
+    expect(session.account()).toEqual({ ...account, profileViews });
   });
 
   it('rejects commands with an IpcError', async () => {

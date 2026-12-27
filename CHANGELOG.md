@@ -6,6 +6,25 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- Daily tracking of the kudos and profile views of the account: gain of the day in the header and the
+  daily summary, comparison with the day before, last 30 days in the chart of the dashboard. The
+  readings already recorded by 0.1.0 are used.
+- Kudos and profile views in the evening digest, when it concerns a single profile, and in the message
+  that follows a synchronisation.
+
+### Changed
+
+- The number of mods moves from a tile of the dashboard to the line under the name of the account.
+
+### Security
+
+- Linux: `zbus` 6.9.0 for [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724). The
+  5.x version used by three Tauri plugins has no fix yet.
+
 ## [0.1.0] - 2026-12-26
 
 First version.
@@ -26,5 +45,6 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/tag/v0.1.0

@@ -1,9 +1,10 @@
 //! The daily digest of several profiles: one notification that lists those with something to say,
-//! rather than one each at the same minute.
+//! rather than one each at the same minute. Kudos and profile views are left out of that list, where
+//! each profile has a single line.
 
 use nexus_stats_core::ProfileDigest;
 
-use super::{Message, digest, digest_title, gains};
+use super::{Message, digest, digest_title, gains, quiet_digest};
 use crate::language::Language;
 
 /// Notifications show about this many lines.
@@ -35,12 +36,17 @@ fn sum_up_day(language: Language, digests: &[&ProfileDigest], followed: usize) -
         .collect();
     Some(match busy.as_slice() {
         // Nothing happened to anyone: there is nobody to name.
-        [] if digests.len() >= followed => digest(language, &first.summary),
+        [] if digests.len() >= followed => quiet_digest(language, &first.summary),
         // The others have yet to be read, or were summed up before.
         [] => {
             let names = digests.iter().map(|digest| digest.profile_name.clone());
             let names = fold(language, names.collect()).join(", ");
-            digest(language, &first.summary).about(Some(&names))
+            let message = match digests {
+                [only] => digest(language, &only.summary),
+                // What the account of one of them gained is not that of the others.
+                _ => quiet_digest(language, &first.summary),
+            };
+            message.about(Some(&names))
         }
         [only] => digest(language, &only.summary).about(Some(&only.profile_name)),
         several => Message {
@@ -73,7 +79,7 @@ fn fold(language: Language, mut items: Vec<String>) -> Vec<String> {
 mod tests {
     use super::super::tests::{day, summary};
     use super::*;
-    use nexus_stats_core::domain::DailySummary;
+    use nexus_stats_core::domain::{AccountGains, DailySummary};
 
     fn of(name: &str, summary: DailySummary) -> ProfileDigest {
         ProfileDigest {
@@ -132,6 +138,28 @@ mod tests {
         let digests = ["Ada", "Grace"].map(|name| of(name, summary(0, 0, 0)));
         let messages = sum_up(Language::En, &digests, digests.len());
         assert_eq!(messages, [digest(Language::En, &summary(0, 0, 0))]);
+    }
+
+    #[test]
+    fn gains_of_an_account_are_only_told_next_to_its_name() {
+        let viewed = |mods: DailySummary| DailySummary {
+            account_gains: Some(AccountGains {
+                kudos: 2,
+                profile_views: 35,
+                since: None,
+            }),
+            ..mods
+        };
+        let quiet = ["Ada", "Grace"].map(|name| of(name, viewed(summary(0, 0, 0))));
+        for followed in [2, 3] {
+            let message = only(sum_up(Language::En, &quiet, followed));
+            assert_eq!(message.body, "No new download or endorsement.");
+        }
+
+        let alone = [of("Ada", viewed(summary(0, 0, 0)))];
+        let message = only(sum_up(Language::En, &alone, 2));
+        assert_eq!(message.title, "Ada · Your mods today");
+        assert!(message.body.ends_with("\n+2 kudos, +35 profile views"));
     }
 
     #[test]

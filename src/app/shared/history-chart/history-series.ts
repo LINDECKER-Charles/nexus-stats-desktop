@@ -1,16 +1,26 @@
+import type { AccountDayPoint } from '../../core/ipc/bindings/AccountDayPoint';
 import type { DayPoint } from '../../core/ipc/bindings/DayPoint';
 import type { Metric } from '../../core/ipc/bindings/Metric';
 import type { MonthPoint } from '../../core/ipc/bindings/MonthPoint';
 import type { ChartPoint } from '../bar-chart/chart-point';
 
 export type HistoryRange = 'days' | 'months';
-export type HistoryMetric = Metric | 'uniqueDownloads';
+export type AccountMetric = 'kudos' | 'profileViews';
+export type HistoryMetric = Metric | 'uniqueDownloads' | AccountMetric;
 
-/** Nexus Mods publishes no monthly endorsements, and no daily unique downloads. */
-export const METRICS_BY_RANGE: Readonly<Record<HistoryRange, readonly HistoryMetric[]>> = {
-  days: ['downloads', 'endorsements'],
-  months: ['downloads', 'uniqueDownloads'],
-};
+/** Nexus Mods publishes months of downloads only, and kudos and views for the whole account only. */
+export function metricsOf(range: HistoryRange, wholeAccount: boolean): readonly HistoryMetric[] {
+  if (range === 'months') {
+    return ['downloads', 'uniqueDownloads'];
+  }
+  return wholeAccount
+    ? ['downloads', 'endorsements', 'kudos', 'profileViews']
+    : ['downloads', 'endorsements'];
+}
+
+export function isAccountMetric(metric: HistoryMetric): metric is AccountMetric {
+  return metric === 'kudos' || metric === 'profileViews';
+}
 
 export interface PointLabels {
   shortDay(day: string): string;
@@ -27,6 +37,18 @@ export function dailySeries(
     label: labels.shortDay(point.day),
     title: labels.longDay(point.day),
     value: metric === 'endorsements' ? point.endorsements : point.downloads,
+  }));
+}
+
+export function accountSeries(
+  history: readonly AccountDayPoint[],
+  metric: AccountMetric,
+  labels: PointLabels,
+): ChartPoint[] {
+  return history.map(({ day, gains }) => ({
+    label: labels.shortDay(day),
+    title: labels.longDay(day),
+    value: gains?.[metric] ?? null,
   }));
 }
 

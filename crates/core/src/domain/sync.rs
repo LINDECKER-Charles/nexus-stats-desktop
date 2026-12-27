@@ -12,6 +12,10 @@ pub struct SyncReport {
     #[ts(type = "number")]
     pub downloads_gained: i64,
     pub new_endorsements: u32,
+    #[ts(type = "number")]
+    pub kudos_gained: i64,
+    #[ts(type = "number")]
+    pub profile_views_gained: i64,
     pub new_mods: u32,
     pub alerts_triggered: u32,
 }
