@@ -31,6 +31,7 @@ mod scheduling;
 mod syncing;
 mod video_access;
 mod video_alerting;
+mod video_connecting;
 mod video_gains;
 mod video_scheduling;
 mod videos;

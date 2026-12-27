@@ -13,16 +13,16 @@ const YOUTUBE: Platform = Platform::Youtube;
 const TIKTOK: Platform = Platform::Tiktok;
 const DOWN: fn() -> CoreError = || CoreError::Network("timed out".to_owned());
 
-struct Studios {
-    installation: Installation,
-    running: Running,
-    connections: Arc<FakeConnections>,
-    videos: Arc<VideoCoordinator>,
+pub struct Studios {
+    pub installation: Installation,
+    pub running: Running,
+    pub connections: Arc<FakeConnections>,
+    pub videos: Arc<VideoCoordinator>,
 }
 
 impl Studios {
     /// Two profiles, each with the same `YouTube` channel and a video.
-    async fn new() -> Self {
+    pub async fn new() -> Self {
         let installation = Installation::new(NOW);
         let profiles = installation.with_two_profiles().await;
         let running = Running::start(&installation, profiles).await;
@@ -58,13 +58,13 @@ impl Studios {
         std::mem::take(&mut self.connections.on(platform).remote().readings)
     }
 
-    async fn readings_at(&self, now: &str, platform: Platform) -> Vec<u32> {
+    pub async fn readings_at(&self, now: &str, platform: Platform) -> Vec<u32> {
         self.installation.clock.set(now);
         self.videos.read_due().await;
         self.readings(platform)
     }
 
-    fn told(&self) -> Vec<Told> {
+    pub fn told(&self) -> Vec<Told> {
         self.running.witness.take()
     }
 }

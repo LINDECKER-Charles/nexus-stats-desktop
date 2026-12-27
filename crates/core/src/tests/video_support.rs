@@ -57,6 +57,7 @@ pub struct RemotePlatform {
     pub token_error: Option<fn() -> CoreError>,
     pub videos_error: Option<fn() -> CoreError>,
     pub gains_error: Option<fn() -> CoreError>,
+    pub forget_error: Option<fn() -> CoreError>,
     /// Videos, first and last day of each request.
     pub gains_requests: Vec<(Vec<String>, Date, Date)>,
     /// Profiles whose access was asked for, in order: one entry per reading.
@@ -98,6 +99,7 @@ impl FakePlatform {
             token_error: None,
             videos_error: None,
             gains_error: None,
+            forget_error: None,
             gains_requests: Vec::new(),
             readings: Vec::new(),
             forgotten: Vec::new(),
@@ -185,8 +187,9 @@ impl Connections for FakeConnections {
     }
 
     async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<()> {
-        self.on(platform).remote().forgotten.push(member_id);
-        Ok(())
+        let mut remote = self.on(platform).remote();
+        remote.forgotten.push(member_id);
+        remote.forget_error.map_or(Ok(()), |error| Err(error()))
     }
 }
 
