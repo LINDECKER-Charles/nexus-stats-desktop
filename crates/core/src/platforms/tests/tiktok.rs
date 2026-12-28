@@ -21,8 +21,13 @@ fn video(id: &str, title: &str, description: &str) -> Value {
     json!({
         "id": id, "title": title, "video_description": description, "create_time": 1_767_323_045,
         "share_url": format!("https://www.tiktok.com/@some.author/video/{id}?utm_source=x&_r=1"),
+        "cover_image_url": cover(&format!("p16-sign-va.tiktokcdn.com/obj/{id}.jpeg")),
         "view_count": 1_200, "like_count": 30, "comment_count": 4
     })
+}
+
+fn cover(place: &str) -> String {
+    format!("https://{place}?x-expires=1767344645&x-signature=s")
 }
 
 fn page(videos: &[Value], cursor: Option<i64>, has_more: bool) -> ResponseTemplate {
@@ -47,7 +52,7 @@ async fn lists(stage: &Stage, cursor: Option<i64>, answer: ResponseTemplate) {
         ))
         .and(query_param(
             "fields",
-            "id,title,video_description,create_time,share_url,view_count,like_count,comment_count",
+            "id,title,video_description,create_time,share_url,cover_image_url,view_count,like_count,comment_count",
         ))
         .respond_with(answer)
         .expect(1..)
@@ -100,7 +105,8 @@ async fn reads_every_page_back_in_time() {
     assert_eq!(first.external_id, "v2");
     assert_eq!(first.url, "https://www.tiktok.com/@some.author/video/v2");
     assert_eq!(first.description, "\n  Some caption\nmore");
-    assert_eq!(first.thumbnail_url, None);
+    let thumbnail = cover("p16-sign-va.tiktokcdn.com/obj/v2.jpeg");
+    assert_eq!(first.thumbnail_url, Some(thumbnail));
     assert_eq!(first.visibility, Visibility::Public);
     assert_eq!(first.published_at, at("2026-01-02T03:04:05Z"));
     let counts = VideoCounts {
@@ -133,6 +139,37 @@ async fn opens_no_other_site_than_tiktok() {
             .iter()
             .all(|video| video.url == "https://www.tiktok.com/")
     );
+}
+
+#[tokio::test]
+async fn shows_covers_from_the_image_servers_of_tiktok_only() {
+    let stage = Stage::new().await;
+    let places = [
+        ("v1", Some(cover("p19-common-sign.tiktokcdn-eu.com/a.jpeg"))),
+        ("v2", Some(cover("p16-sign.tiktokcdn-us.com/a.jpeg"))),
+        ("v3", Some(cover("evil.example/a.jpeg"))),
+        ("v4", Some(cover("eviltiktokcdn.com/a.jpeg"))),
+        (
+            "v5",
+            Some("http://p16-sign.tiktokcdn.com/a.jpeg".to_owned()),
+        ),
+        ("v6", None),
+    ];
+    let listed: Vec<_> = places
+        .iter()
+        .map(|(id, place)| {
+            let mut listed = video(id, "a", "");
+            listed["cover_image_url"] = json!(place);
+            listed
+        })
+        .collect();
+    lists(&stage, None, page(&listed, None, false)).await;
+    let videos = videos(&stage).await.unwrap();
+    let shown: Vec<_> = videos
+        .iter()
+        .map(|video| video.thumbnail_url.is_some())
+        .collect();
+    assert_eq!(shown, [true, true, false, false, false, false]);
 }
 
 #[tokio::test]

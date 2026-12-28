@@ -9,6 +9,8 @@ use crate::error::{CoreError, CoreResult};
 use crate::platforms::{RemoteChannel, RemoteVideo, caption};
 
 const SITE: &str = "https://www.tiktok.com";
+/// Image servers of `TikTok`: the only ones the interface loads pictures from.
+const COVER_DOMAINS: [&str; 3] = ["tiktokcdn.com", "tiktokcdn-eu.com", "tiktokcdn-us.com"];
 
 #[derive(Deserialize)]
 pub struct Envelope<T> {
@@ -54,6 +56,7 @@ pub struct Video {
     /// Seconds.
     create_time: i64,
     share_url: Option<String>,
+    cover_image_url: Option<String>,
     view_count: Option<u64>,
     like_count: Option<u64>,
     comment_count: Option<u64>,
@@ -97,11 +100,11 @@ impl Video {
         };
         Ok(RemoteVideo {
             url: canonical(self.share_url.as_deref()),
+            // Its address expires after six hours: each reading brings a new one.
+            thumbnail_url: self.cover_image_url.as_deref().and_then(cover),
             title: caption::title("TikTok", title, published_at),
             description: self.description,
             external_id: self.id,
-            // Its address expires after six hours.
-            thumbnail_url: None,
             // Only public videos are listed.
             visibility: Visibility::Public,
             published_at,
@@ -112,6 +115,21 @@ impl Video {
             },
         })
     }
+}
+
+fn cover(address: &str) -> Option<String> {
+    let url = Url::parse(address)
+        .ok()
+        .filter(|url| url.scheme() == "https")?;
+    let host = url.host_str()?;
+    let known = COVER_DOMAINS.iter().any(|domain| {
+        host.strip_suffix(domain)
+            .is_some_and(|start| start.ends_with('.'))
+    });
+    if !known {
+        log::warn!("a cover of TikTok from {host} was left out");
+    }
+    known.then(|| address.to_owned())
 }
 
 /// Without what follows the path, which only tells where the link was shared from.
