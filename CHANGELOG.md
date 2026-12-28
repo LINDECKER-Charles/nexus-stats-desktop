@@ -6,6 +6,36 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
+### Added
+
+- TikTok videos: connect the account with the client of a sandbox of your own TikTok app, then follow its public videos
+  like those of YouTube. TikTok gives totals only, and thumbnails whose address is renewed at each reading.
+- The daily summary has a band for Nexus Mods, then one folded line *Videos* with the views of each connected platform.
+  Unfolded, each platform has its band with the views, likes, comments and followers of the followed videos. Gains of a
+  platform appear only once it gives them.
+- Each video of a list leads to its charts through a chart icon, from **Videos** or from the *Videos* tab of a mod.
+- *Settings > Videos > Include unlisted videos*: turned off, unlisted videos are no longer read.
+
+### Changed
+
+- Private videos are no longer read: they leave the library like deleted ones.
+- **A database opened by this version cannot be opened by 0.3.0 again.** Copy the
+  [data folder](PRIVACY.md#what-the-app-stores) first if you may want to go back.
+- The chart of a video says that the gains of each day come two or three days later, while it shows the values at the
+  end of each day.
+
+### Removed
+
+- Posts are no longer shown nor typed: neither API of Nexus Mods gives their number, even signed in
+  ([why](docs/adr/0008-hide-the-posts.md)). The numbers already typed are kept.
+
+### Security
+
+- Linux: `zbus` 5.19.1, used by three Tauri plugins, now fixes
+  [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724) too.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
@@ -74,7 +104,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.1.0...v0.2.0

@@ -14,6 +14,7 @@ import {
 } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
+import type { TranslationKey } from '../../core/i18n/translation-key';
 import { Translator } from '../../core/i18n/translator';
 import type { AccessGrant } from '../../core/ipc/bindings/AccessGrant';
 import type { ErrorCode } from '../../core/ipc/bindings/ErrorCode';
@@ -26,7 +27,7 @@ import { ModalFrame } from '../../shared/dialog/modal-frame';
 import { ExternalLink } from '../../shared/external-link/external-link';
 import { PLATFORMS } from '../../shared/platform/platforms';
 import { Toasts } from '../../shared/toast/toasts';
-import { GUIDES } from './guides';
+import { CLIENT_ID_LABEL, GUIDES } from './guides';
 import { YoutubeLinks } from './youtube-links';
 
 /** In the order of the screen. */
@@ -76,6 +77,10 @@ export class ConnectDialog {
   protected readonly fields = computed<readonly FieldName[]>(() =>
     this.usesKnownClient() ? [] : FIELDS,
   );
+  protected readonly labels = computed<Readonly<Record<FieldName, TranslationKey>>>(() => ({
+    clientId: CLIENT_ID_LABEL[this.access().platform] ?? 'connect.fields.clientId',
+    clientSecret: 'connect.fields.clientSecret',
+  }));
   protected readonly waiting = signal(false);
   protected readonly missing = signal<readonly FieldName[]>([]);
   protected readonly failure = signal<ErrorCode | null>(null);

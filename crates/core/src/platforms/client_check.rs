@@ -2,7 +2,7 @@
 
 use super::grant::{ConsentWith, consent};
 use super::services::Services;
-use crate::domain::AccessGrant;
+use crate::domain::{AccessGrant, Platform};
 use crate::error::{CoreError, CoreResult};
 
 pub struct ClientCheck {
@@ -18,10 +18,11 @@ pub async fn check_youtube_client(
     client_secret: String,
     port: u16,
 ) -> CoreResult<ClientCheck> {
-    let given = consent(AccessGrant::Client {
+    let grant = AccessGrant::Client {
         client_id,
         client_secret,
-    })?;
+    };
+    let given = consent(Platform::Youtube, grant)?;
     let ConsentWith::Client(client) = given else {
         return Err(CoreError::Internal("a client was given".to_owned()));
     };

@@ -28,6 +28,8 @@ const PAGE: &str = include_str!("loopback/page.html");
 pub(super) struct Loopback {
     listener: TcpListener,
     host: String,
+    /// The only one answered, as the client registered it.
+    path: &'static str,
 }
 
 #[derive(Debug)]
@@ -38,17 +40,30 @@ pub(super) enum Reply {
 }
 
 impl Loopback {
-    pub async fn open() -> CoreResult<Self> {
+    /// `path` starts and ends with `/`.
+    pub async fn open(path: &'static str) -> CoreResult<Self> {
         let refused = |error: std::io::Error| CoreError::System(error.kind().to_string());
         let any_port = SocketAddr::from((Ipv4Addr::LOCALHOST, 0));
         let listener = TcpListener::bind(any_port).await.map_err(refused)?;
         let host = listener.local_addr().map_err(refused)?.to_string();
-        Ok(Self { listener, host })
+        Ok(Self {
+            listener,
+            host,
+            path,
+        })
     }
 
-    /// Without a path, as the platforms document it: the browser asks for `/`.
+    /// As the platforms document it: Google without any path, for which the browser asks `/`.
     pub fn address(&self) -> String {
-        format!("http://{}", self.host)
+        let path = if self.path == "/" { "" } else { self.path };
+        format!("http://{}{path}", self.host)
+    }
+
+    fn expected(&self) -> Expected<'_> {
+        Expected {
+            host: &self.host,
+            path: self.path,
+        }
     }
 
     pub async fn reply(self, state: &Secret) -> Reply {
@@ -56,7 +71,7 @@ impl Loopback {
         loop {
             tokio::select! {
                 visit = self.listener.accept(), if visits.len() < MAX_CONNECTIONS => match visit {
-                    Ok((stream, _)) => visits.push(serve(stream, &self.host, state)),
+                    Ok((stream, _)) => visits.push(serve(stream, self.expected(), state)),
                     Err(_) => sleep(PAUSE_AFTER_FAILURE).await,
                 },
                 Some(reply) = visits.next(), if !visits.is_empty() => {
@@ -69,9 +84,16 @@ impl Loopback {
     }
 }
 
-async fn serve(mut stream: TcpStream, host: &str, state: &Secret) -> Option<Reply> {
+/// Where the browser is sent back.
+#[derive(Clone, Copy)]
+struct Expected<'a> {
+    host: &'a str,
+    path: &'a str,
+}
+
+async fn serve(mut stream: TcpStream, expected: Expected<'_>, state: &Secret) -> Option<Reply> {
     let head = timeout(EXCHANGE_TIMEOUT, read_head(&mut stream)).await;
-    let outcome = head.ok()??.answer(host, state);
+    let outcome = head.ok()??.answer(expected, state);
     let response = match &outcome {
         Ok(_) => page(),
         Err(status) => empty(status),
@@ -106,7 +128,7 @@ async fn read_head(stream: &mut TcpStream) -> Option<Head> {
 }
 
 impl Head {
-    fn answer(&self, host: &str, state: &Secret) -> Result<Reply, &'static str> {
+    fn answer(&self, expected: Expected<'_>, state: &Secret) -> Result<Reply, &'static str> {
         let mut lines = self.0.split("\r\n");
         let mut request = lines.next().unwrap_or_default().split(' ');
         let (method, target) = (request.next(), request.next().unwrap_or_default());
@@ -115,11 +137,16 @@ impl Head {
         }
         // A web page could reach this server under a name of its own.
         let mut headers = lines.filter_map(|line| line.split_once(':'));
-        if !headers.any(|(name, value)| name.eq_ignore_ascii_case("host") && value.trim() == host) {
+        let host = |(name, value): (&str, &str)| {
+            name.eq_ignore_ascii_case("host") && value.trim() == expected.host
+        };
+        if !headers.any(host) {
             return Err("400 Bad Request");
         }
         match target.split_once('?') {
-            Some(("/", query)) => reply(query, state).ok_or("400 Bad Request"),
+            Some((path, query)) if path == expected.path => {
+                reply(query, state).ok_or("400 Bad Request")
+            }
             _ => Err("404 Not Found"),
         }
     }

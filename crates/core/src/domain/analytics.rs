@@ -4,7 +4,7 @@ use ts_rs::TS;
 
 use super::{
     AnalyticsMonth, Breakdown, EndorsementTiming, EndorserStats, ModAnalytics, ModEvent,
-    UpdateEffect,
+    UpdateEffect, VideoGains,
 };
 
 /// What the analytics screen is about. Every figure follows it, but for the months.
@@ -91,6 +91,8 @@ pub struct Analytics {
     /// Updates of the period, those left out included.
     pub updates_total: u32,
     pub account: AccountAnalytics,
+    /// One entry per connected platform, in the order of the channels.
+    pub videos: Vec<VideoGains>,
 }
 
 /// How much of the period is known.

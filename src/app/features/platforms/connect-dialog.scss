@@ -15,6 +15,14 @@
   list-style: decimal;
 }
 
+.step__code {
+  display: block;
+  margin-top: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .step__link {
   display: table;
   margin-top: 4px;

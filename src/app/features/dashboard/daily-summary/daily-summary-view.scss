@@ -17,31 +17,9 @@
   color: var(--nsd-info-strong);
 }
 
-.five-tiles {
-  @include five-tiles;
-}
-
-.six-tiles {
-  @include six-tiles;
-}
-
-.detail {
-  color: var(--nsd-text-subdued);
-  @include body-sm;
-}
-
-.caption {
-  margin-top: 8px;
-  color: var(--nsd-text-subdued);
-  @include body-sm;
-}
-
-.since {
-  display: flex;
-  gap: 6px;
-  margin-top: 8px;
-  color: var(--nsd-info-strong);
-  @include body-sm;
+.bands {
+  display: grid;
+  gap: 8px;
 }
 
 .ranking {

@@ -8,66 +8,12 @@
   </div>
 }
 
-<div [class]="summary().posts ? 'six-tiles' : 'five-tiles'">
-  <app-stat-tile
-    [label]="'metrics.downloads' | transloco"
-    [icon]="icons.downloads"
-    [value]="summary().observed ? summary().totals.downloads : null"
-    [delta]="change()?.downloads"
-  />
-  <app-stat-tile
-    [label]="'metrics.endorsements' | transloco"
-    [icon]="icons.endorsements"
-    [value]="summary().totals.endorsements"
-    [delta]="change()?.endorsements"
-  />
-  <app-stat-tile
-    [label]="'summary.activeMods' | transloco"
-    [icon]="icons.activeMods"
-    [value]="summary().observed ? summary().totals.activeMods : null"
-    [delta]="change()?.activeMods"
-  />
-  <app-stat-tile
-    [label]="'metrics.kudos' | transloco"
-    [icon]="icons.kudos"
-    [value]="summary().accountGains?.kudos ?? null"
-    [unknown]="accountUnknown()"
-    [delta]="accountChange()?.kudos"
-  />
-  <app-stat-tile
-    [label]="'metrics.profileViews' | transloco"
-    [icon]="icons.profileViews"
-    [value]="summary().accountGains?.profileViews ?? null"
-    [unknown]="accountUnknown()"
-    [delta]="accountChange()?.profileViews"
-  />
-  @if (summary().posts; as posts) {
-    <app-stat-tile
-      [label]="'metrics.posts' | transloco"
-      [icon]="icons.posts"
-      [value]="posts.gain?.amount ?? null"
-      [unknown]="'summary.postsUnknown' | transloco"
-    >
-      <p class="detail">
-        {{ 'summary.postsTotal' | transloco: { total: posts.total.value | fullNumber } }}
-      </p>
-      @if (posts.total.unknown > 0) {
-        <p class="detail">{{ posts.total.unknown | plural: 'units.modsWithoutPosts' }}</p>
-      }
-    </app-stat-tile>
+<div class="bands">
+  <app-summary-band [band]="nexus()" />
+  @if (summary().platforms.length > 0) {
+    <app-videos-band [platforms]="summary().platforms" [day]="summary().day" />
   }
 </div>
-
-<p class="caption">
-  {{ caption() | transloco }}
-</p>
-
-@for (catchUp of catchUps(); track catchUp.key) {
-  <p class="since">
-    <app-icon [path]="icons.since" />
-    {{ catchUp.key | transloco: { date: catchUp.since | longDate } }}
-  </p>
-}
 
 @if (ranked().length > 0) {
   <ol class="ranking">

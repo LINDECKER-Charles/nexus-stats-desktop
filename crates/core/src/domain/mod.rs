@@ -7,6 +7,7 @@ mod alert;
 mod analytics;
 mod analytics_details;
 mod mods;
+mod platform_days;
 mod posts;
 mod profile;
 #[cfg(test)]
@@ -14,6 +15,7 @@ mod serialization_tests;
 mod settings;
 mod stats;
 mod sync;
+mod video_analytics;
 mod videos;
 
 pub use account::*;
@@ -22,9 +24,11 @@ pub use alert::*;
 pub use analytics::*;
 pub use analytics_details::*;
 pub use mods::*;
+pub use platform_days::*;
 pub use posts::*;
 pub use profile::*;
 pub use settings::*;
 pub use stats::*;
 pub use sync::*;
+pub use video_analytics::*;
 pub use videos::*;

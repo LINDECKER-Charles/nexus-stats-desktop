@@ -121,6 +121,18 @@
     "followers": {
       "one": "{{count}} abonné",
       "other": "{{count}} abonnés"
+    },
+    "activeMods": {
+      "one": "{{count}} mod actif",
+      "other": "{{count}} mods actifs"
+    },
+    "followedVideos": {
+      "one": "{{count}} vidéo suivie",
+      "other": "{{count}} vidéos suivies"
+    },
+    "videosLeftOutBefore": {
+      "one": "{{count}} vidéo absente du chiffre précédent",
+      "other": "{{count}} vidéos absentes du chiffre précédent"
     }
   },
   "metrics": {
@@ -135,7 +147,8 @@
   "counters": {
     "views": "Vues",
     "likes": "J’aime",
-    "comments": "Commentaires"
+    "comments": "Commentaires",
+    "followers": "Abonnés"
   },
   "typed": {
     "since": "depuis le {{date}}",
@@ -200,9 +213,19 @@
     "changeDay": "Parcourir les jours",
     "firstDayTitle": "Premier jour de suivi",
     "firstDayMessage": "L’API de Nexus Mods ne donne pas les téléchargements, kudos et vues du profil des jours passés : les gains sont comptés à partir de maintenant. Les endorsements des 30 derniers jours sont déjà là.",
-    "activeMods": "Mods actifs",
     "notObserved": "L’application n’a pas tourné ce jour-là : ses téléchargements, kudos et vues du profil sont inconnus.",
-    "notObservedYet": "Les téléchargements, kudos et vues du profil n’ont pas encore été relevés aujourd’hui."
+    "notObservedYet": "Les téléchargements, kudos et vues du profil n’ont pas encore été relevés aujourd’hui.",
+    "typePosts": "Saisir les posts",
+    "eve": "Veille : {{value}}",
+    "earlier": "Le {{date}} : {{value}}",
+    "gainedThatDay": "{{value}} ce jour-là, selon la plateforme",
+    "noVideoFollowed": "Aucune vidéo suivie pour l’instant.",
+    "videosNotRead": "Vidéos pas encore relevées.",
+    "videosReadOn": "Derniers chiffres relevés le {{date}}.",
+    "videosLeftOutBefore": {
+      "one": "{{count}} vidéo n’est pas dans les chiffres précédents",
+      "other": "{{count}} vidéos ne sont pas dans les chiffres précédents"
+    }
   },
   "chart": {
     "metric": "Statistique",
@@ -356,8 +379,11 @@
       "late": "Donné par YouTube avec deux ou trois jours de retard.",
       "notGiven": "Non donné par la plateforme",
       "nothing": "Pas encore de chiffre à afficher",
-      "nothingWhy": "Aucun n’a encore été reçu pour cette vidéo."
-    }
+      "nothingWhy": "Aucun n’a encore été reçu pour cette vidéo.",
+      "coming": "YouTube donne les gains de chaque jour deux à trois jours plus tard : d’ici là, chaque barre est la valeur à la fin d’un jour."
+    },
+    "analyse": "Analyser cette vidéo",
+    "analyseNamed": "Analyser « {{title}} »"
   },
   "connect": {
     "title": "Connecter {{platform}}",
@@ -375,12 +401,21 @@
     "connected": "{{platform}} est connecté",
     "fields": {
       "clientId": "ID client",
+      "clientKey": "Clé client",
       "clientSecret": "Code secret du client"
     },
     "youtube": {
       "project": "Ouvrez la console Google Cloud et laissez « Créer un projet » sélectionné. Choisissez le type « Application de bureau », saisissez un nom, acceptez le règlement, puis appuyez sur Continuer. L’ID client et le code secret ne sont affichés qu’une fois : gardez cette fenêtre ouverte.",
       "apis": "Dans ce même projet, activez ces deux services.",
       "paste": "Collez les deux valeurs ci-dessous et appuyez sur Connecter. Dans le navigateur, choisissez votre chaîne, puis acceptez les deux autorisations de lecture seule."
+    },
+    "tiktok": {
+      "app": "Ouvrez TikTok for Developers et connectez-vous avec un compte développeur : il se crée avec une adresse e-mail (Sign up), à part de votre compte TikTok. Choisissez Connecter une application, puis Individuelle, donnez-lui un nom et gardez le type Autre.",
+      "sandbox": "Passez en Sandbox, choisissez Create Sandbox et nommez-le. Remplissez sa fiche : icône de 1024 × 1024 px, catégorie, description, adresses des conditions d’utilisation et de la politique de confidentialité, plateforme Desktop et son adresse. Celles de Nexus Stats Desktop conviennent :",
+      "login": "Dans Products, choisissez Add products, puis Login Kit. Dans l’onglet Desktop de Redirect URI, enregistrez cette adresse :",
+      "scopes": "Dans Scopes, choisissez Add scopes et ajoutez ces trois autorisations (user.info.basic y est déjà), puis choisissez Apply changes :",
+      "target": "Dans Sandbox settings, sous Target Users, choisissez Add account et connectez-vous avec le compte TikTok qui publie les vidéos.",
+      "paste": "En haut de la page du sandbox, sous Credentials, affichez la Client key et le Client secret avec leur flèche. Collez-les ci-dessous, puis appuyez sur Connecter. Dans le navigateur, connectez-vous avec ce compte, puis acceptez."
     },
     "links": {
       "console": "Console Google Cloud",
@@ -777,6 +812,11 @@
       "disconnectTitle": "Déconnecter {{platform}} ?",
       "disconnectMessage": "L’application oublie l’accès à {{name}} et demande à la plateforme de le retirer : vos autres profils connectés avec le même compte devront être reconnectés. Les abonnés de la chaîne, ses vidéos, tous leurs chiffres et leurs liens avec vos mods sont effacés de cet ordinateur aussitôt. Cette action est définitive.",
       "disconnected": "{{platform}} est déconnecté"
+    },
+    "videos": {
+      "title": "Vidéos",
+      "unlisted": "Inclure les vidéos non répertoriées",
+      "unlistedHint": "Les vidéos privées ne le sont jamais. Sans les non répertoriées, celles que vous suivez perdent leur historique au bout de 7 jours."
     },
     "language": {
       "title": "Langue",

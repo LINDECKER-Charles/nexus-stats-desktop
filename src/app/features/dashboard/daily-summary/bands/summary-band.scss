@@ -1,0 +1,116 @@
+@use '../../../../../theme/mixins' as *;
+
+:host {
+  --nsd-icon-size: 20px;
+
+  display: block;
+  padding: 12px 16px;
+  border-radius: var(--nsd-radius-lg);
+  background: var(--nsd-surface-translucent-low);
+  container-type: inline-size;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px 16px;
+
+  // The name goes beside the counters only where they all still fit on one line.
+  @container (width >= 760px) {
+    grid-template-columns: 148px minmax(0, 1fr);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nsd-radius-md);
+  background: var(--nsd-surface-translucent-mid);
+  color: var(--nsd-text-translucent-strong);
+}
+
+// On a line of their own, the name and its detail share it.
+.brand__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+
+  @container (width >= 760px) {
+    display: block;
+  }
+}
+
+.brand__name {
+  color: var(--nsd-text-strong);
+  font-weight: 600;
+  @include body-md;
+}
+
+.brand__detail {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 10px 16px;
+}
+
+.cell {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cell__label {
+  // 70% rather than the 50% of the site, which misses AA at this size.
+  color: var(--nsd-text-translucent-moderate);
+  @include title(10px);
+}
+
+.cell__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  color: var(--nsd-text-translucent-strong);
+}
+
+.cell__value {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.cell__note,
+.captions {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.cell__link {
+  justify-self: start;
+  @include body-sm;
+}
+
+.captions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  grid-column: 1 / -1;
+}

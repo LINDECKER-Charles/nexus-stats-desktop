@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { mdiArrowDown, mdiArrowUp, mdiDownload, mdiForum, mdiThumbUp } from '@mdi/js';
@@ -8,6 +8,7 @@ import type { TranslationKey } from '../../../core/i18n/translation-key';
 import type { Metric } from '../../../core/ipc/bindings/Metric';
 import type { ModOverview } from '../../../core/ipc/bindings/ModOverview';
 import type { ModSort } from '../../../core/state/mod-sorting';
+import { POSTS_SHOWN } from '../../../core/state/posts-shown';
 import { Delta } from '../../../shared/delta/delta';
 import { Icon } from '../../../shared/icon/icon';
 import { ModThumbnail } from '../../../shared/mod-thumbnail/mod-thumbnail';
@@ -68,6 +69,7 @@ const NUMBER_COLUMNS: readonly NumberColumn[] = [
 })
 export class ModsTable {
   protected readonly columns = NUMBER_COLUMNS;
+  protected readonly postsShown = inject(POSTS_SHOWN);
   protected readonly icons = {
     descending: mdiArrowDown,
     ascending: mdiArrowUp,

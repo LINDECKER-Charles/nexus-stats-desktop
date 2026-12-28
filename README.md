@@ -39,9 +39,8 @@ These screens show sample data.
 - Analytics over any period, for all mods, a game or a selection: trends, comparisons, breakdown, endorsement habits,
   before and after each update.
 - Per-mod history and latest endorsements.
-- YouTube videos about your mods: connect your own channel, pick the videos, link them to your
-  mods, and follow their views, likes and comments.
-- Posts under each mod: you type the number, which no public access gives, and the app keeps the history.
+- YouTube and TikTok videos about your mods: connect your own account, pick the videos, link them to
+  your mods, and follow their views, likes and comments.
 - Activity feed: endorsements, mods published or updated, likes and comments on your videos, alerts.
 - Alert rules, for one mod or all of them: new endorsement, daily gain, total reached, milestones. Others watch
   the likes and comments of your videos.
@@ -70,8 +69,8 @@ Only do this for a file downloaded from this repository. If you would rather not
 - Everything stays on your computer. There is no telemetry and no server of ours.
 - The app talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
   API policy asks, requests carry the application name and version.
-- If you connect a YouTube channel, the app talks to Google too, directly, with an access that
-  the credential store of your system keeps. Otherwise it contacts no other host.
+- If you connect a YouTube channel or a TikTok account, the app talks to Google or TikTok too, directly,
+  with an access that the credential store of your system keeps. Otherwise it contacts no other host.
 - Links you click open in your browser.
 
 What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).
@@ -102,8 +101,8 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
   welcome.
 - Hidden, unpublished and moderated mods are not visible without authentication, so they are not tracked.
 - Unique downloads are published for the whole account only, not per mod.
-- Posts are typed by hand: no public access gives them.
-  [Why](docs/adr/0005-figures-typed-by-the-user.md).
+- Posts are not followed: neither API of Nexus Mods gives their number, even signed in.
+  [Why](docs/adr/0008-hide-the-posts.md).
 - The API has no history of downloads: yours starts when you start using the app. If the app was off for several days,
   the gain is counted on the day it came back. [Why not read it from the website](docs/adr/0003-stay-within-the-api.md).
 - The first synchronisation loads the last 30 days of endorsements. Older ones follow, a few pages at a time.

@@ -1,7 +1,9 @@
+import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
 
 import { requireAccount, requireNoAccount, requireSession } from './core/routing/account.guards';
 import { confirmLeaving } from './core/routing/leave.guard';
+import { POSTS_SHOWN } from './core/state/posts-shown';
 
 export const routes: Routes = [
   {
@@ -34,6 +36,7 @@ export const routes: Routes = [
       {
         // Before `mods/:uid`, which would take it for a mod.
         path: 'mods/posts',
+        canMatch: [() => inject(POSTS_SHOWN)],
         canDeactivate: [confirmLeaving],
         loadComponent: () => import('./features/mods/posts/posts.page').then((m) => m.PostsPage),
       },

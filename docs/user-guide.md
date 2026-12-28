@@ -16,13 +16,13 @@ every 30 minutes while it runs.
 
 | Screen | Content |
 |---|---|
-| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary says what each mod did, and how many kudos and views the profile gained; the arrows go from day to day. |
+| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary has one band per source: Nexus Mods (downloads, endorsements, kudos, profile views), then one folded line for the videos, with the views of each connected platform. Each mod's gains are listed below; the arrows go from day to day. |
 | **Mods** | Every public mod, as a grid or a table, with search, game filter and sorting. Open one for its history and latest endorsements. |
 | **Videos** | Your videos about your mods, with their views, likes and comments. In a narrow window, reach it from **Mods**. |
 | **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
 | **Activity** | Endorsements, mods published or updated, likes and comments on your videos, triggered alerts. |
 | **Alerts** | Your alert rules. |
-| **Settings** | Profiles, platforms, language, interval, notifications, startup. |
+| **Settings** | Profiles, platforms, videos, language, interval, notifications, startup. |
 
 ## Follow several profiles
 
@@ -42,8 +42,8 @@ notification, which lists the downloads and endorsements of those that gained so
 
 ## Videos
 
-Connect your YouTube channel to a profile: the app then follows the views, likes and comments of your videos by itself,
-like the figures of your mods. It reads your own channel only, and cannot change anything there.
+Connect your YouTube channel or your TikTok account to a profile: the app then follows the views, likes and comments of
+your videos by itself, like the figures of your mods. It reads your own account only, and cannot change anything there.
 
 ### Connect YouTube
 
@@ -62,6 +62,30 @@ This access is yours: it works for your Google account only, without any review 
 months without use. Other profiles of the app reuse it. Disconnecting one of them also cuts off those that read a
 channel of the same Google account: connect them again.
 
+### Connect TikTok
+
+About 10 minutes, once. You need the TikTok account that publishes the videos.
+
+1. Open [TikTok for Developers](https://developers.tiktok.com/apps) and log in with a developer account: it is created
+   with an email address (**Sign up**), apart from your TikTok account. Choose **Connect an app**, then **Individual**,
+   give it a name and keep the type **Other**.
+2. Switch to **Sandbox**, choose **Create Sandbox** and name it. Fill in its details: a 1024 × 1024 px icon, a category,
+   a description, the addresses of the terms of service and of the privacy policy, the **Desktop** platform and its
+   address. The [license](../LICENSE), the [privacy policy](../PRIVACY.md) and the repository of the app will do.
+3. In **Products**, choose **Add products**, then **Login Kit**. In the **Desktop** tab of **Redirect URI**, register
+   `http://127.0.0.1:*/callback/`.
+4. In **Scopes**, choose **Add scopes** and add `user.info.profile`, `user.info.stats` and `video.list`;
+   `user.info.basic` is already there. Choose **Apply changes**.
+5. In **Sandbox settings**, under **Target Users**, choose **Add account** and log in with the TikTok account that
+   publishes the videos.
+6. At the top of the sandbox page, under **Credentials**, show the **Client key** and the **Client secret**. In the app,
+   open *Settings > Platforms > Connect TikTok*, paste them, then choose **Connect**. In the browser, log in with that
+   account and accept.
+
+TikTok reviews the apps that are published, and refuses those for personal use: a sandbox needs no review, and only
+reads the accounts that you added to it. TikTok only lists public videos: a video that you make private leaves the app a
+week later, with its figures. TikTok gives totals only, never the gains of a day.
+
 ### Choose the videos and link them
 
 1. In **Videos**, choose **Add videos** and tick all those you want to follow.
@@ -73,8 +97,15 @@ channel of the same Google account: connect them again.
 - **Unknown** means that the platform does not give this counter: on YouTube, for instance, when you turned comments off
   or hid the likes.
 - The app shows the previous reading rather than a gain: the terms of YouTube forbid computing one. The gains per day of
-  the chart come from YouTube itself, two or three days late.
-- A video that you delete on YouTube disappears from the app a week later.
+  the chart come from YouTube itself, two or three days late. Until then, the chart shows the value at the end of each
+  day.
+- The chart icon of a video, in **Videos** or in the *Videos* tab of a mod, opens its page: one chart per counter.
+- In the daily summary, the line *Videos* gives the views of the followed videos of each platform, never added together:
+  the terms of YouTube forbid it. Click it to unfold the band of each platform, which shows the previous total as it
+  is, and the gains of a day once the platform gives them.
+- Private videos are never read. A video that you delete, or make private, disappears from the app a week later.
+- Unlisted YouTube videos are read like public ones. To leave them out, turn off *Settings > Videos > Include unlisted
+  videos*: those you followed lose their history a week later, unless you turn it back on before.
 
 ### Let an agent link the videos
 
@@ -115,14 +146,8 @@ soon as Google refuses the access.
 
 ## Posts
 
-No public access gives the number of posts under a mod: you read it on its page and type it. In **Mods**, choose
-**Update the posts**. **Open the posts** leads to the page where you read the number, your answers included. A field
-left empty keeps its last number.
-
-- One value per day: the last one of the day replaces the others. So a mistake is corrected on the same day.
-- The first number has no gain, since there is nothing to compare it with.
-
-Posts trigger no alert and are not part of Analytics.
+Posts are not followed: neither API of Nexus Mods gives their number, even signed in, and an app may not read it on the
+website. The numbers typed with an earlier version are kept, for the day Nexus Mods gives it.
 
 ## Alerts
 
@@ -181,7 +206,7 @@ its own readings, so a day during which it did not run stays unknown.
 | "Downloads counted since…", "Kudos and profile views counted since…" | The app was off for several days. The gain covers all of them. |
 | A paler bar in Analytics | An estimate: the app was off, and the gain was spread evenly over those days. The total is exact. |
 | Endorsements on a day without downloads | Endorsements are dated by Nexus Mods, so they are known even when the app was off. |
-| A lower total | Nexus Mods corrected its counter, a mod was hidden, or a kudos was withdrawn. For a video: the platform corrected its counter, or a like or comment was withdrawn. For posts: the number you typed is lower than the previous one. |
+| A lower total | Nexus Mods corrected its counter, a mod was hidden, or a kudos was withdrawn. For a video: the platform corrected its counter, or a like or comment was withdrawn. |
 
 ## Troubleshooting
 

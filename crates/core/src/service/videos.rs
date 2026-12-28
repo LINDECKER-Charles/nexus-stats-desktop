@@ -106,13 +106,14 @@ impl StatsService {
         &self,
         platform: Platform,
         connections: &dyn Connections,
+        unlisted: bool,
     ) -> CoreResult<ReadingOutcome> {
         let _running = self.reading_lock.lock().await;
         // Listens before the account is read, so no change can slip in between.
         let tracking_changed = self.tracking_changed.notified();
         let clock = Arc::clone(&self.clock);
         tokio::select! {
-            outcome = reading::read(&self.db, connections, clock, platform) => outcome,
+            outcome = reading::read(&self.db, connections, clock, platform, unlisted) => outcome,
             () = tracking_changed => Err(CoreError::NotTracking),
         }
     }
@@ -124,6 +125,13 @@ impl StatsService {
         platform: Platform,
         connections: &dyn Connections,
     ) -> CoreResult<ReadingOutcome> {
-        reading::read(&self.db, connections, Arc::clone(&self.clock), platform).await
+        reading::read(
+            &self.db,
+            connections,
+            Arc::clone(&self.clock),
+            platform,
+            true,
+        )
+        .await
     }
 }

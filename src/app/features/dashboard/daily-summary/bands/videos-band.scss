@@ -1,0 +1,93 @@
+@use '../../../../../theme/mixins' as *;
+
+:host {
+  --nsd-icon-size: 20px;
+
+  display: block;
+}
+
+.fold__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  border-radius: var(--nsd-radius-lg);
+  background: var(--nsd-surface-translucent-low);
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background: var(--nsd-surface-translucent-mid);
+  }
+}
+
+.fold__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--nsd-radius-md);
+  background: var(--nsd-surface-translucent-mid);
+  color: var(--nsd-text-translucent-strong);
+}
+
+.fold__name {
+  color: var(--nsd-text-strong);
+  font-weight: 600;
+  @include body-md;
+}
+
+.views {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  min-width: 0;
+}
+
+.view {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--nsd-text-translucent-strong);
+}
+
+.view__name,
+.view__none {
+  color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.view__unit {
+  --nsd-icon-size: 16px;
+
+  margin-left: 4px;
+  color: var(--nsd-text-subdued);
+}
+
+.view__value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.fold__chevron {
+  margin-left: auto;
+  color: var(--nsd-text-subdued);
+  transition: rotate var(--nsd-transition);
+
+  .fold[open] & {
+    rotate: 180deg;
+  }
+}
+
+.fold__bands {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}

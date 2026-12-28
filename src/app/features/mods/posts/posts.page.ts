@@ -1,4 +1,14 @@
-import { afterNextRender, Component, inject, Injector, signal, viewChildren } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  effect,
+  inject,
+  Injector,
+  input,
+  signal,
+  untracked,
+  viewChildren,
+} from '@angular/core';
 import type { ViewWillEnter } from '@ionic/angular';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { mdiPuzzle } from '@mdi/js';
@@ -60,8 +70,20 @@ export class PostsPage implements Leavable, ViewWillEnter {
   protected readonly submitted = signal(false);
   protected readonly failure = signal<ErrorCode | null>(null);
 
+  /** `?mod=`: the mod whose page led here, whose field takes the focus. */
+  readonly mod = input<string>();
+  private focusedFor: string | undefined;
+
   constructor() {
     inject(UnsavedInput).watch(this);
+    // Once per mod: the list reloads at each change of data, and must not take the focus back.
+    effect(() => {
+      const uid = this.mod();
+      if (uid && uid !== this.focusedFor && this.mods.data()) {
+        this.focusedFor = uid;
+        untracked(() => this.focusField(uid));
+      }
+    });
   }
 
   ionViewWillEnter(): void {

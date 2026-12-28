@@ -1,7 +1,7 @@
 import { Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { mdiEyeOff, mdiPuzzleEdit } from '@mdi/js';
+import { mdiChartBar, mdiEyeOff, mdiPuzzleEdit } from '@mdi/js';
 
 import type { Video } from '../../../core/ipc/bindings/Video';
 import { Button } from '../../../shared/button/button';
@@ -31,7 +31,7 @@ import { VideoThumbnail } from './video-thumbnail';
   styleUrl: './video-row.scss',
 })
 export class VideoRow {
-  protected readonly icons = { edit: mdiPuzzleEdit, unfollow: mdiEyeOff };
+  protected readonly icons = { analyse: mdiChartBar, edit: mdiPuzzleEdit, unfollow: mdiEyeOff };
   protected readonly counters = VIDEO_COUNTERS;
 
   readonly video = input.required<Video>();

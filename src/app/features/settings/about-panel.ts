@@ -4,8 +4,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { SessionStore } from '../../core/state/session.store';
 import { ExternalLink } from '../../shared/external-link/external-link';
 import { Panel } from '../../shared/panel/panel';
-
-const REPOSITORY = 'https://github.com/LINDECKER-Charles/nexus-stats-desktop';
+import { REPOSITORY } from '../../shared/repository/repository';
 
 @Component({
   selector: 'app-about-panel',
@@ -50,8 +49,5 @@ const REPOSITORY = 'https://github.com/LINDECKER-Charles/nexus-stats-desktop';
 })
 export class AboutPanel {
   protected readonly session = inject(SessionStore);
-  protected readonly links = {
-    source: REPOSITORY,
-    license: `${REPOSITORY}/blob/main/LICENSE`,
-  };
+  protected readonly links = REPOSITORY;
 }

@@ -49,7 +49,11 @@
 
     <div class="charts">
       @for (counter of counters; track counter) {
-        <app-video-chart [counter]="counter" [days]="history.days" />
+        <app-video-chart
+          [counter]="counter"
+          [days]="history.days"
+          [late]="video.platform === 'youtube'"
+        />
       }
       @if (video.platform === 'youtube') {
         <app-youtube-links />

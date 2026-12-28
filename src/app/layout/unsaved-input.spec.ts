@@ -4,8 +4,12 @@ import { vi } from 'vitest';
 import { closeApp, openApp, PATIENCE, rest } from '../../testing/open-app';
 import { fakeApi, FIRST_PROFILE, SECOND_PROFILE } from '../../testing/provide-fake-api';
 import { fill } from '../../testing/submit';
+import { POSTS_SHOWN } from '../core/state/posts-shown';
 import { SessionStore } from '../core/state/session.store';
 import { Dialogs } from '../shared/dialog/dialogs';
+
+/** Posts are shown so that their page can be reached. */
+const POSTS = [{ provide: POSTS_SHOWN, useValue: true }];
 
 const PAGES = [
   {
@@ -30,7 +34,7 @@ describe('switching profiles with something unsaved', { timeout: 30_000 }, () =>
   afterEach(closeApp);
 
   it.each(PAGES)('asks first on $url', async ({ url, enter, kept }) => {
-    const { press, root } = await openApp(url, fakeApi({ scenario: 'two-profiles' }));
+    const { press, root } = await openApp(url, fakeApi({ scenario: 'two-profiles' }), POSTS);
     const confirm = vi.spyOn(TestBed.inject(Dialogs), 'confirm');
     const shown = () => TestBed.inject(SessionStore).account()?.memberId;
     enter(root);
@@ -52,7 +56,7 @@ describe('switching profiles with something unsaved', { timeout: 30_000 }, () =>
   });
 
   it('does not ask when nothing would be lost', async () => {
-    const { press } = await openApp('/mods/posts', fakeApi({ scenario: 'two-profiles' }));
+    const { press } = await openApp('/mods/posts', fakeApi({ scenario: 'two-profiles' }), POSTS);
     const confirm = vi.spyOn(TestBed.inject(Dialogs), 'confirm');
     press('app-profile-option', 'PewterHeron');
     const shown = () => TestBed.inject(SessionStore).account()?.memberId;

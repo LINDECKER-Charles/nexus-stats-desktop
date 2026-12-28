@@ -18,8 +18,15 @@ Only if you connect a YouTube channel:
 | Google: `accounts.google.com` (in your browser), `oauth2.googleapis.com`, `youtube.googleapis.com`, `youtubeanalytics.googleapis.com` | The access you created, the identifiers of your videos | Read your channel, your videos and their figures |
 | YouTube's image server: `i.ytimg.com` | Requests for thumbnails | Display them |
 
+Only if you connect a TikTok account:
+
+| To | What | Why |
+|---|---|---|
+| TikTok: `www.tiktok.com` (in your browser), `open.tiktokapis.com` | The access you created | Read your account, your public videos and their figures |
+| TikTok's image servers: `*.tiktokcdn.com`, `*.tiktokcdn-eu.com`, `*.tiktokcdn-us.com` | Requests for thumbnails | Display them |
+
 As with any website, each of them sees your IP address and applies its own privacy policy: [Nexus Mods][nexus],
-[Google][google]. The app uses YouTube API Services: by connecting a channel, you agree to the
+[Google][google], [TikTok][tiktok]. The app uses YouTube API Services: by connecting a channel, you agree to the
 [YouTube Terms of Service][youtube]. The app only reads: it cannot publish, change or delete anything there. It never asks
 for a password, and shares what it read with nobody. Links you click open in your browser.
 
@@ -32,8 +39,8 @@ SQLite files, in the application data folder:
   - the endorsements received: public name, member number, avatar address and time;
   - the activity feed and your alerts;
   - the number of posts of your mods, that you typed;
-  - if you connected YouTube: the channel, the title, description, address and thumbnail address of its videos, and
-    the figures of those you follow;
+  - if you connected YouTube or TikTok: the channel, the title, description, address and thumbnail address of its
+    videos (none for TikTok), and the figures of those you follow;
 - `app.db`: the list of those accounts and your settings. If it gets damaged, the app keeps it under the name
   `app.damaged-1.db` and starts a new one.
 
@@ -71,8 +78,10 @@ of your Google account](https://security.google.com/settings/security/permission
 - Google withdraws all the accesses that you gave to the app with the same Google account: connect the other profiles
   that use it again. The same goes when you stop following a profile.
 - The client ID and secret are erased with the last profile that is connected.
+- TikTok withdraws the app from your TikTok account: connect the other profiles that read it again. Offline, withdraw
+  it from the settings of the TikTok app.
 
-If you only withdraw the access from your Google account, the app erases what it read 30 days after Google last accepted
+If you only withdraw the access from your Google or TikTok account, the app erases what it read 30 days after Google last accepted
 the access, unless you connect again. If it did not run meanwhile, it does so at its next start.
 
 ## Questions
@@ -82,3 +91,4 @@ Ask them, or complain, through the [support page](SUPPORT.md).
 [nexus]: https://help.nexusmods.com/article/20-privacy-policy
 [google]: https://policies.google.com/privacy
 [youtube]: https://www.youtube.com/t/terms
+[tiktok]: https://www.tiktok.com/legal/privacy-policy

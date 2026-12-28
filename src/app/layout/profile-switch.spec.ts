@@ -4,11 +4,15 @@ import { TestBed } from '@angular/core/testing';
 import { textOf } from '../../testing/mount';
 import { closeApp, openApp, PATIENCE, rest } from '../../testing/open-app';
 import { fakeApi, FIRST_PROFILE, SECOND_PROFILE } from '../../testing/provide-fake-api';
+import { POSTS_SHOWN } from '../core/state/posts-shown';
 import { SessionStore } from '../core/state/session.store';
+
+const POSTS = [{ provide: POSTS_SHOWN, useValue: true }];
 
 async function open(url: string) {
   const api = fakeApi({ scenario: 'two-profiles' });
-  return { api, ...(await openApp(url, api)) };
+  // Posts are shown so that their page can be reached.
+  return { api, ...(await openApp(url, api, POSTS)) };
 }
 
 // The first one loads the code of every screen, which takes a while on a busy machine.

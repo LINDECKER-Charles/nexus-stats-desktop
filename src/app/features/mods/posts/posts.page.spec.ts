@@ -8,10 +8,10 @@ import { fill, submitTwice } from '../../../../testing/submit';
 import { Toasts } from '../../../shared/toast/toasts';
 import { PostsPage } from './posts.page';
 
-async function render() {
+async function render(given: Readonly<Record<string, unknown>> = {}) {
   const api = fakeApi();
   const dialogs = stubDialogs();
-  const { fixture, root } = await mount(PostsPage, {}, api);
+  const { fixture, root } = await mount(PostsPage, given, api);
   document.body.replaceChildren(root);
   fixture.componentInstance.ionViewWillEnter();
   await vi.waitFor(() => expect(root.querySelector('form')).not.toBeNull());
@@ -108,5 +108,11 @@ describe('updating the posts', () => {
     dialogs.confirm.mockResolvedValueOnce(true);
     await expect(fixture.componentInstance.canLeave()).resolves.toBe(true);
     expect(fixture.componentInstance.canLeave()).toBe(true);
+  });
+
+  it('focuses the field of the mod whose page led here', async () => {
+    const [, , third] = await fakeApi().mods(FIRST_PROFILE);
+    const { inputs } = await render({ mod: third?.uid });
+    await vi.waitFor(() => expect(document.activeElement).toBe(inputs()[2]));
   });
 });

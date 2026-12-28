@@ -29,6 +29,16 @@ describe('videos of a mod', () => {
     ]);
   });
 
+  it('leads to the curves of each video', async () => {
+    const { api, root, uid } = await render('Ember Lantern Overhaul');
+    const { videos } = await api.modVideos(FIRST_PROFILE, uid);
+    const links = [...root.querySelectorAll('.actions a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      videos.map(({ id }) => `/videos/${String(id)}`),
+    );
+    expect(links[0]?.getAttribute('aria-label')).toBe(`Analyse “${videos[0]?.title ?? ''}”`);
+  });
+
   it('says how to get a video here when there is none', async () => {
     const { root } = await render('Candlelit Interiors');
     expect(textOf(root.querySelector('app-empty-state'))).toContain('No video about this mod');

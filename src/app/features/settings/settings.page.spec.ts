@@ -88,6 +88,18 @@ describe('settings', () => {
     expect(TestBed.inject(SessionStore).settings()?.launchAtStartup).toBe(false);
   });
 
+  it('leaves the unlisted videos out when asked to', async () => {
+    const { api, page } = await render();
+    const save = vi.spyOn(api, 'updateSettings');
+    const unlisted = page.querySelector<HTMLElement>('app-videos-panel [role=switch]');
+    expect(unlisted?.getAttribute('aria-checked')).toBe('true');
+    expect(page.textContent).toContain('Private videos never are');
+
+    unlisted?.click();
+    await vi.waitFor(() => expect(unlisted?.getAttribute('aria-checked')).toBe('false'));
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ followUnlistedVideos: false }));
+  });
+
   it('erases nothing without a confirmation', async () => {
     const { api, press } = await render();
     const erase = vi.spyOn(api, 'removeProfile');

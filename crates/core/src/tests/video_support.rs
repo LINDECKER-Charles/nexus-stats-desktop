@@ -82,8 +82,17 @@ impl Studio {
     }
 
     pub async fn read(&self, platform: Platform) -> CoreResult<ReadingOutcome> {
+        self.read_with(platform, true).await
+    }
+
+    pub async fn read_with(
+        &self,
+        platform: Platform,
+        unlisted: bool,
+    ) -> CoreResult<ReadingOutcome> {
         let connections = self.connections.as_ref();
-        self.world.service.read_channel(platform, connections).await
+        let service = &self.world.service;
+        service.read_channel(platform, connections, unlisted).await
     }
 
     pub async fn try_read_at(&self, now: &str) -> CoreResult<ReadingOutcome> {

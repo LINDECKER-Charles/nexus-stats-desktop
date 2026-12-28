@@ -76,6 +76,17 @@ pub enum Visibility {
     Private,
 }
 
+impl Visibility {
+    /// A video that is not read is treated like one the platform no longer lists.
+    pub fn is_read(self, unlisted: bool) -> bool {
+        match self {
+            Self::Public => true,
+            Self::Unlisted => unlisted,
+            Self::Private => false,
+        }
+    }
+}
+
 /// Enough to name a video and open it.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]

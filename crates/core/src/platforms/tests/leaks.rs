@@ -12,11 +12,12 @@ use wiremock::ResponseTemplate;
 use super::support::{
     ACCESS_TOKEN, ALL_SCOPES, CLIENT_ID, CLIENT_SECRET, CODE, LONG_TOKEN, MEMBER, MemoryStore,
     REFRESH_TOKEN, Stage, client_grant, google_token, instagram_account, ok, secret, services,
-    token_grant, youtube_channel,
+    tiktok_grant, token_grant, youtube_channel,
 };
 use crate::domain::{AccessGrant, Platform};
 use crate::error::CoreError;
 use crate::platforms::Connections;
+use crate::platforms::oauth::Client;
 use crate::secrets::SecretStore;
 
 const MARK: &str = "SECRET";
@@ -109,6 +110,25 @@ async fn a_whole_connection_tells_no_secret() {
 }
 
 #[tokio::test]
+async fn a_whole_connection_to_tiktok_tells_no_secret() {
+    listen();
+    let stage = Stage::new().await;
+    stage.tiktok().await;
+    stage
+        .answers("POST", "/tiktok/revoke", ResponseTemplate::new(500))
+        .await;
+    let channel = stage
+        .accesses
+        .grant(MEMBER, Platform::Tiktok, tiktok_grant());
+    assert_hidden(&channel.await);
+    stage.clock.set("2026-03-12T12:00:00Z");
+    assert_hidden(&stage.accesses.token(MEMBER, Platform::Tiktok).await);
+    assert_hidden(&stage.store.read("access/101/tiktok"));
+    stage.part(MEMBER, Platform::Tiktok).await;
+    assert_journal("TikTok was not told");
+}
+
+#[tokio::test]
 async fn an_indiscreet_platform_is_not_repeated() {
     listen();
     for status in [200, 302, 400, 401, 403, 404, 429, 500] {
@@ -122,6 +142,10 @@ async fn an_indiscreet_platform_is_not_repeated() {
                 ("GET", "/instagram/v27.0/me"),
                 ("GET", "/instagram/v27.0/me/media"),
                 ("GET", "/instagram/refresh_access_token"),
+                ("POST", "/tiktok/token"),
+                ("POST", "/tiktok/revoke"),
+                ("GET", "/tiktok/v2/user/info/"),
+                ("POST", "/tiktok/v2/video/list/"),
             ] {
                 stage.answers(verb, route, answer.clone()).await;
             }
@@ -135,6 +159,7 @@ async fn assert_everything_fails_silently(stage: &Stage) {
     for (platform, grant) in [
         (Platform::Youtube, client_grant()),
         (Platform::Instagram, token_grant(LONG_TOKEN)),
+        (Platform::Tiktok, tiktok_grant()),
     ] {
         let granted = accesses.replace(MEMBER, platform, grant).await;
         assert_silent(&granted.unwrap_err());
@@ -150,9 +175,13 @@ async fn assert_everything_fails_silently(stage: &Stage) {
     }
     let access = json!({ "clientId": CLIENT_ID, "clientSecret": CLIENT_SECRET,
         "refreshToken": REFRESH_TOKEN });
-    stage.store.put("access/101/youtube", &access);
-    let refreshed = accesses.token(MEMBER, Platform::Youtube).await;
-    assert_silent(&refreshed.unwrap_err());
+    for platform in [Platform::Youtube, Platform::Tiktok] {
+        stage
+            .store
+            .put(&format!("access/101/{}", name(platform)), &access);
+        let refreshed = accesses.token(MEMBER, platform).await;
+        assert_silent(&refreshed.unwrap_err());
+    }
     stage.store.put("access/101/instagram", &old_token());
     if let Err(error) = accesses.token(MEMBER, Platform::Instagram).await {
         assert_silent(&error);
@@ -161,6 +190,14 @@ async fn assert_everything_fails_silently(stage: &Stage) {
         stage.part(MEMBER, platform).await;
     }
     assert!(!JOURNAL.0.lock().unwrap().contains(MARK));
+}
+
+const fn name(platform: Platform) -> &'static str {
+    match platform {
+        Platform::Youtube => "youtube",
+        Platform::Instagram => "instagram",
+        Platform::Tiktok => "tiktok",
+    }
 }
 
 fn old_token() -> serde_json::Value {
@@ -187,9 +224,15 @@ async fn an_unreachable_platform_is_told_without_its_address() {
         !error.to_string().contains("refresh_access_token"),
         "{error}"
     );
-    let error = services.google.revoke(&token).await.unwrap_err();
-    assert!(matches!(error, CoreError::Network(_)), "{error}");
-    assert_silent(&error);
+    let client = Client {
+        id: CLIENT_ID.to_owned(),
+        secret: secret(CLIENT_SECRET),
+    };
+    for authority in [&services.google, &services.tiktok_login] {
+        let error = authority.withdraw(&client, &token).await.unwrap_err();
+        assert!(matches!(error, CoreError::Network(_)), "{error}");
+        assert_silent(&error);
+    }
 }
 
 #[tokio::test]

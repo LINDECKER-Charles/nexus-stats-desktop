@@ -17,13 +17,13 @@ toutes les 30 minutes tant qu'elle tourne.
 
 | Écran | Contenu |
 |---|---|
-| **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour dit ce que chaque mod a fait, et combien de kudos et de vues le profil a gagnés ; les flèches passent d'un jour à l'autre. |
+| **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour a une bande par source : Nexus Mods (téléchargements, endorsements, kudos, vues du profil), puis une ligne repliée pour les vidéos, avec les vues de chaque plateforme connectée. Les gains de chaque mod sont listés dessous ; les flèches passent d'un jour à l'autre. |
 | **Mods** | Tous les mods publics, en grille ou en tableau, avec recherche, filtre par jeu et tri. Ouvrez-en un pour son historique et ses derniers endorsements. |
 | **Vidéos** | Vos vidéos sur vos mods, avec leurs vues, « J'aime » et commentaires. Dans une fenêtre étroite, on y va depuis **Mods**. |
 | **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
 | **Activité** | Endorsements, mods publiés ou mis à jour, « J'aime » et commentaires de vos vidéos, alertes déclenchées. |
 | **Alertes** | Vos règles d'alerte. |
-| **Réglages** | Profils, plateformes, langue, intervalle, notifications, démarrage. |
+| **Réglages** | Profils, plateformes, vidéos, langue, intervalle, notifications, démarrage. |
 
 ## Suivre plusieurs profils
 
@@ -43,9 +43,9 @@ seule notification, qui liste les téléchargements et endorsements de ceux qui 
 
 ## Vidéos
 
-Connectez votre chaîne YouTube à un profil : l'application suit alors d'elle-même les vues, les « J'aime » et les
-commentaires de vos vidéos, comme les chiffres de vos mods. Elle ne lit que votre propre chaîne et ne peut rien y
-modifier.
+Connectez votre chaîne YouTube ou votre compte TikTok à un profil : l'application suit alors d'elle-même les vues, les
+« J'aime » et les commentaires de vos vidéos, comme les chiffres de vos mods. Elle ne lit que votre propre compte et ne
+peut rien y modifier.
 
 ### Connecter YouTube
 
@@ -66,6 +66,32 @@ Cet accès est le vôtre : il ne marche que pour votre compte Google, sans contr
 mois sans utilisation. Les autres profils de l'application le réutilisent. Déconnecter l'un d'eux coupe aussi ceux qui
 lisent une chaîne du même compte Google : connectez-les à nouveau.
 
+### Connecter TikTok
+
+Environ 10 minutes, une seule fois. Il faut le compte TikTok qui publie les vidéos.
+
+1. Ouvrez [TikTok for Developers](https://developers.tiktok.com/apps) et connectez-vous avec un compte développeur : il
+   se crée avec une adresse e-mail (**Sign up**), à part de votre compte TikTok. Choisissez **Connecter une
+   application**, puis **Individuelle**, donnez-lui un nom et gardez le type **Autre**.
+2. Passez en **Sandbox**, choisissez **Create Sandbox** et nommez-le. Remplissez sa fiche : icône de 1024 × 1024 px,
+   catégorie, description, adresses des conditions d'utilisation et de la politique de confidentialité, plateforme
+   **Desktop** et son adresse. La [licence](../LICENSE), la [politique de confidentialité](../PRIVACY.md) et le dépôt de
+   l'application conviennent.
+3. Dans **Products**, choisissez **Add products**, puis **Login Kit**. Dans l'onglet **Desktop** de **Redirect URI**,
+   enregistrez `http://127.0.0.1:*/callback/`.
+4. Dans **Scopes**, choisissez **Add scopes** et ajoutez `user.info.profile`, `user.info.stats` et `video.list` ;
+   `user.info.basic` y est déjà. Choisissez **Apply changes**.
+5. Dans **Sandbox settings**, sous **Target Users**, choisissez **Add account** et connectez-vous avec le compte TikTok
+   qui publie les vidéos.
+6. En haut de la page du sandbox, sous **Credentials**, affichez la **Client key** et le **Client secret**. Dans
+   l'application, ouvrez *Réglages > Plateformes > Connecter TikTok*, collez-les, puis choisissez **Connecter**. Dans le
+   navigateur, connectez-vous avec ce compte et acceptez.
+
+TikTok contrôle les applications publiées et refuse celles à usage personnel : un sandbox n'a pas besoin de contrôle, et
+ne lit que les comptes que vous y avez ajoutés. TikTok ne liste que les vidéos publiques : une vidéo que vous rendez
+privée quitte l'application une semaine plus tard, avec ses chiffres. TikTok ne donne que des totaux, jamais les gains
+d'un jour.
+
 ### Choisir les vidéos et les relier
 
 1. Dans **Vidéos**, choisissez **Ajouter des vidéos** et cochez toutes celles que vous voulez suivre.
@@ -77,8 +103,18 @@ lisent une chaîne du même compte Google : connectez-les à nouveau.
 - **Inconnu** veut dire que la plateforme ne donne pas ce compteur : sur YouTube, par exemple, si vous avez désactivé
   les commentaires ou masqué les « J'aime ».
 - L'application affiche le relevé précédent plutôt qu'un gain : les conditions de YouTube interdisent d'en calculer un.
-  Les gains par jour du graphique viennent de YouTube même, avec deux ou trois jours de retard.
-- Une vidéo que vous supprimez de YouTube disparaît de l'application une semaine plus tard.
+  Les gains par jour du graphique viennent de YouTube même, avec deux ou trois jours de retard. D'ici là, le graphique
+  montre la valeur à la fin de chaque jour.
+- L'icône graphique d'une vidéo, dans **Vidéos** ou dans l'onglet *Vidéos* d'un mod, ouvre sa page : un graphique par
+  compteur.
+- Dans le résumé du jour, la ligne *Vidéos* donne les vues des vidéos suivies de chaque plateforme, jamais additionnées :
+  les conditions de YouTube l'interdisent. Cliquez dessus pour déplier la bande de chaque plateforme, qui montre le total
+  précédent tel quel, et les gains d'un jour une fois que la plateforme les donne.
+- Les vidéos privées ne sont jamais lues. Une vidéo que vous supprimez, ou que vous rendez privée, disparaît de
+  l'application une semaine plus tard.
+- Les vidéos YouTube non répertoriées sont lues comme les publiques. Pour les écarter, désactivez *Réglages > Vidéos >
+  Inclure les vidéos non répertoriées* : celles que vous suiviez perdent leur historique une semaine plus tard, sauf si
+  vous le réactivez avant.
 
 ### Laisser un agent relier les vidéos
 
@@ -120,14 +156,9 @@ pendant plus longtemps, elles sont effacées dès que Google refuse l'accès.
 
 ## Posts
 
-Aucun accès public ne donne le nombre de posts sous un mod : vous le lisez sur sa page et vous le saisissez. Dans
-**Mods**, choisissez **Mettre à jour les posts**. **Ouvrir les posts** mène à la page où lire le nombre, vos réponses
-comprises. Un champ laissé vide garde son dernier nombre.
-
-- Une saisie par jour : la dernière de la journée remplace les précédentes. Une erreur se corrige donc le jour même.
-- Le premier nombre n'a pas de gain, faute de comparaison.
-
-Les posts ne déclenchent aucune alerte et n'entrent pas dans Analytics.
+Les posts ne sont pas suivis : aucune des deux API de Nexus Mods ne donne leur nombre, même connecté, et une
+application n'a pas le droit de le lire sur le site. Les nombres saisis avec une version précédente sont gardés, pour le
+jour où Nexus Mods le donnera.
 
 ## Alertes
 
@@ -188,7 +219,7 @@ calcule en comparant ses propres relevés : un jour où elle n'a pas tourné res
 | « Téléchargements comptés depuis le… », « Kudos et vues du profil comptés depuis le… » | L'application a été fermée plusieurs jours. Le gain les couvre tous. |
 | Une barre plus pâle dans Analytics | Une estimation : l'application était fermée, et le gain a été réparti également sur ces jours. Le total est exact. |
 | Des endorsements un jour sans téléchargements | Les endorsements sont datés par Nexus Mods : ils sont connus même quand l'application était fermée. |
-| Un total qui baisse | Nexus Mods a corrigé son compteur, un mod a été masqué, ou un kudos a été retiré. Pour une vidéo : la plateforme a corrigé son compteur, ou un « J'aime » ou un commentaire a été retiré. Pour des posts : le nombre saisi est plus bas que le précédent. |
+| Un total qui baisse | Nexus Mods a corrigé son compteur, un mod a été masqué, ou un kudos a été retiré. Pour une vidéo : la plateforme a corrigé son compteur, ou un « J'aime » ou un commentaire a été retiré. |
 
 ## Dépannage
 

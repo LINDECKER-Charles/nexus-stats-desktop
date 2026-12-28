@@ -33,10 +33,12 @@ struct Target {
     member_id: u32,
     channel: StoredChannel,
     followed: Vec<FollowedVideo>,
+    /// Whether unlisted videos are read.
+    unlisted: bool,
 }
 
 impl Target {
-    fn load(conn: &Connection, platform: Platform) -> CoreResult<Self> {
+    fn load(conn: &Connection, platform: Platform, unlisted: bool) -> CoreResult<Self> {
         let tracking = account::require(conn)?;
         let channel = channels::require(conn, platform)?;
         Ok(Self {
@@ -44,6 +46,7 @@ impl Target {
             member_id: tracking.account.member_id,
             followed: videos::followed(conn, channel.id)?,
             channel,
+            unlisted,
         })
     }
 
@@ -62,14 +65,17 @@ impl Target {
 }
 
 /// Fails with `NotConnected` when the platform has no channel, or no longer. A failure is kept on
-/// the channel.
+/// the channel. Private videos are never read, unlisted ones when `unlisted` says so.
 pub async fn read(
     db: &Database,
     connections: &dyn Connections,
     clock: Arc<dyn Clock>,
     platform: Platform,
+    unlisted: bool,
 ) -> CoreResult<ReadingOutcome> {
-    let target = db.read(move |conn| Target::load(conn, platform)).await?;
+    let target = db
+        .read(move |conn| Target::load(conn, platform, unlisted))
+        .await?;
     let target = Arc::new(target);
     match attempt(db, connections, Arc::clone(&clock), &target).await {
         Ok(outcome) => Ok(outcome),

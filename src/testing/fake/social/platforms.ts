@@ -7,13 +7,14 @@ import { fail } from '../profiles';
 import type { FakeWorld } from '../world';
 import { readingOf, setNumber } from './counters';
 import { sampleChannel, sampleLibrary } from './samples';
-import { YOUTUBE } from './seeds';
+import { CHANNELS } from './seeds';
 import type { FakeChannel } from './state';
 import { recordDay } from './videos';
 
 /** Those that can be connected. */
 export const KINDS: Partial<Record<Platform, AccessKind>> = {
   youtube: 'consent',
+  tiktok: 'consent',
 };
 
 /** Checks what can be before asking anything to the platform. */
@@ -45,7 +46,7 @@ export function connect(world: FakeWorld, platform: Platform, now: Date): Channe
     Object.assign(lost, { lastError: null, erasedOn: null, lastReadAt: now.toISOString() });
     return channelOf(lost);
   }
-  const channel = sampleChannel(YOUTUBE, now);
+  const channel = sampleChannel(CHANNELS[platform], now);
   social.channels.push(channel);
   listVideos(world, platform, now);
   return channelOf(channel);

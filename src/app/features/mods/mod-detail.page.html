@@ -8,7 +8,7 @@
       <app-mod-videos [modUid]="uid()" />
     } @else {
       @let posts = mod.overview.posts;
-      <div class="tiles">
+      <div class="tiles" [class.tiles--four]="!postsShown">
         <app-stat-tile
           size="lg"
           [label]="'metrics.downloads' | transloco"
@@ -25,19 +25,26 @@
           [delta]="mod.overview.endorsementsToday"
           [deltaLabel]="'dashboard.gainPeriod' | transloco"
         />
-        <app-stat-tile
-          size="lg"
-          [label]="'metrics.posts' | transloco"
-          [icon]="icons.posts"
-          [value]="posts?.value ?? null"
-          [unknown]="'typed.never' | transloco"
-          [delta]="posts?.gain?.amount"
-          [deltaLabel]="
-            posts?.gain ? ('typed.since' | transloco: { date: posts?.gain?.since | nearDate }) : ''
-          "
-        >
-          <p class="hint">{{ 'modDetail.postsHint' | transloco }}</p>
-        </app-stat-tile>
+        @if (postsShown) {
+          <app-stat-tile
+            size="lg"
+            [label]="'metrics.posts' | transloco"
+            [icon]="icons.posts"
+            [value]="posts?.value ?? null"
+            [unknown]="'typed.never' | transloco"
+            [delta]="posts?.gain?.amount"
+            [deltaLabel]="
+              posts?.gain
+                ? ('typed.since' | transloco: { date: posts?.gain?.since | nearDate })
+                : ''
+            "
+          >
+            <p class="hint">{{ 'modDetail.postsHint' | transloco }}</p>
+            <a class="nsd-link type-posts" routerLink="/mods/posts" [queryParams]="{ mod: uid() }">
+              {{ 'summary.typePosts' | transloco }}
+            </a>
+          </app-stat-tile>
+        }
         <app-stat-tile
           size="lg"
           [label]="'mods.sort.downloadsLast7Days' | transloco"
@@ -57,7 +64,7 @@
           class="chart"
           [heading]="'chart.gains' | transloco"
           [history]="mod.history"
-          [postsHistory]="mod.postsHistory"
+          [postsHistory]="postsShown ? mod.postsHistory : null"
           [trackedSince]="trackedSince()"
         />
         <app-mod-endorsements [endorsements]="mod.recentEndorsements" />

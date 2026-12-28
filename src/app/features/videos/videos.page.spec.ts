@@ -65,8 +65,8 @@ describe('videos page', () => {
   it('only offers the platforms of this version when nothing is connected', async () => {
     const { root } = await render(fakeApi({ scenario: 'no-platform' }));
     const buttons = [...root.querySelectorAll('app-connect-channels button')].map(textOf);
-    expect(buttons).toEqual(['Connect YouTube']);
-    expect(textOf(root)).not.toMatch(/Instagram|TikTok/);
+    expect(buttons).toEqual(['Connect YouTube', 'Connect TikTok']);
+    expect(textOf(root)).not.toMatch(/Instagram/);
     expect(root.querySelectorAll('app-youtube-links a')).toHaveLength(3);
   });
 

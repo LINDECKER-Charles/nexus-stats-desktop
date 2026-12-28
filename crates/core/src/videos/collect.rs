@@ -61,7 +61,8 @@ async fn ask(
             "the access is that of another account".to_owned(),
         ));
     }
-    let videos = reader.videos(token).await?;
+    let mut videos = reader.videos(token).await?;
+    videos.retain(|video| video.visibility.is_read(target.unlisted));
     let requests = plan(clock, &target.followed, &videos);
     Ok(Snapshot {
         channel,

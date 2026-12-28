@@ -1,77 +1,207 @@
 import { mount, textOf } from '../../../../testing/mount';
 import { fakeApi, FIRST_PROFILE } from '../../../../testing/provide-fake-api';
 import type { DailySummary } from '../../../core/ipc/bindings/DailySummary';
+import type { PlatformDay } from '../../../core/ipc/bindings/PlatformDay';
+import { POSTS_SHOWN } from '../../../core/state/posts-shown';
 import { DailySummaryView } from './daily-summary-view';
 
 const api = fakeApi({ now: () => new Date(2026, 2, 10, 15) });
 
-async function show(changes: Partial<DailySummary>) {
-  const { today } = await api.dashboard(FIRST_PROFILE);
-  const { root } = await mount(DailySummaryView, { summary: { ...today, ...changes } }, api);
-  const tiles = [...root.querySelectorAll('app-stat-tile')];
+const total = (value: number | null, unknown = 0) => ({ value, unknown });
+
+function youtube(changes: Partial<PlatformDay> = {}): PlatformDay {
   return {
-    account: tiles.slice(3, 5),
-    posts: tiles[5],
-    since: [...root.querySelectorAll('.since')].map(textOf),
+    platform: 'youtube',
+    videos: 3,
+    readOn: '2026-03-10',
+    previousOn: '2026-03-09',
+    views: { total: total(3_100), previous: total(3_000), gained: null },
+    likes: { total: total(120, 1), previous: total(118), gained: null },
+    comments: { total: total(null, 3), previous: null, gained: null },
+    followers: {
+      value: 1_342,
+      day: '2026-03-10',
+      previous: { value: 1_310, day: '2026-03-03' },
+    },
+    ...changes,
+  };
+}
+
+async function show(changes: Partial<DailySummary>, postsShown = false) {
+  const { today } = await api.dashboard(FIRST_PROFILE);
+  const summary = { ...today, ...changes };
+  const providers = [{ provide: POSTS_SHOWN, useValue: postsShown }];
+  const { root } = await mount(DailySummaryView, { summary }, api, providers);
+  const bands = [...root.querySelectorAll('app-summary-band')];
+  // Each line apart: the template leaves no space between them.
+  const lines = (element: Element) => [...element.children].map(textOf).join(' ');
+  const cells = (band: number) => [...(bands[band]?.querySelectorAll('.cell') ?? [])].map(lines);
+  const captions = (band: number) =>
+    [...(bands[band]?.querySelectorAll('.captions > *') ?? [])].map(textOf);
+  const names = bands.map((band) => lines(band.querySelector('.brand__text') ?? band));
+  const fold = root.querySelector('app-videos-band details');
+  const views = [...root.querySelectorAll('app-videos-band .view')].map(textOf);
+  return { root, bands, names, cells, captions, fold, views };
+}
+
+function tiktok(changes: Partial<PlatformDay> = {}): PlatformDay {
+  return {
+    ...youtube(),
+    platform: 'tiktok',
+    videos: 2,
+    views: { total: total(250), previous: total(240), gained: null },
+    ...changes,
   };
 }
 
 describe('DailySummaryView', () => {
+  it('gives Nexus Mods a band, then each connected platform folded under the videos', async () => {
+    const { names, fold } = await show({ platforms: [youtube(), tiktok()] });
+    expect(names).toEqual([
+      expect.stringMatching(/^Nexus Mods \d+ active mods?$/),
+      'YouTube 3 followed videos',
+      'TikTok 2 followed videos',
+    ]);
+    expect(fold?.hasAttribute('open')).toBe(false);
+    expect(fold?.querySelector('summary .fold__name')?.textContent.trim()).toBe('Videos');
+  });
+
+  it('folds the views of each platform on one line, never added together', async () => {
+    const { views, fold } = await show({ platforms: [youtube(), tiktok()] });
+    expect(views).toEqual(['YouTube Views 3,100', 'TikTok Views 250']);
+    expect(textOf(fold?.querySelector('summary') ?? document.body)).not.toContain('3,350');
+  });
+
+  it('folds what it cannot add up', async () => {
+    const { views } = await show({
+      platforms: [youtube({ readOn: null }), tiktok({ videos: 0 })],
+    });
+    expect(views).toEqual([
+      expect.stringMatching(/^YouTube Views —\w/),
+      'TikTok 0 followed videos',
+    ]);
+  });
+
+  it('has no band of videos without a connected platform', async () => {
+    const { bands, fold } = await show({ platforms: [] });
+    expect(bands).toHaveLength(1);
+    expect(fold).toBeNull();
+  });
+
   it('compares the kudos and the profile views with the day before', async () => {
-    const { account, since } = await show({
+    const { cells, captions } = await show({
       accountGains: { kudos: 2, profileViews: 35, since: null },
       previousAccountGains: { kudos: 0, profileViews: 40, since: null },
     });
-    expect(textOf(account[0])).toBe('Kudos 2 +2');
-    expect(textOf(account[1])).toMatch(/^Profile views 35 [-−]5$/);
-    expect(since).toEqual([]);
+    expect(cells(0)[2]).toBe('Kudos 2 +2');
+    expect(cells(0)[3]).toMatch(/^Profile views 35 [-−]5$/);
+    expect(captions(0)).toEqual(['Compared with the previous day']);
   });
 
   it('says since when they are counted', async () => {
-    const { account, since } = await show({
+    const { cells, captions } = await show({
       accountGains: { kudos: 2, profileViews: 35, since: '2026-03-04' },
       previousAccountGains: null,
     });
-    expect(textOf(account[0])).toBe('Kudos 2');
-    expect(since).toEqual([
+    expect(cells(0)[2]).toBe('Kudos 2');
+    expect(captions(0)).toContain(
       'Kudos and profile views counted since March 4, 2026: the app did not run in between.',
-    ]);
-  });
-
-  it('gives the reason why they are unknown', async () => {
-    const unknown = { accountGains: null, previousAccountGains: null };
-    const missed = await show(unknown);
-    expect(textOf(missed.account[0])).toBe('Kudos—Not observed');
-  });
-
-  it('leaves the posts out until a number is typed', async () => {
-    const { posts, since } = await show({ posts: null });
-    expect(posts).toBeUndefined();
-    expect(since).toEqual([]);
-  });
-
-  it('gives the posts gained, their total and the mods left out', async () => {
-    const total = { value: 512, unknown: 1 };
-    const { posts, since } = await show({
-      posts: { total, gain: { amount: 9, since: '2026-03-03' } },
-    });
-    expect(textOf(posts)).toBe('Posts 9 512 in total 1 mod without a number');
-    expect(since).toEqual([
-      'Posts counted since March 3, 2026, the day of the number they are compared with.',
-    ]);
-  });
-
-  it('shows no gain of posts rather than none gained', async () => {
-    const total = { value: 512, unknown: 0 };
-    const { posts, since } = await show({ posts: { total, gain: null } });
-    expect(textOf(posts)).toBe('Posts—No gain typed that day 512 in total');
-    expect(since).toEqual([]);
+    );
   });
 
   it('does not take the first day for one that was missed', async () => {
     const { today } = await api.dashboard(FIRST_PROFILE);
-    const { account } = await show({ accountGains: null, firstDay: today.day });
-    expect(textOf(account[1])).toMatch(/^Profile views—\w/);
-    expect(textOf(account[1])).not.toContain('Not observed');
+    const { cells } = await show({ accountGains: null, firstDay: today.day });
+    expect(cells(0)[3]).toMatch(/^Profile views —\w/);
+    expect(cells(0)[3]).not.toContain('Not observed');
+  });
+
+  it('has no posts while they are hidden', async () => {
+    const posts = { total: total(512), gain: { amount: 9, since: '2026-03-03' } };
+    const { cells, captions } = await show({ posts });
+    expect(cells(0).map((cell) => cell.split(' ')[0])).not.toContain('Posts');
+    expect(captions(0).join(' ')).not.toContain('Posts');
+  });
+
+  it('shows where to type the posts before any number', async () => {
+    const { bands, cells } = await show({ posts: null }, true);
+    expect(cells(0)[4]).toBe('Posts —Not typed yet Type the posts');
+    const link = bands[0]?.querySelector('.cell__link');
+    expect(link?.getAttribute('href')).toBe('/mods/posts');
+  });
+
+  it('gives the posts gained, their total and the mods left out', async () => {
+    const { cells, captions } = await show(
+      {
+        posts: { total: total(512, 1), gain: { amount: 9, since: '2026-03-03' } },
+      },
+      true,
+    );
+    expect(cells(0)[4]).toBe('Posts 9 512 in total 1 mod without a number Type the posts');
+    expect(captions(0)).toContain(
+      'Posts counted since March 3, 2026, the day of the number they are compared with.',
+    );
+  });
+
+  it('shows no gain of posts rather than none gained', async () => {
+    const { cells } = await show({ posts: { total: total(512), gain: null } }, true);
+    expect(cells(0)[4]).toBe('Posts —No gain typed that day 512 in total Type the posts');
+  });
+
+  it('gives the totals of a platform next to those of the day before, never a difference', async () => {
+    const { cells, captions } = await show({ platforms: [youtube()] });
+    expect(cells(1)).toEqual([
+      'Views 3,100 Day before: 3,000',
+      'Likes 120 Day before: 118 1 video whose number is unknown',
+      'Comments —This number is not known for any of these videos',
+      'Followers 1,342 Mar 3: 1,310',
+    ]);
+    expect(captions(1)).toEqual([]);
+  });
+
+  it('says which videos the figure of the day before leaves out', async () => {
+    const views = { total: total(3_000), previous: total(1_000, 1), gained: null };
+    const { cells } = await show({ platforms: [youtube({ views })] });
+    expect(cells(1)[0]).toBe('Views 3,000 Day before: 1,000 1 video not in the earlier figure');
+  });
+
+  it('says once for the band the videos that every earlier figure leaves out', async () => {
+    const { cells, captions } = await show({
+      platforms: [
+        youtube({
+          views: { total: total(3_000), previous: total(1_000, 1), gained: null },
+          likes: { total: total(120), previous: total(40, 1), gained: null },
+          comments: { total: total(30), previous: total(10, 1), gained: null },
+        }),
+      ],
+    });
+    expect(cells(1)[0]).toBe('Views 3,000 Day before: 1,000');
+    expect(captions(1)[0]).toBe('1 video is not in the earlier figures');
+  });
+
+  it('adds the gains that the platform gives', async () => {
+    const views = { total: total(3_100), previous: total(3_000), gained: 96 };
+    const { cells, captions } = await show({ platforms: [youtube({ views })] });
+    expect(cells(1)[0]).toBe(
+      'Views 3,100 Day before: 3,000 +96 that day, according to the platform',
+    );
+    expect(captions(1)).toEqual([]);
+  });
+
+  it('says when the videos were last read', async () => {
+    const { captions } = await show({ platforms: [youtube({ readOn: '2026-03-07' })] });
+    expect(captions(1)).toEqual(['Latest figures read on March 7, 2026.']);
+  });
+
+  it('says when the videos were not read yet', async () => {
+    const { captions } = await show({ platforms: [youtube({ readOn: null })] });
+    expect(captions(1)).toEqual(['Videos not read yet.']);
+  });
+
+  it('leads to the videos to add when none is followed', async () => {
+    const { bands, cells, captions } = await show({ platforms: [youtube({ videos: 0 })] });
+    expect(cells(1)).toEqual([]);
+    expect(captions(1)).toEqual(['No video followed yet.', 'Add videos']);
+    expect(bands[1]?.querySelector('a')?.getAttribute('href')).toBe('/videos/add');
   });
 });

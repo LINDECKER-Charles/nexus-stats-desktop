@@ -13,6 +13,9 @@
         @for (step of steps(); track step.text) {
           <li>
             {{ step.text | transloco }}
+            @if (step.code; as code) {
+              <code class="step__code">{{ code }}</code>
+            }
             @for (link of step.links; track link.url) {
               <a class="nsd-link step__link" [appExternalLink]="link.url">
                 {{ link.key ? (link.key | transloco) : link.name }}
@@ -40,7 +43,7 @@
       @let wrong = missing().includes(name);
       <div>
         <label class="nsd-label" [attr.for]="formId + name">
-          {{ 'connect.fields.' + name | transloco }}
+          {{ labels()[name] | transloco }}
         </label>
         <input
           #field

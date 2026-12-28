@@ -21,6 +21,7 @@ const summary: DailySummary = {
   accountGains: { kudos: 1, profileViews: 40, since: null },
   previousAccountGains: { kudos: 3, profileViews: 25, since: null },
   posts: null,
+  platforms: [],
   mods: [],
   firstDay: '2026-03-01',
   lastDay: '2026-03-02',
@@ -59,24 +60,26 @@ describe('catchUpsOf', () => {
   const since = (day: string | null) => ({ kudos: 1, profileViews: 40, since: day });
 
   it('says nothing of a day that follows another', () => {
-    expect(catchUpsOf(summary)).toEqual([]);
-    expect(catchUpsOf({ ...summary, accountGains: null })).toEqual([]);
+    expect(catchUpsOf(summary, true)).toEqual([]);
+    expect(catchUpsOf({ ...summary, accountGains: null }, true)).toEqual([]);
   });
 
   it('says it once when every counter goes back to the same day', () => {
     const late = { ...summary, downloadsSince: '2026-02-20', accountGains: since('2026-02-20') };
-    expect(catchUpsOf(late)).toEqual([{ key: 'summary.everythingSince', since: '2026-02-20' }]);
+    expect(catchUpsOf(late, true)).toEqual([
+      { key: 'summary.everythingSince', since: '2026-02-20' },
+    ]);
   });
 
   it('tells the counters apart otherwise', () => {
     const downloads = { key: 'summary.downloadsSince', since: '2026-02-20' };
     const account = { key: 'summary.accountSince', since: '2026-02-25' };
     const late = { ...summary, downloadsSince: '2026-02-20' };
-    expect(catchUpsOf(late)).toEqual([downloads]);
-    expect(catchUpsOf({ ...late, accountGains: since('2026-02-25') })).toEqual([
+    expect(catchUpsOf(late, true)).toEqual([downloads]);
+    expect(catchUpsOf({ ...late, accountGains: since('2026-02-25') }, true)).toEqual([
       downloads,
       account,
     ]);
-    expect(catchUpsOf({ ...summary, accountGains: since('2026-02-25') })).toEqual([account]);
+    expect(catchUpsOf({ ...summary, accountGains: since('2026-02-25') }, true)).toEqual([account]);
   });
 });

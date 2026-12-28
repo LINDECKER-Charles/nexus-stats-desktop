@@ -20,6 +20,9 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 - **Library.** Every video of the channel is stored, followed or not, and refreshed at each reading. One that the
   platform no longer lists was removed by its author: it goes, with its figures. A followed one goes after seven days,
   so that an incomplete answer does not cost its history.
+- **Visibility.** Private videos are never read. Unlisted ones are, unless *Include unlisted videos* is turned off, for
+  every profile. A video that is not read goes like one the platform no longer lists. Changing the setting reads the
+  channels at once.
 - **Followed.** Only a followed video has a history and alerts. It may have no mod. No longer following it erases its
   figures and its mods.
 - **Reading of a day.** The last values read that day. `previous` is the last value of an earlier day.
@@ -41,14 +44,24 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 
 ## Accesses
 
-This version only offers YouTube. The other two wait until they are tried with a real account.
+This version offers YouTube and TikTok. Instagram is not planned: its reading is written, never tried, and not offered.
 
 | | YouTube | Instagram | TikTok |
 |---|---|---|---|
-| The user brings | Client of a Google project in Personal mode, type *desktop* | Token generated in the dashboard of their Meta application | Client of a sandbox |
-| Then | Consent in the browser, PKCE `S256`, loopback `http://127.0.0.1:<port>` | Nothing | Consent in the browser, PKCE, loopback |
-| Scopes | `youtube.readonly`, `yt-analytics.readonly` | `instagram_business_basic`, `instagram_business_manage_insights` | `user.info.basic`, `user.info.stats`, `video.list` |
-| Renewal | Refresh token | The token itself, once 24 hours old | Refresh token, replaced each time |
+| The user brings | Client of a Google project in Personal mode, type *desktop* | Token generated in the dashboard of their Meta application | Client key and secret of a sandbox of their own app, with Login Kit for *Desktop* |
+| Then | Consent in the browser, PKCE `S256`, loopback `http://127.0.0.1:<port>` | Nothing | Consent in the browser, PKCE `S256` with a hexadecimal challenge, loopback `http://127.0.0.1:<port>/callback/`, registered as `http://127.0.0.1:*/callback/` |
+| Scopes | `youtube.readonly`, `yt-analytics.readonly` | `instagram_business_basic`, `instagram_business_manage_insights` | `user.info.basic`, `user.info.profile` (the name of the account, for its address), `user.info.stats`, `video.list` |
+| Renewal | Refresh token | The token itself, once 24 hours old | Refresh token, replaced at each use: the new one is kept before the access token is used |
+| Withdrawal | The refresh token | Nothing: on the website | An access token, obtained for it, with the client |
+
+What TikTok gives sets its videos apart:
+
+- **Public only.** A video made private is no longer listed: it goes like a removed one.
+- **Thumbnails that expire.** Their address lasts six hours: each reading brings a new one. An expired one shows the
+  mark of the platform, as a missing one does. Only those of TikTok's image servers are kept.
+- **No title** most of the time: the first line of the description stands for it, else the platform and the day.
+- **No gains per day.**
+- **Account** known by its `union_id`, the same for every app of a developer: `open_id` changes with each sandbox.
 
 Names in the credential store: `client/<platform>`, shared by the profiles, and `access/<memberId>/<platform>`.
 
@@ -73,7 +86,7 @@ Every change is announced by `data-changed`.
 
 ## Interface
 
-- **Videos** (`/videos`). Without a channel: what it does and *Connect YouTube*. With one: totals per platform, filters
+- **Videos** (`/videos`). Without a channel: what it does and a button per platform that can be connected. With one: totals per platform, filters
   by mod and platform, the followed videos with their three counters, *Add videos* and *Update now*. A banner says how
   many videos are not followed, when an access has to be given again and when its figures will be erased.
 - **Adding** (`/videos/add`), two steps on one page. *1. Pick*: the library with check boxes, *Pick all*, search and
@@ -81,8 +94,13 @@ Every change is announced by `data-changed`.
   suggestions and marked as such. One mod can be given to several picked lines at once. A video may stay without a mod.
   Nothing is saved before *Follow N videos*.
 - **Video** (`/videos/:id`). Counters, mods to edit, and a chart per counter: the gains of each day when the platform
-  gives them, else the value at the end of each day.
+  gives them, else the value at the end of each day, with a note that the gains come later. Each row of a list leads
+  there through its chart icon.
 - **Mod**, tab *Videos*: the videos about it and their totals.
+- **Dashboard**, daily summary: after the band of Nexus Mods, one folded line *Videos* with the views of the followed
+  videos of each connected platform, side by side, never added together; nothing else, no label. Unfolded, one band per
+  platform: totals of the followed videos at the end of the day and the previous total as it is, never their difference;
+  the gains of the day only when the platform gives them; how many videos the previous total leaves out; followers.
 - **Alerts**: a rule may be about the videos. **Activity**: a filter *Videos*.
 - **Settings**, *Platforms*: connect, state of each channel, disconnect with a confirmation that says what is erased.
 - **Connecting**: a dialog with the numbered steps for that platform, a link to the page to open, the fields, then

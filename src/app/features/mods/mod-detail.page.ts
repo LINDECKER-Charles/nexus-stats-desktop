@@ -10,6 +10,7 @@ import { DashboardStore } from '../../core/state/dashboard.store';
 import { ModDetailStore } from '../../core/state/mod-detail.store';
 import { ModVideosStore } from '../../core/state/mod-videos.store';
 import { ModsStore } from '../../core/state/mods.store';
+import { POSTS_SHOWN } from '../../core/state/posts-shown';
 import { Button } from '../../shared/button/button';
 import { ErrorState } from '../../shared/error-state/error-state';
 import { HistoryChart } from '../../shared/history-chart/history-chart';
@@ -45,6 +46,7 @@ type ModTab = 'figures' | 'videos';
 })
 export class ModDetailPage implements ViewWillEnter {
   protected readonly detail = inject(ModDetailStore);
+  protected readonly postsShown = inject(POSTS_SHOWN);
   private readonly videos = inject(ModVideosStore);
   private readonly mods = inject(ModsStore);
   private readonly translator = inject(Translator);

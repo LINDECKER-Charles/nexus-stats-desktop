@@ -34,6 +34,7 @@ export function unfollowedVideos(platform: Platform, mods: readonly FakeMod[]): 
     age: 6 + index * 9,
     counts: [400 + index * 137, 30 + index * 11, index],
     ...(index % 9 === 8 ? { picture: false } : {}),
-    ...(index % 11 === 10 ? { visibility: index % 2 === 0 ? 'private' : 'unlisted' } : {}),
+    // Only YouTube lists more than the public videos. Private ones are never read.
+    ...(index % 11 === 10 && platform === 'youtube' ? { visibility: 'unlisted' as const } : {}),
   }));
 }

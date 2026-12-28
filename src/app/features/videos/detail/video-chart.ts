@@ -30,6 +30,8 @@ const COLORS: Readonly<Record<VideoCounter, string>> = {
       @if (series().points.length > 0) {
         @if (series().kind === 'gained') {
           <p class="late nsd-body-sm nsd-subdued">{{ 'videos.chart.late' | transloco }}</p>
+        } @else if (late()) {
+          <p class="late nsd-body-sm nsd-subdued">{{ 'videos.chart.coming' | transloco }}</p>
         }
         <app-chart-view
           newestFirst
@@ -69,6 +71,8 @@ export class VideoChart {
 
   readonly counter = input.required<VideoCounter>();
   readonly days = input.required<readonly VideoDay[]>();
+  /** The platform gives the gains of each day, later: until then the curve is made of totals. */
+  readonly late = input(false);
 
   protected readonly series = computed(() =>
     videoSeries(this.days(), this.counter(), {

@@ -121,6 +121,18 @@
     "followers": {
       "one": "{{count}} follower",
       "other": "{{count}} followers"
+    },
+    "activeMods": {
+      "one": "{{count}} active mod",
+      "other": "{{count}} active mods"
+    },
+    "followedVideos": {
+      "one": "{{count}} followed video",
+      "other": "{{count}} followed videos"
+    },
+    "videosLeftOutBefore": {
+      "one": "{{count}} video not in the earlier figure",
+      "other": "{{count}} videos not in the earlier figure"
     }
   },
   "metrics": {
@@ -135,7 +147,8 @@
   "counters": {
     "views": "Views",
     "likes": "Likes",
-    "comments": "Comments"
+    "comments": "Comments",
+    "followers": "Followers"
   },
   "typed": {
     "since": "since {{date}}",
@@ -200,9 +213,19 @@
     "changeDay": "Browse days",
     "firstDayTitle": "First day of tracking",
     "firstDayMessage": "The Nexus Mods API does not give the downloads, kudos and profile views of past days: gains are counted from now on. Endorsements of the last 30 days are already here.",
-    "activeMods": "Active mods",
     "notObserved": "The app did not run that day: its downloads, kudos and profile views are unknown.",
-    "notObservedYet": "Downloads, kudos and profile views have not been read yet today."
+    "notObservedYet": "Downloads, kudos and profile views have not been read yet today.",
+    "typePosts": "Type the posts",
+    "eve": "Day before: {{value}}",
+    "earlier": "{{date}}: {{value}}",
+    "gainedThatDay": "{{value}} that day, according to the platform",
+    "noVideoFollowed": "No video followed yet.",
+    "videosNotRead": "Videos not read yet.",
+    "videosReadOn": "Latest figures read on {{date}}.",
+    "videosLeftOutBefore": {
+      "one": "{{count}} video is not in the earlier figures",
+      "other": "{{count}} videos are not in the earlier figures"
+    }
   },
   "chart": {
     "metric": "Statistic",
@@ -356,8 +379,11 @@
       "late": "Given by YouTube two or three days late.",
       "notGiven": "Not given by the platform",
       "nothing": "No figure to show yet",
-      "nothingWhy": "None has been received for this video yet."
-    }
+      "nothingWhy": "None has been received for this video yet.",
+      "coming": "YouTube gives the gains of each day two or three days later: until then, each bar is the value at the end of a day."
+    },
+    "analyse": "Analyse this video",
+    "analyseNamed": "Analyse “{{title}}”"
   },
   "connect": {
     "title": "Connect {{platform}}",
@@ -375,12 +401,21 @@
     "connected": "{{platform}} is connected",
     "fields": {
       "clientId": "Client ID",
+      "clientKey": "Client key",
       "clientSecret": "Client secret"
     },
     "youtube": {
       "project": "Open the Google Cloud console and leave “Create a project” selected. Choose the type “Desktop app”, type a name, accept the policy, then press Continue. The client ID and the client secret are shown only once: keep that window open.",
       "apis": "In the same project, enable these two services.",
       "paste": "Paste both values below and press Connect. In the browser, choose your channel, then accept both read-only permissions."
+    },
+    "tiktok": {
+      "app": "Open TikTok for Developers and log in with a developer account: it is created with an email address (Sign up), apart from your TikTok account. Choose Connect an app, then Individual, give it a name and keep the type Other.",
+      "sandbox": "Switch to Sandbox, choose Create Sandbox and name it. Fill in its details: a 1024 × 1024 px icon, a category, a description, the addresses of the terms of service and of the privacy policy, the Desktop platform and its address. Those of Nexus Stats Desktop will do:",
+      "login": "In Products, choose Add products, then Login Kit. In the Desktop tab of Redirect URI, register this address:",
+      "scopes": "In Scopes, choose Add scopes and add these three (user.info.basic is already there), then choose Apply changes:",
+      "target": "In Sandbox settings, under Target Users, choose Add account and log in with the TikTok account that publishes the videos.",
+      "paste": "At the top of the sandbox page, under Credentials, show the Client key and the Client secret with their arrow. Paste them below and press Connect. In the browser, log in with that account, then accept."
     },
     "links": {
       "console": "Google Cloud console",
@@ -777,6 +812,11 @@
       "disconnectTitle": "Disconnect {{platform}}?",
       "disconnectMessage": "The app forgets the access to {{name}} and asks the platform to withdraw it: your other profiles connected with the same account will have to be connected again. The followers of the channel, its videos, all their figures and their links to your mods are erased from this computer at once. This cannot be undone.",
       "disconnected": "{{platform}} is disconnected"
+    },
+    "videos": {
+      "title": "Videos",
+      "unlisted": "Include unlisted videos",
+      "unlistedHint": "Private videos never are. Without unlisted ones, those you follow lose their history after 7 days."
     },
     "language": {
       "title": "Language",
