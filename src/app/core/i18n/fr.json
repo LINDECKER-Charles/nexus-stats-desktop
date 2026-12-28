@@ -8,7 +8,7 @@
     "server": "Le serveur collecte les données Nexus",
     "offline": "Hors ligne",
     "revoked": "Accès révoqué",
-    "scope": "Associer ce PC permet de réunir le suivi des deux ordinateurs. Les profils, l’historique Nexus et la fréquence de collecte sont partagés. Vos accès Google et TikTok restent sur ce PC.",
+    "scope": "Associer ce PC permet de réunir le suivi des deux ordinateurs. Les profils, l’historique Nexus et la fréquence de collecte sont partagés.",
     "steps": "Dans votre navigateur, connectez-vous avec le compte fourni par l’administrateur, validez la double authentification puis copiez le code d’association.",
     "portal": "Ouvrir le site",
     "code": "Code d’association",
@@ -16,6 +16,11 @@
     "last": "Dernière synchronisation",
     "never": "Aucune pour le moment",
     "disconnect": "Déconnecter ce PC",
+    "choice": "En créant le code sur le site, l’administrateur peut cocher « Autoriser YouTube et TikTok ». Ce PC pourra alors envoyer ses autorisations Google/YouTube et TikTok au serveur et utiliser celles des autres PC sans nouvelle connexion.",
+    "local": "YouTube et TikTok · Accès locaux uniquement",
+    "shared": "YouTube et TikTok · Accès partagés via le serveur",
+    "errorSocial": "Partage YouTube et TikTok indisponible. Vérifiez les autorisations et reconnectez les comptes concernés.",
+    "repair": "Pour changer les accès, déconnectez ce PC puis associez-le avec un nouveau code créé sur le site.",
     "keep": "Les données déjà enregistrées resteront sur ce PC.",
     "error": "Échec de l’opération. Réessayez ou demandez un nouveau code sur le site.",
     "demo": "Démonstration locale. Utilisez un code fictif."
@@ -410,7 +415,7 @@
     "title": "Connecter {{platform}}",
     "again": "Redonner l’accès",
     "againNamed": "Redonner l’accès à {{platform}}",
-    "why": "L’application lit vos vidéos et leurs chiffres, et ne modifie rien. L’accès reste sur cet ordinateur.",
+    "why": "L’application lit vos vidéos et leurs chiffres, et ne modifie rien. Seuls les PC autorisés peuvent partager cet accès via le serveur.",
     "replaces": "Utilisez le compte {{name}} : avec un autre, tout ce qui y a été relevé serait effacé.",
     "known": "Le client donné pour {{platform}} est déjà connu : il ne manque que votre accord.",
     "otherClient": "Utiliser un autre client",
@@ -831,7 +836,7 @@
       "disconnect": "Déconnecter",
       "disconnectNamed": "Déconnecter {{platform}}",
       "disconnectTitle": "Déconnecter {{platform}} ?",
-      "disconnectMessage": "L’application oublie l’accès à {{name}} et demande à la plateforme de le retirer : vos autres profils connectés avec le même compte devront être reconnectés. Les abonnés de la chaîne, ses vidéos, tous leurs chiffres et leurs liens avec vos mods sont effacés de cet ordinateur aussitôt. Cette action est définitive.",
+      "disconnectMessage": "L’application oublie l’accès à {{name}} et demande à la plateforme de le retirer : vos autres profils connectés avec le même compte devront être reconnectés. Les abonnés de la chaîne, ses vidéos, tous leurs chiffres et leurs liens avec vos mods sont effacés de cet ordinateur aussitôt. Si cet accès est partagé, les autres appareils autorisés le perdront aussi. Cette action est définitive.",
       "disconnected": "{{platform}} est déconnecté"
     },
     "videos": {

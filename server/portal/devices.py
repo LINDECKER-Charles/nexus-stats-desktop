@@ -37,12 +37,13 @@ def require_device(view):
     return authenticated
 
 
-def issue_code(user, name):
+def issue_code(user, name, *, social_access=False):
     code = secrets.token_urlsafe(24)
     Pairing.objects.update_or_create(
         user=user,
         defaults={
             "name": name,
+            "social_access": user.is_superuser and social_access,
             "code_hash": digest(code),
             "expires_at": timezone.now() + timedelta(minutes=5),
         },
@@ -75,6 +76,11 @@ def pair(request):
         if not pairing:
             return JsonResponse({"error": "invalid_code"}, status=401)
         token = secrets.token_urlsafe(32)
-        Device.objects.create(user_id=pairing.user_id, name=pairing.name, token_hash=digest(token))
+        Device.objects.create(
+            user_id=pairing.user_id,
+            name=pairing.name,
+            token_hash=digest(token),
+            social_access=pairing.social_access and pairing.user.is_superuser,
+        )
         pairing.delete()
     return JsonResponse({"token": token})

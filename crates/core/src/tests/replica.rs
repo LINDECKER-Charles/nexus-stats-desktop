@@ -269,12 +269,20 @@ async fn connecting_a_channel_does_not_change_the_export_and_import_leaves_it_al
     let pc = Installation::new(LATER);
     let profiles = populate(&pc).await;
     let service = profiles.service(AUTHOR).await.unwrap();
+    assert!(matches!(
+        service.channel_identity(Platform::Youtube).await,
+        Err(CoreError::NotConnected)
+    ));
     let before = profiles.export_nexus(AUTHOR).await.unwrap();
     service
         .replace_channel(Platform::Youtube, &remote_channel("local-only"))
         .await
         .unwrap();
     let channel = service.channel(Platform::Youtube).await.unwrap();
+    assert_eq!(
+        service.channel_identity(Platform::Youtube).await.unwrap(),
+        "local-only"
+    );
     assert_eq!(profiles.export_nexus(AUTHOR).await.unwrap(), before);
     profiles
         .import_nexus(AUTHOR, &snapshot().await)

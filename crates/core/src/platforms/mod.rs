@@ -2,6 +2,7 @@
 //! their own account.
 
 mod access;
+mod broker;
 mod caption;
 #[doc(hidden)]
 pub mod client_check;
@@ -27,6 +28,7 @@ use crate::error::CoreResult;
 use crate::secrets::Secret;
 
 pub use access::Accesses;
+pub use broker::{BrokerCode, SocialBroker};
 
 /// Account that the access belongs to.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
+### Added
+
+- Administrator-controlled YouTube and TikTok sharing between paired computers.
+  Existing matching connections can be transferred once. The server encrypts the grants
+  and coordinates renewal. Each computer can also keep its connections local.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added
@@ -112,7 +120,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.1...v0.3.0

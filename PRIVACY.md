@@ -11,7 +11,7 @@ the operating system credential store. It receives neither your password nor you
 
 Pairing combines the public Nexus profiles on your computers, their public mod data, statistics,
 endorsements (including public member names and IDs), public activity and collection interval.
-Video accounts, OAuth credentials, video metrics, manual post counts, notification rules and
+Video metrics, video selections, mod links, manual post counts, notification rules and
 read status stay on each computer. On the server, each snapshot is encrypted at rest. The server
 can read it to update it while your computers are offline. This is not end-to-end encryption.
 The portal keeps the account email, password hash, encrypted TOTP seed, device names, token
@@ -22,6 +22,22 @@ stops when there are no authorized devices. Removing a followed profile stops it
 after the next exchange. Other computers retain their local copies. To delete the synced data
 and revoke all devices, sign in and use the deletion control on the portal. This preserves the
 login account. Local application data is managed separately as described below.
+
+## Optional sharing of video accounts
+
+An administrator can allow a trusted computer to use and manage shared YouTube and TikTok
+connections when generating a pairing code. This also permits importing existing authorizations
+for the configured clients. Clear that option to keep connections on the computer.
+
+The service exchanges authorization codes with Google and TikTok or verifies a matching
+refresh token and channel ID. It stores the profile and channel identifiers and encrypts
+the tokens at rest with a separate key. After confirmed import the app removes the local
+refresh token for that connection. The server renews access and supplies short-lived tokens
+only to authorized devices. Client secrets stay on the server for new shared connections.
+Each PC reads videos directly. Unpairing stops future requests from that computer. Previously
+issued access tokens may still work until they expire. Disconnect the platform to remove the
+shared grant, and check the provider’s settings to withdraw any remaining authorization.
+Deleting synchronized data deletes the stored grants. Returning to local use may require consent again.
 
 ## What the app sends
 
@@ -49,7 +65,7 @@ Only if you connect a TikTok account:
 As with any website, each of them sees your IP address and applies its own privacy policy: [Nexus Mods][nexus],
 [Google][google], [TikTok][tiktok]. The app uses YouTube API Services: by connecting a channel, you agree to the
 [YouTube Terms of Service][youtube]. The app only reads: it cannot publish, change or delete anything there. It never asks
-for a Google or TikTok password. Those platforms' data is never sent to the sync service. Links you click open in your browser.
+for a Google or TikTok password. Links you click open in your browser.
 
 ## What the app stores
 
@@ -73,7 +89,7 @@ A `nexus-stats.db` file left by an earlier version becomes the file of its accou
 | macOS | `~/Library/Application Support/io.github.lindecker-charles.nexus-stats/` |
 | Linux | `~/.local/share/io.github.lindecker-charles.nexus-stats/` |
 
-The accesses to the platforms are not in those files. The credential store of your system keeps them: Credential Manager
+The accesses to the platforms are not in those files. For local connections, the credential store of your system keeps them: Credential Manager
 on Windows, Keychain on macOS, Secret Service on Linux. They are not part of a copy of the folder: connect again on
 another computer. Windows can carry them to the other computers of a company whose accounts follow their users.
 

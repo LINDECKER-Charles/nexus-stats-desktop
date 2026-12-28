@@ -63,13 +63,15 @@ impl VideoRunner {
         self.0.reschedule();
     }
 
-    pub fn start_scheduler(&self) {
+    pub fn start_scheduler(&self, cloud: Arc<crate::cloud::Cloud>) {
         let coordinator = Arc::clone(&self.0);
         tauri::async_runtime::spawn(async move {
             let mut ticks = ticks();
             loop {
                 ticks.tick().await;
-                coordinator.read_due().await;
+                if cloud.videos_ready() {
+                    coordinator.read_due().await;
+                }
             }
         });
     }

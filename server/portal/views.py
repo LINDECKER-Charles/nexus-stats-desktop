@@ -76,7 +76,9 @@ def pairing(request):
     if not name or len(name) > 64 or not name.isprintable():
         messages.error(request, "Donnez à l’appareil un nom de 1 à 64 caractères.")
         return redirect("/")
-    return dashboard(request, code=issue_code(request.user, name), device_name=name)
+    social_access = request.user.is_superuser and request.POST.get("social_access") == "on"
+    code = issue_code(request.user, name, social_access=social_access)
+    return dashboard(request, code=code, device_name=name, social_access=social_access)
 
 
 @login_required

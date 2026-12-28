@@ -27,7 +27,7 @@ export abstract class FakeApiCore extends NexusStatsApi {
 
   override readonly previewCloud = true;
   override readonly cloudChanged$ = new Subject<void>();
-  cloud: CloudStatus = { role: 'standalone', lastSyncAt: null };
+  cloud: CloudStatus = { social: 'local', role: 'standalone', lastSyncAt: null };
   override cloudStatus(): Promise<CloudStatus> {
     return Promise.resolve(this.cloud);
   }
@@ -38,12 +38,16 @@ export abstract class FakeApiCore extends NexusStatsApi {
     await this.wait(this.latency);
     this.requireNetwork();
     if (!code.trim()) throw fail('network', 'invalid');
-    this.cloud = { role: 'leader', lastSyncAt: this.now().toISOString() };
+    this.cloud = {
+      social: code === 'local' ? 'local' : code === 'error' ? 'error' : 'shared',
+      role: 'leader',
+      lastSyncAt: this.now().toISOString(),
+    };
     this.cloudChanged$.next();
   }
   override async cloudDisconnect(): Promise<void> {
     await this.wait(this.latency);
-    this.cloud = { role: 'standalone', lastSyncAt: null };
+    this.cloud = { social: 'local', role: 'standalone', lastSyncAt: null };
   }
   override readonly syncStatus$ = this.statuses.asObservable();
   override readonly dataChanged$ = this.changes.asObservable();

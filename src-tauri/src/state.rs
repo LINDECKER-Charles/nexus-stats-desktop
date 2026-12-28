@@ -72,12 +72,16 @@ async fn open_services(app: &AppHandle) -> CoreResult<Services> {
         Arc::clone(&clock),
     )?);
     let announcer = Arc::new(Announcer::new(app.clone(), Arc::clone(&profiles)));
-    let accesses = Arc::new(Accesses::new(
-        &version,
-        Arc::new(SystemStore::new(&app.config().identifier)),
-        Arc::clone(&clock),
-        Arc::new(SystemBrowser),
-    )?);
+    let broker = Arc::new(crate::cloud::social::Broker::default());
+    let accesses = Arc::new(
+        Accesses::new(
+            &version,
+            Arc::new(SystemStore::new(&app.config().identifier)),
+            Arc::clone(&clock),
+            Arc::new(SystemBrowser),
+        )?
+        .with_broker(broker.clone()),
+    );
     let videos = VideoRunner::new(VideoCoordinator::new(
         Arc::clone(&profiles),
         accesses.clone(),
@@ -89,6 +93,8 @@ async fn open_services(app: &AppHandle) -> CoreResult<Services> {
         &directory,
         Arc::clone(&profiles),
         videos.clone(),
+        broker,
+        Arc::clone(&accesses),
     ));
     let sync = SyncRunner::new(
         Arc::clone(&announcer),

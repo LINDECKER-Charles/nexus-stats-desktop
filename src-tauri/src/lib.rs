@@ -62,7 +62,7 @@ pub fn run() {
             desktop::setup(app, &state);
             if let Ok(services) = state.services() {
                 services.sync.start_scheduler();
-                services.videos.start_scheduler();
+                services.videos.start_scheduler(services.cloud.clone());
                 #[cfg(desktop)]
                 watch::start(
                     Arc::clone(&services.profiles),

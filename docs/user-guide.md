@@ -40,6 +40,21 @@ Language, interval and notification settings are shared.
 With several profiles, notifications start with the name of the one concerned. The daily summary stays a single
 notification, which lists the downloads and endorsements of those that gained something.
 
+## Pair two computers
+
+1. On the computer with your existing connections, open the cloud menu and choose **Open website**.
+   Sign in, scan the QR code in your authenticator app and confirm a code.
+2. Name this computer. The administrator can allow YouTube and TikTok sharing.
+   Clear the checkbox to sync only Nexus. Generate a single-use code.
+3. Paste it in the cloud menu within five minutes. Wait for the first sync before creating a new
+   code for the second computer. On Linux, unlock your session keyring.
+4. With sharing allowed on both PCs, the second one can reuse matching accounts. If a provider
+   rejects the authorization, grant it again on one authorized computer.
+
+Revoke lost computers on the website. Disconnecting a computer keeps its local data.
+Disconnecting a shared platform removes that profile’s access on all authorized computers.
+The server collects Nexus data while the PCs are offline. Video reads run on the PCs.
+
 ## Videos
 
 Connect your YouTube channel or your TikTok account to a profile: the app then follows the views, likes and comments of

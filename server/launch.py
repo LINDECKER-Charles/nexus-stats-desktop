@@ -37,6 +37,10 @@ if __name__ == "__main__":
     config = configure()
     if sys.argv[1:] == ["worker"]:
         os.execvp("python", ["python", "collector.py"])
+    for field in ("NSD_SOCIAL_KEY", "NSD_YOUTUBE_CLIENT_ID", "NSD_YOUTUBE_CLIENT_SECRET",
+                  "NSD_TIKTOK_CLIENT_KEY", "NSD_TIKTOK_CLIENT_SECRET"):
+        if field in config:
+            os.environ[field] = config[field]
     prepare(config)
     os.execvp("gunicorn", [
         "gunicorn", "--workers=1", "--threads=3", "--timeout=90", "--bind=0.0.0.0:8000",

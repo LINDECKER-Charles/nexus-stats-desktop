@@ -1,16 +1,18 @@
 //! Explicit opt-in. The web password and the second factor never transit through Tauri.
 mod api;
 mod exchange;
+pub(crate) mod social;
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use nexus_stats_core::error::IpcError;
+use nexus_stats_core::platforms::Accesses;
 use nexus_stats_core::secrets::{Secret, SecretStore};
 use nexus_stats_core::{Profiles, SyncCoordinator};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Emitter, State};
 use tokio::sync::Mutex as AsyncMutex;
 
 use crate::credentials::SystemStore;
@@ -36,6 +38,7 @@ enum Role {
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     role: Role,
+    social: social::Sharing,
     last_sync_at: Option<jiff::Timestamp>,
 }
 
@@ -51,6 +54,8 @@ pub struct Cloud {
     app: AppHandle,
     profiles: Arc<Profiles>,
     videos: VideoRunner,
+    broker: Arc<social::Broker>,
+    accesses: Arc<Accesses>,
     store: SystemStore,
     marker: PathBuf,
     status: Mutex<Status>,
@@ -64,6 +69,8 @@ impl Cloud {
         directory: &std::path::Path,
         profiles: Arc<Profiles>,
         videos: VideoRunner,
+        broker: Arc<social::Broker>,
+        accesses: Arc<Accesses>,
     ) -> Self {
         let marker = directory.join("paired-v1");
         let store = SystemStore::new(&app.config().identifier);
@@ -72,14 +79,20 @@ impl Cloud {
         } else {
             Role::Connecting
         };
+        if role == Role::Connecting {
+            broker.await_status();
+        }
         Self {
             app: app.clone(),
             profiles,
             videos,
+            broker,
+            accesses,
             store,
             marker,
             status: Mutex::new(Status {
                 role,
+                social: social::Sharing::Local,
                 last_sync_at: None,
             }),
             link: AsyncMutex::new(None),
@@ -88,10 +101,17 @@ impl Cloud {
     }
 
     fn status(&self) -> Status {
-        self.status
+        let mut status = self
+            .status
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+            .clone();
+        status.social = self.broker.sharing();
+        status
+    }
+
+    pub fn videos_ready(&self) -> bool {
+        self.standalone() || self.broker.ready()
     }
 
     fn set(&self, role: Role) {
@@ -142,12 +162,14 @@ impl Cloud {
             return Err(Failure::Offline);
         }
         *saved = Some(link);
+        self.broker.await_status();
         self.set(Role::Connecting);
         self.wake.notify_one();
         Ok(())
     }
 
     fn clear(&self, role: Role) -> Result<()> {
+        self.broker.clear();
         self.store.delete(SLOT)?;
         if self.marker.exists() {
             std::fs::remove_file(&self.marker).map_err(|_| Failure::Offline)?;
@@ -187,6 +209,20 @@ impl Cloud {
         if link != before && self.save(&link).is_err() {
             self.set(Role::Offline);
             return;
+        }
+        if result.is_ok()
+            && self
+                .broker
+                .synchronize(
+                    &link.token,
+                    &link.known,
+                    &self.profiles,
+                    &self.accesses,
+                    &self.videos,
+                )
+                .await
+        {
+            let _ = self.app.emit("cloud-changed", ());
         }
         *saved = Some(link);
         match result {

@@ -1,6 +1,6 @@
 from django.urls import include, path
 
-from . import devices, views
+from . import devices, social, views
 
 urlpatterns = [
     path("", views.home),
@@ -11,6 +11,7 @@ urlpatterns = [
     path("purge", views.purge),
     path("api/pair", devices.pair),
     path("api/sync/", include("relay")),
+    path("api/social/", include(social.urlpatterns)),
     path("healthz", views.health),
     path("portal.css", views.asset, {"filename": "portal.css", "content_type": "text/css"}),
     path("logo.svg", views.asset, {"filename": "logo.svg", "content_type": "image/svg+xml"}),

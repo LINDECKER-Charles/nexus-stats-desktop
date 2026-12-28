@@ -16,9 +16,9 @@ use tokio::time::timeout;
 use self::attempt::Attempt;
 use self::dialect::Revocation;
 pub(super) use self::dialect::{Dialect, Endpoints, GOOGLE, TIKTOK};
-use super::Browser;
 use super::loopback::{Loopback, Reply};
 use super::transport::{Answer, Transport, failure, with_parameters};
+use super::{BrokerCode, Browser};
 use crate::error::{CoreError, CoreResult};
 use crate::secrets::Secret;
 
@@ -112,20 +112,38 @@ impl Authority {
         client: &Client,
         browser: &Arc<dyn Browser>,
     ) -> CoreResult<Consent> {
+        let (attempt, code) = self.visit(&client.id, browser).await?;
+        self.exchange(client, &attempt, &code).await
+    }
+
+    pub async fn broker_code(
+        &self,
+        id: &str,
+        browser: &Arc<dyn Browser>,
+    ) -> CoreResult<BrokerCode> {
+        let (attempt, code) = self.visit(id, browser).await?;
+        Ok(BrokerCode {
+            code,
+            redirect_uri: attempt.redirect_uri,
+            verifier: attempt.verifier,
+        })
+    }
+
+    async fn visit(&self, id: &str, browser: &Arc<dyn Browser>) -> CoreResult<(Attempt, Secret)> {
         let loopback = Loopback::open(self.dialect.callback).await?;
         let attempt = Attempt::new(loopback.address())?;
-        let url = self.consent_page(client, &attempt)?;
+        let url = self.consent_page(id, &attempt)?;
         open(browser, url).await?;
         match timeout(self.patience, loopback.reply(&attempt.state)).await {
-            Ok(Reply::Code(code)) => self.exchange(client, &attempt, &code).await,
+            Ok(Reply::Code(code)) => Ok((attempt, code)),
             Ok(Reply::Declined) | Err(_) => Err(CoreError::ConnectionInterrupted),
         }
     }
 
-    fn consent_page(&self, client: &Client, attempt: &Attempt) -> CoreResult<String> {
+    fn consent_page(&self, id: &str, attempt: &Attempt) -> CoreResult<String> {
         let (scope, challenge) = (self.dialect.scope(), attempt.challenge(self.dialect));
         let mut parameters = vec![
-            (self.dialect.client_field, client.id.as_str()),
+            (self.dialect.client_field, id),
             ("redirect_uri", attempt.redirect_uri.as_str()),
             ("response_type", "code"),
             ("scope", &scope),
@@ -213,7 +231,7 @@ impl Authority {
         redirect_uri: String,
     ) -> CoreResult<(String, &'static str)> {
         let attempt = Attempt::new(redirect_uri)?;
-        let page = self.consent_page(client, &attempt)?;
+        let page = self.consent_page(&client.id, &attempt)?;
         let made_up = attempt.exchange(&attempt.state);
         let answer = self.ask_token(client, &made_up).await?;
         let error = known_error(&answer).ok_or_else(|| self.refusal(&answer))?;

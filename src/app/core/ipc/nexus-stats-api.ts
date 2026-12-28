@@ -29,6 +29,7 @@ import type { VideoLink } from './bindings/VideoLink';
 import type { VideosOverview } from './bindings/VideosOverview';
 
 export interface CloudStatus {
+  social: 'local' | 'shared' | 'error';
   role: 'standalone' | 'connecting' | 'leader' | 'follower' | 'server' | 'offline' | 'revoked';
   lastSyncAt: string | null;
 }

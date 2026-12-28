@@ -1,5 +1,8 @@
 //! Accesses given by the user: obtained, checked, kept, renewed and forgotten.
 
+mod remote;
+mod tokens;
+
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -11,7 +14,7 @@ use super::live::Live;
 use super::oauth::Client;
 use super::services::Services;
 use super::vault::{LastingAccess, LongToken, Vault, access_name, client_name};
-use super::{Browser, Connections, RemoteChannel, VideoPlatform};
+use super::{Browser, Connections, RemoteChannel, SocialBroker, VideoPlatform};
 use crate::clock::Clock;
 use crate::domain::{AccessGrant, AccessKind, Platform, PlatformAccess};
 use crate::error::{CoreError, CoreResult};
@@ -21,7 +24,14 @@ use crate::secrets::{Secret, SecretStore};
 const OFFERED: [Platform; 2] = [Platform::Youtube, Platform::Tiktok];
 
 /// Held while an access is read, renewed or replaced, so that nothing of it is done twice.
-type Slot = Arc<tokio::sync::Mutex<Option<Live>>>;
+type Slot = Arc<tokio::sync::Mutex<SlotState>>;
+
+#[derive(Default)]
+struct SlotState {
+    live: Option<Live>,
+    /// An import may have succeeded even if its answer was lost or the local cleanup failed.
+    remote_only: bool,
+}
 
 /// Everything a success has to write, then use.
 struct Obtained {
@@ -30,6 +40,7 @@ struct Obtained {
 }
 
 pub struct Accesses {
+    broker: Option<Arc<dyn SocialBroker>>,
     vault: Vault,
     clock: Arc<dyn Clock>,
     browser: Arc<dyn Browser>,
@@ -57,6 +68,7 @@ impl Accesses {
         browser: Arc<dyn Browser>,
     ) -> Self {
         Self {
+            broker: None,
             vault: Vault::new(store),
             clock,
             browser,
@@ -71,8 +83,9 @@ impl Accesses {
         let mut list = Vec::new();
         for platform in OFFERED {
             let kind = self.kind(platform);
-            let client_known =
-                kind == AccessKind::Consent && self.client(platform).await?.is_some();
+            let client_known = kind == AccessKind::Consent
+                && (self.broker_client(platform)?.is_some()
+                    || self.client(platform).await?.is_some());
             list.push(PlatformAccess {
                 platform,
                 kind,
@@ -105,17 +118,31 @@ impl Accesses {
     ) -> CoreResult<RemoteChannel> {
         let (sender, interrupted) = oneshot::channel();
         *lock(&self.pending) = Some(sender);
+        if matches!(grant, AccessGrant::KnownClient)
+            && let Some((broker, id)) = self.broker_client(platform)?
+        {
+            let authority = self.services.authority(platform)?;
+            let request = tokio::select! {
+                biased;
+                _ = interrupted => return Err(CoreError::ConnectionInterrupted),
+                result = authority.broker_code(&id, &self.browser) => result?,
+            };
+            return self
+                .connect_remote(broker, member_id, platform, request)
+                .await;
+        }
         let (obtained, channel) = tokio::select! {
             biased;
             _ = interrupted => return Err(CoreError::ConnectionInterrupted),
             result = self.obtain(member_id, platform, grant) => result?,
         };
         let slot = self.slot(member_id, platform);
-        let mut live = slot.lock().await;
+        let mut state = slot.lock().await;
         // The token of the former access must not outlive it if this is interrupted.
-        *live = None;
+        state.live = None;
         self.vault.replace(obtained.entries).await?;
-        *live = Some(obtained.live);
+        state.live = Some(obtained.live);
+        state.remote_only = false;
         Ok(channel)
     }
 
@@ -211,34 +238,7 @@ impl Connections for Accesses {
     }
 
     async fn token(&self, member_id: u32, platform: Platform) -> CoreResult<Secret> {
-        let slot = self.slot(member_id, platform);
-        let mut live = slot.lock().await;
-        let now = self.clock.now();
-        if let Some(live) = live.as_ref().filter(|live| live.is_valid(now)) {
-            return Ok(live.token.clone());
-        }
-        let name = access_name(member_id, platform);
-        let stored = self.vault.read(name.clone()).await?;
-        let stored = stored.ok_or(CoreError::NotConnected)?;
-        let renewed = match platform {
-            Platform::Youtube | Platform::Tiktok => {
-                let known = self.client(platform).await?;
-                let (live, replaced) = self.services.refresh(platform, &stored, known, now).await?;
-                // The former refresh token no longer works: an access that is not kept is lost.
-                if let Some(replaced) = replaced {
-                    self.vault.replace(vec![(name, replaced)]).await?;
-                }
-                live
-            }
-            Platform::Instagram => {
-                let (live, new) = self.services.renew_instagram(&stored, now).await?;
-                self.keep(name, new).await;
-                live
-            }
-        };
-        let token = renewed.token.clone();
-        *live = Some(renewed);
-        Ok(token)
+        self.current(member_id, platform, None).await
     }
 
     async fn renew(
@@ -247,24 +247,11 @@ impl Connections for Accesses {
         platform: Platform,
         refused: &Secret,
     ) -> CoreResult<Secret> {
-        self.slot(member_id, platform)
-            .lock()
-            .await
-            .take_if(|live| live.token == *refused);
-        self.token(member_id, platform).await
+        self.current(member_id, platform, Some(refused)).await
     }
 
     async fn forget(&self, member_id: u32, platform: Platform) -> CoreResult<Option<Secret>> {
-        let slot = self.slot(member_id, platform);
-        let mut live = slot.lock().await;
-        *live = None;
-        let name = access_name(member_id, platform);
-        let stored = self.vault.read(name.clone()).await;
-        self.vault.delete(name).await?;
-        Ok(stored.unwrap_or_else(|error| {
-            log::warn!("an access will not be withdrawn, it could not be read: {error}");
-            None
-        }))
+        self.discard(member_id, platform).await
     }
 
     async fn withdraw(&self, platform: Platform, access: Secret) {

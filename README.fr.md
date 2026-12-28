@@ -74,8 +74,10 @@ Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compil
   les relevés automatiques. Si tous les PC associés sont hors ligne, le serveur prend le relais.
 - L'application contacte Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
   les images. Comme l'exige la politique de l'API, les requêtes indiquent le nom et la version de l'application.
-- Si vous connectez une chaîne YouTube ou un compte TikTok, l'application contacte aussi Google ou TikTok,
-  directement, avec un accès que garde le coffre d'identifiants de votre système. Ces accès restent sur chaque ordinateur.
+- Par défaut, le trousseau du système conserve les accès YouTube et TikTok. L’administrateur peut
+  autoriser leur partage lors de l’association. Associez d’abord le PC déjà connecté. Le serveur
+  vérifie la chaîne et chiffre le jeton de renouvellement. Seuls les PC autorisés reçoivent un
+  accès temporaire. L’historique des vidéos et les liens avec les mods restent sur chaque PC.
 - Les liens cliqués s'ouvrent dans votre navigateur.
 
 Ce qui est enregistré, où, et comment l'effacer : [PRIVACY.md](PRIVACY.md) (en anglais).

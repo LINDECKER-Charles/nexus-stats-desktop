@@ -73,8 +73,10 @@ Only do this for a file downloaded from this repository. If you would rather not
   schedule. The server takes over when all paired computers are offline.
 - The app talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
   API policy asks, requests carry the application name and version.
-- If you connect a YouTube channel or a TikTok account, the app talks to Google or TikTok too, directly,
-  with an access that the credential store of your system keeps. These credentials stay on each computer.
+- YouTube and TikTok connections use the system credential store by default. The administrator
+  can authorize sharing at pairing time. Pair the already connected PC first. The server verifies
+  the channel and encrypts the refresh token. Approved PCs receive short-lived access tokens.
+  Video history and mod links stay on each PC.
 - Links you click open in your browser.
 
 What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).

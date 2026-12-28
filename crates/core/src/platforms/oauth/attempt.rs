@@ -13,7 +13,7 @@ const RANDOM_BYTES: usize = 32;
 /// What ties the answer of the browser to the question.
 pub(super) struct Attempt {
     pub state: Secret,
-    verifier: Secret,
+    pub verifier: Secret,
     pub redirect_uri: String,
 }
 
