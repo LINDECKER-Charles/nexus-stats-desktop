@@ -9,8 +9,9 @@
 }
 
 <div class="bands">
-  @for (band of bands(); track band.id) {
-    <app-summary-band [band]="band" />
+  <app-summary-band [band]="nexus()" />
+  @if (summary().platforms.length > 0) {
+    <app-videos-band [platforms]="summary().platforms" [day]="summary().day" />
   }
 </div>
 

@@ -39,21 +39,53 @@ async function show(changes: Partial<DailySummary>, postsShown = false) {
   const captions = (band: number) =>
     [...(bands[band]?.querySelectorAll('.captions > *') ?? [])].map(textOf);
   const names = bands.map((band) => lines(band.querySelector('.brand__text') ?? band));
-  return { bands, names, cells, captions };
+  const fold = root.querySelector('app-videos-band details');
+  const views = [...root.querySelectorAll('app-videos-band .view')].map(textOf);
+  return { root, bands, names, cells, captions, fold, views };
+}
+
+function tiktok(changes: Partial<PlatformDay> = {}): PlatformDay {
+  return {
+    ...youtube(),
+    platform: 'tiktok',
+    videos: 2,
+    views: { total: total(250), previous: total(240), gained: null },
+    ...changes,
+  };
 }
 
 describe('DailySummaryView', () => {
-  it('gives Nexus Mods a band, then each connected platform', async () => {
-    const { names } = await show({ platforms: [youtube()] });
+  it('gives Nexus Mods a band, then each connected platform folded under the videos', async () => {
+    const { names, fold } = await show({ platforms: [youtube(), tiktok()] });
     expect(names).toEqual([
       expect.stringMatching(/^Nexus Mods \d+ active mods?$/),
       'YouTube 3 followed videos',
+      'TikTok 2 followed videos',
+    ]);
+    expect(fold?.hasAttribute('open')).toBe(false);
+    expect(fold?.querySelector('summary .fold__name')?.textContent.trim()).toBe('Videos');
+  });
+
+  it('folds the views of each platform on one line, never added together', async () => {
+    const { views, fold } = await show({ platforms: [youtube(), tiktok()] });
+    expect(views).toEqual(['YouTube Views 3,100', 'TikTok Views 250']);
+    expect(textOf(fold?.querySelector('summary') ?? document.body)).not.toContain('3,350');
+  });
+
+  it('folds what it cannot add up', async () => {
+    const { views } = await show({
+      platforms: [youtube({ readOn: null }), tiktok({ videos: 0 })],
+    });
+    expect(views).toEqual([
+      expect.stringMatching(/^YouTube Views —\w/),
+      'TikTok 0 followed videos',
     ]);
   });
 
   it('has no band of videos without a connected platform', async () => {
-    const { bands } = await show({ platforms: [] });
+    const { bands, fold } = await show({ platforms: [] });
     expect(bands).toHaveLength(1);
+    expect(fold).toBeNull();
   });
 
   it('compares the kudos and the profile views with the day before', async () => {
@@ -124,7 +156,7 @@ describe('DailySummaryView', () => {
       'Comments —This number is not known for any of these videos',
       'Followers 1,342 Mar 3: 1,310',
     ]);
-    expect(captions(1)).toEqual(['The platform gives the gains of a day two or three days later.']);
+    expect(captions(1)).toEqual([]);
   });
 
   it('says which videos the figure of the day before leaves out', async () => {

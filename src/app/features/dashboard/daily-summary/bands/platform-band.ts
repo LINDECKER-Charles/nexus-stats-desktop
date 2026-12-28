@@ -7,9 +7,6 @@ import type { PlatformDay } from '../../../../core/ipc/bindings/PlatformDay';
 import { PLATFORMS } from '../../../../shared/platform/platforms';
 import type { BandCell, BandNote, SummaryBand } from './band';
 
-/** Platforms give the gains of a day this many days later, at most. */
-const LATE_DAYS = 3;
-
 type Counter = 'views' | 'likes' | 'comments';
 
 const COUNTERS: readonly (readonly [Counter, string])[] = [
@@ -22,7 +19,7 @@ const COUNTERS: readonly (readonly [Counter, string])[] = [
  * Totals of the followed videos as the platform gave them, next to those of the day before. No
  * difference is made: the platforms forbid figures computed from theirs.
  */
-export function platformBand(figures: PlatformDay, day: string, today: string): SummaryBand {
+export function platformBand(figures: PlatformDay, day: string): SummaryBand {
   const { platform, videos } = figures;
   const brand = PLATFORMS[platform];
   const band = {
@@ -55,7 +52,7 @@ export function platformBand(figures: PlatformDay, day: string, today: string): 
   return {
     ...band,
     cells: [...cells, followersCell(figures.followers, eve)],
-    captions: [...leftOutCaption, ...captionsOf(figures, day, today)],
+    captions: [...leftOutCaption, ...captionsOf(figures, day)],
   };
 }
 
@@ -117,13 +114,9 @@ function previousNote(value: number, day: string, eve: string): BandNote {
   return { kind: 'previous', value, day, eve: day === eve };
 }
 
-function captionsOf({ readOn, views }: PlatformDay, day: string, today: string): BandNote[] {
+function captionsOf({ readOn }: PlatformDay, day: string): BandNote[] {
   if (readOn === null) {
     return [{ kind: 'text', key: 'summary.videosNotRead' }];
   }
-  if (readOn !== day) {
-    return [{ kind: 'since', key: 'summary.videosReadOn', day: readOn }];
-  }
-  const recent = day >= addDays(today, -LATE_DAYS);
-  return views.gained === null && recent ? [{ kind: 'text', key: 'summary.gainsLate' }] : [];
+  return readOn === day ? [] : [{ kind: 'since', key: 'summary.videosReadOn', day: readOn }];
 }
