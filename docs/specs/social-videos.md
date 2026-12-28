@@ -57,7 +57,8 @@ This version offers YouTube and TikTok. Instagram waits until it is tried with a
 What TikTok gives sets its videos apart:
 
 - **Public only.** A video made private is no longer listed: it goes like a removed one.
-- **No thumbnail.** Their address expires after six hours.
+- **Thumbnails that expire.** Their address lasts six hours: each reading brings a new one. An expired one shows the
+  mark of the platform, as a missing one does. Only those of TikTok's image servers are kept.
 - **No title** most of the time: the first line of the description stands for it, else the platform and the day.
 - **No gains per day.**
 - **Account** known by its `union_id`, the same for every app of a developer: `open_id` changes with each sandbox.

@@ -23,6 +23,7 @@ Only if you connect a TikTok account:
 | To | What | Why |
 |---|---|---|
 | TikTok: `www.tiktok.com` (in your browser), `open.tiktokapis.com` | The access you created | Read your account, your public videos and their figures |
+| TikTok's image servers: `*.tiktokcdn.com`, `*.tiktokcdn-eu.com`, `*.tiktokcdn-us.com` | Requests for thumbnails | Display them |
 
 As with any website, each of them sees your IP address and applies its own privacy policy: [Nexus Mods][nexus],
 [Google][google], [TikTok][tiktok]. The app uses YouTube API Services: by connecting a channel, you agree to the
