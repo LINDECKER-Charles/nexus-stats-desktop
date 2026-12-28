@@ -72,7 +72,19 @@ def unseal(user, row):
     return zlib.decompress(cipher().decrypt(data[:12], data[12:], context(user, row.member)))
 
 
-def timestamp(raw, member):
+def legacy_packet(data):
+    account = data["account"]
+    if "nexusStatus" not in account:
+        return None
+    if account.pop("nexusStatus") not in ("banned", "notBanned", "deleted"):
+        raise ValueError
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+    if len(raw) > LIMIT:
+        raise ValueError
+    return raw
+
+
+def validate_snapshot(raw, member):
     if not 0 < member <= 4294967295 or len(raw) > LIMIT:
         raise ValueError
     data = json.loads(raw)
@@ -80,10 +92,10 @@ def timestamp(raw, member):
         raise ValueError
     stamp = data["lastSyncAt"]
     if stamp is None:
-        return 0
+        stamp = 0
     if type(stamp) is not int or not 0 <= stamp <= now() + 300:
         raise ValueError
-    return stamp
+    return stamp, legacy_packet(data)
 
 
 def due(row, minutes, at):
@@ -115,13 +127,15 @@ def pulse(request, device):
         if leader:
             hub.expires = at + LEASE
         hub.save()
+        native = request.headers.get("X-Nexus-Status") == "1"
         rows = list(hub.replica_set.defer("packet"))
         receipts = set(Library.objects.filter(replica__hub=hub, scope="tracking").values_list("replica_id", flat=True))
         running = any(r.busy_until > at and r.worker == 0 for r in rows)
         return JsonResponse({
             "role": "server" if running else ("leader" if leader else "follower"),
             "minutes": hub.minutes, "epoch": hub.epoch,
-            "profiles": [{"member": r.member, "revision": r.revision, "digest": r.digest,
+            "profiles": [{"member": r.member, "revision": r.revision,
+                          "digest": r.digest if native else (r.legacy_digest or r.digest),
                           "receipts": r.pk in receipts, "due": leader and due(r, hub.minutes, at)} for r in rows],
         })
 
@@ -129,7 +143,10 @@ def pulse(request, device):
 @device_api
 def download(request, device, member):
     row = Replica.objects.get(hub__user_id=device.user_id, member=member, revision=body(request)["revision"])
-    return HttpResponse(unseal(device.user_id, row), content_type="application/json")
+    raw = unseal(device.user_id, row)
+    if row.legacy_digest and request.headers.get("X-Nexus-Status") != "1":
+        raw = legacy_packet(json.loads(raw))
+    return HttpResponse(raw, content_type="application/json")
 
 
 def reserve(row, worker, at):
@@ -176,7 +193,8 @@ def failure(request, device, member):
         return HttpResponse(status=204)
 
 
-def write(row, raw, stamp, packet):
+def write(row, raw, stamp, packet, legacy):
+    row.legacy_digest = hashlib.sha256(legacy).hexdigest() if legacy else ""
     row.digest = hashlib.sha256(raw).hexdigest()
     row.packet = packet
     row.last_sync = stamp
@@ -188,7 +206,7 @@ def write(row, raw, stamp, packet):
 @device_api
 def upload(request, device, member):
     raw = request.read(LIMIT + 1)
-    stamp = timestamp(raw, member)
+    stamp, legacy = validate_snapshot(raw, member)
     rev = int(request.headers["X-Revision"])
     job = int(request.headers.get("X-Job", "0"))
     packet = seal(device.user_id, member, raw)
@@ -207,7 +225,7 @@ def upload(request, device, member):
             return HttpResponse(status=409)
         if not job and row.busy_until > now():
             return HttpResponse(status=409)
-        write(row, raw, stamp, packet)
+        write(row, raw, stamp, packet, legacy)
         return JsonResponse({"revision": row.revision})
 
 

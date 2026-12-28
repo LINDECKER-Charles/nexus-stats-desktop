@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 from unittest.mock import patch
@@ -106,3 +107,43 @@ class RelayTests(TestCase):
         self.assertEqual(self.call("a", "pulse", {"minutes": 1}).status_code, 400)
         self.assertEqual(self.call("a", "put/43", self.raw, HTTP_X_REVISION="0").status_code, 400)
         self.assertEqual(self.call("a", "put/42", self.raw, HTTP_X_REVISION="0").status_code, 409)
+
+    def check_views(self, revision):
+        native = json.dumps(self.raw).encode()
+        legacy = dict(self.raw, account=self.raw["account"].copy())
+        del legacy["account"]["nexusStatus"]
+        projected = json.dumps(legacy, ensure_ascii=False, separators=(",", ":")).encode()
+        self.assertEqual(relay.unseal(self.user.pk, Replica.objects.get()), native)
+        for headers, expected in (({}, projected), ({"HTTP_X_NEXUS_STATUS": "1"}, native)):
+            profile = self.call("b", "pulse", {"minutes": 30}, **headers).json()["profiles"][0]
+            self.assertEqual(profile["revision"], revision)
+            self.assertEqual(profile["digest"], hashlib.sha256(expected).hexdigest())
+            self.assertEqual(self.call("b", "get/42", {"revision": revision}, **headers).content, expected)
+
+    def test_status_projection_and_legacy_overwrite(self):
+        self.start()
+        self.raw["account"]["name"] = "Ren\u00e9"
+        for revision, status in enumerate(("banned", "notBanned", "deleted"), 1):
+            self.raw["account"]["nexusStatus"] = status
+            result = self.call("a", "put/42", self.raw, HTTP_X_REVISION=str(revision), HTTP_X_NEXUS_STATUS="1")
+            self.assertEqual(result.status_code, 200)
+            self.check_views(revision + 1)
+        del self.raw["account"]["nexusStatus"]
+        self.assertEqual(self.call("a", "put/42", self.raw, HTTP_X_REVISION="4").status_code, 200)
+        self.assertEqual(Replica.objects.get().legacy_digest, "")
+        self.assertEqual(self.call("b", "get/42", {"revision": 5}).content, json.dumps(self.raw).encode())
+
+    def test_invalid_status(self):
+        self.start()
+        for value in (None, False, [], "unknown", "notbanned"):
+            self.raw["account"]["nexusStatus"] = value
+            self.assertEqual(self.call("a", "put/42", self.raw, HTTP_X_REVISION="1").status_code, 400)
+        self.assertEqual(Replica.objects.get().revision, 1)
+
+    def test_collector_writes_native_status(self):
+        self.start()
+        self.now.return_value += relay.LEASE + 1
+        self.raw["lastSyncAt"] = self.now.return_value
+        self.raw["account"]["nexusStatus"] = "deleted"
+        collector.finish(collector.take(), json.dumps(self.raw).encode())
+        self.check_views(2)

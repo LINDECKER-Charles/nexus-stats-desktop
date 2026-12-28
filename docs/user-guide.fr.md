@@ -59,7 +59,13 @@ Révoquez un PC perdu sur le portail. Déconnecter le PC conserve ses données l
 Déconnecter une plateforme partagée retire l’accès pour tous les PC autorisés du profil.
 Le serveur assure les relevés Nexus en l’absence de PC. Un seul PC autorisé relève les chiffres des vidéos.
 Le serveur prend aussi le relais pour les chaînes partagées quand les PC autorisés sont hors ligne.
-Cliquez sur **Statut du compte** sous votre profil, dans son menu ou en haut des réglages.
+À côté du pseudo, le tableau de bord, le menu et les réglages indiquent le dernier statut public communiqué
+par [Nexus Mods](https://graphql.nexusmods.com/#definition-User) depuis la version 0.7.2.
+Le statut **Banni**, **Non banni** ou **Supprimé** est actualisé à chaque relevé du profil.
+Le statut reste inconnu tant que Nexus ne fournit aucune confirmation. Une erreur de connexion
+ne signifie jamais que le compte est banni. Installez la mise à jour sur les deux PC.
+
+Cliquez sur **Synchronisation serveur** sous votre profil, dans son menu ou en haut des réglages.
 Le nuage affiche le compte, la double authentification, le nombre de PC associés et l’état des
 échanges. Installez la version 0.7.0 ou supérieure sur les deux PC pour partager l’historique
 vidéo, la sélection, les liens avec les mods et l’état de lecture des notifications.

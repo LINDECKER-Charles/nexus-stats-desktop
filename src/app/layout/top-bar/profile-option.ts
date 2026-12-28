@@ -6,12 +6,13 @@ import { PluralPipe } from '../../core/i18n/plural.pipe';
 import type { Profile } from '../../core/ipc/bindings/Profile';
 import { Avatar } from '../../shared/avatar/avatar';
 import { CountBadge } from '../../shared/count-badge/count-badge';
+import { NexusStatus } from '../../shared/nexus-status/nexus-status';
 import { Icon } from '../../shared/icon/icon';
 
 /** A profile of the account menu: the one on screen is ticked, the others count what is unread. */
 @Component({
   selector: 'app-profile-option',
-  imports: [Avatar, CountBadge, Icon, PluralPipe, TranslocoPipe],
+  imports: [Avatar, CountBadge, Icon, NexusStatus, PluralPipe, TranslocoPipe],
   template: `
     <button
       type="button"
@@ -20,7 +21,10 @@ import { Icon } from '../../shared/icon/icon';
       (click)="chosen.emit()"
     >
       <app-avatar [src]="profile().account.avatarUrl" [size]="24" />
-      <span class="name" [title]="profile().account.name">{{ profile().account.name }}</span>
+      <span class="identity">
+        <span class="name" [title]="profile().account.name">{{ profile().account.name }}</span>
+        <app-nexus-status [status]="profile().account.nexusStatus" />
+      </span>
       @if (profile().active) {
         <app-icon class="active" [path]="icons.active" />
       } @else if (profile().unreadActivity === null) {
@@ -40,9 +44,13 @@ import { Icon } from '../../shared/icon/icon';
       margin: -2px;
     }
 
-    .name {
+    .identity {
       flex: 1;
       min-width: 0;
+      text-align: start;
+    }
+
+    .name {
       overflow-wrap: anywhere;
       @include clamp(2);
     }

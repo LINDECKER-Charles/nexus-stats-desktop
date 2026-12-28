@@ -6,7 +6,7 @@ mod validate;
 use serde::{Deserialize, Serialize};
 
 use super::StatsService;
-use crate::domain::Account;
+use crate::domain::{Account, NexusStatus};
 use crate::error::{CoreError, CoreResult};
 
 /// Applies to the uncompressed JSON of one member.
@@ -88,6 +88,8 @@ struct PublicAccount {
     unique_downloads: u64,
     kudos: u32,
     profile_views: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    nexus_status: Option<NexusStatus>,
 }
 
 #[derive(Serialize, Deserialize)]

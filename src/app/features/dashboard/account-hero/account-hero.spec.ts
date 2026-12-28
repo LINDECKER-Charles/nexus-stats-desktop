@@ -13,6 +13,18 @@ async function tiles(accountGains: AccountGains | null): Promise<string[]> {
 }
 
 describe('AccountHero', () => {
+  it.each([
+    ['banned', 'Banned'],
+    ['deleted', 'Deleted'],
+    ['notBanned', 'Not banned'],
+    [undefined, 'Unknown status'],
+  ] as const)('shows the Nexus status %s beside the name', async (nexusStatus, label) => {
+    const { account, totals, today } = await api.dashboard(FIRST_PROFILE);
+    const profile = { ...account, nexusStatus };
+    const { root } = await mount(AccountHero, { account: profile, totals, today }, api);
+    expect(textOf(root.querySelector('app-nexus-status'))).toBe('Nexus Mods · ' + label);
+  });
+
   it('shows what today added to the kudos and the profile views', async () => {
     const shown = await tiles({ kudos: -1, profileViews: 1_204, since: null });
     expect(shown[3]).toMatch(/^Kudos 312 [-−]1 today$/);

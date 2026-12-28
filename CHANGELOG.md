@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-28
+
+### Added
+
+- Show the public Nexus Mods ban or deletion status beside each profile name. The last
+  observation is available offline and shared between paired devices. Older clients
+  can continue to sync while they upgrade.
+- Label the server connection separately from the Nexus Mods profile.
+
 ## [0.7.1] - 2026-12-28
 
 ### Changed
@@ -158,8 +167,9 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.1...HEAD
-[0.7.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.7.1
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.1...v0.7.2
+[0.7.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.7.0
 [0.6.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.6.0
 [0.5.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.0...v0.5.1

@@ -5,7 +5,7 @@ use serde::{Deserialize, Deserializer, de};
 
 use super::links::profile_url;
 use super::{EndorsementPage, MonthlyPage, RemoteEndorsement, RemoteMod};
-use crate::domain::{Account, MonthPoint};
+use crate::domain::{Account, MonthPoint, NexusStatus};
 
 #[derive(Debug, Deserialize)]
 pub struct Envelope<T> {
@@ -37,11 +37,19 @@ pub struct User {
     kudos: i64,
     #[serde(deserialize_with = "integer")]
     views: u64,
+    banned: Option<bool>,
+    deleted: Option<bool>,
 }
 
 impl From<User> for Account {
     fn from(user: User) -> Self {
         Self {
+            nexus_status: match (user.deleted, user.banned) {
+                (Some(true), _) => Some(NexusStatus::Deleted),
+                (_, Some(true)) => Some(NexusStatus::Banned),
+                (Some(false), Some(false)) => Some(NexusStatus::NotBanned),
+                _ => None,
+            },
             member_id: user.member_id,
             profile_url: profile_url(&user.name),
             name: user.name,

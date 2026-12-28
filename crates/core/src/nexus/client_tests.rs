@@ -64,11 +64,42 @@ async fn reads_an_account_and_identifies_the_application() {
         .unwrap()
         .unwrap();
     assert_eq!(account.member_id, 101);
+    assert_eq!(account.nexus_status, None);
     assert_eq!(account.unique_downloads, 5_000_000_000);
     assert_eq!(
         account.profile_url,
         "https://www.nexusmods.com/profile/Some%20Author"
     );
+}
+
+#[tokio::test]
+async fn reads_only_explicit_moderation_flags_by_name_and_id() {
+    use crate::domain::NexusStatus::{Banned, Deleted, NotBanned};
+    for (banned, deleted, expected) in [
+        (Some(true), Some(false), Some(Banned)),
+        (Some(false), Some(false), Some(NotBanned)),
+        (Some(true), Some(true), Some(Deleted)),
+        (Some(false), Some(true), Some(Deleted)),
+        (None, Some(false), None),
+        (Some(false), None, None),
+    ] {
+        let (server, api) = answering(data(&json!({"account":{
+            "name":"Author","memberId":101,"modCount":0,"uniqueModDownloads":0,
+            "kudos":0,"views":0,"banned": banned,"deleted": deleted
+        }})))
+        .await;
+        for result in [
+            api.account_by_name("Author").await,
+            api.account_by_id(101).await,
+        ] {
+            assert_eq!(result.unwrap().unwrap().nexus_status, expected);
+        }
+        for request in server.received_requests().await.unwrap() {
+            let body: Value = serde_json::from_slice(&request.body).unwrap();
+            let query = body["query"].as_str().unwrap();
+            assert!(query.contains("banned") && query.contains("deleted"));
+        }
+    }
 }
 
 #[tokio::test]

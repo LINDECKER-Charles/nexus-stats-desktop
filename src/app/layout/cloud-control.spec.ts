@@ -45,7 +45,7 @@ describe('SyncAccount', () => {
     await fixture.whenStable();
     const text = textOf(root);
     for (const word of [
-      'Account status',
+      'Server sync',
       'Connected',
       'Administrator',
       'Authorized PCs: 2',

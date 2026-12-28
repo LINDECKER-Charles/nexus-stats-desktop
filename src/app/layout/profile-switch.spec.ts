@@ -80,12 +80,16 @@ describe('switching profiles from the account menu', { timeout: 30_000 }, () => 
         current: option.getAttribute('aria-current'),
       }));
     expect(options()).toEqual([
-      { text: 'LanternSmith', current: 'true' },
-      { text: 'PewterHeron5, 5 unread items', current: null },
+      { text: 'LanternSmith Nexus Mods · Banned', current: 'true' },
+      { text: 'PewterHeron Nexus Mods · Not banned 5, 5 unread items', current: null },
     ]);
     press('app-profile-option', 'PewterHeron');
     await vi.waitFor(
-      () => expect(options()[1]).toEqual({ text: 'PewterHeron', current: 'true' }),
+      () =>
+        expect(options()[1]).toEqual({
+          text: 'PewterHeron Nexus Mods · Not banned',
+          current: 'true',
+        }),
       PATIENCE,
     );
     expect(textOf(root.querySelector('app-account-menu [role=status]'))).toBe(

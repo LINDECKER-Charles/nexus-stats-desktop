@@ -8,15 +8,17 @@ import { Avatar } from '../../shared/avatar/avatar';
 import { Button } from '../../shared/button/button';
 import { ExternalLink } from '../../shared/external-link/external-link';
 import { Icon } from '../../shared/icon/icon';
+import { NexusStatus } from '../../shared/nexus-status/nexus-status';
 
 /** A followed account. Its buttons are named after it: the same ones are on every row. */
 @Component({
   selector: 'app-profile-row',
-  imports: [Avatar, Button, ExternalLink, Icon, PluralPipe, TranslocoPipe],
+  imports: [Avatar, Button, ExternalLink, Icon, NexusStatus, PluralPipe, TranslocoPipe],
   template: `
     <app-avatar [src]="account().avatarUrl" [size]="48" />
     <div class="text">
       <p class="name">{{ account().name }}</p>
+      <app-nexus-status [status]="account().nexusStatus" />
       <p class="nsd-body-sm nsd-subdued">
         {{ account().publicModCount | plural: 'units.mods' }} ·
         {{ account().uniqueDownloads | plural: 'units.uniqueDownloads' }}

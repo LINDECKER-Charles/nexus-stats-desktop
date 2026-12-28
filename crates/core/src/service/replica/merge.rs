@@ -16,6 +16,12 @@ pub(super) fn apply(conn: &Connection, incoming: &Snapshot) -> CoreResult<Accoun
     let earlier = incoming.first_sync_at < first;
     if newer {
         account::update_profile(conn, &incoming.account)?;
+    } else if incoming.last_sync_at == last
+        && local.account.nexus_status.is_none()
+        && let Some(status) = incoming.account.nexus_status
+    {
+        // A pre-upgrade replica may have the same timestamp and no status yet.
+        conn.execute("UPDATE account SET nexus_status = ?1", [status])?;
     }
     conn.execute(
         "UPDATE account SET first_sync_at = ?1, last_sync_at = ?2,

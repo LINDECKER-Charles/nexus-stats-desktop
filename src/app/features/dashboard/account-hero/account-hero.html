@@ -3,7 +3,10 @@
 <div class="hero">
   <app-avatar [src]="account().avatarUrl" [size]="72" />
   <div class="hero__identity">
-    <h2 class="nsd-heading-lg nsd-truncate">{{ account().name }}</h2>
+    <div class="hero__name">
+      <h2 class="nsd-heading-lg nsd-truncate">{{ account().name }}</h2>
+      <app-nexus-status [status]="account().nexusStatus" />
+    </div>
     @let mods = counts().mods;
     @if (mods !== null) {
       <p class="hero__facts nsd-title-sm">{{ mods | plural: 'units.mods' }}</p>
