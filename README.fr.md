@@ -39,8 +39,8 @@ Ces écrans montrent des données d'exemple.
 - Analyse sur la période de votre choix, pour tous les mods, un jeu ou une sélection : évolution, comparaisons,
   répartition, habitudes d'endorsement, avant et après chaque mise à jour.
 - Historique et derniers endorsements de chaque mod.
-- Vidéos YouTube sur vos mods : connectez votre propre chaîne, choisissez les vidéos, reliez-les à vos
-  mods et suivez leurs vues, leurs « J'aime » et leurs commentaires.
+- Vidéos YouTube et TikTok sur vos mods : connectez votre propre compte, choisissez les vidéos,
+  reliez-les à vos mods et suivez leurs vues, leurs « J'aime » et leurs commentaires.
 - Fil d'activité : endorsements, mods publiés ou mis à jour, « J'aime » et commentaires de vos vidéos, alertes.
 - Règles d'alerte, pour un mod ou pour tous : nouvel endorsement, gain sur la journée, total atteint, paliers.
   D'autres surveillent les « J'aime » et les commentaires de vos vidéos.
@@ -70,8 +70,9 @@ Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compil
 - Tout reste sur votre ordinateur. Aucune télémétrie, aucun serveur à nous.
 - L'application contacte Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
   les images. Comme l'exige la politique de l'API, les requêtes indiquent le nom et la version de l'application.
-- Si vous connectez une chaîne YouTube, l'application contacte aussi Google, directement, avec un
-  accès que garde le coffre d'identifiants de votre système. Sinon, aucun autre serveur n'est contacté.
+- Si vous connectez une chaîne YouTube ou un compte TikTok, l'application contacte aussi Google ou TikTok,
+  directement, avec un accès que garde le coffre d'identifiants de votre système. Sinon, aucun autre serveur
+  n'est contacté.
 - Les liens cliqués s'ouvrent dans votre navigateur.
 
 Ce qui est enregistré, où, et comment l'effacer : [PRIVACY.md](PRIVACY.md) (en anglais).

@@ -43,9 +43,9 @@ seule notification, qui liste les téléchargements et endorsements de ceux qui 
 
 ## Vidéos
 
-Connectez votre chaîne YouTube à un profil : l'application suit alors d'elle-même les vues, les « J'aime » et les
-commentaires de vos vidéos, comme les chiffres de vos mods. Elle ne lit que votre propre chaîne et ne peut rien y
-modifier.
+Connectez votre chaîne YouTube ou votre compte TikTok à un profil : l'application suit alors d'elle-même les vues, les
+« J'aime » et les commentaires de vos vidéos, comme les chiffres de vos mods. Elle ne lit que votre propre compte et ne
+peut rien y modifier.
 
 ### Connecter YouTube
 
@@ -66,6 +66,25 @@ Cet accès est le vôtre : il ne marche que pour votre compte Google, sans contr
 mois sans utilisation. Les autres profils de l'application le réutilisent. Déconnecter l'un d'eux coupe aussi ceux qui
 lisent une chaîne du même compte Google : connectez-les à nouveau.
 
+### Connecter TikTok
+
+Environ 10 minutes, une seule fois, puis jusqu'à une heure avant que TikTok affiche votre compte. Il faut le compte TikTok
+qui publie les vidéos.
+
+1. Ouvrez [TikTok for Developers](https://developers.tiktok.com/apps), connectez-vous avec votre compte TikTok et créez
+   une application. Un compte individuel suffit.
+2. Dans cette application, passez en **Sandbox** et créez-en un. Ajoutez les produits **Login Kit** et **Display API**.
+   Pour Login Kit, choisissez **Desktop** et enregistrez cette URI de redirection : `http://127.0.0.1:*/callback/`.
+3. Cochez les autorisations `user.info.basic`, `user.info.profile`, `user.info.stats` et `video.list`.
+4. Dans les réglages du sandbox, ajoutez votre compte TikTok comme utilisateur cible et acceptez.
+5. Dans l'application, ouvrez *Réglages > Plateformes > Connecter TikTok*, collez la clé client et le code secret du
+   sandbox, puis choisissez **Connecter**. Dans le navigateur, connectez-vous avec ce compte et acceptez.
+
+TikTok contrôle les applications publiées et refuse celles à usage personnel : un sandbox n'a pas besoin de contrôle, et
+ne lit que les comptes que vous y avez ajoutés. TikTok ne liste que les vidéos publiques : une vidéo que vous rendez
+privée quitte l'application une semaine plus tard, avec ses chiffres. TikTok ne donne que des totaux, jamais les gains
+d'un jour.
+
 ### Choisir les vidéos et les relier
 
 1. Dans **Vidéos**, choisissez **Ajouter des vidéos** et cochez toutes celles que vous voulez suivre.
@@ -83,7 +102,8 @@ lisent une chaîne du même compte Google : connectez-les à nouveau.
   compteur.
 - Dans le résumé du jour, la bande d'une plateforme additionne les vidéos suivies. Elle montre le total précédent tel
   quel, et les gains d'un jour une fois que la plateforme les donne.
-- Une vidéo que vous supprimez de YouTube disparaît de l'application une semaine plus tard.
+- Une vidéo que vous supprimez de YouTube ou de TikTok, ou que vous rendez privée sur TikTok, disparaît de
+  l'application une semaine plus tard.
 
 ### Laisser un agent relier les vidéos
 

@@ -42,8 +42,8 @@ notification, which lists the downloads and endorsements of those that gained so
 
 ## Videos
 
-Connect your YouTube channel to a profile: the app then follows the views, likes and comments of your videos by itself,
-like the figures of your mods. It reads your own channel only, and cannot change anything there.
+Connect your YouTube channel or your TikTok account to a profile: the app then follows the views, likes and comments of
+your videos by itself, like the figures of your mods. It reads your own account only, and cannot change anything there.
 
 ### Connect YouTube
 
@@ -62,6 +62,24 @@ This access is yours: it works for your Google account only, without any review 
 months without use. Other profiles of the app reuse it. Disconnecting one of them also cuts off those that read a
 channel of the same Google account: connect them again.
 
+### Connect TikTok
+
+About 10 minutes, once, then up to an hour before TikTok shows your account. You need the TikTok account that publishes
+the videos.
+
+1. Open [TikTok for Developers](https://developers.tiktok.com/apps), log in with your TikTok account and create an app.
+   An individual account is enough.
+2. In that app, switch to **Sandbox** and create one. Add the products **Login Kit** and **Display API**. For Login Kit,
+   choose **Desktop** and register this redirect URI: `http://127.0.0.1:*/callback/`.
+3. Check the scopes `user.info.basic`, `user.info.profile`, `user.info.stats` and `video.list`.
+4. In the settings of the sandbox, add your TikTok account as a target user and accept.
+5. In the app, open *Settings > Platforms > Connect TikTok*, paste the client key and the client secret of the sandbox,
+   then choose **Connect**. In the browser, log in with that account and accept.
+
+TikTok reviews the apps that are published, and refuses those for personal use: a sandbox needs no review, and only
+reads the accounts that you added to it. TikTok only lists public videos: a video that you make private leaves the app a
+week later, with its figures. TikTok gives totals only, never the gains of a day.
+
 ### Choose the videos and link them
 
 1. In **Videos**, choose **Add videos** and tick all those you want to follow.
@@ -78,7 +96,7 @@ channel of the same Google account: connect them again.
 - The chart icon of a video, in **Videos** or in the *Videos* tab of a mod, opens its page: one chart per counter.
 - In the daily summary, the band of a platform adds up the followed videos. It shows the previous total as it is, and
   the gains of a day once the platform gives them.
-- A video that you delete on YouTube disappears from the app a week later.
+- A video that you delete on YouTube or TikTok, or make private on TikTok, disappears from the app a week later.
 
 ### Let an agent link the videos
 

@@ -41,14 +41,22 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 
 ## Accesses
 
-This version only offers YouTube. The other two wait until they are tried with a real account.
+This version offers YouTube and TikTok. Instagram waits until it is tried with a real account.
 
 | | YouTube | Instagram | TikTok |
 |---|---|---|---|
-| The user brings | Client of a Google project in Personal mode, type *desktop* | Token generated in the dashboard of their Meta application | Client of a sandbox |
-| Then | Consent in the browser, PKCE `S256`, loopback `http://127.0.0.1:<port>` | Nothing | Consent in the browser, PKCE, loopback |
-| Scopes | `youtube.readonly`, `yt-analytics.readonly` | `instagram_business_basic`, `instagram_business_manage_insights` | `user.info.basic`, `user.info.stats`, `video.list` |
-| Renewal | Refresh token | The token itself, once 24 hours old | Refresh token, replaced each time |
+| The user brings | Client of a Google project in Personal mode, type *desktop* | Token generated in the dashboard of their Meta application | Client key and secret of a sandbox of their own app, with Login Kit for *Desktop* |
+| Then | Consent in the browser, PKCE `S256`, loopback `http://127.0.0.1:<port>` | Nothing | Consent in the browser, PKCE `S256` with a hexadecimal challenge, loopback `http://127.0.0.1:<port>/callback/`, registered as `http://127.0.0.1:*/callback/` |
+| Scopes | `youtube.readonly`, `yt-analytics.readonly` | `instagram_business_basic`, `instagram_business_manage_insights` | `user.info.basic`, `user.info.profile` (the name of the account, for its address), `user.info.stats`, `video.list` |
+| Renewal | Refresh token | The token itself, once 24 hours old | Refresh token, replaced at each use: the new one is kept before the access token is used |
+| Withdrawal | The refresh token | Nothing: on the website | An access token, obtained for it, with the client |
+
+What TikTok gives sets its videos apart:
+
+- **Public only.** A video made private is no longer listed: it goes like a removed one.
+- **No thumbnail.** Their address expires after six hours.
+- **No title** most of the time: the first line of the description stands for it, else the platform and the day.
+- **No gains per day.**
 
 Names in the credential store: `client/<platform>`, shared by the profiles, and `access/<memberId>/<platform>`.
 
@@ -73,7 +81,7 @@ Every change is announced by `data-changed`.
 
 ## Interface
 
-- **Videos** (`/videos`). Without a channel: what it does and *Connect YouTube*. With one: totals per platform, filters
+- **Videos** (`/videos`). Without a channel: what it does and a button per platform that can be connected. With one: totals per platform, filters
   by mod and platform, the followed videos with their three counters, *Add videos* and *Update now*. A banner says how
   many videos are not followed, when an access has to be given again and when its figures will be erased.
 - **Adding** (`/videos/add`), two steps on one page. *1. Pick*: the library with check boxes, *Pick all*, search and

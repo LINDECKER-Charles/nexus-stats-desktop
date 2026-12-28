@@ -39,8 +39,8 @@ These screens show sample data.
 - Analytics over any period, for all mods, a game or a selection: trends, comparisons, breakdown, endorsement habits,
   before and after each update.
 - Per-mod history and latest endorsements.
-- YouTube videos about your mods: connect your own channel, pick the videos, link them to your
-  mods, and follow their views, likes and comments.
+- YouTube and TikTok videos about your mods: connect your own account, pick the videos, link them to
+  your mods, and follow their views, likes and comments.
 - Activity feed: endorsements, mods published or updated, likes and comments on your videos, alerts.
 - Alert rules, for one mod or all of them: new endorsement, daily gain, total reached, milestones. Others watch
   the likes and comments of your videos.
@@ -69,8 +69,8 @@ Only do this for a file downloaded from this repository. If you would rather not
 - Everything stays on your computer. There is no telemetry and no server of ours.
 - The app talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
   API policy asks, requests carry the application name and version.
-- If you connect a YouTube channel, the app talks to Google too, directly, with an access that
-  the credential store of your system keeps. Otherwise it contacts no other host.
+- If you connect a YouTube channel or a TikTok account, the app talks to Google or TikTok too, directly,
+  with an access that the credential store of your system keeps. Otherwise it contacts no other host.
 - Links you click open in your browser.
 
 What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).

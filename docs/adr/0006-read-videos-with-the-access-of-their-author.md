@@ -15,7 +15,9 @@ No platform gives these counters without a key or a login. Checked at the source
   *Personal mode* only works for the Google account that created it, without verification nor expiry.
 - **Instagram.** Business and Creator accounts can be read by their owner without a review, with a token of 60 days
   that the application can renew without any secret.
-- **TikTok.** Applications for personal use are not reviewed. A sandbox reads the accounts of its owner.
+- **TikTok.** A sandbox reads up to ten accounts added to it, without any review. Checked again on 2026-12-28: the
+  review of a published application refuses those for private or personal use, so the sandbox is the only way. Its
+  documentation says neither how long a sandbox lasts nor that it gives the real figures.
 
 ## Decision
 

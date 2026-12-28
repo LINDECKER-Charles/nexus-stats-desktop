@@ -190,8 +190,13 @@ Accesses are `Secret` values: they print as `Secret(..)`, so that neither a log 
 `Accesses` (`crates/core/src/platforms`) implements `Connections`. It opens the consent page in the browser, waits for
 the answer on 127.0.0.1, checks the access by reading the channel, and only then stores it through `SecretStore`. Only
 the refresh token and the client are stored; the tokens that read the platform stay in memory. `src-tauri` provides the
-credential store of the system and the browser. Only YouTube is offered: the Instagram client was never tried with a
-real account, and TikTok has none yet.
+credential store of the system and the browser. YouTube and TikTok are offered: the Instagram client was never tried
+with a real account.
+
+Both are read with a consent: `Authority` follows the same flow for each, and a `Dialect` holds what sets them apart
+(names of the fields, separator of the scopes, encoding of the PKCE challenge, path of the loopback, revocation).
+TikTok replaces its refresh token at each use and the former one stops working: the new one is written before the token
+that it brought is used, and a failure to write it fails the reading.
 
 Counters are stored as they were read, once per day. No gain nor rate is computed from them: the UI gets the reading and
 the previous one, and only adds up the videos of a group, which YouTube allows. `video_gains` holds the gains that
