@@ -44,6 +44,12 @@ function fromTauriEvent<T>(name: string): Observable<T> {
 @Injectable()
 export class TauriNexusStatsApi extends NexusStatsApi {
   override readonly cloudChanged$ = fromTauriEvent<void>('cloud-changed');
+  override updateCheck(): Promise<string | null> {
+    return invoke('update_check');
+  }
+  override updateInstall(version: string): Promise<void> {
+    return invoke('update_install', { version });
+  }
   override cloudStatus(): Promise<CloudStatus> {
     return invoke('cloud_status');
   }

@@ -37,6 +37,10 @@ fn announce(state: &State<'_, AppState>, member_id: u32) -> IpcResult<()> {
 
 pub fn handler() -> impl Fn(Invoke) -> bool + Send + Sync + 'static {
     tauri::generate_handler![
+        #[cfg(desktop)]
+        crate::desktop::updates::update_check,
+        #[cfg(desktop)]
+        crate::desktop::updates::update_install,
         crate::cloud::cloud_status,
         crate::cloud::cloud_portal,
         crate::cloud::cloud_pair,

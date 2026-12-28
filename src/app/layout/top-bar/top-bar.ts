@@ -16,11 +16,13 @@ import { AccountMenu } from './account-menu';
 import { SyncControl } from './sync-control';
 
 /** Where the user is, how fresh the data is, and whose statistics these are. */
+import { UpdateControl } from '../update-control';
 import { CloudControl } from '../cloud-control';
 
 @Component({
   selector: 'app-top-bar',
   imports: [
+    UpdateControl,
     CloudControl,
     AccountMenu,
     Icon,

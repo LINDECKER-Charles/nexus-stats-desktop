@@ -6,6 +6,18 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+### Added
+
+- The app checks for stable releases at startup and every six hours. When a newer version is
+  available, a download button appears next to the cloud. The app asks before installing and
+  verifies the signed version and package.
+
+### Fixed
+
+- Portal sign-in, pairing and account forms retain their same-site origin for CSRF validation.
+
 ## [0.5.1] - 2026-12-28
 
 ### Added
@@ -120,7 +132,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.6.0
 [0.5.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...v0.4.0

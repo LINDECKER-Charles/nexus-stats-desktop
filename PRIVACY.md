@@ -2,6 +2,13 @@
 
 Nexus Stats Desktop works locally by default. There is no telemetry.
 
+## Version checks
+
+At startup and every six hours, the desktop app requests the latest stable manifest from
+GitHub Releases, including in standalone mode. GitHub receives the request and your IP address.
+No account, profile, pairing code, or social credential is included. Network errors leave the app
+usable. Downloading and installing an update requires your confirmation.
+
 ## Optional server sync
 
 The cloud button opens a private service at `https://nexus-stats.charles-lindecker.com/`.

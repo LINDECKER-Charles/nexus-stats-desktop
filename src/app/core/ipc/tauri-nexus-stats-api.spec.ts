@@ -20,6 +20,8 @@ const posts = [{ modUid: 'u', posts: 2 }];
 
 /** Name and arguments of each command, as declared in `src-tauri/src/commands.rs`. */
 const CALLS: [string, unknown, (api: TauriNexusStatsApi) => Promise<unknown>][] = [
+  ['update_check', {}, (api) => api.updateCheck()],
+  ['update_install', { version: '1.2.3' }, (api) => api.updateInstall('1.2.3')],
   ['cloud_status', {}, (api) => api.cloudStatus()],
   ['cloud_portal', {}, (api) => api.cloudPortal()],
   ['cloud_pair', { code: 'demo' }, (api) => api.cloudPair('demo')],

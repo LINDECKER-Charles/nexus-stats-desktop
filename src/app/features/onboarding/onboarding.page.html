@@ -6,7 +6,7 @@
 
   <div class="screen">
     @if (!adding) {
-      <app-cloud-control class="cloud" />
+      <div class="cloud"><app-update-control /><app-cloud-control /></div>
     }
     @if (adding) {
       <button type="button" class="back" appButton="tertiary" (click)="leave()">

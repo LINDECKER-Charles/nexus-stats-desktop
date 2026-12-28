@@ -1,4 +1,11 @@
 {
+  "updates": {
+    "title": "Installer la version {{version}}",
+    "message": "Enregistrez votre travail. L’application se fermera pendant l’installation. Relancez-la si elle ne redémarre pas automatiquement.",
+    "install": "Télécharger et installer",
+    "busy": "Téléchargement et installation en cours…",
+    "failed": "Mise à jour impossible. Vous pouvez continuer à utiliser cette version et réessayer plus tard."
+  },
   "cloud": {
     "title": "Synchronisation serveur",
     "standalone": "Mode autonome",

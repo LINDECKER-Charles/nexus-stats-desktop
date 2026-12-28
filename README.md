@@ -64,6 +64,12 @@ Download the installer for your system from the
 
 Only do this for a file downloaded from this repository. If you would rather not, [build it yourself](#development).
 
+## Updates
+
+At startup and every six hours, the app checks GitHub Releases. A download button appears next to
+the cloud only for a newer stable release. Confirm to download the matching package. The app checks
+its signature and version before installation. On Linux you may need to authorize the package manager.
+
 ## Privacy
 
 - Data stays on this computer by default. There is no telemetry.

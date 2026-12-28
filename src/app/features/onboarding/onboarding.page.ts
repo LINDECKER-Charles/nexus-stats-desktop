@@ -29,11 +29,13 @@ import { AccountPreview } from './account-preview';
 import { AccountSearch } from './account-search';
 
 /** Chooses an account to follow: the first screen, then the way to add a profile. */
+import { UpdateControl } from '../../layout/update-control';
 import { CloudControl } from '../../layout/cloud-control';
 
 @Component({
   selector: 'app-onboarding-page',
   imports: [
+    UpdateControl,
     CloudControl,
     AccountPreview,
     AccountSearch,
