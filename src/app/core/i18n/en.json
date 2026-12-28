@@ -222,7 +222,6 @@
     "noVideoFollowed": "No video followed yet.",
     "videosNotRead": "Videos not read yet.",
     "videosReadOn": "Latest figures read on {{date}}.",
-    "gainsLate": "The platform gives the gains of a day two or three days later.",
     "videosLeftOutBefore": {
       "one": "{{count}} video is not in the earlier figures",
       "other": "{{count}} videos are not in the earlier figures"

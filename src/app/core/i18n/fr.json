@@ -222,7 +222,6 @@
     "noVideoFollowed": "Aucune vidéo suivie pour l’instant.",
     "videosNotRead": "Vidéos pas encore relevées.",
     "videosReadOn": "Derniers chiffres relevés le {{date}}.",
-    "gainsLate": "La plateforme donne les gains d’un jour deux à trois jours plus tard.",
     "videosLeftOutBefore": {
       "one": "{{count}} vidéo n’est pas dans les chiffres précédents",
       "other": "{{count}} vidéos ne sont pas dans les chiffres précédents"
