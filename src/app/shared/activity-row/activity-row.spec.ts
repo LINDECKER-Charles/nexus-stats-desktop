@@ -32,7 +32,16 @@ describe('ActivityRow', () => {
     if (!item || !('video' in item)) {
       throw new Error('No alert about a video');
     }
-    const { root } = await mount(ActivityRow, { item }, api);
+    const video = { ...item.video, thumbnailUrl: 'https://example.invalid/preview.jpg' };
+    const { root, fixture } = await mount(ActivityRow, { item: { ...item, video } }, api);
+    const image = root.querySelector('app-video-thumbnail img');
+    expect(image?.getAttribute('src')).toBe(video.thumbnailUrl);
+    expect(root.querySelector('[data-platform]')?.getAttribute('data-platform')).toBe(
+      video.platform,
+    );
+    image?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(root.querySelector('app-video-thumbnail app-icon')).toBeTruthy();
     expect(root.querySelector('a')?.getAttribute('href')).toBe(`/videos/${item.video.id}`);
     expect(textOf(root.querySelector('.row__note'))).toMatch(/^Previously [\d,]+ \(.+\)$/);
   });

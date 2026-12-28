@@ -8,7 +8,7 @@ import { SearchField } from '../../../shared/search-field/search-field';
 import { SelectMenu } from '../../../shared/select-menu/select-menu';
 import { listed, platformOptions } from '../video-filter';
 import { VideoFacts } from '../video-row/video-facts';
-import { VideoThumbnail } from '../video-row/video-thumbnail';
+import { VideoThumbnail } from '../../../shared/video-thumbnail';
 import { VideoPicks } from './video-picks';
 
 const STEPS: Readonly<Partial<Record<string, number>>> = { ArrowDown: 1, ArrowUp: -1 };

@@ -91,6 +91,7 @@ fn build(
         previous_account_gains: account_gains.get(&eve).copied(),
         posts: posts::of_day(conn, day, &mods)?,
         platforms: platform_days::of_day(conn, day)?,
+        videos: platform_days::videos_on(conn, day)?,
         mods,
         first_day: bounds.first,
         last_day: bounds.last,

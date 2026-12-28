@@ -47,6 +47,8 @@ fn require(condition: bool) -> CoreResult<()> {
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub(crate) struct Snapshot {
+    #[serde(skip)]
+    pub(crate) has_receipts: bool,
     version: u8,
     #[serde(with = "PublicAccount")]
     pub(crate) account: Account,

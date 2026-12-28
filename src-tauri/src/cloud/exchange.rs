@@ -8,7 +8,7 @@ use tauri::Emitter;
 use super::api::{self, Api, Failure, Profile, Pulse, Result};
 use super::{Cloud, Link, Role};
 
-fn digest(data: &[u8]) -> String {
+pub(super) fn digest(data: &[u8]) -> String {
     use std::fmt::Write;
     let mut result = String::with_capacity(64);
     for byte in Sha256::digest(data) {
@@ -110,7 +110,9 @@ impl Cloud {
             .into_iter()
             .find(|p| p.active)
             .map(|p| p.account.member_id);
-        self.profiles.import_nexus(id, &bytes).await?;
+        self.profiles
+            .import_with_receipts(id, &bytes, profile.receipts)
+            .await?;
         if !here && let Some(previous) = active {
             self.profiles.activate(previous).await?;
         }

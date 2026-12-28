@@ -148,3 +148,28 @@ async fn followers_are_those_known_at_the_end_of_the_day() {
     assert_eq!((next.value, next.day), (120, day("2026-03-11")));
     assert_eq!(next.previous.map(|it| it.value), Some(100));
 }
+
+#[tokio::test]
+async fn video_rows_respect_the_selected_day_and_never_subtract_totals() {
+    let studio = read_two_days().await;
+    studio.youtube().gain("v1", "2026-03-10", 40);
+    studio.read_at("2026-03-12T12:00:00Z").await;
+    let service = &studio.world.service;
+    let first = service.daily_summary(day("2026-03-10")).await.unwrap();
+    let next = service.daily_summary(day("2026-03-11")).await.unwrap();
+    assert_eq!(first.videos.len(), 2);
+    let row = first
+        .videos
+        .iter()
+        .find(|row| row.gained.views == Some(40))
+        .unwrap();
+    assert_eq!(row.totals.views, Some(1_000));
+    assert_eq!(row.mods[0].uid, "a");
+    let later = next
+        .videos
+        .iter()
+        .find(|item| item.video.id == row.video.id)
+        .unwrap();
+    assert_eq!(later.totals.views, Some(1_100));
+    assert_eq!(later.gained.views, None);
+}

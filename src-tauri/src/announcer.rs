@@ -48,6 +48,6 @@ impl SyncObserver for Announcer {
     fn found(&self, member_id: u32, notices: &[Notice]) {
         let profile = self.profiles.distinctive_name(member_id);
         let settings = self.profiles.settings();
-        notifications::show_notices(&self.app, &settings, profile.as_deref(), notices);
+        notifications::show_notices(&self.app, &settings, member_id, profile.as_deref(), notices);
     }
 }

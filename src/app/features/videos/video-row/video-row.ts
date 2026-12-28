@@ -11,7 +11,7 @@ import { Tooltip } from '../../../shared/tooltip/tooltip';
 import { missingFigure, VIDEO_COUNTERS } from '../video-counters';
 import { VideoFacts } from './video-facts';
 import { VideoMods } from './video-mods';
-import { VideoThumbnail } from './video-thumbnail';
+import { VideoThumbnail } from '../../../shared/video-thumbnail';
 
 /** A followed video, what it is about and its latest figures. */
 @Component({

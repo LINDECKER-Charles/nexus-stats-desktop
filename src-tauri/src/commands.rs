@@ -122,14 +122,22 @@ async fn activate_profile(state: State<'_, AppState>, member_id: u32) -> IpcResu
 }
 
 #[tauri::command]
-async fn remove_profile(state: State<'_, AppState>, member_id: u32) -> IpcResult<Vec<Profile>> {
+async fn remove_profile(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    member_id: u32,
+) -> IpcResult<Vec<Profile>> {
     let services = state.services()?;
     let accesses = services.videos.forget(member_id).await?;
     let removed = services.profiles.remove(member_id).await;
     if removed.is_ok() {
+        #[cfg(any(target_os = "linux", all(desktop, test)))]
+        crate::badges::removed(&app, member_id);
         services.sync.forget(member_id);
         services.videos.removed(member_id).await;
     }
+    #[cfg(not(any(target_os = "linux", all(desktop, test))))]
+    drop(app);
     services.videos.withdraw(accesses).await;
     removed?;
     Ok(services.profile_list().await)
@@ -196,6 +204,7 @@ async fn mark_activity_read(state: State<'_, AppState>, member_id: u32) -> IpcRe
         .await?
         .mark_activity_read()
         .await?;
+    // The launcher and the UI both refresh from this single data-changed event.
     announce(&state, member_id)
 }
 

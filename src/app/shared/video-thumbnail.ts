@@ -1,8 +1,8 @@
 import { Component, computed, input, linkedSignal } from '@angular/core';
 
-import type { Video } from '../../../core/ipc/bindings/Video';
-import { Icon } from '../../../shared/icon/icon';
-import { PLATFORMS } from '../../../shared/platform/platforms';
+import type { Video } from '../core/ipc/bindings/Video';
+import { Icon } from './icon/icon';
+import { PLATFORMS } from './platform/platforms';
 
 /** 16:9 picture, or the icon of the platform when there is none. Decorative, beside the title. */
 @Component({

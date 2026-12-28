@@ -1,4 +1,16 @@
+#[cfg(target_os = "linux")]
+mod linux;
 mod messages;
+#[cfg(target_os = "linux")]
+use linux::Ticket;
+#[cfg(target_os = "linux")]
+pub use linux::dismiss_read;
+#[cfg(not(target_os = "linux"))]
+#[derive(Clone)]
+struct Ticket;
+
+#[cfg(any(windows, target_os = "linux"))]
+mod pictures;
 
 use nexus_stats_core::domain::Settings;
 use nexus_stats_core::{Notice, ProfileDigest};
@@ -15,6 +27,7 @@ const MAX_PER_SYNC: usize = 4;
 pub fn show_notices(
     app: &AppHandle,
     settings: &Settings,
+    member: u32,
     profile: Option<&str>,
     notices: &[Notice],
 ) {
@@ -22,8 +35,30 @@ pub fn show_notices(
         return;
     }
     let language = Language::resolve(settings.language);
-    for message in batch(language, notices) {
-        send(app, &message.about(profile));
+    #[cfg(target_os = "linux")]
+    let ticket = linux::ticket(member);
+    #[cfg(not(target_os = "linux"))]
+    let ticket = {
+        let _ = member;
+        Ticket
+    };
+    for (index, message) in batch(language, notices).into_iter().enumerate() {
+        #[cfg(any(windows, target_os = "linux"))]
+        if (notices.len() <= MAX_PER_SYNC || index < MAX_PER_SYNC - 1)
+            && let Notice::Alert(item) = &notices[index]
+            && let nexus_stats_core::domain::ActivitySubject::Video(video) = &item.subject
+        {
+            pictures::queue(
+                ticket.clone(),
+                app.clone(),
+                message.about(profile),
+                video.clone(),
+            );
+            continue;
+        }
+        #[cfg(not(any(windows, target_os = "linux")))]
+        let _ = index;
+        send_alert(app, &message.about(profile), &ticket);
     }
 }
 
@@ -62,6 +97,25 @@ fn batch(language: Language, notices: &[Notice]) -> Vec<Message> {
         .collect();
     batch.push(messages::overflow(language, folded.len()));
     batch
+}
+
+fn send_alert(app: &AppHandle, message: &Message, ticket: &Ticket) {
+    #[cfg(target_os = "linux")]
+    {
+        let mut alert = notify_rust::Notification::new();
+        alert
+            .appname(&app.package_info().name)
+            .summary(&message.title)
+            .body(&plain(&message.body));
+        if linux::publish(ticket, &alert).is_err() {
+            log::warn!("could not show profile notification");
+        }
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        let _ = ticket;
+        send(app, message);
+    }
 }
 
 fn send(app: &AppHandle, message: &Message) {

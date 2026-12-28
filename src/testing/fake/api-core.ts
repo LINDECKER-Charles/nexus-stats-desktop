@@ -28,7 +28,25 @@ export abstract class FakeApiCore extends NexusStatsApi {
   override readonly previewCloud = true;
   private readonly showUpdate = new URLSearchParams(location.search).get('update') === 'demo';
   override readonly cloudChanged$ = new Subject<void>();
-  cloud: CloudStatus = { social: 'local', role: 'standalone', lastSyncAt: null };
+  private readonly demoRole = new URLSearchParams(location.search).get('cloud');
+  private pairedStatus(mode: string): CloudStatus {
+    return {
+      account: { email: 'demo@example.org', devices: 2, totp: true, admin: true },
+      videos: mode === 'error' ? 'error' : mode === 'syncing' ? 'syncing' : 'synced',
+      tracking: 'synced',
+      social: mode === 'local' ? 'local' : 'shared',
+      role: mode === 'offline' ? 'offline' : 'leader',
+      lastSyncAt: this.now().toISOString(),
+    };
+  }
+  cloud: CloudStatus = {
+    account: null,
+    videos: 'local',
+    tracking: 'local',
+    social: 'local',
+    role: 'standalone',
+    lastSyncAt: null,
+  };
   override updateCheck(): Promise<string | null> {
     return Promise.resolve(this.showUpdate ? '1.2.3' : null);
   }
@@ -46,6 +64,7 @@ export abstract class FakeApiCore extends NexusStatsApi {
     this.requireNetwork();
     if (!code.trim()) throw fail('network', 'invalid');
     this.cloud = {
+      ...this.pairedStatus(code),
       social: code === 'local' ? 'local' : code === 'error' ? 'error' : 'shared',
       role: 'leader',
       lastSyncAt: this.now().toISOString(),
@@ -54,7 +73,14 @@ export abstract class FakeApiCore extends NexusStatsApi {
   }
   override async cloudDisconnect(): Promise<void> {
     await this.wait(this.latency);
-    this.cloud = { social: 'local', role: 'standalone', lastSyncAt: null };
+    this.cloud = {
+      account: null,
+      videos: 'local',
+      tracking: 'local',
+      social: 'local',
+      role: 'standalone',
+      lastSyncAt: null,
+    };
   }
   override readonly syncStatus$ = this.statuses.asObservable();
   override readonly dataChanged$ = this.changes.asObservable();
@@ -64,6 +90,7 @@ export abstract class FakeApiCore extends NexusStatsApi {
     this.scenario = scenario;
     this.latency = latency;
     this.now = now;
+    if (this.demoRole) this.cloud = this.pairedStatus(this.demoRole);
   }
 
   /** Statistics of a profile. */

@@ -1,6 +1,8 @@
 mod alerts;
 mod posts;
 pub(crate) mod replica;
+mod tracking_sync;
+mod video_sync;
 mod videos;
 
 use std::path::Path;

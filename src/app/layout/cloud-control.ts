@@ -70,22 +70,88 @@ export class CloudStore {
 @Component({
   selector: 'app-cloud-control',
   imports: [Icon, Button, TranslocoPipe],
-  template: ` <button
-    type="button"
-    appButton="tertiary"
-    shape="round"
-    [title]="'cloud.title' | transloco"
-    [attr.aria-label]="'cloud.title' | transloco"
-    (click)="open()"
-  >
-    <app-icon [path]="icon()" />
-  </button>`,
+  styles: `
+    button {
+      position: relative;
+    }
+    .dot {
+      position: absolute;
+      right: 3px;
+      bottom: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--nsd-surface-base);
+      background: var(--nsd-text-subdued);
+    }
+    .ok {
+      background: var(--nsd-success-strong);
+    }
+    .warning {
+      background: var(--nsd-danger-strong);
+    }
+    .pending {
+      background: var(--nsd-primary);
+    }
+    span {
+      display: none;
+    }
+    @media (min-width: 1200px) {
+      button.nsd-button {
+        width: auto;
+        padding: 0 12px;
+        gap: 6px;
+        font-size: 14px;
+      }
+      span {
+        display: inline;
+      }
+      .dot {
+        position: static;
+        border: none;
+        width: 7px;
+        height: 7px;
+      }
+    }
+  `,
+  template: ` @let label = 'cloud.title' | transloco;
+    @let stateLabel = 'cloud.' + state() | transloco;
+    <button
+      type="button"
+      appButton="tertiary"
+      shape="round"
+      [title]="label + ' · ' + stateLabel"
+      [attr.aria-label]="label + ' · ' + stateLabel"
+      (click)="open()"
+    >
+      <app-icon [path]="icon()" /><i
+        class="dot"
+        [class.ok]="state() === 'connected'"
+        [class.warning]="warning()"
+        [class.pending]="state() === 'connecting' || state() === 'syncing'"
+      ></i
+      ><span>{{ stateLabel }}</span>
+    </button>`,
 })
 export class CloudControl {
   private readonly injector = inject(Injector);
   private readonly translator = inject(Translator);
   private readonly cloud = inject(CloudStore);
+  protected state(): string {
+    const status = this.cloud.data();
+    if (this.cloud.error()) return 'unavailable';
+    if (!status) return 'connecting';
+    if (['standalone', 'offline', 'revoked', 'connecting'].includes(status.role))
+      return status.role;
+    if ([status.videos, status.tracking, status.social].includes('error')) return 'partial';
+    if ([status.videos, status.tracking].includes('syncing')) return 'syncing';
+    return 'connected';
+  }
+  protected warning(): boolean {
+    return ['offline', 'revoked', 'partial', 'unavailable'].includes(this.state());
+  }
   protected icon(): string {
+    if (this.warning()) return mdiCloudOffOutline;
     switch (this.cloud.data()?.role) {
       case 'offline':
       case 'revoked':
@@ -127,6 +193,23 @@ export class CloudControl {
     }
     .status app-icon {
       color: var(--nsd-primary);
+    }
+    dl {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 12px;
+      align-items: baseline;
+    }
+    dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 600;
+    }
+    .identity {
+      overflow-wrap: anywhere;
+    }
+    .bad {
+      color: var(--nsd-danger-strong);
     }
     label {
       display: grid;

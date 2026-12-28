@@ -94,6 +94,25 @@ async fn offline_round_trip_is_stable_and_only_public_observations_travel() {
 }
 
 #[tokio::test]
+async fn importing_a_paired_profile_does_not_acknowledge_unread_history() {
+    let bytes = snapshot().await;
+    let pc = Installation::new(LATER);
+    let profiles = pc.open();
+    profiles
+        .import_with_receipts(AUTHOR, &bytes, true)
+        .await
+        .unwrap();
+    let service = profiles.service(AUTHOR).await.unwrap();
+    assert_eq!(service.unread_activity().await.unwrap(), 3);
+    service.mark_activity_read().await.unwrap();
+    profiles
+        .import_with_receipts(AUTHOR, &bytes, true)
+        .await
+        .unwrap();
+    assert_eq!(service.unread_activity().await.unwrap(), 0);
+}
+
+#[tokio::test]
 async fn newer_wins_but_local_preferences_read_flags_and_posts_stay() {
     let pc = Installation::new(NOW);
     let profiles = populate(&pc).await;

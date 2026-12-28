@@ -1,6 +1,8 @@
 //! Explicit opt-in. The web password and the second factor never transit through Tauri.
 mod api;
 mod exchange;
+mod library;
+use library::Progress;
 pub(crate) mod social;
 
 use std::collections::BTreeSet;
@@ -38,6 +40,9 @@ enum Role {
 #[serde(rename_all = "camelCase")]
 pub struct Status {
     role: Role,
+    tracking: Progress,
+    videos: Progress,
+    account: Option<library::Account>,
     social: social::Sharing,
     last_sync_at: Option<jiff::Timestamp>,
 }
@@ -46,6 +51,7 @@ pub struct Status {
 struct Link {
     token: String,
     minutes: Option<u32>,
+    options: Option<library::Options>,
     known: BTreeSet<u32>,
     paused: BTreeSet<u32>,
 }
@@ -54,6 +60,7 @@ pub struct Cloud {
     app: AppHandle,
     profiles: Arc<Profiles>,
     videos: VideoRunner,
+    collect_videos: std::sync::atomic::AtomicBool,
     broker: Arc<social::Broker>,
     accesses: Arc<Accesses>,
     store: SystemStore,
@@ -86,6 +93,7 @@ impl Cloud {
             app: app.clone(),
             profiles,
             videos,
+            collect_videos: std::sync::atomic::AtomicBool::new(false),
             broker,
             accesses,
             store,
@@ -93,6 +101,9 @@ impl Cloud {
             status: Mutex::new(Status {
                 role,
                 social: social::Sharing::Local,
+                account: None,
+                tracking: Progress::Local,
+                videos: Progress::Local,
                 last_sync_at: None,
             }),
             link: AsyncMutex::new(None),
@@ -111,12 +122,26 @@ impl Cloud {
     }
 
     pub fn videos_ready(&self) -> bool {
-        self.standalone() || self.broker.ready()
+        self.standalone()
+            || (self.broker.ready()
+                && (self.broker.sharing() == social::Sharing::Local
+                    || self
+                        .collect_videos
+                        .load(std::sync::atomic::Ordering::Acquire)))
     }
 
     fn set(&self, role: Role) {
         let mut state = self.status.lock().unwrap_or_else(PoisonError::into_inner);
         state.role = role;
+        if matches!(role, Role::Standalone | Role::Revoked | Role::Connecting) {
+            state.account = None;
+            state.tracking = if role == Role::Connecting {
+                Progress::Syncing
+            } else {
+                Progress::Local
+            };
+            state.videos = state.tracking;
+        }
         match role {
             Role::Leader | Role::Follower | Role::Server => {
                 state.last_sync_at = Some(jiff::Timestamp::now());
@@ -170,6 +195,9 @@ impl Cloud {
 
     fn clear(&self, role: Role) -> Result<()> {
         self.broker.clear();
+        self.prune_cache();
+        self.collect_videos
+            .store(false, std::sync::atomic::Ordering::Release);
         self.store.delete(SLOT)?;
         if self.marker.exists() {
             std::fs::remove_file(&self.marker).map_err(|_| Failure::Offline)?;
@@ -206,10 +234,6 @@ impl Cloud {
         };
         let before = link.clone();
         let result = self.exchange(coordinator, &mut link).await;
-        if link != before && self.save(&link).is_err() {
-            self.set(Role::Offline);
-            return;
-        }
         if result.is_ok()
             && self
                 .broker
@@ -223,6 +247,13 @@ impl Cloud {
                 .await
         {
             let _ = self.app.emit("cloud-changed", ());
+        }
+        if result.is_ok() {
+            self.sync_library(&mut link).await;
+        }
+        if link != before && self.save(&link).is_err() {
+            self.set(Role::Offline);
+            return;
         }
         *saved = Some(link);
         match result {

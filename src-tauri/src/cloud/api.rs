@@ -40,6 +40,8 @@ pub struct Profile {
     pub revision: u64,
     pub digest: String,
     pub due: bool,
+    #[serde(default)]
+    pub receipts: bool,
 }
 
 #[derive(Deserialize)]
@@ -52,7 +54,7 @@ struct Job {
     job: u64,
 }
 
-async fn send(request: RequestBuilder, limit: usize) -> Result<Vec<u8>> {
+pub(super) async fn send(request: RequestBuilder, limit: usize) -> Result<Vec<u8>> {
     let mut reply = request.send().await.map_err(|_| Failure::Offline)?;
     match reply.status() {
         StatusCode::UNAUTHORIZED => return Err(Failure::Revoked),
@@ -70,7 +72,7 @@ async fn send(request: RequestBuilder, limit: usize) -> Result<Vec<u8>> {
     Ok(bytes)
 }
 
-async fn read<T: DeserializeOwned>(request: RequestBuilder) -> Result<T> {
+pub(super) async fn read<T: DeserializeOwned>(request: RequestBuilder) -> Result<T> {
     let bytes = send(request, 16384).await?;
     serde_json::from_slice(&bytes).map_err(|_| Failure::Offline)
 }
@@ -102,7 +104,7 @@ pub struct Api<'a> {
 }
 
 impl Api<'_> {
-    fn post(&self, path: &str) -> RequestBuilder {
+    pub(super) fn post(&self, path: &str) -> RequestBuilder {
         self.client
             .post(format!("{ORIGIN}api/sync/{path}"))
             .bearer_auth(self.token)

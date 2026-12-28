@@ -36,7 +36,20 @@
         <button>Valider le code</button>
       {% else %}
         <label>Adresse e-mail<input type="email" name="email" autocomplete="username" maxlength="150" required></label>
-        <label>Mot de passe<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+        <div>
+          <label for="password">Mot de passe</label>
+          <div class="password-field">
+            <input id="password" type="password" name="password" autocomplete="current-password" maxlength="256" required>
+            <button type="button" class="reveal" data-reveal aria-pressed="false" aria-controls="password"
+                    aria-label="Afficher le mot de passe" title="Afficher le mot de passe">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/><path class="slash" d="m3 3 18 18"/>
+              </svg>
+            </button>
+          </div>
+        </div>
         <button>Continuer <span aria-hidden="true">→</span></button>
       {% endif %}
     </form>

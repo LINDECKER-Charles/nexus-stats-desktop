@@ -95,3 +95,35 @@ fn counts(row: &Row<'_>) -> rusqlite::Result<VideoCounts> {
         comments: optional_count(row, "comments")?,
     })
 }
+
+/// Keep mod links outside the counters query so a shared video cannot multiply the totals.
+pub fn videos_on(conn: &Connection, day: Date) -> CoreResult<Vec<crate::domain::DailyVideo>> {
+    use crate::storage::videos;
+
+    let mut links = videos::mods_by_video(conn)?;
+    let mut statement = conn.prepare_cached(
+        "SELECT v.id, c.platform, v.url AS video_url, v.title,
+                v.thumbnail_url AS video_thumbnail_url, s.day, s.views, s.likes, s.comments,
+                g.views AS gained_views, g.likes AS gained_likes, g.comments AS gained_comments
+         FROM videos v JOIN channels c ON c.id=v.channel_id
+         LEFT JOIN video_stats s ON s.video_id=v.id AND s.day=
+            (SELECT MAX(day) FROM video_stats WHERE video_id=v.id AND day<=:day)
+         LEFT JOIN video_gains g ON g.video_id=v.id AND g.day=:day
+         WHERE v.followed ORDER BY v.published_at DESC, v.id DESC",
+    )?;
+    let rows = statement.query_map(named_params! { ":day": day.to_string() }, |row| {
+        let id = row.get("id")?;
+        Ok(crate::domain::DailyVideo {
+            video: videos::reference_from_row(row, id)?,
+            mods: links.remove(&id).unwrap_or_default(),
+            read_on: optional_day(row, "day")?,
+            totals: counts(row)?,
+            gained: VideoCounts {
+                views: optional_count(row, "gained_views")?,
+                likes: optional_count(row, "gained_likes")?,
+                comments: optional_count(row, "gained_comments")?,
+            },
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
+}

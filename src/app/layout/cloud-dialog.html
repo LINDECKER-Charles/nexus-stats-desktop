@@ -29,6 +29,29 @@
             (keydown.enter)="pair(code)"
         /></label>
       } @else {
+        @if (status.account; as account) {
+          <div class="identity">
+            <strong>{{ account.email }}</strong>
+            <p class="nsd-subdued">
+              {{ (account.admin ? 'cloud.admin' : 'cloud.member') | transloco }} ·
+              {{ 'cloud.devices' | transloco: { count: account.devices } }}
+            </p>
+          </div>
+        } @else {
+          <p>{{ 'cloud.unknown' | transloco }}</p>
+        }
+        <dl>
+          <dt>{{ 'cloud.twoFactor' | transloco }}</dt>
+          <dd>{{ (status.account?.totp ? 'cloud.verified' : 'cloud.unverified') | transloco }}</dd>
+          <dt>{{ 'cloud.tracking' | transloco }}</dt>
+          <dd [class.bad]="status.tracking === 'error'">
+            {{ 'cloud.transfer.' + status.tracking | transloco }}
+          </dd>
+          <dt>{{ 'cloud.videos' | transloco }}</dt>
+          <dd [class.bad]="status.videos === 'error'">
+            {{ 'cloud.transfer.' + status.videos | transloco }}
+          </dd>
+        </dl>
         <p>
           {{ 'cloud.last' | transloco }} ·
           {{ status.lastSyncAt ? format(status.lastSyncAt) : ('cloud.never' | transloco) }}

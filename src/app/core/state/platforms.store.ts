@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import type { AccessGrant } from '../ipc/bindings/AccessGrant';
 import type { Channel } from '../ipc/bindings/Channel';
 import type { Platform } from '../ipc/bindings/Platform';
@@ -17,6 +18,9 @@ export class PlatformsStore {
   readonly data = this.resource.data;
   readonly error = this.resource.error;
 
+  constructor() {
+    this.api.cloudChanged$.pipe(takeUntilDestroyed()).subscribe(() => void this.refresh());
+  }
   load(): Promise<void> {
     return this.resource.load(null);
   }

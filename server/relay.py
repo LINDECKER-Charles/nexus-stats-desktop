@@ -14,7 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from portal.devices import require_device
-from portal.models import Device, Hub, Replica
+from portal.models import Device, Hub, Library, Replica
 
 LEASE = 75
 JOB = 300
@@ -116,12 +116,13 @@ def pulse(request, device):
             hub.expires = at + LEASE
         hub.save()
         rows = list(hub.replica_set.defer("packet"))
+        receipts = set(Library.objects.filter(replica__hub=hub, scope="tracking").values_list("replica_id", flat=True))
         running = any(r.busy_until > at and r.worker == 0 for r in rows)
         return JsonResponse({
             "role": "server" if running else ("leader" if leader else "follower"),
             "minutes": hub.minutes, "epoch": hub.epoch,
             "profiles": [{"member": r.member, "revision": r.revision, "digest": r.digest,
-                          "due": leader and due(r, hub.minutes, at)} for r in rows],
+                          "receipts": r.pk in receipts, "due": leader and due(r, hub.minutes, at)} for r in rows],
         })
 
 

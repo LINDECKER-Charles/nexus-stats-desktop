@@ -24,6 +24,21 @@
   flex: none;
 }
 
+app-video-thumbnail {
+  width: 64px;
+}
+.row__badge[data-platform] {
+  background: #090909;
+  color: white;
+}
+.row__badge[data-platform='youtube'] {
+  background: #d90000;
+}
+.row__badge[data-platform='tiktok'] {
+  app-icon {
+    filter: drop-shadow(-1px -1px #25f4ee) drop-shadow(1px 1px #fe2c55);
+  }
+}
 .row__icon {
   display: flex;
   align-items: center;

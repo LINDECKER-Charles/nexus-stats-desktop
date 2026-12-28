@@ -22,6 +22,10 @@ describe('CloudDialog', () => {
       expect(textOf(root)).toContain('This PC collects');
     });
     expect(pair).toHaveBeenCalledWith('demo');
+    expect(textOf(root)).toContain('demo@example.org');
+    expect(textOf(root)).toContain('Authorized PCs: 2');
+    expect(textOf(root)).toContain('Verified');
+    expect(root.querySelector('dd:last-child')?.textContent.trim()).toBe('Up to date');
     expect(textOf(root)).toContain('Access shared through the server');
     submit();
     await vi.waitFor(() => {

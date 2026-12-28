@@ -2,7 +2,7 @@ use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use super::{Account, ActivityItem, ModRef, PlatformDay, PostsSummary};
+use super::{Account, ActivityItem, ModRef, PlatformDay, PostsSummary, VideoCounts, VideoRef};
 
 /// Gains of one local calendar day.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -81,6 +81,19 @@ pub struct ModDayStats {
     pub endorsements_total: u32,
 }
 
+/// A followed video appears once here, even when it belongs to several mods.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "camelCase")]
+#[ts(export)]
+pub struct DailyVideo {
+    pub video: VideoRef,
+    pub mods: Vec<ModRef>,
+    #[ts(type = "string | null")]
+    pub read_on: Option<Date>,
+    pub totals: VideoCounts,
+    pub gained: VideoCounts,
+}
+
 /// What each mod did on a given local day.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
@@ -106,6 +119,7 @@ pub struct DailySummary {
     pub posts: Option<PostsSummary>,
     /// One entry per connected platform, in the order of the channels.
     pub platforms: Vec<PlatformDay>,
+    pub videos: Vec<DailyVideo>,
     /// Every tracked mod, most active first.
     pub mods: Vec<ModDayStats>,
     /// Bounds of the days that can be browsed.

@@ -42,7 +42,18 @@ impl Profiles {
 
     /// Merges a profile offline. The caller supplies the expected identity independently of the JSON.
     pub async fn import_nexus(&self, member_id: u32, json: &[u8]) -> CoreResult<()> {
-        let snapshot = Snapshot::decode(member_id, json).await?;
+        self.import_with_receipts(member_id, json, false).await
+    }
+
+    /// The matching private snapshot is the source of read flags when available.
+    pub async fn import_with_receipts(
+        &self,
+        member_id: u32,
+        json: &[u8],
+        has_receipts: bool,
+    ) -> CoreResult<()> {
+        let mut snapshot = Snapshot::decode(member_id, json).await?;
+        snapshot.has_receipts = has_receipts;
         if snapshot
             .last_sync_at
             .is_some_and(|t| t > self.clock.now().as_second() + 86_400)
