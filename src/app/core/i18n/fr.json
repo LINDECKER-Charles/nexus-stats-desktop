@@ -813,6 +813,11 @@
       "disconnectMessage": "L’application oublie l’accès à {{name}} et demande à la plateforme de le retirer : vos autres profils connectés avec le même compte devront être reconnectés. Les abonnés de la chaîne, ses vidéos, tous leurs chiffres et leurs liens avec vos mods sont effacés de cet ordinateur aussitôt. Cette action est définitive.",
       "disconnected": "{{platform}} est déconnecté"
     },
+    "videos": {
+      "title": "Vidéos",
+      "unlisted": "Inclure les vidéos non répertoriées",
+      "unlistedHint": "Les vidéos privées ne le sont jamais. Sans les non répertoriées, celles que vous suivez perdent leur historique au bout de 7 jours."
+    },
     "language": {
       "title": "Langue",
       "label": "Langue d’affichage",

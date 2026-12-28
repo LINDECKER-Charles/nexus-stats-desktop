@@ -813,6 +813,11 @@
       "disconnectMessage": "The app forgets the access to {{name}} and asks the platform to withdraw it: your other profiles connected with the same account will have to be connected again. The followers of the channel, its videos, all their figures and their links to your mods are erased from this computer at once. This cannot be undone.",
       "disconnected": "{{platform}} is disconnected"
     },
+    "videos": {
+      "title": "Videos",
+      "unlisted": "Include unlisted videos",
+      "unlistedHint": "Private videos never are. Without unlisted ones, those you follow lose their history after 7 days."
+    },
     "language": {
       "title": "Language",
       "label": "Display language",
