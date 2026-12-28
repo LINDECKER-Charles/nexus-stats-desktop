@@ -9,12 +9,25 @@
       <h4><app-icon [path]="brand.icon" [size]="18" />{{ brand.name }}</h4>
       @for (row of platform[1]; track row.video.id) {
         <article>
-          <h5 class="nsd-semibold">{{ row.video.title }}</h5>
-          @if (row.readOn) {
-            <p>{{ 'summary.videoTotals' | transloco: { date: row.readOn | nearDate } }}</p>
-          } @else {
-            <p>{{ 'summary.videosNotRead' | transloco }}</p>
-          }
+          <span class="video-mark">
+            <app-video-thumbnail [video]="row.video" />
+            <span
+              class="video-badge"
+              [attr.data-platform]="platform[0]"
+              role="img"
+              [attr.aria-label]="brand.name"
+            >
+              <app-icon [path]="brand.icon" [size]="16" />
+            </span>
+          </span>
+          <div class="video-heading">
+            <h5 class="nsd-semibold">{{ row.video.title }}</h5>
+            @if (row.readOn) {
+              <p>{{ 'summary.videoTotals' | transloco: { date: row.readOn | nearDate } }}</p>
+            } @else {
+              <p>{{ 'summary.videosNotRead' | transloco }}</p>
+            }
+          </div>
           <dl>
             @for (key of counters; track key) {
               <div>

@@ -5,6 +5,7 @@ import type { DailySummary } from '../../../core/ipc/bindings/DailySummary';
 import type { DailyVideo } from '../../../core/ipc/bindings/DailyVideo';
 import type { Platform } from '../../../core/ipc/bindings/Platform';
 import { Icon } from '../../../shared/icon/icon';
+import { VideoThumbnail } from '../../../shared/video-thumbnail';
 import { PLATFORMS } from '../../../shared/platform/platforms';
 import { VideosBand } from './bands/videos-band';
 import { BandNotePipe } from './bands/band-note.pipe';
@@ -38,7 +39,15 @@ export function groupVideos(videos: readonly DailyVideo[]) {
 
 @Component({
   selector: 'app-daily-videos',
-  imports: [TranslocoPipe, FullNumberPipe, NearDatePipe, Icon, VideosBand, BandNotePipe],
+  imports: [
+    TranslocoPipe,
+    FullNumberPipe,
+    NearDatePipe,
+    Icon,
+    VideoThumbnail,
+    VideosBand,
+    BandNotePipe,
+  ],
   templateUrl: './daily-videos.html',
   styleUrl: './daily-videos.scss',
 })

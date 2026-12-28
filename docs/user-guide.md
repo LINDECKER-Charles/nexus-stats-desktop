@@ -76,6 +76,8 @@ Select a date and switch between **Mods** and **Videos**. Videos are grouped by 
 platform. Videos without a mod have a separate group. A video attached to two mods appears
 under each, and counts once in platform totals. The date of the last available reading is shown.
 A missing figure is unknown. A daily gain is shown when available.
+Each video shows its thumbnail and platform logo. If an image is unavailable, the platform
+icon, title and figures remain visible.
 
 ## Videos
 
