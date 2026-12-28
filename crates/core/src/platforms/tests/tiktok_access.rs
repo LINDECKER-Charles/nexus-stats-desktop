@@ -45,7 +45,7 @@ async fn connects_the_way_tiktok_asks_desktop_applications_to() {
     let grant = stage
         .accesses
         .grant(MEMBER, Platform::Tiktok, tiktok_grant());
-    assert_eq!(grant.await.unwrap().external_id, "some-open-id");
+    assert_eq!(grant.await.unwrap().external_id, "some-union-id");
 
     let page = |name: &str| stage.browser.parameter(name);
     assert_eq!(page("client_key").unwrap(), TIKTOK_KEY);

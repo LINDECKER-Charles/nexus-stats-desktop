@@ -23,6 +23,10 @@ pub struct UserData {
 #[derive(Deserialize)]
 pub struct User {
     open_id: String,
+    /// The same for every app of a developer, where `open_id` changes with each one: a sandbox
+    /// made again still reads the same account.
+    #[serde(default)]
+    union_id: String,
     #[serde(default)]
     display_name: String,
     #[serde(default)]
@@ -67,8 +71,13 @@ impl From<User> for RemoteChannel {
         } else {
             user.display_name
         };
+        let external_id = if user.union_id.is_empty() {
+            user.open_id
+        } else {
+            user.union_id
+        };
         Self {
-            external_id: user.open_id,
+            external_id,
             name,
             url,
             followers: user.follower_count,

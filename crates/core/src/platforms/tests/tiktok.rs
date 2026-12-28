@@ -61,7 +61,7 @@ async fn reads_the_account_of_the_access() {
     stage.answers("GET", USER, tiktok_user()).await;
     let reader = stage.accesses.reader(Platform::Tiktok);
     let channel = reader.channel(&secret(ACCESS_TOKEN)).await.unwrap();
-    assert_eq!(channel.external_id, "some-open-id");
+    assert_eq!(channel.external_id, "some-union-id");
     assert_eq!(channel.name, "Some Author");
     assert_eq!(channel.url, "https://www.tiktok.com/@some.author");
     assert_eq!(channel.followers, Some(321));
@@ -69,7 +69,7 @@ async fn reads_the_account_of_the_access() {
     let fields = asked.url.query_pairs().find(|(name, _)| name == "fields");
     assert_eq!(
         fields.unwrap().1,
-        "open_id,display_name,username,follower_count"
+        "open_id,union_id,display_name,username,follower_count"
     );
 
     stage.server.reset().await;
@@ -78,6 +78,7 @@ async fn reads_the_account_of_the_access() {
     stage.answers("GET", USER, ok(&nameless)).await;
     let channel = reader.channel(&secret(ACCESS_TOKEN)).await.unwrap();
     assert_eq!(channel.name, "some.author");
+    assert_eq!(channel.external_id, "o");
     assert_eq!(channel.followers, None);
 }
 

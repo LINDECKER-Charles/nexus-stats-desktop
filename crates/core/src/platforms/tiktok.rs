@@ -19,7 +19,7 @@ use crate::error::{CoreError, CoreResult};
 use crate::secrets::Secret;
 
 pub(super) const API: &str = "https://open.tiktokapis.com";
-const USER_FIELDS: &str = "open_id,display_name,username,follower_count";
+const USER_FIELDS: &str = "open_id,union_id,display_name,username,follower_count";
 const VIDEO_FIELDS: &str =
     "id,title,video_description,create_time,share_url,view_count,like_count,comment_count";
 /// Most that the API returns at once.

@@ -61,7 +61,8 @@ pub fn oauth_error(status: u16, error: &str) -> ResponseTemplate {
 
 pub fn tiktok_user() -> ResponseTemplate {
     ok(&json!({
-        "data": { "user": { "open_id": "some-open-id", "display_name": "Some Author",
+        "data": { "user": { "open_id": "some-open-id", "union_id": "some-union-id",
+            "display_name": "Some Author",
             "username": "some.author", "follower_count": 321 } },
         "error": { "code": "ok", "message": "", "log_id": "202601010000" }
     }))
