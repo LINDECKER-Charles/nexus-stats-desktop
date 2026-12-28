@@ -17,7 +17,7 @@ toutes les 30 minutes tant qu'elle tourne.
 
 | Écran | Contenu |
 |---|---|
-| **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour a une bande par source : Nexus Mods (téléchargements, endorsements, kudos, vues du profil), puis chaque plateforme connectée (vues, « J'aime », commentaires, abonnés des vidéos suivies). Les gains de chaque mod sont listés dessous ; les flèches passent d'un jour à l'autre. |
+| **Tableau de bord** | Totaux du compte, gains du jour, derniers jours, téléchargements mensuels et derniers événements. Le résumé du jour a une bande par source : Nexus Mods (téléchargements, endorsements, kudos, vues du profil), puis une ligne repliée pour les vidéos, avec les vues de chaque plateforme connectée. Les gains de chaque mod sont listés dessous ; les flèches passent d'un jour à l'autre. |
 | **Mods** | Tous les mods publics, en grille ou en tableau, avec recherche, filtre par jeu et tri. Ouvrez-en un pour son historique et ses derniers endorsements. |
 | **Vidéos** | Vos vidéos sur vos mods, avec leurs vues, « J'aime » et commentaires. Dans une fenêtre étroite, on y va depuis **Mods**. |
 | **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
@@ -100,8 +100,9 @@ d'un jour.
   montre la valeur à la fin de chaque jour.
 - L'icône graphique d'une vidéo, dans **Vidéos** ou dans l'onglet *Vidéos* d'un mod, ouvre sa page : un graphique par
   compteur.
-- Dans le résumé du jour, la bande d'une plateforme additionne les vidéos suivies. Elle montre le total précédent tel
-  quel, et les gains d'un jour une fois que la plateforme les donne.
+- Dans le résumé du jour, la ligne *Vidéos* donne les vues des vidéos suivies de chaque plateforme, jamais additionnées :
+  les conditions de YouTube l'interdisent. Cliquez dessus pour déplier la bande de chaque plateforme, qui montre le total
+  précédent tel quel, et les gains d'un jour une fois que la plateforme les donne.
 - Les vidéos privées ne sont jamais lues. Une vidéo que vous supprimez, ou que vous rendez privée, disparaît de
   l'application une semaine plus tard.
 - Les vidéos YouTube non répertoriées sont lues comme les publiques. Pour les écarter, désactivez *Réglages > Vidéos >

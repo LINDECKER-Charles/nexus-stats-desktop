@@ -16,7 +16,7 @@ every 30 minutes while it runs.
 
 | Screen | Content |
 |---|---|
-| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary has one band per source: Nexus Mods (downloads, endorsements, kudos, profile views), then each connected platform (views, likes, comments, followers of the followed videos). Each mod's gains are listed below; the arrows go from day to day. |
+| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary has one band per source: Nexus Mods (downloads, endorsements, kudos, profile views), then one folded line for the videos, with the views of each connected platform. Each mod's gains are listed below; the arrows go from day to day. |
 | **Mods** | Every public mod, as a grid or a table, with search, game filter and sorting. Open one for its history and latest endorsements. |
 | **Videos** | Your videos about your mods, with their views, likes and comments. In a narrow window, reach it from **Mods**. |
 | **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
@@ -94,8 +94,9 @@ week later, with its figures. TikTok gives totals only, never the gains of a day
   the chart come from YouTube itself, two or three days late. Until then, the chart shows the value at the end of each
   day.
 - The chart icon of a video, in **Videos** or in the *Videos* tab of a mod, opens its page: one chart per counter.
-- In the daily summary, the band of a platform adds up the followed videos. It shows the previous total as it is, and
-  the gains of a day once the platform gives them.
+- In the daily summary, the line *Videos* gives the views of the followed videos of each platform, never added together:
+  the terms of YouTube forbid it. Click it to unfold the band of each platform, which shows the previous total as it
+  is, and the gains of a day once the platform gives them.
 - Private videos are never read. A video that you delete, or make private, disappears from the app a week later.
 - Unlisted YouTube videos are read like public ones. To leave them out, turn off *Settings > Videos > Include unlisted
   videos*: those you followed lose their history a week later, unless you turn it back on before.

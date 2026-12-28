@@ -10,8 +10,9 @@ All notable changes are documented here. The format follows
 
 - TikTok videos: connect the account with the client of a sandbox of your own TikTok app, then follow its public videos
   like those of YouTube. TikTok gives totals only, and thumbnails whose address is renewed at each reading.
-- The daily summary has one band per source: Nexus Mods, then each connected platform with the views, likes, comments
-  and followers of the followed videos. Gains of a platform appear only once it gives them.
+- The daily summary has a band for Nexus Mods, then one folded line *Videos* with the views of each connected platform.
+  Unfolded, each platform has its band with the views, likes, comments and followers of the followed videos. Gains of a
+  platform appear only once it gives them.
 - Each video of a list leads to its charts through a chart icon, from **Videos** or from the *Videos* tab of a mod.
 - *Settings > Videos > Include unlisted videos*: turned off, unlisted videos are no longer read.
 
