@@ -54,8 +54,8 @@ export function compareAccount({
   };
 }
 
-export function catchUpsOf(summary: DailySummary): CatchUp[] {
-  const since = summary.posts?.gain?.since;
+export function catchUpsOf(summary: DailySummary, postsShown: boolean): CatchUp[] {
+  const since = postsShown ? summary.posts?.gain?.since : undefined;
   return [
     ...syncCatchUps(summary),
     ...(since === undefined || since === addDays(summary.day, -1)
