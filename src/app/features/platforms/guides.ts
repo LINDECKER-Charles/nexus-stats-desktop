@@ -1,6 +1,7 @@
 import type { TranslationKey } from '../../core/i18n/translation-key';
 import type { Platform } from '../../core/ipc/bindings/Platform';
 import type { PlatformAccess } from '../../core/ipc/bindings/PlatformAccess';
+import { REPOSITORY } from '../../shared/repository/repository';
 
 export interface GuideStep {
   readonly text: TranslationKey;
@@ -42,11 +43,17 @@ export const GUIDES: Readonly<Partial<Record<Platform, readonly GuideStep[]>>> =
       text: 'connect.tiktok.app',
       links: [{ url: 'https://developers.tiktok.com/apps', name: 'TikTok for Developers' }],
     },
-    { text: 'connect.tiktok.login', code: TIKTOK_REDIRECT_URI },
     {
-      text: 'connect.tiktok.scopes',
-      code: 'user.info.basic, user.info.profile, user.info.stats, video.list',
+      text: 'connect.tiktok.sandbox',
+      // The details that TikTok asks of an app.
+      links: [
+        { url: REPOSITORY.license, name: 'LICENSE' },
+        { url: REPOSITORY.privacy, name: 'PRIVACY.md' },
+        { url: REPOSITORY.source, name: 'GitHub' },
+      ],
     },
+    { text: 'connect.tiktok.login', code: TIKTOK_REDIRECT_URI },
+    { text: 'connect.tiktok.scopes', code: 'user.info.profile, user.info.stats, video.list' },
     { text: 'connect.tiktok.target' },
     { text: 'connect.tiktok.paste' },
   ],

@@ -58,11 +58,13 @@ describe('connecting a platform', () => {
 
   it('guides through TikTok with its own words', async () => {
     const { connect, fixture, root, type } = await render(false, 'tiktok');
-    expect(root.querySelectorAll('.steps > li')).toHaveLength(5);
+    expect(root.querySelectorAll('.steps > li')).toHaveLength(6);
     expect([...root.querySelectorAll('.step__code')].map(textOf)).toEqual([
       'http://127.0.0.1:*/callback/',
-      'user.info.basic, user.info.profile, user.info.stats, video.list',
+      'user.info.profile, user.info.stats, video.list',
     ]);
+    const links = [...root.querySelectorAll('.steps a')].map(textOf);
+    expect(links).toEqual(['TikTok for Developers', 'LICENSE', 'PRIVACY.md', 'GitHub']);
     expect([...root.querySelectorAll('label')].map(textOf)).toEqual([
       'Client key',
       'Client secret',
