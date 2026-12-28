@@ -6,6 +6,22 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The daily summary has one band per source: Nexus Mods, then each connected platform with the views, likes, comments
+  and followers of the followed videos. Gains of a platform appear only once it gives them.
+- Each video of a list leads to its charts through a chart icon, from **Videos** or from the *Videos* tab of a mod.
+
+### Changed
+
+- The chart of a video says that the gains of each day come two or three days later, while it shows the values at the
+  end of each day.
+
+### Removed
+
+- Posts are no longer shown nor typed: neither API of Nexus Mods gives their number, even signed in
+  ([why](docs/adr/0008-hide-the-posts.md)). The numbers already typed are kept.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added

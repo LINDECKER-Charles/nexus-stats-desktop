@@ -16,7 +16,7 @@ every 30 minutes while it runs.
 
 | Screen | Content |
 |---|---|
-| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary says what each mod did, and how many kudos and views the profile gained; the arrows go from day to day. |
+| **Dashboard** | Account totals, today's gains, the last days, monthly downloads and latest events. The daily summary has one band per source: Nexus Mods (downloads, endorsements, kudos, profile views), then each connected platform (views, likes, comments, followers of the followed videos). Each mod's gains are listed below; the arrows go from day to day. |
 | **Mods** | Every public mod, as a grid or a table, with search, game filter and sorting. Open one for its history and latest endorsements. |
 | **Videos** | Your videos about your mods, with their views, likes and comments. In a narrow window, reach it from **Mods**. |
 | **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
@@ -73,7 +73,11 @@ channel of the same Google account: connect them again.
 - **Unknown** means that the platform does not give this counter: on YouTube, for instance, when you turned comments off
   or hid the likes.
 - The app shows the previous reading rather than a gain: the terms of YouTube forbid computing one. The gains per day of
-  the chart come from YouTube itself, two or three days late.
+  the chart come from YouTube itself, two or three days late. Until then, the chart shows the value at the end of each
+  day.
+- The chart icon of a video, in **Videos** or in the *Videos* tab of a mod, opens its page: one chart per counter.
+- In the daily summary, the band of a platform adds up the followed videos. It shows the previous total as it is, and
+  the gains of a day once the platform gives them.
 - A video that you delete on YouTube disappears from the app a week later.
 
 ### Let an agent link the videos
@@ -115,14 +119,8 @@ soon as Google refuses the access.
 
 ## Posts
 
-No public access gives the number of posts under a mod: you read it on its page and type it. In **Mods**, choose
-**Update the posts**. **Open the posts** leads to the page where you read the number, your answers included. A field
-left empty keeps its last number.
-
-- One value per day: the last one of the day replaces the others. So a mistake is corrected on the same day.
-- The first number has no gain, since there is nothing to compare it with.
-
-Posts trigger no alert and are not part of Analytics.
+Posts are not followed: neither API of Nexus Mods gives their number, even signed in, and an app may not read it on the
+website. The numbers typed with an earlier version are kept, for the day Nexus Mods gives it.
 
 ## Alerts
 
@@ -181,7 +179,7 @@ its own readings, so a day during which it did not run stays unknown.
 | "Downloads counted since…", "Kudos and profile views counted since…" | The app was off for several days. The gain covers all of them. |
 | A paler bar in Analytics | An estimate: the app was off, and the gain was spread evenly over those days. The total is exact. |
 | Endorsements on a day without downloads | Endorsements are dated by Nexus Mods, so they are known even when the app was off. |
-| A lower total | Nexus Mods corrected its counter, a mod was hidden, or a kudos was withdrawn. For a video: the platform corrected its counter, or a like or comment was withdrawn. For posts: the number you typed is lower than the previous one. |
+| A lower total | Nexus Mods corrected its counter, a mod was hidden, or a kudos was withdrawn. For a video: the platform corrected its counter, or a like or comment was withdrawn. |
 
 ## Troubleshooting
 

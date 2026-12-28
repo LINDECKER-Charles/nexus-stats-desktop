@@ -81,8 +81,12 @@ Every change is announced by `data-changed`.
   suggestions and marked as such. One mod can be given to several picked lines at once. A video may stay without a mod.
   Nothing is saved before *Follow N videos*.
 - **Video** (`/videos/:id`). Counters, mods to edit, and a chart per counter: the gains of each day when the platform
-  gives them, else the value at the end of each day.
+  gives them, else the value at the end of each day, with a note that the gains come later. Each row of a list leads
+  there through its chart icon.
 - **Mod**, tab *Videos*: the videos about it and their totals.
+- **Dashboard**, daily summary: one band per connected platform, after that of Nexus Mods. Totals of the followed videos
+  at the end of the day and the previous total as it is, never their difference; the gains of the day only when the
+  platform gives them; how many videos the previous total leaves out; followers.
 - **Alerts**: a rule may be about the videos. **Activity**: a filter *Videos*.
 - **Settings**, *Platforms*: connect, state of each channel, disconnect with a confirmation that says what is erased.
 - **Connecting**: a dialog with the numbered steps for that platform, a link to the page to open, the fields, then
