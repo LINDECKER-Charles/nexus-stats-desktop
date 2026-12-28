@@ -1,4 +1,25 @@
 {
+  "cloud": {
+    "title": "Synchronisation serveur",
+    "standalone": "Mode autonome",
+    "connecting": "Connexion en cours",
+    "leader": "Ce PC collecte les données Nexus",
+    "follower": "Un autre PC collecte les données Nexus",
+    "server": "Le serveur collecte les données Nexus",
+    "offline": "Hors ligne",
+    "revoked": "Accès révoqué",
+    "scope": "Associer ce PC permet de réunir le suivi des deux ordinateurs. Les profils, l’historique Nexus et la fréquence de collecte sont partagés. Vos accès Google et TikTok restent sur ce PC.",
+    "steps": "Dans votre navigateur, connectez-vous avec le compte fourni par l’administrateur, validez la double authentification puis copiez le code d’association.",
+    "portal": "Ouvrir le site",
+    "code": "Code d’association",
+    "pair": "Associer ce PC",
+    "last": "Dernière synchronisation",
+    "never": "Aucune pour le moment",
+    "disconnect": "Déconnecter ce PC",
+    "keep": "Les données déjà enregistrées resteront sur ce PC.",
+    "error": "Échec de l’opération. Réessayez ou demandez un nouveau code sur le site.",
+    "demo": "Démonstration locale. Utilisez un code fictif."
+  },
   "app": {
     "name": "Nexus Stats Desktop",
     "tagline": "Vos statistiques Nexus Mods, sur votre bureau"
@@ -171,7 +192,7 @@
     "show": "Afficher ce profil",
     "changeAccount": "Choisir un autre compte",
     "adding": "Ajout du compte…",
-    "privacy": "Suivre vos mods ne demande ni clé API, ni mot de passe. Tout reste sur cet ordinateur.",
+    "privacy": "Suivre vos mods ne demande ni clé API, ni mot de passe. En mode autonome, vos données restent sur ce PC.",
     "disclaimer": "Application non officielle, non affiliée à Nexus Mods."
   },
   "leave": {

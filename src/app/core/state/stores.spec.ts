@@ -28,6 +28,24 @@ describe('stores', () => {
     vi.useRealTimers();
   });
 
+  it('refreshes shared settings and active data after a cloud import', async () => {
+    const api = await setup();
+    const session = TestBed.inject(SessionStore);
+    const dashboard = TestBed.inject(DashboardStore);
+    await dashboard.load();
+    const read = vi.spyOn(api, 'dashboard');
+    const snapshot = await api.bootstrap();
+    vi.spyOn(api, 'bootstrap').mockResolvedValue({
+      ...snapshot,
+      settings: { ...snapshot.settings, syncIntervalMinutes: 120, language: 'fr' },
+    });
+    api.cloudChanged$.next();
+    await session.whenCloudApplied();
+    expect(session.settings()?.syncIntervalMinutes).toBe(120);
+    expect(session.settings()?.language).toBe(snapshot.settings.language);
+    expect(read).toHaveBeenCalledWith(FIRST_PROFILE);
+  });
+
   it('loads nothing until a screen asks, even when data changes', async () => {
     const api = await setup();
     const spy = vi.spyOn(api, 'dashboard');

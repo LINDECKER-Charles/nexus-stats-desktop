@@ -16,6 +16,7 @@ use crate::videos::VideoRunner;
 
 pub struct Services {
     pub profiles: Arc<Profiles>,
+    pub cloud: Arc<crate::cloud::Cloud>,
     pub sync: SyncRunner,
     pub videos: VideoRunner,
     pub accesses: Arc<Accesses>,
@@ -83,9 +84,22 @@ async fn open_services(app: &AppHandle) -> CoreResult<Services> {
         Arc::clone(&clock),
         announcer.clone(),
     ));
-    let sync = SyncRunner::new(Arc::clone(&announcer), Arc::clone(&profiles), clock).await;
+    let cloud = Arc::new(crate::cloud::Cloud::new(
+        app,
+        &directory,
+        Arc::clone(&profiles),
+        videos.clone(),
+    ));
+    let sync = SyncRunner::new(
+        Arc::clone(&announcer),
+        Arc::clone(&profiles),
+        clock,
+        Arc::clone(&cloud),
+    )
+    .await;
     Ok(Services {
         profiles,
+        cloud,
         sync,
         videos,
         accesses,

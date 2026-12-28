@@ -43,8 +43,29 @@ export class SessionStore {
     merge(this.api.dataChanged$, this.api.syncStatus$)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.events++);
+    this.api.cloudChanged$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.events++;
+      this.changes = this.changes.then(() => this.importCloud()).catch(() => undefined);
+    });
     // Whichever profile changed: the menu counts the unread activity of the others.
     this.api.dataChanged$.pipe(takeUntilDestroyed()).subscribe(() => void this.refreshProfiles());
+  }
+
+  whenCloudApplied(): Promise<void> {
+    return this.changes;
+  }
+
+  /** Read only the shared setting. A local save in flight takes precedence. */
+  private async importCloud(): Promise<void> {
+    const before = this.settings();
+    const snapshot = await this.api.bootstrap();
+    if (this.settings() === before && before) {
+      this.patch({
+        settings: { ...before, syncIntervalMinutes: snapshot.settings.syncIntervalMinutes },
+      });
+    }
+    this.refreshing = null;
+    this.show(snapshot.profiles);
   }
 
   /** Never rejects: a failure is reported by `status` and `error`. */

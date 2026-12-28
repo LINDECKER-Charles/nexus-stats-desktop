@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Mes appareils{% endblock %}
+{% block content %}
+<main class="workspace">
+  <div class="kicker">Synchronisation</div>
+  <h1>Mes appareils</h1>
+  <p>{{ user.email }}</p>
+  {% for message in messages %}
+    <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+  {% endfor %}
+  <div class="grid">
+    <section class="panel">
+      <h2>Appareils associés <span class="count">{{ devices|length }}</span></h2>
+      <ul>
+        {% for device in devices %}
+        <li>
+          <div>
+            <strong>{{ device.name }}</strong>
+            <small>Associé le {{ device.created_at|date:"j F Y à H:i" }}</small>
+          </div>
+          <form method="post" action="/devices/{{ device.pk }}/revoke">
+            {% csrf_token %}<button class="quiet danger" aria-label="Révoquer {{ device.name }}">Révoquer</button>
+          </form>
+        </li>
+        {% empty %}
+        <li class="empty">
+          <svg width="44" height="44" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <rect x="3" y="5" width="26" height="18" rx="2"/><path d="M16 23v4m-6 0h12M9 17l5-5 4 3 5-6"/>
+          </svg>
+          <strong>Aucun appareil associé</strong>
+          <span>Vos ordinateurs apparaîtront ici après l’appairage.</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="panel">
+      {% if code %}
+        <h2>Associer {{ device_name }}</h2>
+        <p>Collez ce code dans les paramètres de synchronisation de l’application.</p>
+        <code>{{ code }}</code>
+        <small>Usage unique · Valable 5 minutes</small>
+        <a class="button" href="/">Voir mes appareils</a>
+      {% else %}
+        <h2>Ajouter un appareil</h2>
+        <p>Choisissez un nom pour reconnaître votre ordinateur.</p>
+        <form class="stack" method="post" action="/pair">
+          {% csrf_token %}
+          <label>Nom de l’appareil<input type="text" name="name" maxlength="64" required placeholder="Ex. PC du bureau"></label>
+          <button>Créer un code d’appairage</button>
+        </form>
+        <small>Chaque nouveau code annule le précédent.</small>
+      {% endif %}
+    </section>
+  </div>
+  {% if user.is_superuser %}
+  <details class="panel" {% if account_errors %}open{% endif %}>
+    <summary>Créer un compte</summary>
+    <p>Le nouvel utilisateur configurera sa double authentification à la première connexion.</p>
+    {% for errors in account_errors.values %}{% for error in errors %}<p role="alert">{{ error }}</p>{% endfor %}{% endfor %}
+    <form class="stack" method="post" action="/accounts">
+      {% csrf_token %}
+      <label>Adresse e-mail<input type="email" name="email" maxlength="150" autocomplete="off" required></label>
+      <label>Mot de passe (16 caractères minimum)<input type="password" name="password" minlength="16" maxlength="256" autocomplete="new-password" required></label>
+      <button>Créer le compte</button>
+    </form>
+  </details>
+  {% endif %}
+  <details class="panel">
+    <summary class="danger">Supprimer mes données synchronisées</summary>
+    <p>Cette opération est définitive. Elle supprime les données du relais, révoque tous vos appareils et annule le code en attente. Votre compte et vos données locales sont conservés.</p>
+    <form class="stack" method="post" action="/purge">
+      {% csrf_token %}
+      <label>Confirmez votre mot de passe<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+      <button class="quiet danger">Supprimer les données et déconnecter tous les appareils</button>
+    </form>
+  </details>
+</main>
+{% endblock %}

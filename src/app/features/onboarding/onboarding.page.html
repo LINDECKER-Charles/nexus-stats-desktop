@@ -5,6 +5,9 @@
   }
 
   <div class="screen">
+    @if (!adding) {
+      <app-cloud-control class="cloud" />
+    }
     @if (adding) {
       <button type="button" class="back" appButton="tertiary" (click)="leave()">
         <app-icon [path]="icons.back" />

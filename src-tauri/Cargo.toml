@@ -24,6 +24,8 @@ nexus-stats-core = { path = "../crates/core" }
 async-trait.workspace = true
 jiff.workspace = true
 keyring = "4.2"
+reqwest = { version = "0.13", default-features = false, features = ["json", "rustls", "gzip"] }
+sha2 = "0.11"
 log.workspace = true
 serde.workspace = true
 serde_json.workspace = true

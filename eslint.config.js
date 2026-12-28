@@ -12,6 +12,7 @@ module.exports = defineConfig(
     'crates/',
     'dist/',
     'src-tauri/',
+    'server/',
     'target/',
     'src/app/core/ipc/bindings/',
   ]),

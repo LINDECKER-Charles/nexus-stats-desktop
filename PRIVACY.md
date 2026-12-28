@@ -1,6 +1,27 @@
 # Privacy
 
-Nexus Stats Desktop has no server and no telemetry. What it records stays on your computer.
+Nexus Stats Desktop works locally by default. There is no telemetry.
+
+## Optional server sync
+
+The cloud button opens a private service at `https://nexus-stats.charles-lindecker.com/`.
+Only the administrator creates accounts. Sign in in your browser and enroll an authenticator.
+Generate a five-minute, single-use code for each computer. The app keeps its device token in
+the operating system credential store. It receives neither your password nor your TOTP seed.
+
+Pairing combines the public Nexus profiles on your computers, their public mod data, statistics,
+endorsements (including public member names and IDs), public activity and collection interval.
+Video accounts, OAuth credentials, video metrics, manual post counts, notification rules and
+read status stay on each computer. On the server, each snapshot is encrypted at rest. The server
+can read it to update it while your computers are offline. This is not end-to-end encryption.
+The portal keeps the account email, password hash, encrypted TOTP seed, device names, token
+hashes, sessions and rate limits. The HTTPS proxy processes IP addresses and request paths.
+
+Disconnecting keeps your local data. You can also revoke computers from the portal. Collection
+stops when there are no authorized devices. Removing a followed profile stops its replication
+after the next exchange. Other computers retain their local copies. To delete the synced data
+and revoke all devices, sign in and use the deletion control on the portal. This preserves the
+login account. Local application data is managed separately as described below.
 
 ## What the app sends
 
@@ -28,7 +49,7 @@ Only if you connect a TikTok account:
 As with any website, each of them sees your IP address and applies its own privacy policy: [Nexus Mods][nexus],
 [Google][google], [TikTok][tiktok]. The app uses YouTube API Services: by connecting a channel, you agree to the
 [YouTube Terms of Service][youtube]. The app only reads: it cannot publish, change or delete anything there. It never asks
-for a password, and shares what it read with nobody. Links you click open in your browser.
+for a Google or TikTok password. Those platforms' data is never sent to the sync service. Links you click open in your browser.
 
 ## What the app stores
 

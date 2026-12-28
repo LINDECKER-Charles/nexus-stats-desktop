@@ -28,6 +28,11 @@ import type { VideoHistory } from './bindings/VideoHistory';
 import type { VideoLink } from './bindings/VideoLink';
 import type { VideosOverview } from './bindings/VideosOverview';
 
+export interface CloudStatus {
+  role: 'standalone' | 'connecting' | 'leader' | 'follower' | 'server' | 'offline' | 'revoked';
+  lastSyncAt: string | null;
+}
+
 /**
  * Only door between the UI and the Rust core. Every method rejects with an `IpcError`.
  *
@@ -39,6 +44,12 @@ import type { VideosOverview } from './bindings/VideosOverview';
  * followed rejects with `notTracking`.
  */
 export abstract class NexusStatsApi {
+  readonly previewCloud: boolean = false;
+  abstract readonly cloudChanged$: Observable<void>;
+  abstract cloudStatus(): Promise<CloudStatus>;
+  abstract cloudPortal(): Promise<void>;
+  abstract cloudPair(code: string): Promise<void>;
+  abstract cloudDisconnect(): Promise<void>;
   /** Emits whenever a synchronisation starts, succeeds or fails, whichever profile it is for. */
   abstract readonly syncStatus$: Observable<SyncStatusChanged>;
   /** Emits when stored statistics, activity or alerts of a profile changed: views must reload. */

@@ -36,5 +36,6 @@ pub use agent::{AgentDesk, DescribedVideo};
 pub use profiles::{MAX_PROFILES, ProfileDigest, Profiles};
 pub use scheduling::{SyncCoordinator, SyncObserver, VideoCoordinator};
 pub use service::StatsService;
+pub use service::replica::MAX_SNAPSHOT_BYTES;
 pub use sync::{BackfillOutcome, Notice, SyncOutcome};
 pub use videos::ReadingOutcome;

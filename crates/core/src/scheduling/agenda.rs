@@ -34,6 +34,26 @@ impl Agenda {
         });
     }
 
+    pub fn refresh(
+        &mut self,
+        member_id: u32,
+        last: Option<Timestamp>,
+        now: Timestamp,
+        interval: u32,
+    ) {
+        let progress = self.profiles.entry(member_id).or_default();
+        progress.status.last_success_at = last;
+        progress.schedule.set_interval(now, last, interval);
+    }
+
+    pub fn member_due(&self, member_id: u32, now: Timestamp) -> bool {
+        self.accepts_requests(now)
+            && self
+                .profiles
+                .get(&member_id)
+                .is_none_or(|progress| progress.schedule.is_due(now))
+    }
+
     pub fn remove(&mut self, member_id: u32) {
         self.profiles.remove(&member_id);
     }

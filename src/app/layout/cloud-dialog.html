@@ -1,0 +1,61 @@
+<app-modal-frame [heading]="'cloud.title' | transloco" (closed)="dialog.close()">
+  <div class="body">
+    @if (cloud.data(); as status) {
+      <div class="status" role="status">
+        <app-icon [path]="icon" [size]="26" /><strong>{{
+          'cloud.' + status.role | transloco
+        }}</strong>
+      </div>
+      <p>{{ 'cloud.scope' | transloco }}</p>
+      @if (status.role === 'standalone' || status.role === 'revoked') {
+        @if (api.previewCloud) {
+          <p class="nsd-subdued">{{ 'cloud.demo' | transloco }}</p>
+        } @else {
+          <p class="nsd-subdued">{{ 'cloud.steps' | transloco }}</p>
+          <button type="button" appButton="secondary" [blocked]="cloud.busy()" (click)="portal()">
+            {{ 'cloud.portal' | transloco }}<app-icon [path]="external" />
+          </button>
+        }
+        <label
+          >{{ 'cloud.code' | transloco
+          }}<input
+            #code
+            type="password"
+            class="nsd-field"
+            autocomplete="off"
+            [disabled]="cloud.busy()"
+            (input)="filled.set(!!code.value.trim())"
+            (keydown.enter)="pair(code)"
+        /></label>
+      } @else {
+        <p>
+          {{ 'cloud.last' | transloco }} ·
+          {{ status.lastSyncAt ? format(status.lastSyncAt) : ('cloud.never' | transloco) }}
+        </p>
+        <p class="nsd-subdued">{{ 'cloud.keep' | transloco }}</p>
+      }
+    }
+    @if (cloud.failed() || cloud.error()) {
+      <p role="alert">{{ 'cloud.error' | transloco }}</p>
+    }
+  </div>
+  <ng-container modalFooter>
+    @if (cloud.data(); as status) {
+      @if (status.role === 'standalone' || status.role === 'revoked') {
+        <button
+          type="button"
+          appButton="primary"
+          [blocked]="!filled()"
+          [busy]="cloud.busy()"
+          (click)="connect()"
+        >
+          {{ 'cloud.pair' | transloco }}
+        </button>
+      } @else {
+        <button type="button" appButton="secondary" [busy]="cloud.busy()" (click)="disconnect()">
+          {{ 'cloud.disconnect' | transloco }}
+        </button>
+      }
+    }
+  </ng-container>
+</app-modal-frame>

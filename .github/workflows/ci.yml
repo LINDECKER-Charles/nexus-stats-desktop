@@ -16,6 +16,21 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  relay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Portal, pairing, replication and failover
+        working-directory: server
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --disable-pip-version-check -r requirements.txt
+          .venv/bin/python manage.py test
+          .venv/bin/python manage.py makemigrations --dry-run --check --settings=portal.test_settings
+          NSD_VERSION=ci docker compose config -q
   frontend:
     runs-on: ubuntu-24.04
     timeout-minutes: 15

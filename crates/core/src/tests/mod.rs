@@ -31,6 +31,7 @@ mod posts;
 mod profiles;
 mod recovering;
 mod removing;
+mod replica;
 mod scheduling;
 mod syncing;
 mod video_access;

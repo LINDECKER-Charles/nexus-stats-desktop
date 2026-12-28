@@ -1,4 +1,25 @@
 {
+  "cloud": {
+    "title": "Server sync",
+    "standalone": "Standalone mode",
+    "connecting": "Connecting",
+    "leader": "This PC collects Nexus data",
+    "follower": "Another PC collects Nexus data",
+    "server": "The server collects Nexus data",
+    "offline": "Offline",
+    "revoked": "Access revoked",
+    "scope": "Pair this PC to combine tracking across both computers. Profiles, Nexus history and the collection interval are shared. Google and TikTok credentials stay on this PC.",
+    "steps": "In your browser, sign in with the account provided by the administrator, complete two-factor authentication and copy the pairing code.",
+    "portal": "Open website",
+    "code": "Pairing code",
+    "pair": "Pair this PC",
+    "last": "Last sync",
+    "never": "Never",
+    "disconnect": "Disconnect this PC",
+    "keep": "Data already saved on this PC will stay here.",
+    "error": "Operation failed. Try again or request a new code on the website.",
+    "demo": "Local demo. Use a dummy code."
+  },
   "app": {
     "name": "Nexus Stats Desktop",
     "tagline": "Your Nexus Mods statistics, on your desktop"
@@ -171,7 +192,7 @@
     "show": "Show this profile",
     "changeAccount": "Choose another account",
     "adding": "Adding the account…",
-    "privacy": "Following your mods takes no API key and no password. Everything stays on this computer.",
+    "privacy": "Following your mods takes no API key and no password. In standalone mode, your data stays on this PC.",
     "disclaimer": "Unofficial app, not affiliated with Nexus Mods."
   },
   "leave": {

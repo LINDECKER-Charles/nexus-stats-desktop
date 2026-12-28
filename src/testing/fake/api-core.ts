@@ -3,7 +3,7 @@ import { Subject } from 'rxjs';
 import type { DataChanged } from '../../app/core/ipc/bindings/DataChanged';
 import type { IpcError } from '../../app/core/ipc/bindings/IpcError';
 import type { SyncStatusChanged } from '../../app/core/ipc/bindings/SyncStatusChanged';
-import { NexusStatsApi } from '../../app/core/ipc/nexus-stats-api';
+import { type CloudStatus, NexusStatsApi } from '../../app/core/ipc/nexus-stats-api';
 import { fail } from './profiles';
 import type { Scenario } from './scenario';
 import type { FakeWorld } from './world';
@@ -25,6 +25,26 @@ export abstract class FakeApiCore extends NexusStatsApi {
   protected readonly latency: number;
   protected readonly now: () => Date;
 
+  override readonly previewCloud = true;
+  override readonly cloudChanged$ = new Subject<void>();
+  cloud: CloudStatus = { role: 'standalone', lastSyncAt: null };
+  override cloudStatus(): Promise<CloudStatus> {
+    return Promise.resolve(this.cloud);
+  }
+  override cloudPortal(): Promise<void> {
+    return this.answer(() => this.requireNetwork());
+  }
+  override async cloudPair(code: string): Promise<void> {
+    await this.wait(this.latency);
+    this.requireNetwork();
+    if (!code.trim()) throw fail('network', 'invalid');
+    this.cloud = { role: 'leader', lastSyncAt: this.now().toISOString() };
+    this.cloudChanged$.next();
+  }
+  override async cloudDisconnect(): Promise<void> {
+    await this.wait(this.latency);
+    this.cloud = { role: 'standalone', lastSyncAt: null };
+  }
   override readonly syncStatus$ = this.statuses.asObservable();
   override readonly dataChanged$ = this.changes.asObservable();
 
