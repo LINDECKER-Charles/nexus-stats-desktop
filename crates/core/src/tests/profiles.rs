@@ -94,6 +94,7 @@ async fn profiles_and_settings_survive_a_restart() {
     profiles.activate(AUTHOR).await.unwrap();
     let settings = Settings {
         language: LanguagePreference::Fr,
+        follow_unlisted_videos: false,
         ..Settings::default()
     };
     profiles.update_settings(settings.clone()).await.unwrap();

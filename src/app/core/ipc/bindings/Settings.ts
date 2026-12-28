@@ -17,4 +17,8 @@ launchAtStartup: boolean,
 /**
  * Desktop only: closing the window keeps the app running in the system tray.
  */
-closeToTray: boolean, };
+closeToTray: boolean, 
+/**
+ * Unlisted videos are read like public ones; private ones never are.
+ */
+followUnlistedVideos: boolean, };

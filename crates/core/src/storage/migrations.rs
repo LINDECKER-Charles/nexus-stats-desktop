@@ -11,7 +11,10 @@ pub const PROFILE: &[&str] = &[
 ];
 
 /// Same rules, for the database shared by all the profiles.
-pub const APPLICATION: &[&str] = &[include_str!("migrations/application/0001_initial.sql")];
+pub const APPLICATION: &[&str] = &[
+    include_str!("migrations/application/0001_initial.sql"),
+    include_str!("migrations/application/0002_unlisted_videos.sql"),
+];
 
 pub fn apply(conn: &mut Connection, migrations: &[&str]) -> CoreResult<()> {
     let current = version(conn)?;

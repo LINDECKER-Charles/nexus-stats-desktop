@@ -26,6 +26,8 @@ pub struct Settings {
     pub launch_at_startup: bool,
     /// Desktop only: closing the window keeps the app running in the system tray.
     pub close_to_tray: bool,
+    /// Unlisted videos are read like public ones; private ones never are.
+    pub follow_unlisted_videos: bool,
 }
 
 impl Default for Settings {
@@ -38,6 +40,7 @@ impl Default for Settings {
             daily_digest_time: "20:00".to_owned(),
             launch_at_startup: false,
             close_to_tray: true,
+            follow_unlisted_videos: true,
         }
     }
 }

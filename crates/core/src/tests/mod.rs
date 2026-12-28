@@ -39,4 +39,5 @@ mod video_connecting;
 mod video_gains;
 mod video_renewal;
 mod video_scheduling;
+mod video_visibility;
 mod videos;

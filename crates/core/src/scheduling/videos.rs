@@ -234,7 +234,8 @@ impl VideoCoordinator {
         let outcome = match self.profiles.service(member_id).await {
             Ok(service) => {
                 let connections = self.connections.as_ref();
-                service.read_channel(platform, connections).await
+                let unlisted = self.profiles.settings().follow_unlisted_videos;
+                service.read_channel(platform, connections, unlisted).await
             }
             Err(error) => Err(error),
         };
