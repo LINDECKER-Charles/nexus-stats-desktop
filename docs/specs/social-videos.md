@@ -57,6 +57,7 @@ What TikTok gives sets its videos apart:
 - **No thumbnail.** Their address expires after six hours.
 - **No title** most of the time: the first line of the description stands for it, else the platform and the day.
 - **No gains per day.**
+- **Account** known by its `union_id`, the same for every app of a developer: `open_id` changes with each sandbox.
 
 Names in the credential store: `client/<platform>`, shared by the profiles, and `access/<memberId>/<platform>`.
 

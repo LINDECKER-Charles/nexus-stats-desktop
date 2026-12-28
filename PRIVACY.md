@@ -77,7 +77,8 @@ of your Google account](https://security.google.com/settings/security/permission
 - Google withdraws all the accesses that you gave to the app with the same Google account: connect the other profiles
   that use it again. The same goes when you stop following a profile.
 - The client ID and secret are erased with the last profile that is connected.
-- TikTok is asked to withdraw the access of that profile only. Offline, withdraw it from the settings of the TikTok app.
+- TikTok withdraws the app from your TikTok account: connect the other profiles that read it again. Offline, withdraw
+  it from the settings of the TikTok app.
 
 If you only withdraw the access from your Google or TikTok account, the app erases what it read 30 days after Google last accepted
 the access, unless you connect again. If it did not run meanwhile, it does so at its next start.
