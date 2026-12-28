@@ -25,6 +25,7 @@ mod endorsing;
 mod feed;
 mod gains;
 mod pacing;
+mod platform_days;
 mod posts;
 mod profiles;
 mod recovering;

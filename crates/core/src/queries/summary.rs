@@ -3,7 +3,7 @@ use std::cmp::Reverse;
 use jiff::civil::Date;
 use rusqlite::{Connection, Row, named_params};
 
-use super::{account_gains, posts};
+use super::{account_gains, platform_days, posts};
 use crate::clock::Clock;
 use crate::days;
 use crate::domain::{DailySummary, DayTotals, ModDayStats};
@@ -90,6 +90,7 @@ fn build(
         account_gains: account_gains.get(&day).copied(),
         previous_account_gains: account_gains.get(&eve).copied(),
         posts: posts::of_day(conn, day, &mods)?,
+        platforms: platform_days::of_day(conn, day)?,
         mods,
         first_day: bounds.first,
         last_day: bounds.last,

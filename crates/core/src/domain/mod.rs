@@ -7,6 +7,7 @@ mod alert;
 mod analytics;
 mod analytics_details;
 mod mods;
+mod platform_days;
 mod posts;
 mod profile;
 #[cfg(test)]
@@ -22,6 +23,7 @@ pub use alert::*;
 pub use analytics::*;
 pub use analytics_details::*;
 pub use mods::*;
+pub use platform_days::*;
 pub use posts::*;
 pub use profile::*;
 pub use settings::*;

@@ -6,6 +6,7 @@ pub mod analytics;
 pub mod dashboard;
 pub mod history;
 pub mod mods;
+mod platform_days;
 pub mod posts;
 pub mod summary;
 mod typed;

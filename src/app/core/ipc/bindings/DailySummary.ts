@@ -2,6 +2,7 @@
 import type { AccountGains } from "./AccountGains";
 import type { DayTotals } from "./DayTotals";
 import type { ModDayStats } from "./ModDayStats";
+import type { PlatformDay } from "./PlatformDay";
 import type { PostsSummary } from "./PostsSummary";
 
 /**
@@ -34,6 +35,10 @@ previousAccountGains: AccountGains | null,
  * `null` until a first number of posts is typed.
  */
 posts: PostsSummary | null, 
+/**
+ * One entry per connected platform, in the order of the channels.
+ */
+platforms: Array<PlatformDay>, 
 /**
  * Every tracked mod, most active first.
  */
