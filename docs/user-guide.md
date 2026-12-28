@@ -64,17 +64,23 @@ channel of the same Google account: connect them again.
 
 ### Connect TikTok
 
-About 10 minutes, once, then up to an hour before TikTok shows your account. You need the TikTok account that publishes
-the videos.
+About 10 minutes, once. You need the TikTok account that publishes the videos.
 
-1. Open [TikTok for Developers](https://developers.tiktok.com/apps), log in with your TikTok account and create an app.
-   An individual account is enough.
-2. In that app, switch to **Sandbox** and create one. Add the products **Login Kit** and **Display API**. For Login Kit,
-   choose **Desktop** and register this redirect URI: `http://127.0.0.1:*/callback/`.
-3. Check the scopes `user.info.basic`, `user.info.profile`, `user.info.stats` and `video.list`.
-4. In the settings of the sandbox, add your TikTok account as a target user and accept.
-5. In the app, open *Settings > Platforms > Connect TikTok*, paste the client key and the client secret of the sandbox,
-   then choose **Connect**. In the browser, log in with that account and accept.
+1. Open [TikTok for Developers](https://developers.tiktok.com/apps) and log in with a developer account: it is created
+   with an email address (**Sign up**), apart from your TikTok account. Choose **Connect an app**, then **Individual**,
+   give it a name and keep the type **Other**.
+2. Switch to **Sandbox**, choose **Create Sandbox** and name it. Fill in its details: a 1024 × 1024 px icon, a category,
+   a description, the addresses of the terms of service and of the privacy policy, the **Desktop** platform and its
+   address. The [license](../LICENSE), the [privacy policy](../PRIVACY.md) and the repository of the app will do.
+3. In **Products**, choose **Add products**, then **Login Kit**. In the **Desktop** tab of **Redirect URI**, register
+   `http://127.0.0.1:*/callback/`.
+4. In **Scopes**, choose **Add scopes** and add `user.info.profile`, `user.info.stats` and `video.list`;
+   `user.info.basic` is already there. Choose **Apply changes**.
+5. In **Sandbox settings**, under **Target Users**, choose **Add account** and log in with the TikTok account that
+   publishes the videos.
+6. At the top of the sandbox page, under **Credentials**, show the **Client key** and the **Client secret**. In the app,
+   open *Settings > Platforms > Connect TikTok*, paste them, then choose **Connect**. In the browser, log in with that
+   account and accept.
 
 TikTok reviews the apps that are published, and refuses those for personal use: a sandbox needs no review, and only
 reads the accounts that you added to it. TikTok only lists public videos: a video that you make private leaves the app a
