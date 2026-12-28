@@ -28,7 +28,7 @@ pub(super) fn queue(ticket: super::Ticket, app: AppHandle, message: Message, vid
             let picture = bytes
                 .and_then(|data| thumbnail(&data))
                 .and_then(|png| save(&folder, &png));
-            display(&app, &message, &logo, picture.as_deref(), guard)
+            display(&app, &message, &logo, picture.as_deref(), &guard)
         })
         .await;
         if !matches!(result, Ok(Some(()))) {
@@ -122,7 +122,7 @@ fn display(
     message: &Message,
     logo: &Path,
     picture: Option<&Path>,
-    _ticket: super::Ticket,
+    _ticket: &super::Ticket,
 ) -> Option<()> {
     use tauri_winrt_notification::{IconCrop, Toast};
     let id = if tauri::is_dev() {
@@ -146,7 +146,7 @@ fn display(
     message: &Message,
     logo: &Path,
     picture: Option<&Path>,
-    ticket: super::Ticket,
+    ticket: &super::Ticket,
 ) -> Option<()> {
     let mut notification = notify_rust::Notification::new();
     notification
@@ -157,7 +157,7 @@ fn display(
     if let Some(path) = picture {
         notification.image_path(path.to_str()?);
     }
-    super::linux::publish(&ticket, &notification).ok()
+    super::linux::publish(ticket, &notification).ok()
 }
 
 mod logos;
