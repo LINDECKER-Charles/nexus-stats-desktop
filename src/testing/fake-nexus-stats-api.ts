@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS: Settings = {
   dailyDigestTime: '20:00',
   launchAtStartup: false,
   closeToTray: true,
+  followUnlistedVideos: true,
 };
 
 const DAMAGED = fail('storage', 'storage error: the database is damaged');

@@ -33,10 +33,9 @@ export function unfollowedVideos(platform: Platform, mods: readonly FakeMod[]): 
     platform,
     age: 6 + index * 9,
     counts: [400 + index * 137, 30 + index * 11, index],
-    // Only YouTube gives lasting pictures, and lists more than the public videos.
+    // Only YouTube gives lasting pictures, and lists more than the public videos. Private ones are
+    // never read.
     ...(index % 9 === 8 || platform !== 'youtube' ? { picture: false } : {}),
-    ...(index % 11 === 10 && platform === 'youtube'
-      ? { visibility: index % 2 === 0 ? 'private' : 'unlisted' }
-      : {}),
+    ...(index % 11 === 10 && platform === 'youtube' ? { visibility: 'unlisted' as const } : {}),
   }));
 }

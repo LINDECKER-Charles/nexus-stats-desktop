@@ -10,6 +10,7 @@ import { ProfilesPanel } from './profiles-panel';
 import { SettingsEditor } from './settings-editor';
 import { SyncPanel } from './sync-panel';
 import { SystemPanel } from './system-panel';
+import { VideosPanel } from './videos-panel';
 
 /** The session is loaded before the shell shows any page, so there is nothing to wait for. */
 @Component({
@@ -23,6 +24,7 @@ import { SystemPanel } from './system-panel';
     ProfilesPanel,
     SyncPanel,
     SystemPanel,
+    VideosPanel,
   ],
   providers: [SettingsEditor],
   template: `
@@ -31,6 +33,7 @@ import { SystemPanel } from './system-panel';
         <app-profiles-panel />
         <app-platforms-panel />
         @if (editor.settings(); as settings) {
+          <app-videos-panel [settings]="settings" />
           <app-language-panel [settings]="settings" />
           <app-sync-panel [settings]="settings" />
           <app-notifications-panel [settings]="settings" />
