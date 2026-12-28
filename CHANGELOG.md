@@ -31,6 +31,11 @@ All notable changes are documented here. The format follows
 - Posts are no longer shown nor typed: neither API of Nexus Mods gives their number, even signed in
   ([why](docs/adr/0008-hide-the-posts.md)). The numbers already typed are kept.
 
+### Security
+
+- Linux: `zbus` 5.19.1, used by three Tauri plugins, now fixes
+  [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724) too.
+
 ## [0.3.0] - 2026-12-28
 
 ### Added
