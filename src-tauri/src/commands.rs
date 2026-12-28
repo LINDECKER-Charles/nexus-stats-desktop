@@ -237,6 +237,12 @@ async fn update_settings(
         services.sync.reschedule();
         services.videos.reschedule();
     }
+    // The library changes at once, not at the next reading.
+    if previous.follow_unlisted_videos != saved.follow_unlisted_videos {
+        for member_id in services.profiles.members() {
+            services.videos.start(member_id);
+        }
+    }
     #[cfg(desktop)]
     crate::desktop::apply_settings(&app, &previous, &saved);
     #[cfg(mobile)]
