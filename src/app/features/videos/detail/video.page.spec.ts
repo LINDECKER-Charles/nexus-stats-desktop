@@ -37,9 +37,12 @@ describe('page of a video', () => {
     expect(textOf(root)).not.toContain('Total over the period');
   });
 
-  it('plots the values themselves when there is no gain', async () => {
+  it('plots the values themselves when there is no gain, until YouTube gives them', async () => {
     const { root } = await render('What is new');
     expect(chartsOf(root)[0]).toBe('Views at the end of each day');
+    expect(textOf(root.querySelector('app-video-chart'))).toContain(
+      'YouTube gives the gains of each day two or three days later',
+    );
   });
 
   it('says what is unknown, in the counters and in the charts', async () => {
