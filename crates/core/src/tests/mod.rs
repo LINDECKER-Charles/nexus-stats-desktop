@@ -17,6 +17,7 @@ mod analytics_comparison;
 mod analytics_coverage;
 mod analytics_details;
 mod analytics_origins;
+mod analytics_videos;
 mod analytics_volume;
 mod backfilling;
 mod concurrent;

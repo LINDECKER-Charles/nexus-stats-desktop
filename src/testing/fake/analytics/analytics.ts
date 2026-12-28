@@ -160,5 +160,6 @@ export function analytics(world: FakeWorld, query: AnalyticsQuery, now: Date): A
     updates: effectsOf(events, allEvents, histories, now),
     updatesTotal: events.filter((event) => event.kind === 'updated').length,
     account: accountOf(world, counters, span, ofAccount, now),
+    videos: [],
   };
 }

@@ -17,6 +17,7 @@ mod scope;
 mod series;
 mod summary;
 mod updates;
+mod videos;
 
 use jiff::civil::Date;
 use rusqlite::Connection;
@@ -91,6 +92,7 @@ pub fn load(conn: &Connection, clock: &dyn Clock, query: &AnalyticsQuery) -> Cor
         updates,
         updates_total,
         account: account::analytics(conn, &tracking.account, &counters, of_account)?,
+        videos: videos::gains(conn, &query.scope, &scope, range)?,
     })
 }
 

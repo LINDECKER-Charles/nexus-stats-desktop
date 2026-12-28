@@ -10,6 +10,7 @@ import type { EndorserStats } from "./EndorserStats";
 import type { ModAnalytics } from "./ModAnalytics";
 import type { ModEvent } from "./ModEvent";
 import type { UpdateEffect } from "./UpdateEffect";
+import type { VideoGains } from "./VideoGains";
 
 export type Analytics = { range: DayRange, 
 /**
@@ -40,4 +41,8 @@ updates: Array<UpdateEffect>,
 /**
  * Updates of the period, those left out included.
  */
-updatesTotal: number, account: AccountAnalytics, };
+updatesTotal: number, account: AccountAnalytics, 
+/**
+ * One entry per connected platform, in the order of the channels.
+ */
+videos: Array<VideoGains>, };

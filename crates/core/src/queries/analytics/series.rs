@@ -32,7 +32,7 @@ pub fn build(range: DayRange, sources: &Sources<'_>) -> Vec<AnalyticsSeries> {
         .collect()
 }
 
-fn offered(days: u32) -> Vec<Granularity> {
+pub(super) fn offered(days: u32) -> Vec<Granularity> {
     let mut offered = Vec::new();
     if days <= MAX_POINTS {
         offered.push(Granularity::Day);
@@ -68,7 +68,7 @@ fn points(range: DayRange, granularity: Granularity, sources: &Sources<'_>) -> V
 }
 
 /// Consecutive steps that cover the range exactly.
-fn steps(range: DayRange, granularity: Granularity) -> impl Iterator<Item = DayRange> {
+pub(super) fn steps(range: DayRange, granularity: Granularity) -> impl Iterator<Item = DayRange> {
     let step_from = move |first: Date| {
         (first <= range.last).then(|| DayRange {
             first,
