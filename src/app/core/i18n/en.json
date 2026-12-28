@@ -402,12 +402,20 @@
     "connected": "{{platform}} is connected",
     "fields": {
       "clientId": "Client ID",
+      "clientKey": "Client key",
       "clientSecret": "Client secret"
     },
     "youtube": {
       "project": "Open the Google Cloud console and leave “Create a project” selected. Choose the type “Desktop app”, type a name, accept the policy, then press Continue. The client ID and the client secret are shown only once: keep that window open.",
       "apis": "In the same project, enable these two services.",
       "paste": "Paste both values below and press Connect. In the browser, choose your channel, then accept both read-only permissions."
+    },
+    "tiktok": {
+      "app": "Open TikTok for Developers, log in with your TikTok account and create an app. An individual account is enough.",
+      "login": "In that app, switch to Sandbox and create one. Add the products Login Kit and Display API. For Login Kit, choose Desktop and register this redirect URI:",
+      "scopes": "Check these four scopes:",
+      "target": "In the settings of the sandbox, add your TikTok account as a target user and accept. It can take up to an hour to show.",
+      "paste": "Paste the client key and the client secret of the sandbox below and press Connect. In the browser, log in with that account, then accept."
     },
     "links": {
       "console": "Google Cloud console",
