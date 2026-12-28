@@ -16,6 +16,7 @@
         <li>
           <div>
             <strong>{{ device.name }}</strong>
+            {% if device.social_access and user.is_superuser %}<small class="sharing">YouTube et TikTok autorisés</small>{% endif %}
             <small>Associé le {{ device.created_at|date:"j F Y à H:i" }}</small>
           </div>
           <form method="post" action="/devices/{{ device.pk }}/revoke">
@@ -39,6 +40,7 @@
         <p>Collez ce code dans les paramètres de synchronisation de l’application.</p>
         <code>{{ code }}</code>
         <small>Usage unique · Valable 5 minutes</small>
+        {% if social_access %}<small class="sharing">Accès à YouTube et TikTok autorisé pour cet appareil.</small>{% endif %}
         <a class="button" href="/">Voir mes appareils</a>
       {% else %}
         <h2>Ajouter un appareil</h2>
@@ -46,6 +48,14 @@
         <form class="stack" method="post" action="/pair">
           {% csrf_token %}
           <label>Nom de l’appareil<input type="text" name="name" maxlength="64" required placeholder="Ex. PC du bureau"></label>
+          {% if user.is_superuser %}
+          <label class="permission">
+            <input type="checkbox" name="social_access" checked>
+            <span>Autoriser ce PC à partager les autorisations YouTube et TikTok
+              <small>Ce PC pourra utiliser les comptes connectés, en associer de nouveaux et les déconnecter sur tous les appareils. Décochez cette case pour limiter l’accès aux statistiques.</small>
+            </span>
+          </label>
+          {% endif %}
           <button>Créer un code d’appairage</button>
         </form>
         <small>Chaque nouveau code annule le précédent.</small>
@@ -67,7 +77,7 @@
   {% endif %}
   <details class="panel">
     <summary class="danger">Supprimer mes données synchronisées</summary>
-    <p>Cette opération est définitive. Elle supprime les données du relais, révoque tous vos appareils et annule le code en attente. Votre compte et vos données locales sont conservés.</p>
+    <p>Cette opération est définitive. Elle supprime les données du relais et les autorisations partagées, révoque tous vos appareils et annule le code en attente. Votre compte et vos données locales sont conservés.</p>
     <form class="stack" method="post" action="/purge">
       {% csrf_token %}
       <label>Confirmez votre mot de passe<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>

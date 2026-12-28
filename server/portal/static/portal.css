@@ -142,3 +142,7 @@ button.danger { border-color: #f8717180 }
   .steps { font-size: .75rem }
   .stack { grid-template-columns: minmax(0, 1fr) }
 }
+.permission { display: flex; align-items: flex-start; gap: 12px; cursor: pointer }
+.permission input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 3px 0 0; padding: 0; accent-color: var(--accent) }
+.permission small { margin-top: 6px; font-size: .83rem; font-weight: 400 }
+.sharing { color: #fdba74; margin-top: 6px }

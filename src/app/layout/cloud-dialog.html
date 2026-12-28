@@ -8,6 +8,7 @@
       </div>
       <p>{{ 'cloud.scope' | transloco }}</p>
       @if (status.role === 'standalone' || status.role === 'revoked') {
+        <p>{{ 'cloud.choice' | transloco }}</p>
         @if (api.previewCloud) {
           <p class="nsd-subdued">{{ 'cloud.demo' | transloco }}</p>
         } @else {
@@ -32,6 +33,10 @@
           {{ 'cloud.last' | transloco }} ·
           {{ status.lastSyncAt ? format(status.lastSyncAt) : ('cloud.never' | transloco) }}
         </p>
+        <strong>{{
+          (status.social === 'error' ? 'cloud.errorSocial' : 'cloud.' + status.social) | transloco
+        }}</strong>
+        <p>{{ 'cloud.repair' | transloco }}</p>
         <p class="nsd-subdued">{{ 'cloud.keep' | transloco }}</p>
       }
     }

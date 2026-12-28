@@ -2,6 +2,7 @@
 
 mod accesses;
 mod answers;
+mod broker;
 mod client_check;
 mod connecting;
 mod forgetting;

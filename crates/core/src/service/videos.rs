@@ -68,10 +68,37 @@ impl StatsService {
         .await
     }
 
+    /// Opaque identifier to match against the server before associating a remote grant.
+    pub async fn channel_identity(&self, platform: Platform) -> CoreResult<String> {
+        self.read_tracked(move |conn| Ok(channels::require(conn, platform)?.external_id))
+            .await
+    }
+
     /// Fails with `NotConnected` when the platform has none.
     pub async fn channel(&self, platform: Platform) -> CoreResult<Channel> {
         self.view(move |conn, clock| queries::videos::channel(conn, clock, platform))
             .await
+    }
+
+    /// A remote association must never overwrite a local connection made concurrently.
+    pub async fn attach_shared_channel(
+        &self,
+        platform: Platform,
+        remote: &RemoteChannel,
+    ) -> CoreResult<bool> {
+        let (clock, remote) = (Arc::clone(&self.clock), remote.clone());
+        self.write_tracked(move |tx| {
+            match channels::require(tx, platform) {
+                Ok(_) => return Ok(false),
+                Err(CoreError::NotConnected) => {}
+                Err(error) => return Err(error),
+            }
+            channels::replace(tx, platform, &remote, clock.now())?;
+            let id = channels::require(tx, platform)?.id;
+            channels::record_followers(tx, id, clock.today(), remote.followers)?;
+            Ok(true)
+        })
+        .await
     }
 
     /// The user just gave access to this account. The one that was already connected keeps

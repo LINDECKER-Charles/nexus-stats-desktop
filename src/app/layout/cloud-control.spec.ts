@@ -22,6 +22,7 @@ describe('CloudDialog', () => {
       expect(textOf(root)).toContain('This PC collects');
     });
     expect(pair).toHaveBeenCalledWith('demo');
+    expect(textOf(root)).toContain('Access shared through the server');
     submit();
     await vi.waitFor(() => {
       fixture.detectChanges();

@@ -41,6 +41,21 @@ La langue, l'intervalle et les réglages de notification sont communs.
 Avec plusieurs profils, les notifications commencent par le nom de celui qui est concerné. Le résumé quotidien reste une
 seule notification, qui liste les téléchargements et endorsements de ceux qui ont gagné quelque chose.
 
+## Associer deux ordinateurs
+
+1. Sur le PC qui connaît déjà vos comptes, ouvrez le nuage puis **Ouvrir le site**.
+   Connectez-vous et scannez le QR avec votre application d’authentification. Validez un code.
+2. Nommez le PC et créez un code à usage unique. L’administrateur peut autoriser le partage des
+   accès YouTube et TikTok. Décochez cette option pour limiter la synchronisation à Nexus.
+3. Collez le code dans le nuage sous cinq minutes. Attendez la première synchronisation avant
+   de créer un nouveau code pour le second PC. Sur Linux, déverrouillez le trousseau de session.
+4. Si les deux PC ont cette autorisation, ils utilisent les mêmes comptes compatibles.
+   En cas de refus du fournisseur, renouvelez l’accès une seule fois depuis un PC autorisé.
+
+Révoquez un PC perdu sur le portail. Déconnecter le PC conserve ses données locales.
+Déconnecter une plateforme partagée retire l’accès pour tous les PC autorisés du profil.
+Le serveur assure les relevés Nexus en l’absence de PC. Les vidéos restent traitées sur les PC.
+
 ## Vidéos
 
 Connectez votre chaîne YouTube ou votre compte TikTok à un profil : l'application suit alors d'elle-même les vues, les

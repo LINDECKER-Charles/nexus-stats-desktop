@@ -14,13 +14,14 @@ x-common: &common
     NSD_HOST: nexus-stats.charles-lindecker.com
     NSD_TRUST_PROXY: "1"
     TZ: Europe/Paris
-  volumes:
-    - ./data:/data
-    - ./keys:/run/nsd:ro
 services:
   web:
     <<: *common
     networks: [edge]
+    volumes:
+      - ./data:/data
+      - ./keys:/run/nsd:ro
+      - worker-key:/run/worker
     labels:
       caddy: nexus-stats.charles-lindecker.com
       caddy.encode: gzip
@@ -36,9 +37,20 @@ services:
   collector:
     <<: *common
     command: ["worker"]
+    network_mode: service:web
+    volumes:
+      - ./data:/data
+      - worker-key:/run/worker:ro
     depends_on:
       web:
         condition: service_healthy
+volumes:
+  worker-key:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: "size=64k,uid=10001,gid=10001,mode=0700,noexec,nosuid,nodev"
 networks:
   edge:
     external: true

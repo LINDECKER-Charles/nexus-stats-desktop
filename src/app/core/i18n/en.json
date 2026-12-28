@@ -8,7 +8,7 @@
     "server": "The server collects Nexus data",
     "offline": "Offline",
     "revoked": "Access revoked",
-    "scope": "Pair this PC to combine tracking across both computers. Profiles, Nexus history and the collection interval are shared. Google and TikTok credentials stay on this PC.",
+    "scope": "Pair this PC to combine tracking across both computers. Profiles, Nexus history and the collection interval are shared.",
     "steps": "In your browser, sign in with the account provided by the administrator, complete two-factor authentication and copy the pairing code.",
     "portal": "Open website",
     "code": "Pairing code",
@@ -16,6 +16,11 @@
     "last": "Last sync",
     "never": "Never",
     "disconnect": "Disconnect this PC",
+    "choice": "When creating the code on the website, the administrator can select “Allow YouTube and TikTok”. This PC can then upload Google/YouTube and TikTok authorizations to the server and use those from other PCs without signing in again.",
+    "local": "YouTube and TikTok · Local access only",
+    "shared": "YouTube and TikTok · Access shared through the server",
+    "errorSocial": "YouTube and TikTok sharing unavailable. Check permissions and reconnect the affected accounts.",
+    "repair": "To change permissions, disconnect this PC and pair it again with a new code from the website.",
     "keep": "Data already saved on this PC will stay here.",
     "error": "Operation failed. Try again or request a new code on the website.",
     "demo": "Local demo. Use a dummy code."
@@ -410,7 +415,7 @@
     "title": "Connect {{platform}}",
     "again": "Give the access again",
     "againNamed": "Give the access to {{platform}} again",
-    "why": "The app reads your videos and their figures, and changes nothing. The access stays on this computer.",
+    "why": "The app reads your videos and their figures, and changes nothing. Only authorized PCs can share this access through the server.",
     "replaces": "Use the account {{name}}: with another one, everything read there would be erased.",
     "known": "The client that you gave for {{platform}} is already known: your consent is all that is needed.",
     "otherClient": "Use another client",
@@ -831,7 +836,7 @@
       "disconnect": "Disconnect",
       "disconnectNamed": "Disconnect {{platform}}",
       "disconnectTitle": "Disconnect {{platform}}?",
-      "disconnectMessage": "The app forgets the access to {{name}} and asks the platform to withdraw it: your other profiles connected with the same account will have to be connected again. The followers of the channel, its videos, all their figures and their links to your mods are erased from this computer at once. This cannot be undone.",
+      "disconnectMessage": "The app forgets the access to {{name}} and asks the platform to withdraw it: your other profiles connected with the same account will have to be connected again. The followers of the channel, its videos, all their figures and their links to your mods are erased from this computer at once. If shared, access will also be removed from other authorized devices. This cannot be undone.",
       "disconnected": "{{platform}} is disconnected"
     },
     "videos": {

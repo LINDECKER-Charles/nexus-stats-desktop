@@ -1,10 +1,11 @@
 import base64
 import os
 import re
-from pathlib import Path
 
 from cryptography.fernet import Fernet
 from django.core.exceptions import ImproperlyConfigured
+
+from .storage_settings import *  # noqa: F401,F403
 
 SECRET_KEY = os.environ["NSD_SECRET_KEY"]
 if len(SECRET_KEY) < 50:
@@ -20,25 +21,6 @@ if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9.-]*", _host):
     raise ImproperlyConfigured("NSD_HOST must be a single hostname")
 ALLOWED_HOSTS = [_host]
 ROOT_URLCONF = "portal.urls"
-DATA_DIR = Path(os.environ.get("NSD_DATA_DIR", "/data"))
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": DATA_DIR / "portal.sqlite3",
-        "OPTIONS": {"timeout": 15, "transaction_mode": "IMMEDIATE"},
-    }
-}
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
-LANGUAGE_CODE = "fr"
-TIME_ZONE = "Europe/Paris"
-USE_TZ = True
-INSTALLED_APPS = [
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
-    "django.contrib.messages",
-    "portal",
-]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "portal.security.response_headers",

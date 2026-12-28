@@ -34,9 +34,20 @@ def prepare(data):
 
 
 if __name__ == "__main__":
-    config = configure()
+    worker_key = Path("/run/worker/data")
     if sys.argv[1:] == ["worker"]:
+        os.environ["DJANGO_SETTINGS_MODULE"] = "portal.storage_settings"
+        os.environ["NSD_DATA_KEY"] = worker_key.read_text()
         os.execvp("python", ["python", "collector.py"])
+    config = configure()
+    # Share only the snapshot key through a memory-backed volume.
+    staging = worker_key.with_suffix(".next")
+    staging.write_text(config["NSD_DATA_KEY"])
+    staging.replace(worker_key)
+    for field in ("NSD_SOCIAL_KEY", "NSD_YOUTUBE_CLIENT_ID", "NSD_YOUTUBE_CLIENT_SECRET",
+                  "NSD_TIKTOK_CLIENT_KEY", "NSD_TIKTOK_CLIENT_SECRET"):
+        if field in config:
+            os.environ[field] = config[field]
     prepare(config)
     os.execvp("gunicorn", [
         "gunicorn", "--workers=1", "--threads=3", "--timeout=90", "--bind=0.0.0.0:8000",
