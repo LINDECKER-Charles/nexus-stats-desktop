@@ -13,9 +13,11 @@ All notable changes are documented here. The format follows
 - The daily summary has one band per source: Nexus Mods, then each connected platform with the views, likes, comments
   and followers of the followed videos. Gains of a platform appear only once it gives them.
 - Each video of a list leads to its charts through a chart icon, from **Videos** or from the *Videos* tab of a mod.
+- *Settings > Videos > Include unlisted videos*: turned off, unlisted videos are no longer read.
 
 ### Changed
 
+- Private videos are no longer read: they leave the library like deleted ones.
 - The chart of a video says that the gains of each day come two or three days later, while it shows the values at the
   end of each day.
 

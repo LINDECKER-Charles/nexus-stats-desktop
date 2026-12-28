@@ -22,7 +22,7 @@ every 30 minutes while it runs.
 | **Analytics** | Every figure over the period of your choice, for all your mods, one game or a selection. |
 | **Activity** | Endorsements, mods published or updated, likes and comments on your videos, triggered alerts. |
 | **Alerts** | Your alert rules. |
-| **Settings** | Profiles, platforms, language, interval, notifications, startup. |
+| **Settings** | Profiles, platforms, videos, language, interval, notifications, startup. |
 
 ## Follow several profiles
 
@@ -96,7 +96,9 @@ week later, with its figures. TikTok gives totals only, never the gains of a day
 - The chart icon of a video, in **Videos** or in the *Videos* tab of a mod, opens its page: one chart per counter.
 - In the daily summary, the band of a platform adds up the followed videos. It shows the previous total as it is, and
   the gains of a day once the platform gives them.
-- A video that you delete on YouTube or TikTok, or make private on TikTok, disappears from the app a week later.
+- Private videos are never read. A video that you delete, or make private, disappears from the app a week later.
+- Unlisted YouTube videos are read like public ones. To leave them out, turn off *Settings > Videos > Include unlisted
+  videos*: those you followed lose their history a week later, unless you turn it back on before.
 
 ### Let an agent link the videos
 

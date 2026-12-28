@@ -23,7 +23,7 @@ toutes les 30 minutes tant qu'elle tourne.
 | **Analytics** | Tous les chiffres sur la période de votre choix, pour tous vos mods, un jeu ou une sélection. |
 | **Activité** | Endorsements, mods publiés ou mis à jour, « J'aime » et commentaires de vos vidéos, alertes déclenchées. |
 | **Alertes** | Vos règles d'alerte. |
-| **Réglages** | Profils, plateformes, langue, intervalle, notifications, démarrage. |
+| **Réglages** | Profils, plateformes, vidéos, langue, intervalle, notifications, démarrage. |
 
 ## Suivre plusieurs profils
 
@@ -102,8 +102,11 @@ d'un jour.
   compteur.
 - Dans le résumé du jour, la bande d'une plateforme additionne les vidéos suivies. Elle montre le total précédent tel
   quel, et les gains d'un jour une fois que la plateforme les donne.
-- Une vidéo que vous supprimez de YouTube ou de TikTok, ou que vous rendez privée sur TikTok, disparaît de
+- Les vidéos privées ne sont jamais lues. Une vidéo que vous supprimez, ou que vous rendez privée, disparaît de
   l'application une semaine plus tard.
+- Les vidéos YouTube non répertoriées sont lues comme les publiques. Pour les écarter, désactivez *Réglages > Vidéos >
+  Inclure les vidéos non répertoriées* : celles que vous suiviez perdent leur historique une semaine plus tard, sauf si
+  vous le réactivez avant.
 
 ### Laisser un agent relier les vidéos
 

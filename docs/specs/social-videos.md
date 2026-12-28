@@ -20,6 +20,9 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 - **Library.** Every video of the channel is stored, followed or not, and refreshed at each reading. One that the
   platform no longer lists was removed by its author: it goes, with its figures. A followed one goes after seven days,
   so that an incomplete answer does not cost its history.
+- **Visibility.** Private videos are never read. Unlisted ones are, unless *Include unlisted videos* is turned off, for
+  every profile. A video that is not read goes like one the platform no longer lists. Changing the setting reads the
+  channels at once.
 - **Followed.** Only a followed video has a history and alerts. It may have no mod. No longer following it erases its
   figures and its mods.
 - **Reading of a day.** The last values read that day. `previous` is the last value of an earlier day.
