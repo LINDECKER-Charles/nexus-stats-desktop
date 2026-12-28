@@ -23,6 +23,10 @@
   color: var(--nsd-text-translucent-moderate);
 }
 
+app-sync-account {
+  margin: -8px 0 16px;
+}
+
 .tiles {
   @include five-tiles;
 

@@ -1,5 +1,12 @@
 {
   "updates": {
+    "section": "Mises à jour",
+    "short": "Mettre à jour",
+    "check": "Vérifier les mises à jour",
+    "current": "Application à jour",
+    "checking": "Recherche en cours…",
+    "checkFailed": "Vérification impossible. Réessayez plus tard.",
+    "available": "Version {{version}} disponible",
     "title": "Installer la version {{version}}",
     "message": "Enregistrez votre travail. L’application se fermera pendant l’installation. Relancez-la si elle ne redémarre pas automatiquement.",
     "install": "Télécharger et installer",
@@ -7,6 +14,8 @@
     "failed": "Mise à jour impossible. Vous pouvez continuer à utiliser cette version et réessayer plus tard."
   },
   "cloud": {
+    "accountStatus": "Statut du compte",
+    "secured": "2FA activée",
     "connected": "Connecté",
     "unavailable": "État indisponible",
     "partial": "Synchro incomplète",

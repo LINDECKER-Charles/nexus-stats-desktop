@@ -25,17 +25,24 @@ export class UpdateStore {
         .subscribe(() => void this.check());
     }
   }
-  private async check(): Promise<void> {
-    if (this.busy()) return;
+  readonly checking = signal(false);
+  readonly failed = signal(false);
+  async check(): Promise<void> {
+    if (this.busy() || this.checking()) return;
+    this.checking.set(true);
+    this.failed.set(false);
     try {
       const version = await this.api.updateCheck();
       if (!this.busy()) this.version.set(version);
     } catch {
       // Keep the previous offer during transient outages.
+      this.failed.set(true);
+    } finally {
+      this.checking.set(false);
     }
   }
   async install(version: string): Promise<void> {
-    if (this.busy() || version !== this.version()) return;
+    if (this.busy() || this.checking() || version !== this.version()) return;
     const confirmed = await this.injector.get(Dialogs).confirm({
       heading: this.translator.translate('updates.title', { version }),
       message: this.translator.translate('updates.message'),
@@ -59,7 +66,29 @@ export class UpdateStore {
 @Component({
   selector: 'app-update-control',
   imports: [Icon, Button, TranslocoPipe],
-  styles: ':host:empty{display:none} app-icon{color:var(--nsd-primary)}',
+  styles: `
+    :host:empty {
+      display: none;
+    }
+    app-icon {
+      color: var(--nsd-primary);
+    }
+    span {
+      display: none;
+    }
+    @media (min-width: 1120px) {
+      button.nsd-button {
+        width: auto;
+        padding: 0 10px;
+        gap: 5px;
+        font-size: 14px;
+      }
+      span {
+        display: inline;
+        color: var(--nsd-primary);
+      }
+    }
+  `,
   template: ` @if (store.version(); as version) {
     @let label =
       store.busy()
@@ -72,9 +101,10 @@ export class UpdateStore {
       [title]="label"
       [attr.aria-label]="label"
       [busy]="store.busy()"
+      [blocked]="store.checking()"
       (click)="store.install(version)"
     >
-      <app-icon [path]="icon" />
+      <app-icon [path]="icon" /><span>{{ 'updates.short' | transloco }}</span>
     </button>
   }`,
 })

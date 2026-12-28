@@ -49,6 +49,16 @@ export class CloudStore {
       });
     });
   }
+  state(): string {
+    const status = this.data();
+    if (this.error()) return 'unavailable';
+    if (!status) return 'connecting';
+    if (['standalone', 'offline', 'revoked', 'connecting'].includes(status.role))
+      return status.role;
+    if ([status.videos, status.tracking, status.social].includes('error')) return 'partial';
+    if ([status.videos, status.tracking].includes('syncing')) return 'syncing';
+    return 'connected';
+  }
   refresh(): Promise<void> {
     return this.status.status() === 'idle' ? this.status.load(null) : this.status.refresh();
   }
@@ -96,7 +106,7 @@ export class CloudStore {
     span {
       display: none;
     }
-    @media (min-width: 1200px) {
+    @media (min-width: 760px) {
       button.nsd-button {
         width: auto;
         padding: 0 12px;
@@ -138,14 +148,7 @@ export class CloudControl {
   private readonly translator = inject(Translator);
   private readonly cloud = inject(CloudStore);
   protected state(): string {
-    const status = this.cloud.data();
-    if (this.cloud.error()) return 'unavailable';
-    if (!status) return 'connecting';
-    if (['standalone', 'offline', 'revoked', 'connecting'].includes(status.role))
-      return status.role;
-    if ([status.videos, status.tracking, status.social].includes('error')) return 'partial';
-    if ([status.videos, status.tracking].includes('syncing')) return 'syncing';
-    return 'connected';
+    return this.cloud.state();
   }
   protected warning(): boolean {
     return ['offline', 'revoked', 'partial', 'unavailable'].includes(this.state());

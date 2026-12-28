@@ -1,5 +1,12 @@
 {
   "updates": {
+    "section": "Updates",
+    "short": "Update",
+    "check": "Check for updates",
+    "current": "Up to date",
+    "checking": "Checking…",
+    "checkFailed": "Could not check for updates. Try again later.",
+    "available": "Version {{version}} available",
     "title": "Install version {{version}}",
     "message": "Save your work. The app will close during installation. Reopen it if it does not restart automatically.",
     "install": "Download and install",
@@ -7,6 +14,8 @@
     "failed": "Update failed. You can keep using this version and try again later."
   },
   "cloud": {
+    "accountStatus": "Account status",
+    "secured": "2FA enabled",
     "connected": "Connected",
     "unavailable": "Status unavailable",
     "partial": "Incomplete sync",

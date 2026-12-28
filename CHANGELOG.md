@@ -6,6 +6,16 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-28
+
+### Changed
+
+- Check for updates in Settings and install an available version with confirmation.
+  Show when the update service could not be reached.
+- Show the sync account status directly on the dashboard, in the profile menu and at the top
+  of Settings. The account role, paired PC count and two-factor status are visible before
+  opening the cloud dialog. Keep the email inside the dialog.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
@@ -148,7 +158,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.7.1
 [0.7.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.7.0
 [0.6.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.6.0
 [0.5.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.0...v0.5.1

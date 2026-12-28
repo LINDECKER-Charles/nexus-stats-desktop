@@ -2,6 +2,7 @@ import { mount, textOf } from '../../testing/mount';
 import { fakeApi } from '../../testing/provide-fake-api';
 import { DialogRef } from '../shared/dialog/dialog-ref';
 import { CloudDialog } from './cloud-control';
+import { SyncAccount } from './sync-account';
 
 describe('CloudDialog', () => {
   it('pairs with a trimmed code and keeps profiles on disconnect', async () => {
@@ -33,5 +34,31 @@ describe('CloudDialog', () => {
       expect(textOf(root)).toContain('Standalone mode');
     });
     expect(await api.profiles()).toHaveLength(1);
+  });
+});
+
+describe('SyncAccount', () => {
+  it('shows connection details directly, keeping the address in the dialog', async () => {
+    const api = fakeApi();
+    await api.cloudPair('demo');
+    const { root, fixture } = await mount(SyncAccount, {}, api);
+    await fixture.whenStable();
+    const text = textOf(root);
+    for (const word of [
+      'Account status',
+      'Connected',
+      'Administrator',
+      'Authorized PCs: 2',
+      '2FA enabled',
+    ]) {
+      expect(text).toContain(word);
+    }
+    expect(text).not.toContain('@');
+    api.cloud = { ...api.cloud, videos: 'error' };
+    api.cloudChanged$.next();
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(textOf(root)).toContain('Incomplete sync');
+    });
   });
 });

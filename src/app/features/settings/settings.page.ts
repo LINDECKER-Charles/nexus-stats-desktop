@@ -1,6 +1,10 @@
 import { Component, inject } from '@angular/core';
 
 import { SessionStore } from '../../core/state/session.store';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { UpdateStore } from '../../layout/update-control';
+import { Button } from '../../shared/button/button';
+import { SyncAccount } from '../../layout/sync-account';
 import { Page } from '../../shared/page/page';
 import { AboutPanel } from './about-panel';
 import { LanguagePanel } from './language-panel';
@@ -16,6 +20,9 @@ import { VideosPanel } from './videos-panel';
 @Component({
   selector: 'app-settings-page',
   imports: [
+    Button,
+    TranslocoPipe,
+    SyncAccount,
     AboutPanel,
     LanguagePanel,
     NotificationsPanel,
@@ -30,6 +37,48 @@ import { VideosPanel } from './videos-panel';
   template: `
     <app-page narrow>
       <div class="sections">
+        <div class="account">
+          <app-sync-account />
+          @if (session.isDesktop()) {
+            <div class="updates">
+              <div aria-live="polite">
+                <strong>{{ 'updates.section' | transloco }}</strong>
+                <p class="nsd-body-sm nsd-subdued">
+                  {{ 'settings.about.version' | transloco: { version: session.appVersion() } }} ·
+                  @if (updates.checking()) {
+                    {{ 'updates.checking' | transloco }}
+                  } @else if (updates.failed()) {
+                    {{ 'updates.checkFailed' | transloco }}
+                  } @else if (updates.version(); as version) {
+                    {{ 'updates.available' | transloco: { version } }}
+                  } @else {
+                    {{ 'updates.current' | transloco }}
+                  }
+                </p>
+              </div>
+              @if (updates.version(); as version) {
+                <button
+                  type="button"
+                  appButton="primary"
+                  [blocked]="updates.checking()"
+                  [busy]="updates.busy()"
+                  (click)="updates.install(version)"
+                >
+                  {{ 'updates.title' | transloco: { version } }}
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  appButton="secondary"
+                  [busy]="updates.checking()"
+                  (click)="updates.check()"
+                >
+                  {{ 'updates.check' | transloco }}
+                </button>
+              }
+            </div>
+          }
+        </div>
         <app-profiles-panel />
         <app-platforms-panel />
         @if (editor.settings(); as settings) {
@@ -46,6 +95,17 @@ import { VideosPanel } from './videos-panel';
     </app-page>
   `,
   styles: `
+    .updates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding: 12px 16px;
+      background: var(--nsd-surface-translucent-low);
+      border-radius: var(--nsd-radius-sm);
+    }
     .sections {
       display: grid;
       gap: 32px;
@@ -53,6 +113,7 @@ import { VideosPanel } from './videos-panel';
   `,
 })
 export class SettingsPage {
+  protected readonly updates = inject(UpdateStore);
   protected readonly session = inject(SessionStore);
   protected readonly editor = inject(SettingsEditor);
 }
