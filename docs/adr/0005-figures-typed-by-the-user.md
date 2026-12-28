@@ -1,6 +1,6 @@
 # 5. Let the user type the number of posts
 
-Status: accepted (2026-12-27)
+Status: superseded by [8](0008-hide-the-posts.md)
 
 ## Context
 

@@ -209,6 +209,9 @@ YouTube itself gives.
 
 ## Posts typed by the user
 
+Hidden in the UI since [decision record 8](adr/0008-hide-the-posts.md), behind `POSTS_SHOWN`: what follows is kept for the
+day Nexus Mods gives the number.
+
 No public access gives the posts under a mod ([decision record 5](adr/0005-figures-typed-by-the-user.md)). `mod_posts`
 holds one value per local day, apart from `daily_stats`, whose rows only exist for days with a synchronisation.
 
