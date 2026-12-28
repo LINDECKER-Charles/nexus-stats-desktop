@@ -253,6 +253,31 @@ describe('Daily video switch', () => {
     expect(textOf(root.querySelector('article'))).toContain('+7');
   });
 
+  it('tries the YouTube HQ variant once when a larger thumbnail fails', async () => {
+    const preview = 'https://i.ytimg.com/vi/abcdefghijk/';
+    const video = { ...item.video, thumbnailUrl: preview + 'maxresdefault.jpg' };
+    const { root, fixture } = await switchToVideos([{ ...item, video, mods: [] }]);
+    const image = () => root.querySelector('article app-video-thumbnail img');
+    image()?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(image()?.getAttribute('src')).toBe(preview + 'hqdefault.jpg');
+    image()?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(image()).toBeNull();
+    expect(root.querySelector('article app-video-thumbnail.fallback app-icon')).toBeTruthy();
+  });
+
+  it('does not rewrite URLs with query strings', async () => {
+    const video = {
+      ...item.video,
+      thumbnailUrl: 'https://i.ytimg.com/vi/abcdefghijk/default.jpg?v=1',
+    };
+    const { root, fixture } = await switchToVideos([{ ...item, video, mods: [] }]);
+    root.querySelector('article app-video-thumbnail img')?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    expect(root.querySelector('article app-video-thumbnail img')).toBeNull();
+  });
+
   it('falls back to the platform icon for an unlinked video with no picture', async () => {
     const video = { ...item.video, platform: 'tiktok' as const };
     const { root } = await switchToVideos([{ ...item, video, mods: [] }]);

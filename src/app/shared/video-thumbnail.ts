@@ -11,7 +11,14 @@ import { PLATFORMS } from './platform/platforms';
   host: { '[class.fallback]': '!source()' },
   template: `
     @if (source(); as url) {
-      <img alt="" loading="lazy" decoding="async" [src]="url" (error)="failed.set(true)" />
+      <img
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        [src]="url"
+        (error)="failed(url)"
+      />
     } @else {
       <app-icon [path]="icon()" [size]="24" />
     }
@@ -38,10 +45,21 @@ import { PLATFORMS } from './platform/platforms';
 export class VideoThumbnail {
   readonly video = input.required<Pick<Video, 'platform' | 'thumbnailUrl'>>();
 
-  protected readonly failed = linkedSignal({
-    source: () => this.video().thumbnailUrl,
-    computation: () => false,
-  });
-  protected readonly source = computed(() => (this.failed() ? null : this.video().thumbnailUrl));
+  protected readonly source = linkedSignal(() => this.video().thumbnailUrl);
+
+  // The largest picture advertised for a YouTube video can return 404. Try its
+  // conventional HQ variant once, only for a plain YouTube CDN path.
+  protected failed(url: string): void {
+    if (this.source() !== url) return;
+    const videoId = /^https:\/\/i\.ytimg\.com\/vi\/([-_A-Za-z0-9]{11})\/[A-Za-z0-9_]+\.jpg$/.exec(
+      url,
+    )?.[1];
+    const backup =
+      this.video().platform === 'youtube' && videoId
+        ? 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg'
+        : null;
+    this.source.set(backup === url ? null : backup);
+  }
+
   protected readonly icon = computed(() => PLATFORMS[this.video().platform].icon);
 }
