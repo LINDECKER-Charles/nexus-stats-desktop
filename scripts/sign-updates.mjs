@@ -62,6 +62,12 @@ add('.exe', ['windows-x86_64-nsis', 'windows-x86_64']);
 add('.AppImage', ['linux-x86_64-appimage', 'linux-x86_64']);
 add('.deb', ['linux-x86_64-deb']);
 add('.rpm', ['linux-x86_64-rpm']);
-add('.app.tar.gz', ['darwin-aarch64-app', 'darwin-x86_64-app', 'darwin-aarch64', 'darwin-x86_64']);
+if (process.env.SKIP_MACOS !== 'true')
+  add('.app.tar.gz', [
+    'darwin-aarch64-app',
+    'darwin-x86_64-app',
+    'darwin-aarch64',
+    'darwin-x86_64',
+  ]);
 const manifest = { version, pub_date: new Date().toISOString(), platforms };
 writeFileSync(join(dir, 'latest.json'), JSON.stringify(manifest, null, 2) + '\n');

@@ -15,7 +15,7 @@ from django.db import close_old_connections, transaction
 from django.utils import timezone
 
 import relay
-from portal.models import Attempt, Device, Pairing, Replica
+from portal.models import Attempt, Device, Library, Pairing, Replica
 
 
 @transaction.atomic
@@ -85,6 +85,7 @@ def main():
                 Session.objects.filter(expire_date__lt=now).delete()
                 Attempt.objects.filter(expires_at__lt=now).delete()
                 Pairing.objects.filter(expires_at__lt=now).delete()
+                Library.objects.filter(expires__gt=0, expires__lte=relay.now()).delete()
                 clean_at = time.monotonic() + 3600
             time.sleep(2 if run_once() else 15)
         except Exception:

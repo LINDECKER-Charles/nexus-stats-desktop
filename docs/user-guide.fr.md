@@ -54,7 +54,19 @@ seule notification, qui liste les téléchargements et endorsements de ceux qui 
 
 Révoquez un PC perdu sur le portail. Déconnecter le PC conserve ses données locales.
 Déconnecter une plateforme partagée retire l’accès pour tous les PC autorisés du profil.
-Le serveur assure les relevés Nexus en l’absence de PC. Les vidéos restent traitées sur les PC.
+Le serveur assure les relevés Nexus en l’absence de PC. Un seul PC autorisé relève les chiffres des vidéos.
+Le nuage affiche le compte, la double authentification, le nombre de PC associés et l’état des
+échanges. Installez la version 0.7.0 ou supérieure sur les deux PC pour partager l’historique
+vidéo, la sélection, les liens avec les mods et l’état de lecture des notifications.
+Les règles d’alerte, les nombres de messages saisis et les préférences de notification suivent
+votre compte. Les options de démarrage et de réduction restent propres à chaque PC.
+
+### Résumé du jour
+
+Choisissez une date puis **Mods** ou **Vidéos**. Les vidéos sont regroupées par mod, puis par
+plateforme. Un groupe distinct rassemble celles sans mod. Une vidéo liée à deux mods apparaît
+dans chacun et compte une seule fois dans les totaux de sa plateforme. La date du dernier relevé
+disponible est précisée. Un tiret indique une valeur inconnue. Le gain du jour apparaît si disponible.
 
 ## Vidéos
 

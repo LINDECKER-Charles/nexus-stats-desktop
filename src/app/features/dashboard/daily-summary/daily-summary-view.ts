@@ -8,23 +8,22 @@ import type { DailySummary } from '../../../core/ipc/bindings/DailySummary';
 import { POSTS_SHOWN } from '../../../core/state/posts-shown';
 import { Button } from '../../../shared/button/button';
 import { Icon } from '../../../shared/icon/icon';
+import { Tabs } from '../../../shared/tabs/tabs';
 import { ModGains } from '../mod-gains/mod-gains';
 import { QuietMods } from '../mod-gains/quiet-mods';
 import { nexusBand } from './bands/nexus-band';
 import { SummaryBandView } from './bands/summary-band';
-import { VideosBand } from './bands/videos-band';
+import { DailyVideos } from './daily-videos';
 import { splitByActivity } from './day-breakdown';
 
 const RANKED_AT_FIRST = 5;
 
-/**
- * Nexus Mods first, then the platforms of videos folded on one line, then the mods ranked by what
- * they gained. Platforms are never added together.
- */
 @Component({
   selector: 'app-daily-summary-view',
   imports: [
     Button,
+    Tabs,
+    DailyVideos,
     FullNumberPipe,
     Icon,
     ModGains,
@@ -32,7 +31,6 @@ const RANKED_AT_FIRST = 5;
     QuietMods,
     SummaryBandView,
     TranslocoPipe,
-    VideosBand,
   ],
   templateUrl: './daily-summary-view.html',
   styleUrl: './daily-summary-view.scss',
@@ -44,6 +42,7 @@ export class DailySummaryView {
   /** Explains why there is no download gain yet. */
   readonly firstDay = input(false, { transform: booleanAttribute });
 
+  protected readonly section = signal<'mods' | 'videos'>('mods');
   private readonly postsShown = inject(POSTS_SHOWN);
   private readonly expanded = signal(false);
   private readonly breakdown = computed(() => splitByActivity(this.summary().mods));

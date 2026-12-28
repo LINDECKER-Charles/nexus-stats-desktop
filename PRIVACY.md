@@ -18,8 +18,9 @@ the operating system credential store. It receives neither your password nor you
 
 Pairing combines the public Nexus profiles on your computers, their public mod data, statistics,
 endorsements (including public member names and IDs), public activity and collection interval.
-Video metrics, video selections, mod links, manual post counts, notification rules and
-read status stay on each computer. On the server, each snapshot is encrypted at rest. The server
+Paired devices also share manual post counts, alert rules, read receipts, language, daily summary,
+notifications and unlisted video preferences. Startup and tray settings stay local. Server
+snapshots are encrypted at rest. The server
 can read it to update it while your computers are offline. This is not end-to-end encryption.
 The portal keeps the account email, password hash, encrypted TOTP seed, device names, token
 hashes, sessions and rate limits. The HTTPS proxy processes IP addresses and request paths.
@@ -41,7 +42,15 @@ refresh token and channel ID. It stores the profile and channel identifiers and 
 the tokens at rest with a separate key. After confirmed import the app removes the local
 refresh token for that connection. The server renews access and supplies short-lived tokens
 only to authorized devices. Client secrets stay on the server for new shared connections.
-Each PC reads videos directly. Unpairing stops future requests from that computer. Previously
+One approved PC reads video figures directly. Approved devices share channel and video metadata
+(including descriptions, thumbnail addresses and unlisted videos when enabled), follower history,
+daily readings and gains, selections, mod links and alert history. The service encrypts that data
+with the social key, expires it after 30 days without renewed authorization and removes the
+channel snapshot when the grant is removed. A local encrypted cache of the last shared data
+allows offline edits to merge. Unpairing clears this cache. Video notifications may fetch images
+from platform CDNs and store them in the system’s application cache.
+
+Unpairing stops future requests from that computer. Previously
 issued access tokens may still work until they expire. Disconnect the platform to remove the
 shared grant, and check the provider’s settings to withdraw any remaining authorization.
 Deleting synchronized data deletes the stored grants. Returning to local use may require consent again.

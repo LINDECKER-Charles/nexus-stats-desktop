@@ -1,0 +1,39 @@
+@if (summary().platforms.length > 0) {
+  <app-videos-band [platforms]="summary().platforms" [day]="summary().day" />
+}
+@for (group of groups(); track group[0]) {
+  <section>
+    <h3 class="nsd-semibold">{{ group[1].name ?? ('videos.noMod' | transloco) }}</h3>
+    @for (platform of group[1].platforms; track platform[0]) {
+      @let brand = brands[platform[0]];
+      <h4><app-icon [path]="brand.icon" [size]="18" />{{ brand.name }}</h4>
+      @for (row of platform[1]; track row.video.id) {
+        <article>
+          <h5 class="nsd-semibold">{{ row.video.title }}</h5>
+          @if (row.readOn) {
+            <p>{{ 'summary.videoTotals' | transloco: { date: row.readOn | nearDate } }}</p>
+          } @else {
+            <p>{{ 'summary.videosNotRead' | transloco }}</p>
+          }
+          <dl>
+            @for (key of counters; track key) {
+              <div>
+                <dt>{{ 'counters.' + key | transloco }}</dt>
+                <dd class="nsd-strong">
+                  {{ row.totals[key] === null ? '—' : (row.totals[key] | fullNumber) }}
+                </dd>
+                @if (row.gained[key] !== null) {
+                  <dd>{{ { kind: 'gained', value: row.gained[key] } | bandNote }}</dd>
+                }
+              </div>
+            }
+          </dl>
+        </article>
+      }
+    }
+  </section>
+} @empty {
+  @if (!summary().platforms.length) {
+    <p class="empty">{{ 'summary.noVideoFollowed' | transloco }}</p>
+  }
+}

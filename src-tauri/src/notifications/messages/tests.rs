@@ -55,6 +55,7 @@ pub fn summary(downloads: i64, endorsements: u32, active_mods: u32) -> DailySumm
         previous_account_gains: None,
         posts: None,
         platforms: Vec::new(),
+        videos: Vec::new(),
         mods: vec![ModDayStats {
             reference: reference(),
             downloads_gained: downloads,

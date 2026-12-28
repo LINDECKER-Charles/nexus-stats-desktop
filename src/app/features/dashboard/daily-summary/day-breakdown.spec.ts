@@ -22,6 +22,7 @@ const summary: DailySummary = {
   previousAccountGains: { kudos: 3, profileViews: 25, since: null },
   posts: null,
   platforms: [],
+  videos: [],
   mods: [],
   firstDay: '2026-03-01',
   lastDay: '2026-03-02',

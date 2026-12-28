@@ -85,7 +85,9 @@ une autorisation pour installer un DEB ou un RPM.
 - Par défaut, le trousseau du système conserve les accès YouTube et TikTok. L’administrateur peut
   autoriser leur partage lors de l’association. Associez d’abord le PC déjà connecté. Le serveur
   vérifie la chaîne et chiffre le jeton de renouvellement. Seuls les PC autorisés reçoivent un
-  accès temporaire. L’historique des vidéos et les liens avec les mods restent sur chaque PC.
+  accès temporaire. Ces PC partagent aussi les vidéos suivies, leurs chiffres, leurs liens avec les
+  mods et les notifications lues. Dans le résumé du jour, passez de **Mods** à **Vidéos** pour
+  consulter les résultats par mod et par plateforme.
 - Les liens cliqués s'ouvrent dans votre navigateur.
 
 Ce qui est enregistré, où, et comment l'effacer : [PRIVACY.md](PRIVACY.md) (en anglais).

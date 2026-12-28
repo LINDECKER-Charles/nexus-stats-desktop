@@ -8,7 +8,7 @@ use tauri::Emitter;
 use super::api::{self, Api, Failure, Profile, Pulse, Result};
 use super::{Cloud, Link, Role};
 
-fn digest(data: &[u8]) -> String {
+pub(super) fn digest(data: &[u8]) -> String {
     use std::fmt::Write;
     let mut result = String::with_capacity(64);
     for byte in Sha256::digest(data) {

@@ -6,6 +6,11 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      skip_macos:
+        description: Build Windows and Linux only
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,14 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            args: ""
-          # The oldest supported runner, so the Linux binaries need the oldest glibc.
-          - os: ubuntu-22.04
-            args: ""
-          - os: macos-latest
-            args: --target universal-apple-darwin
+        os: ${{ fromJSON(inputs.skip_macos && '["windows-latest","ubuntu-22.04"]' || '["windows-latest","ubuntu-22.04","macos-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,7 +94,7 @@ jobs:
           APPLE_SIGNING_IDENTITY: "-"
         with:
           tauriScript: npx tauri
-          args: --config src-tauri/tauri.release.conf.json ${{ matrix.args }}
+          args: --config src-tauri/tauri.release.conf.json ${{ matrix.os == 'macos-latest' && '--target universal-apple-darwin' || '' }}
 
       - name: Archive the universal application for the macOS updater
         if: runner.os == 'macOS'
@@ -155,6 +153,7 @@ jobs:
           done
       - name: Sign version-bound updates
         env:
+          SKIP_MACOS: ${{ inputs.skip_macos }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
         run: node scripts/sign-updates.mjs
 

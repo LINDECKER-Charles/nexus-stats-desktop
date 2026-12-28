@@ -1,42 +1,52 @@
-@if (firstDay()) {
-  <div class="notice">
-    <app-icon class="notice__icon" [path]="icons.info" [size]="20" />
-    <div>
-      <p class="nsd-semibold nsd-strong">{{ 'summary.firstDayTitle' | transloco }}</p>
-      <p>{{ 'summary.firstDayMessage' | transloco }}</p>
+<app-tabs
+  appearance="segmented"
+  [label]="'summary.title' | transloco"
+  [options]="[
+    { value: 'mods', label: 'nav.mods' | transloco },
+    { value: 'videos', label: 'nav.videos' | transloco },
+  ]"
+  [(value)]="section"
+/>
+@if (section() === 'videos') {
+  <app-daily-videos [summary]="summary()" />
+} @else {
+  @if (firstDay()) {
+    <div class="notice">
+      <app-icon class="notice__icon" [path]="icons.info" [size]="20" />
+      <div>
+        <p class="nsd-semibold nsd-strong">{{ 'summary.firstDayTitle' | transloco }}</p>
+        <p>{{ 'summary.firstDayMessage' | transloco }}</p>
+      </div>
     </div>
-  </div>
-}
-
-<div class="bands">
-  <app-summary-band [band]="nexus()" />
-  @if (summary().platforms.length > 0) {
-    <app-videos-band [platforms]="summary().platforms" [day]="summary().day" />
   }
-</div>
 
-@if (ranked().length > 0) {
-  <ol class="ranking">
-    @for (mod of ranked(); track mod.mod.uid) {
-      <li><app-mod-gains [stats]="mod" [observed]="summary().observed" [rank]="$index + 1" /></li>
-    }
-  </ol>
-} @else if (summary().observed) {
-  <p class="quiet">{{ 'summary.quietDay' | transloco }}</p>
-}
+  <div class="bands">
+    <app-summary-band [band]="nexus()" />
+  </div>
 
-@if (hiddenCount() > 0) {
-  <button type="button" class="more" appButton="tertiary" size="sm" (click)="showAll()">
-    {{ 'common.seeAll' | transloco }} (+{{ hiddenCount() | fullNumber }})
-  </button>
-}
+  @if (ranked().length > 0) {
+    <ol class="ranking">
+      @for (mod of ranked(); track mod.mod.uid) {
+        <li><app-mod-gains [stats]="mod" [observed]="summary().observed" [rank]="$index + 1" /></li>
+      }
+    </ol>
+  } @else if (summary().observed) {
+    <p class="quiet">{{ 'summary.quietDay' | transloco }}</p>
+  }
 
-@if (quiet().length > 0) {
-  <details class="unchanged">
-    <summary class="unchanged__toggle">
-      <app-icon class="unchanged__chevron" [path]="icons.expand" [size]="20" />
-      {{ quiet().length | plural: 'units.unchangedMods' }}
-    </summary>
-    <app-quiet-mods [mods]="quiet()" />
-  </details>
+  @if (hiddenCount() > 0) {
+    <button type="button" class="more" appButton="tertiary" size="sm" (click)="showAll()">
+      {{ 'common.seeAll' | transloco }} (+{{ hiddenCount() | fullNumber }})
+    </button>
+  }
+
+  @if (quiet().length > 0) {
+    <details class="unchanged">
+      <summary class="unchanged__toggle">
+        <app-icon class="unchanged__chevron" [path]="icons.expand" [size]="20" />
+        {{ quiet().length | plural: 'units.unchangedMods' }}
+      </summary>
+      <app-quiet-mods [mods]="quiet()" />
+    </details>
+  }
 }

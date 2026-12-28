@@ -53,7 +53,18 @@ notification, which lists the downloads and endorsements of those that gained so
 
 Revoke lost computers on the website. Disconnecting a computer keeps its local data.
 Disconnecting a shared platform removes that profile’s access on all authorized computers.
-The server collects Nexus data while the PCs are offline. Video reads run on the PCs.
+The server collects Nexus data while the PCs are offline. One authorized PC reads video statistics.
+The cloud panel shows the account, two-factor status, device count and sync status. Upgrade both
+PCs to 0.7.0 or later to share video history, selections, mod links and activity read status.
+Alert rules, manual post counts and notification preferences follow your account. Startup and tray
+options remain specific to each computer.
+
+### Daily summary
+
+Select a date and switch between **Mods** and **Videos**. Videos are grouped by mod, then by
+platform. Videos without a mod have a separate group. A video attached to two mods appears
+under each, and counts once in platform totals. The date of the last available reading is shown.
+A missing figure is unknown. A daily gain is shown when available.
 
 ## Videos
 

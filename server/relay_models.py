@@ -5,6 +5,7 @@ from django.db import models
 
 class Hub(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    preferences = models.BinaryField(default=bytes)
     minutes = models.PositiveIntegerField()
     owner = models.ForeignKey("portal.Device", null=True, on_delete=models.SET_NULL)
     expires = models.BigIntegerField(default=0)

@@ -16,7 +16,7 @@ import type { ModOverview } from '../../app/core/ipc/bindings/ModOverview';
 import { accountDays, accountGains } from './account-gains';
 import { ENDORSEMENT_DAYS } from './endorsements';
 import { monthsOf } from './months';
-import { platformDays } from './social/platform-days';
+import { platformDays, videosOn } from './social/platform-days';
 import { postsHistory, postsOf, postsSummary } from './social/posts';
 import type { FakeMod, FakeWorld } from './world';
 
@@ -91,6 +91,7 @@ export function dailySummary(world: FakeWorld, day: string, now: Date): DailySum
     previousAccountGains: ofAccount(ago + 1),
     posts: postsSummary(world, day),
     platforms: platformDays(world, day),
+    videos: videosOn(world, day),
     mods,
     firstDay: addDays(today, 1 - world.observedDays),
     lastDay: today,

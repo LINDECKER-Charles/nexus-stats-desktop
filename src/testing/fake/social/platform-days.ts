@@ -7,6 +7,7 @@ import type { VideoCounter } from '../../../app/core/ipc/bindings/VideoCounter';
 import type { VideoDay } from '../../../app/core/ipc/bindings/VideoDay';
 import type { FakeWorld } from '../world';
 import { readingOf, totalOf } from './counters';
+import { refOf } from './videos';
 import type { FakeVideo } from './state';
 
 const read = ({ totals }: VideoDay) => Object.values(totals).some((value) => value !== null);
@@ -54,4 +55,21 @@ export function platformDays(world: FakeWorld, day: string): PlatformDay[] {
       followers: readingOf(followers.filter((it) => it.day <= day)),
     };
   });
+}
+
+export function videosOn(world: FakeWorld, day: string) {
+  const mods = [...world.mods, ...world.removedMods].map(({ ref }) => ref);
+  const empty = { views: null, likes: null, comments: null };
+  return world.social.videos
+    .filter((item) => item.followed)
+    .map((item) => {
+      const reading = latest(item, day);
+      return {
+        video: refOf(item),
+        mods: mods.filter(({ uid }) => item.modUids.includes(uid)),
+        readOn: reading?.day ?? null,
+        totals: reading?.totals ?? empty,
+        gained: item.days.find((entry) => entry.day === day)?.gained ?? empty,
+      };
+    });
 }

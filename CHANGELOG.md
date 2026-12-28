@@ -6,6 +6,22 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-28
+
+### Added
+
+- Switch the daily summary between mods and videos grouped by mod and platform.
+- See the account, two-factor status, paired devices and video sync status in the cloud menu.
+- Share video selections, history, mod links and activity between authorized computers.
+  Sync alert rules, read receipts, manual post counts and notification preferences.
+- Show a thumbnail and platform logo on video alerts when supported. Reveal the password
+  on demand and copy a pairing code from the portal.
+
+### Fixed
+
+- Clear the Linux launcher badge and close active profile alerts when the last item is read,
+  including when read on another computer.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added
@@ -132,7 +148,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.7.0
 [0.6.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.6.0
 [0.5.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.5.0

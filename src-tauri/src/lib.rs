@@ -3,6 +3,8 @@
 #[cfg(desktop)]
 mod agent;
 mod announcer;
+#[cfg(any(target_os = "linux", all(desktop, test)))]
+mod badges;
 mod browser;
 mod cloud;
 mod commands;
@@ -61,6 +63,8 @@ pub fn run() {
             #[cfg(desktop)]
             desktop::setup(app, &state);
             if let Ok(services) = state.services() {
+                #[cfg(any(target_os = "linux", all(desktop, test)))]
+                badges::setup(app.handle(), Arc::clone(&services.profiles));
                 services.sync.start_scheduler();
                 services.videos.start_scheduler(services.cloud.clone());
                 #[cfg(desktop)]

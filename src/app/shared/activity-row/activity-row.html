@@ -1,5 +1,15 @@
 <span class="row__mark">
-  @if (member(); as endorser) {
+  @if (video(); as clip) {
+    <app-video-thumbnail [video]="clip" />
+    <span
+      class="row__badge"
+      [attr.data-platform]="clip.platform"
+      role="img"
+      [attr.aria-label]="platforms[clip.platform].name"
+    >
+      <app-icon [path]="platforms[clip.platform].icon" [size]="16" />
+    </span>
+  } @else if (member(); as endorser) {
     <app-avatar [src]="endorser.memberAvatarUrl" />
     <span class="row__badge"><app-icon [path]="icon()" [size]="12" /></span>
   } @else {

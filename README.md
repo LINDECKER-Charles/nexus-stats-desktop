@@ -82,7 +82,8 @@ its signature and version before installation. On Linux you may need to authoriz
 - YouTube and TikTok connections use the system credential store by default. The administrator
   can authorize sharing at pairing time. Pair the already connected PC first. The server verifies
   the channel and encrypts the refresh token. Approved PCs receive short-lived access tokens.
-  Video history and mod links stay on each PC.
+  Approved PCs also share video history, selections, mod links and read status. Open the daily
+  summary and switch between Mods and Videos to see results by mod and platform.
 - Links you click open in your browser.
 
 What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).

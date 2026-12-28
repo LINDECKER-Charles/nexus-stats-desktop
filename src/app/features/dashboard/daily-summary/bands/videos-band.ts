@@ -31,7 +31,7 @@ interface Views {
   selector: 'app-videos-band',
   imports: [FullNumberPipe, Icon, PluralPipe, SummaryBandView, TranslocoPipe, UnknownValue],
   template: `
-    <details class="fold">
+    <details class="fold" open>
       <summary class="fold__line">
         <span class="fold__icon"><app-icon [path]="icons.videos" [size]="20" /></span>
         <h3 class="fold__name">{{ 'nav.videos' | transloco }}</h3>

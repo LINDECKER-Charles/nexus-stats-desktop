@@ -28,7 +28,11 @@ import type { VideoHistory } from './bindings/VideoHistory';
 import type { VideoLink } from './bindings/VideoLink';
 import type { VideosOverview } from './bindings/VideosOverview';
 
+type TransferState = 'local' | 'syncing' | 'synced' | 'error';
 export interface CloudStatus {
+  account: { email: string; devices: number; totp: boolean; admin: boolean } | null;
+  videos: TransferState;
+  tracking: TransferState;
   social: 'local' | 'shared' | 'error';
   role: 'standalone' | 'connecting' | 'leader' | 'follower' | 'server' | 'offline' | 'revoked';
   lastSyncAt: string | null;

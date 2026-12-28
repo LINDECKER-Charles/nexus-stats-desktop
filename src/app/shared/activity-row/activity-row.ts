@@ -6,6 +6,8 @@ import { FullNumberPipe, NearDatePipe } from '../../core/format/format.pipes';
 import { Formatter } from '../../core/format/formatter';
 import { Translator } from '../../core/i18n/translator';
 import type { ActivityItem } from '../../core/ipc/bindings/ActivityItem';
+import { VideoThumbnail } from '../video-thumbnail';
+import { PLATFORMS } from '../platform/platforms';
 import { Avatar } from '../avatar/avatar';
 import { ExternalLink } from '../external-link/external-link';
 import { Icon } from '../icon/icon';
@@ -20,6 +22,7 @@ const MAX_NAME_LENGTH = 48;
 @Component({
   selector: 'app-activity-row',
   imports: [
+    VideoThumbnail,
     Avatar,
     ExternalLink,
     FullNumberPipe,
@@ -39,6 +42,11 @@ export class ActivityRow {
 
   readonly item = input.required<ActivityItem>();
 
+  protected readonly platforms = PLATFORMS;
+  protected readonly video = computed(() => {
+    const item = this.item();
+    return 'video' in item ? item.video : null;
+  });
   protected readonly icon = computed(() => activityIcon(this.item().kind));
   protected readonly member = computed(() => {
     const { kind } = this.item();

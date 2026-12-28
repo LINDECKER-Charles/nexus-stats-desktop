@@ -17,7 +17,7 @@ from django.views.decorators.http import require_POST
 
 from . import social_provider as provider
 from .devices import require_device
-from .models import Device, Replica, SocialGrant
+from .models import Device, Library, Replica, SocialGrant
 from .social_provider import Failure
 
 # Gunicorn runs one process with multiple threads. Never hold a SQLite transaction
@@ -83,6 +83,11 @@ def _save(device, row, *, rotating=False):
         if authorized or rotating:
             # Even if the requesting PC was revoked during a refresh, keep the rotated
             # credential for the other PCs, without returning anything to this one.
+            if row.removed or row.encrypted:
+                library = Library.objects.filter(replica_id=row.replica_id, scope=row.platform)
+                if not row.removed:
+                    library = library.exclude(external_id=row.external_id)
+                library.delete()
             row.save()
     if not authorized:
         raise Failure(403)

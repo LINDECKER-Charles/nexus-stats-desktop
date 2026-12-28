@@ -32,7 +32,7 @@ import { VideoActions } from '../video-actions';
 import { COUNTER_ICONS, missingFigure, VIDEO_COUNTERS } from '../video-counters';
 import { VideoFacts } from '../video-row/video-facts';
 import { VideoMods } from '../video-row/video-mods';
-import { VideoThumbnail } from '../video-row/video-thumbnail';
+import { VideoThumbnail } from '../../../shared/video-thumbnail';
 import { VideoChart } from './video-chart';
 
 /** A followed video: its counters, the mods it is about and what each day brought. */

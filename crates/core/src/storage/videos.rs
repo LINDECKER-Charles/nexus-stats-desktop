@@ -129,7 +129,7 @@ pub fn followed(conn: &Connection, channel_id: i64) -> CoreResult<Vec<FollowedVi
 }
 
 /// An incomplete answer, or a video made private for a while, must not cost its history.
-const MISSING_DAYS: i32 = 7;
+pub(crate) const MISSING_DAYS: i32 = 7;
 
 /// Makes the library of a channel what the platform lists. A video that is missing was removed by
 /// its author: it goes with everything known about it, after a while when it is followed.

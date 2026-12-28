@@ -14,7 +14,7 @@ def response_headers(get_response):
     def middleware(request):
         response = get_response(request)
         response["Content-Security-Policy"] = (
-            "default-src 'none'; style-src 'self'; img-src 'self' data:; "
+            "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
             "form-action 'self'; frame-ancestors 'none'; base-uri 'none'"
         )
         response["Cache-Control"] = "no-store"

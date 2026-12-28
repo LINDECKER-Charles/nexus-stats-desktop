@@ -12,6 +12,7 @@ class Device(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     token_hash = models.CharField(max_length=64, unique=True)
     name = models.CharField(max_length=64)
+    library_seen = models.BigIntegerField(default=0)
     social_access = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
@@ -46,3 +47,16 @@ class SocialGrant(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["replica", "platform"], name="one_social_grant_per_profile"),
         ]
+
+
+class Library(models.Model):
+    replica = models.ForeignKey(Replica, on_delete=models.CASCADE)
+    scope = models.CharField(max_length=8)
+    external_id = models.CharField(max_length=256, blank=True)
+    revision = models.PositiveBigIntegerField()
+    digest = models.CharField(max_length=64)
+    expires = models.BigIntegerField(default=0)
+    packet = models.BinaryField()
+
+    class Meta:
+        unique_together = [("replica", "scope")]

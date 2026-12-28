@@ -10,6 +10,12 @@ import { ModsStore } from './mods.store';
 import { SessionStore } from './session.store';
 import { SyncStore } from './sync.store';
 
+import { VideosStore } from './videos.store';
+import { VideoHistoryStore } from './video-history.store';
+import { VideoLibraryStore } from './video-library.store';
+import { AnalyticsStore } from './analytics.store';
+import { PlatformsStore } from './platforms.store';
+import { ModVideosStore } from './mod-videos.store';
 async function setup(options: FakeOptions = {}) {
   const api = fakeApi(options);
   TestBed.configureTestingModule({ providers: [provideFakeApi(api)] });
@@ -28,6 +34,28 @@ describe('stores', () => {
     vi.useRealTimers();
   });
 
+  it('reloads video statistics, libraries, permissions, history and analytics after imports', async () => {
+    const api = await setup();
+    const reads = [
+      vi.spyOn(api, 'videos'),
+      vi.spyOn(api, 'videoHistory'),
+      vi.spyOn(api, 'videoLibrary'),
+      vi.spyOn(api, 'analytics'),
+      vi.spyOn(api, 'platformAccess'),
+      vi.spyOn(api, 'modVideos'),
+    ];
+    await Promise.all([
+      TestBed.inject(VideosStore).load(),
+      TestBed.inject(VideoHistoryStore).load(1),
+      TestBed.inject(VideoLibraryStore).load(),
+      TestBed.inject(AnalyticsStore).load(),
+      TestBed.inject(PlatformsStore).load(),
+      TestBed.inject(ModVideosStore).load('demo'),
+    ]);
+    api.cloudChanged$.next();
+    await flush();
+    for (const read of reads) expect(read).toHaveBeenCalledTimes(2);
+  });
   it('refreshes shared settings and active data after a cloud import', async () => {
     const api = await setup();
     const session = TestBed.inject(SessionStore);
