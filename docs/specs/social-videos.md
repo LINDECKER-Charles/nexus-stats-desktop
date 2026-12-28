@@ -44,7 +44,7 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
 
 ## Accesses
 
-This version offers YouTube and TikTok. Instagram waits until it is tried with a real account.
+This version offers YouTube and TikTok. Instagram is not planned: its reading is written, never tried, and not offered.
 
 | | YouTube | Instagram | TikTok |
 |---|---|---|---|
