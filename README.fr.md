@@ -65,6 +65,14 @@ Téléchargez l'installeur de votre système depuis la page
 
 Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compilez-la vous-même](#développement).
 
+## Mises à jour
+
+Au démarrage puis toutes les six heures, l’application vérifie la dernière version stable sur GitHub.
+Une flèche de téléchargement apparaît à côté du nuage si une version plus récente est disponible.
+Confirmez l’installation pour télécharger le paquet correspondant à votre système. L’application
+vérifie sa signature et sa version avant l’installation. Sous Linux, le système peut demander
+une autorisation pour installer un DEB ou un RPM.
+
 ## Confidentialité
 
 - Par défaut, les données restent sur votre ordinateur. Aucune télémétrie.

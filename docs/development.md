@@ -121,6 +121,16 @@ previous data while refreshing. Load it in `ionViewWillEnter`.
 `npm run licenses` writes the notices of everything that ships into `target/third-party-licenses.txt`. The release
 workflow adds that file to the installers. `cargo deny check` refuses a license that is not allowed in `deny.toml`.
 
+## Signed updates
+
+Dispatch **Release** from main after merging the version bump. Tag runs only build packages.
+The protected nsd-release environment is restricted to main. It supplies the private key only
+to the signing step. Builds never receive it. Keep the corresponding public key in the desktop
+configuration. Never rotate it without planning how existing installations will establish trust.
+Check the draft, its platform mappings in latest.json and its SHA256SUMS before publication.
+The updater verifies the version in the signed comment of each installer. This does not replace
+Authenticode or Apple notarization.
+
 ## Debug
 
 - In `npm run app:dev`, right-click the window and choose *Inspect* to open the developer tools.

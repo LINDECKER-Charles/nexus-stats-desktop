@@ -1,4 +1,11 @@
 {
+  "updates": {
+    "title": "Install version {{version}}",
+    "message": "Save your work. The app will close during installation. Reopen it if it does not restart automatically.",
+    "install": "Download and install",
+    "busy": "Downloading and installing…",
+    "failed": "Update failed. You can keep using this version and try again later."
+  },
   "cloud": {
     "title": "Server sync",
     "standalone": "Standalone mode",

@@ -2,6 +2,7 @@
 
 pub mod startup;
 mod tray;
+pub(crate) mod updates;
 
 use nexus_stats_core::domain::Settings;
 use tauri::{AppHandle, Manager, Window, WindowEvent, Wry};
@@ -27,6 +28,7 @@ pub fn plugins(builder: tauri::Builder<Wry>) -> tauri::Builder<Wry> {
 }
 
 pub fn setup(app: &tauri::App, state: &AppState) {
+    updates::setup(app.handle());
     let settings = state
         .services()
         .map(|services| services.profiles.settings())

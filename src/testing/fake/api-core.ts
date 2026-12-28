@@ -26,8 +26,15 @@ export abstract class FakeApiCore extends NexusStatsApi {
   protected readonly now: () => Date;
 
   override readonly previewCloud = true;
+  private readonly showUpdate = new URLSearchParams(location.search).get('update') === 'demo';
   override readonly cloudChanged$ = new Subject<void>();
   cloud: CloudStatus = { social: 'local', role: 'standalone', lastSyncAt: null };
+  override updateCheck(): Promise<string | null> {
+    return Promise.resolve(this.showUpdate ? '1.2.3' : null);
+  }
+  override updateInstall(): Promise<void> {
+    return Promise.reject(new Error('Preview'));
+  }
   override cloudStatus(): Promise<CloudStatus> {
     return Promise.resolve(this.cloud);
   }

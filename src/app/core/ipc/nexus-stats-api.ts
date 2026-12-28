@@ -47,6 +47,8 @@ export interface CloudStatus {
 export abstract class NexusStatsApi {
   readonly previewCloud: boolean = false;
   abstract readonly cloudChanged$: Observable<void>;
+  abstract updateCheck(): Promise<string | null>;
+  abstract updateInstall(version: string): Promise<void>;
   abstract cloudStatus(): Promise<CloudStatus>;
   abstract cloudPortal(): Promise<void>;
   abstract cloudPair(code: string): Promise<void>;
