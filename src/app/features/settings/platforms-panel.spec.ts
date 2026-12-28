@@ -23,20 +23,21 @@ describe('platforms in the settings', () => {
 
   it('tells how the channel is', async () => {
     const { rows } = await render();
-    expect(rows()).toHaveLength(1);
+    expect(rows()).toHaveLength(2);
     expect(rows()[0]).toContain('LanternSmith Workshop Connected YouTube1,342 followers');
+    expect(rows()[1]).toBe('TikTokNot connected Connect');
   });
 
   it('only offers to connect what this version reads', async () => {
     const { rows } = await render(fakeApi({ scenario: 'no-platform' }));
-    expect(rows()).toEqual(['YouTubeNot connected Connect']);
+    expect(rows()).toEqual(['YouTubeNot connected Connect', 'TikTokNot connected Connect']);
   });
 
   it('asks for the client again once its last channel is disconnected', async () => {
     const { dialogs, root, rows } = await render();
     dialogs.confirm.mockResolvedValue(true);
     buttonOf(root, 'Disconnect YouTube').click();
-    await vi.waitFor(() => expect(rows()).toEqual(['YouTubeNot connected Connect']));
+    await vi.waitFor(() => expect(rows()[0]).toBe('YouTubeNot connected Connect'));
     buttonOf(root, 'Connect YouTube').click();
     expect(dialogs.open.mock.calls[0]?.[1].inputs).toMatchObject({
       access: { platform: 'youtube', clientKnown: false },

@@ -52,6 +52,30 @@ export const YOUTUBE: ChannelSeed = {
   ],
 };
 
+export const TIKTOK: ChannelSeed = {
+  platform: 'tiktok',
+  name: 'LanternSmith',
+  url: 'https://www.tiktok.com/@lanternsmith',
+  followers: [
+    [7, 860],
+    [0, 902],
+  ],
+};
+
+export const INSTAGRAM: ChannelSeed = {
+  platform: 'instagram',
+  name: 'lanternsmith.workshop',
+  url: 'https://www.instagram.com/lanternsmith.workshop/',
+  followers: [[0, 410]],
+};
+
+/** What connecting each platform brings back. */
+export const CHANNELS: Readonly<Record<Platform, ChannelSeed>> = {
+  youtube: YOUTUBE,
+  tiktok: TIKTOK,
+  instagram: INSTAGRAM,
+};
+
 const FOLLOWED: readonly VideoSeed[] = [
   {
     platform: 'youtube',

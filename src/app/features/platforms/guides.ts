@@ -4,6 +4,8 @@ import type { PlatformAccess } from '../../core/ipc/bindings/PlatformAccess';
 
 export interface GuideStep {
   readonly text: TranslationKey;
+  /** What to copy as it is, the same in every language. */
+  readonly code?: string;
   /** Pages to open. Those without a key have the same name in every language. */
   readonly links?: readonly {
     readonly url: string;
@@ -13,6 +15,8 @@ export interface GuideStep {
 }
 
 const CONSOLE = 'https://console.cloud.google.com';
+/** The port changes at each connection. */
+export const TIKTOK_REDIRECT_URI = 'http://127.0.0.1:*/callback/';
 
 /** What the user has to do on each platform before the application can read it. */
 export const GUIDES: Readonly<Partial<Record<Platform, readonly GuideStep[]>>> = {
@@ -33,6 +37,24 @@ export const GUIDES: Readonly<Partial<Record<Platform, readonly GuideStep[]>>> =
     },
     { text: 'connect.youtube.paste' },
   ],
+  tiktok: [
+    {
+      text: 'connect.tiktok.app',
+      links: [{ url: 'https://developers.tiktok.com/apps', name: 'TikTok for Developers' }],
+    },
+    { text: 'connect.tiktok.login', code: TIKTOK_REDIRECT_URI },
+    {
+      text: 'connect.tiktok.scopes',
+      code: 'user.info.basic, user.info.profile, user.info.stats, video.list',
+    },
+    { text: 'connect.tiktok.target' },
+    { text: 'connect.tiktok.paste' },
+  ],
+};
+
+/** How each platform names the identifier of the client. */
+export const CLIENT_ID_LABEL: Readonly<Partial<Record<Platform, TranslationKey>>> = {
+  tiktok: 'connect.fields.clientKey',
 };
 
 /** Those that this version reads, and that the user can be guided through. */
