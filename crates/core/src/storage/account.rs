@@ -31,9 +31,9 @@ pub fn require(conn: &Connection) -> CoreResult<Tracking> {
 pub fn insert(conn: &Connection, account: &Account) -> CoreResult<()> {
     conn.execute(
         "INSERT INTO account (member_id, name, avatar_url, profile_url, public_mod_count,
-                              unique_downloads, kudos, profile_views)
+                              unique_downloads, kudos, profile_views, nexus_status)
          VALUES (:member_id, :name, :avatar_url, :profile_url, :public_mod_count,
-                 :unique_downloads, :kudos, :profile_views)",
+                 :unique_downloads, :kudos, :profile_views, :nexus_status)",
         named_params! {
             ":member_id": account.member_id,
             ":name": account.name,
@@ -43,6 +43,7 @@ pub fn insert(conn: &Connection, account: &Account) -> CoreResult<()> {
             ":unique_downloads": to_db(account.unique_downloads),
             ":kudos": account.kudos,
             ":profile_views": account.profile_views,
+            ":nexus_status": account.nexus_status,
         },
     )?;
     Ok(())
@@ -53,7 +54,7 @@ pub fn update_profile(conn: &Connection, account: &Account) -> CoreResult<()> {
         "UPDATE account
          SET name = :name, avatar_url = :avatar_url, profile_url = :profile_url,
              public_mod_count = :public_mod_count, unique_downloads = :unique_downloads,
-             kudos = :kudos, profile_views = :profile_views",
+             kudos = :kudos, profile_views = :profile_views, nexus_status = :nexus_status",
         named_params! {
             ":name": account.name,
             ":avatar_url": account.avatar_url,
@@ -62,6 +63,7 @@ pub fn update_profile(conn: &Connection, account: &Account) -> CoreResult<()> {
             ":unique_downloads": to_db(account.unique_downloads),
             ":kudos": account.kudos,
             ":profile_views": account.profile_views,
+            ":nexus_status": account.nexus_status,
         },
     )?;
     Ok(())
@@ -109,6 +111,11 @@ fn from_row(row: &Row<'_>) -> rusqlite::Result<Tracking> {
             unique_downloads: count(row, "unique_downloads")?,
             kudos: row.get("kudos")?,
             profile_views: row.get("profile_views")?,
+            // Recovery inspects older profile files read-only, before migration.
+            nexus_status: match row.get("nexus_status") {
+                Err(rusqlite::Error::InvalidColumnName(_)) => None,
+                value => value?,
+            },
         },
         first_sync_at: optional_instant(row, "first_sync_at")?,
         last_sync_at: optional_instant(row, "last_sync_at")?,

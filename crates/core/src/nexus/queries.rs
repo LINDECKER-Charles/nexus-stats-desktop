@@ -2,13 +2,13 @@
 
 pub const ACCOUNT_BY_NAME: &str = "query AccountByName($name: String!) {
   account: userByName(name: $name) {
-    name memberId avatar modCount uniqueModDownloads kudos views
+    name memberId avatar modCount uniqueModDownloads kudos views banned deleted
   }
 }";
 
 pub const ACCOUNT_BY_ID: &str = "query AccountById($id: Int!) {
   account: user(id: $id) {
-    name memberId avatar modCount uniqueModDownloads kudos views
+    name memberId avatar modCount uniqueModDownloads kudos views banned deleted
   }
 }";
 

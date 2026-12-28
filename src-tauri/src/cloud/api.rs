@@ -108,6 +108,7 @@ impl Api<'_> {
         self.client
             .post(format!("{ORIGIN}api/sync/{path}"))
             .bearer_auth(self.token)
+            .header("X-Nexus-Status", "1")
     }
 
     pub async fn disconnect(&self) -> Result<()> {

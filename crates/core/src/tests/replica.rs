@@ -94,6 +94,69 @@ async fn offline_round_trip_is_stable_and_only_public_observations_travel() {
 }
 
 #[tokio::test]
+async fn nexus_status_survives_restart_and_a_newer_unban_replaces_it() {
+    use crate::domain::NexusStatus::{Banned, NotBanned};
+    let source = Installation::new(NOW);
+    source
+        .api
+        .remote()
+        .accounts
+        .get_mut(&AUTHOR)
+        .unwrap()
+        .nexus_status = Some(Banned);
+    let primary = populate(&source).await;
+    let first = primary.export_nexus(AUTHOR).await.unwrap();
+    let mut legacy: Value = serde_json::from_slice(&first).unwrap();
+    assert_eq!(
+        legacy["account"]
+            .as_object_mut()
+            .unwrap()
+            .remove("nexusStatus"),
+        Some(json!("banned"))
+    );
+    let second = Installation::new(LATER);
+    let profiles = second.open();
+    profiles
+        .import_nexus(AUTHOR, &serde_json::to_vec(&legacy).unwrap())
+        .await
+        .unwrap();
+    assert_eq!(profiles.list()[0].account.nexus_status, None);
+    profiles.import_nexus(AUTHOR, &first).await.unwrap();
+    assert_eq!(profiles.export_nexus(AUTHOR).await.unwrap(), first);
+    drop(profiles);
+    let profiles = second.open();
+    assert_eq!(profiles.list()[0].account.nexus_status, Some(Banned));
+    source
+        .api
+        .remote()
+        .accounts
+        .get_mut(&AUTHOR)
+        .unwrap()
+        .nexus_status = Some(NotBanned);
+    source.clock.set(LATER);
+    primary.sync(AUTHOR).await.unwrap();
+    let later = primary.export_nexus(AUTHOR).await.unwrap();
+    profiles.import_nexus(AUTHOR, &later).await.unwrap();
+    profiles.import_nexus(AUTHOR, &first).await.unwrap();
+    let dashboard = profiles
+        .service(AUTHOR)
+        .await
+        .unwrap()
+        .dashboard()
+        .await
+        .unwrap();
+    assert_eq!(dashboard.account.nexus_status, Some(NotBanned));
+    assert_eq!(profiles.list()[0].account.nexus_status, Some(NotBanned));
+    legacy["account"]["nexusStatus"] = json!("invalid");
+    assert!(
+        profiles
+            .import_nexus(AUTHOR, &serde_json::to_vec(&legacy).unwrap())
+            .await
+            .is_err()
+    );
+}
+
+#[tokio::test]
 async fn importing_a_paired_profile_does_not_acknowledge_unread_history() {
     let bytes = snapshot().await;
     let pc = Installation::new(LATER);

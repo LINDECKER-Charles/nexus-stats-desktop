@@ -8,6 +8,7 @@ pub const PROFILE: &[&str] = &[
     include_str!("migrations/0002_analytics.sql"),
     include_str!("migrations/0003_application_settings.sql"),
     include_str!("migrations/0004_videos_and_posts.sql"),
+    include_str!("migrations/0005_nexus_status.sql"),
 ];
 
 /// Same rules, for the database shared by all the profiles.
@@ -145,7 +146,14 @@ mod tests {
 
         apply(&mut conn, PROFILE).unwrap();
 
-        assert_eq!(version(&conn).unwrap(), 4);
+        assert_eq!(version(&conn).unwrap(), PROFILE.len());
+        assert_eq!(
+            crate::storage::account::require(&conn)
+                .unwrap()
+                .account
+                .nexus_status,
+            None
+        );
         for (table, columns, before) in &released {
             let after = rows(&conn, table, columns);
             assert!(after.starts_with(before), "{table}: {after:?}");

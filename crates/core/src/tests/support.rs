@@ -75,6 +75,7 @@ pub fn account(member_id: u32, name: &str) -> Account {
         unique_downloads: 7,
         kudos: 0,
         profile_views: 0,
+        nexus_status: None,
     }
 }
 

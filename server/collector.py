@@ -64,7 +64,7 @@ def collect(row):
 
 def finish(row, raw, retry=0):
     if raw:
-        stamp = relay.timestamp(raw, row.member)
+        stamp, legacy = relay.validate_snapshot(raw, row.member)
         packet = relay.seal(row.hub.user_id, row.member, raw)
     with transaction.atomic():
         current = Replica.objects.filter(pk=row.pk, revision=row.revision).first()
@@ -81,7 +81,7 @@ def finish(row, raw, retry=0):
                     # Retry with the new rules instead of discarding a concurrent edit.
                     relay.failed(current)
                     return
-            relay.write(current, raw, stamp, packet)
+            relay.write(current, raw, stamp, packet, legacy)
 
 
 def run_once():

@@ -13,8 +13,14 @@
     "busy": "Downloading and installing…",
     "failed": "Update failed. You can keep using this version and try again later."
   },
+  "nexusStatus": {
+    "banned": "Banned",
+    "notBanned": "Not banned",
+    "deleted": "Deleted",
+    "unknown": "Unknown status"
+  },
   "cloud": {
-    "accountStatus": "Account status",
+    "accountStatus": "Server sync",
     "secured": "2FA enabled",
     "connected": "Connected",
     "unavailable": "Status unavailable",

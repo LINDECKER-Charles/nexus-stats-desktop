@@ -66,6 +66,8 @@ function fakeAccount(seed: AccountSeed, publicModCount: number, downloads: numbe
   return {
     memberId: seed.memberId,
     name: seed.name,
+    ...(seed === ACCOUNT_SEED && { nexusStatus: 'banned' as const }),
+    ...(seed === SECOND_ACCOUNT_SEED && { nexusStatus: 'notBanned' as const }),
     avatarUrl: avatar(seed.name, seed.memberId === ACCOUNT_SEED.memberId ? 28 : 205),
     profileUrl: profileUrl(seed.name),
     publicModCount,

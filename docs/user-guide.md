@@ -58,7 +58,13 @@ Revoke lost computers on the website. Disconnecting a computer keeps its local d
 Disconnecting a shared platform removes that profile’s access on all authorized computers.
 The server collects Nexus data while the PCs are offline. One authorized PC reads video statistics.
 The server also collects shared channel statistics while all approved PCs are offline.
-Click **Account status** below your profile, in its menu or at the top of Settings.
+Since 0.7.2, the dashboard, profile menu and Settings show the latest public status reported by
+[Nexus Mods](https://graphql.nexusmods.com/#definition-User) beside the profile name.
+**Banned**, **Not banned** or **Deleted** is refreshed with each successful profile reading.
+The status is unknown until Nexus supplies it. A connection error never implies a ban.
+Update both computers to share this status.
+
+Click **Server sync** below your profile, in its menu or at the top of Settings.
 The cloud panel shows the account, two-factor status, device count and sync status. Upgrade both
 PCs to 0.7.0 or later to share video history, selections, mod links and activity read status.
 Alert rules, manual post counts and notification preferences follow your account. Startup and tray

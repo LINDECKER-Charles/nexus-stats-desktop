@@ -13,6 +13,7 @@ import { Backdrop } from '../../../shared/backdrop/backdrop';
 import { Button } from '../../../shared/button/button';
 import { ExternalLink } from '../../../shared/external-link/external-link';
 import { Icon } from '../../../shared/icon/icon';
+import { NexusStatus } from '../../../shared/nexus-status/nexus-status';
 import { StatTile } from '../../../shared/stat-tile/stat-tile';
 
 /** Profile header: who is followed, and the totals with what today added to them. */
@@ -25,6 +26,7 @@ import { StatTile } from '../../../shared/stat-tile/stat-tile';
     Button,
     ExternalLink,
     Icon,
+    NexusStatus,
     PluralPipe,
     StatTile,
     TranslocoPipe,

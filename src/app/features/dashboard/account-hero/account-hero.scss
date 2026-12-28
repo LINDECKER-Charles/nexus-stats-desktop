@@ -18,6 +18,22 @@
   min-width: 0;
 }
 
+.hero__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.hero__name app-nexus-status {
+  padding: 3px 9px;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .hero__facts {
   margin-top: 4px;
   color: var(--nsd-text-translucent-moderate);

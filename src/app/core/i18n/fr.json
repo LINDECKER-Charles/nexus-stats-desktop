@@ -13,8 +13,14 @@
     "busy": "Téléchargement et installation en cours…",
     "failed": "Mise à jour impossible. Vous pouvez continuer à utiliser cette version et réessayer plus tard."
   },
+  "nexusStatus": {
+    "banned": "Banni",
+    "notBanned": "Non banni",
+    "deleted": "Supprimé",
+    "unknown": "Statut inconnu"
+  },
   "cloud": {
-    "accountStatus": "Statut du compte",
+    "accountStatus": "Synchronisation serveur",
     "secured": "2FA activée",
     "connected": "Connecté",
     "unavailable": "État indisponible",

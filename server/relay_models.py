@@ -21,6 +21,7 @@ class Replica(models.Model):
     revision = models.PositiveBigIntegerField(default=1)
     packet = models.BinaryField()
     digest = models.CharField(max_length=64)
+    legacy_digest = models.CharField(max_length=64, default="")
     last_sync = models.BigIntegerField(default=0)
     retry = models.BigIntegerField(default=0)
     failures = models.PositiveIntegerField(default=0)

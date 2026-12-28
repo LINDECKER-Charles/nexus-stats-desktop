@@ -7,7 +7,7 @@ use rusqlite::types::{Assign, FromSql, FromSqlError, FromSqlResult, ToSql, Type,
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 
-use crate::domain::{Platform, Visibility};
+use crate::domain::{NexusStatus, Platform, Visibility};
 use crate::error::{CoreError, CoreResult};
 
 pub fn to_db(count: u64) -> i64 {
@@ -87,6 +87,7 @@ macro_rules! stored_by_name {
     };
 }
 
+stored_by_name!(NexusStatus { Banned => "banned", Deleted => "deleted", NotBanned => "notBanned" });
 stored_by_name!(Platform { Youtube => "youtube", Instagram => "instagram", Tiktok => "tiktok" });
 stored_by_name!(Visibility { Public => "public", Unlisted => "unlisted", Private => "private" });
 
