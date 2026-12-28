@@ -19,6 +19,10 @@ h4 {
   color: var(--nsd-text-translucent-strong);
 }
 article {
+  display: grid;
+  grid-template-columns: clamp(80px, 23cqi, 152px) minmax(0, 1fr);
+  column-gap: 16px;
+  align-items: center;
   padding: 12px 16px;
   border-radius: var(--nsd-radius-lg);
   background: var(--nsd-surface-translucent-low);
@@ -32,6 +36,7 @@ dl {
   font-size: 0.8125rem;
 }
 dl {
+  grid-column: 1 / -1;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
@@ -58,5 +63,46 @@ dd.nsd-strong {
   }
   dd + dd {
     grid-column: 1/-1;
+  }
+}
+
+.video-heading p {
+  margin-top: 4px;
+}
+.video-mark {
+  position: relative;
+  display: block;
+}
+app-video-thumbnail.fallback + .video-badge {
+  display: none;
+}
+.video-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: flex;
+  padding: 3px;
+  border-radius: var(--nsd-radius-full);
+  background: #090909;
+  color: white;
+}
+.video-badge[data-platform='youtube'] {
+  background: #d90000;
+}
+.video-badge[data-platform='tiktok'] app-icon {
+  filter: drop-shadow(-1px -1px #25f4ee) drop-shadow(1px 1px #fe2c55);
+}
+@container (width >= 520px) {
+  .video-mark {
+    grid-row: 1 / 3;
+  }
+  dl {
+    grid-column: 2;
+  }
+}
+@container (width < 340px) {
+  article {
+    padding: 12px;
+    column-gap: 12px;
   }
 }

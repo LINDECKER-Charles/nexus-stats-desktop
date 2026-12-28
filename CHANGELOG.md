@@ -6,6 +6,13 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-28
+
+### Added
+
+- Show the thumbnail and platform logo with each video in the daily summary. Keep the
+  platform icon and statistics visible when a thumbnail is unavailable.
+
 ## [0.7.2] - 2026-12-28
 
 ### Added
@@ -167,7 +174,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.7.0

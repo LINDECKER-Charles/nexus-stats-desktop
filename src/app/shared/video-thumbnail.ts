@@ -8,6 +8,7 @@ import { PLATFORMS } from './platform/platforms';
 @Component({
   selector: 'app-video-thumbnail',
   imports: [Icon],
+  host: { '[class.fallback]': '!source()' },
   template: `
     @if (source(); as url) {
       <img alt="" loading="lazy" decoding="async" [src]="url" (error)="failed.set(true)" />

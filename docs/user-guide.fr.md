@@ -78,6 +78,8 @@ Choisissez une date puis **Mods** ou **Vidéos**. Les vidéos sont regroupées p
 plateforme. Un groupe distinct rassemble celles sans mod. Une vidéo liée à deux mods apparaît
 dans chacun et compte une seule fois dans les totaux de sa plateforme. La date du dernier relevé
 disponible est précisée. Un tiret indique une valeur inconnue. Le gain du jour apparaît si disponible.
+La miniature et le logo de la plateforme permettent de reconnaître chaque vidéo. Si l’image
+manque ou ne se charge pas, l’icône de la plateforme reste visible avec le titre et les chiffres.
 
 ## Vidéos
 
