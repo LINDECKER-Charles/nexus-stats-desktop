@@ -410,11 +410,12 @@
       "paste": "Collez les deux valeurs ci-dessous et appuyez sur Connecter. Dans le navigateur, choisissez votre chaîne, puis acceptez les deux autorisations de lecture seule."
     },
     "tiktok": {
-      "app": "Ouvrez TikTok for Developers, connectez-vous avec votre compte TikTok et créez une application. Un compte individuel suffit.",
-      "login": "Dans cette application, passez en Sandbox et créez-en un. Ajoutez les produits Login Kit et Display API. Pour Login Kit, choisissez Desktop et enregistrez cette URI de redirection :",
-      "scopes": "Cochez ces quatre autorisations :",
-      "target": "Dans les réglages du sandbox, ajoutez votre compte TikTok comme utilisateur cible et acceptez. Il peut mettre jusqu’à une heure à apparaître.",
-      "paste": "Collez ci-dessous la clé client et le code secret du sandbox, puis appuyez sur Connecter. Dans le navigateur, connectez-vous avec ce compte, puis acceptez."
+      "app": "Ouvrez TikTok for Developers et connectez-vous avec un compte développeur : il se crée avec une adresse e-mail (Sign up), à part de votre compte TikTok. Choisissez Connecter une application, puis Individuelle, donnez-lui un nom et gardez le type Autre.",
+      "sandbox": "Passez en Sandbox, choisissez Create Sandbox et nommez-le. Remplissez sa fiche : icône de 1024 × 1024 px, catégorie, description, adresses des conditions d’utilisation et de la politique de confidentialité, plateforme Desktop et son adresse. Celles de Nexus Stats Desktop conviennent :",
+      "login": "Dans Products, choisissez Add products, puis Login Kit. Dans l’onglet Desktop de Redirect URI, enregistrez cette adresse :",
+      "scopes": "Dans Scopes, choisissez Add scopes et ajoutez ces trois autorisations (user.info.basic y est déjà), puis choisissez Apply changes :",
+      "target": "Dans Sandbox settings, sous Target Users, choisissez Add account et connectez-vous avec le compte TikTok qui publie les vidéos.",
+      "paste": "En haut de la page du sandbox, sous Credentials, affichez la Client key et le Client secret avec leur flèche. Collez-les ci-dessous, puis appuyez sur Connecter. Dans le navigateur, connectez-vous avec ce compte, puis acceptez."
     },
     "links": {
       "console": "Console Google Cloud",

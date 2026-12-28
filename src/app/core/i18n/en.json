@@ -410,11 +410,12 @@
       "paste": "Paste both values below and press Connect. In the browser, choose your channel, then accept both read-only permissions."
     },
     "tiktok": {
-      "app": "Open TikTok for Developers, log in with your TikTok account and create an app. An individual account is enough.",
-      "login": "In that app, switch to Sandbox and create one. Add the products Login Kit and Display API. For Login Kit, choose Desktop and register this redirect URI:",
-      "scopes": "Check these four scopes:",
-      "target": "In the settings of the sandbox, add your TikTok account as a target user and accept. It can take up to an hour to show.",
-      "paste": "Paste the client key and the client secret of the sandbox below and press Connect. In the browser, log in with that account, then accept."
+      "app": "Open TikTok for Developers and log in with a developer account: it is created with an email address (Sign up), apart from your TikTok account. Choose Connect an app, then Individual, give it a name and keep the type Other.",
+      "sandbox": "Switch to Sandbox, choose Create Sandbox and name it. Fill in its details: a 1024 × 1024 px icon, a category, a description, the addresses of the terms of service and of the privacy policy, the Desktop platform and its address. Those of Nexus Stats Desktop will do:",
+      "login": "In Products, choose Add products, then Login Kit. In the Desktop tab of Redirect URI, register this address:",
+      "scopes": "In Scopes, choose Add scopes and add these three (user.info.basic is already there), then choose Apply changes:",
+      "target": "In Sandbox settings, under Target Users, choose Add account and log in with the TikTok account that publishes the videos.",
+      "paste": "At the top of the sandbox page, under Credentials, show the Client key and the Client secret with their arrow. Paste them below and press Connect. In the browser, log in with that account, then accept."
     },
     "links": {
       "console": "Google Cloud console",
