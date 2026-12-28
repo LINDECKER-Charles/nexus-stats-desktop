@@ -109,6 +109,17 @@ class PortalTests(TestCase):
         self.assertTrue(settings.CSRF_COOKIE_SECURE and settings.CSRF_COOKIE_HTTPONLY)
         self.assertEqual(settings.SESSION_COOKIE_SAMESITE, "Strict")
 
+    def test_native_form_has_same_origin_and_rejects_foreign_or_null_origins(self):
+        client = Client(enforce_csrf_checks=True)
+        page = client.get("/", secure=True)
+        self.assertEqual(page["Referrer-Policy"], "same-origin")
+        fields = {"csrfmiddlewaretoken": page.context["csrf_token"]}
+        for origin in ("null", "https://other.invalid"):
+            self.assertEqual(client.post("/", fields, secure=True, HTTP_ORIGIN=origin).status_code, 403)
+        local = "https://testserver"
+        self.assertEqual(client.post("/", fields, secure=True, HTTP_REFERER=local + "/").status_code, 200)
+        self.assertEqual(client.post("/", fields, secure=True, HTTP_ORIGIN=local).status_code, 200)
+
     def test_complete_https_flow_rotates_csrf_and_session(self):
         client = Client(enforce_csrf_checks=True)
         client.get("/", secure=True)
