@@ -7,6 +7,7 @@ use crate::storage::{account, convert};
 pub(super) fn snapshot(conn: &Connection) -> CoreResult<Snapshot> {
     let tracking = account::require(conn)?;
     Ok(Snapshot {
+        has_receipts: false,
         version: VERSION,
         account: tracking.account,
         first_sync_at: tracking.first_sync_at.map(jiff::Timestamp::as_second),

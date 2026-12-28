@@ -55,6 +55,7 @@ seule notification, qui liste les téléchargements et endorsements de ceux qui 
 Révoquez un PC perdu sur le portail. Déconnecter le PC conserve ses données locales.
 Déconnecter une plateforme partagée retire l’accès pour tous les PC autorisés du profil.
 Le serveur assure les relevés Nexus en l’absence de PC. Un seul PC autorisé relève les chiffres des vidéos.
+Le serveur prend aussi le relais pour les chaînes partagées quand les PC autorisés sont hors ligne.
 Le nuage affiche le compte, la double authentification, le nombre de PC associés et l’état des
 échanges. Installez la version 0.7.0 ou supérieure sur les deux PC pour partager l’historique
 vidéo, la sélection, les liens avec les mods et l’état de lecture des notifications.

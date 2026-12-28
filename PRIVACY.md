@@ -42,7 +42,10 @@ refresh token and channel ID. It stores the profile and channel identifiers and 
 the tokens at rest with a separate key. After confirmed import the app removes the local
 refresh token for that connection. The server renews access and supplies short-lived tokens
 only to authorized devices. Client secrets stay on the server for new shared connections.
-One approved PC reads video figures directly. Approved devices share channel and video metadata
+One approved PC reads video figures directly. Once video sync is active, the service reads
+shared channels on schedule while approved PCs are offline. It needs an active grant and
+at least one authorized device. The video reader receives only a temporary access token and
+the profile data for that collection. It works in a temporary directory. Approved devices share channel and video metadata
 (including descriptions, thumbnail addresses and unlisted videos when enabled), follower history,
 daily readings and gains, selections, mod links and alert history. The service encrypts that data
 with the social key, expires it after 30 days without renewed authorization and removes the

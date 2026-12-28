@@ -57,6 +57,9 @@ class Library(models.Model):
     digest = models.CharField(max_length=64)
     expires = models.BigIntegerField(default=0)
     packet = models.BinaryField()
+    video_read = models.BigIntegerField(default=0)
+    video_busy = models.BigIntegerField(default=0)
+    video_retry = models.BigIntegerField(default=0)
 
     class Meta:
         unique_together = [("replica", "scope")]

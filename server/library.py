@@ -81,7 +81,7 @@ def index(request, device):
         entries.append({"scope": scope, "member": members[pk], "externalId": identity,
                         "digest": row.digest if row else "", "revision": row.revision if row else 0})
     return JsonResponse({
-        "collectVideos": owner == device.pk,
+        "collectVideos": owner == device.pk and not any(r.video_busy > at for r in rows.values()),
         "account": {"email": device.user.email, "admin": device.user.is_superuser,
                     "totp": Authenticator.objects.filter(user_id=device.user_id).exists(),
                     "devices": Device.objects.filter(user_id=device.user_id, revoked_at__isnull=True).count()},
@@ -151,6 +151,11 @@ def put(request, device, member, scope):
         row.revision = rev + 1
         row.external_id = identity
         row.packet = packet
+        if scope != "tracking":
+            stamp = json.loads(raw).get("lastReadAt") or 0
+            if type(stamp) is not int or not 0 <= stamp <= int(time.time()) + 300:
+                raise ValueError
+            row.video_read = stamp
         row.expires = expiry
         row.digest = hashlib.sha256(raw).hexdigest()
         row.save()

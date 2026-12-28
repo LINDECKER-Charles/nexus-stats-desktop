@@ -2,8 +2,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Connection, CoreError, CoreResult, Date, StatsService, account};
 use crate::alerts::FiringKey;
-use crate::domain::{AlertRuleDraft, AlertTrigger};
-use crate::storage::{alerts, mods, posts};
+use crate::domain::{ActivityKind, ActivitySubject, AlertRuleDraft, AlertTrigger};
+use crate::storage::{activity, alerts, mods, posts};
 use crate::validation;
 use serde::{Deserialize, Serialize};
 
@@ -22,7 +22,108 @@ struct Snapshot {
     rules: Vec<(RuleKey, bool)>,
     fired: BTreeSet<(RuleKey, String, String)>,
 
+    #[serde(default)]
+    notifications: Vec<ModAlert>,
     read: BTreeSet<String>,
+}
+
+/// Public replicas omit private alerts. No generic activity payload is accepted here.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ModAlert {
+    uid: String,
+    occurred_at: i64,
+    trigger: AlertTrigger,
+    value: u64,
+    since: Option<Date>,
+}
+
+impl ModAlert {
+    fn kind(&self) -> ActivityKind {
+        ActivityKind::AlertTriggered {
+            trigger: self.trigger.clone(),
+            value: self.value,
+            since: self.since,
+        }
+    }
+
+    fn validate(&self) -> CoreResult<()> {
+        if self.uid.is_empty()
+            || self.uid.len() > 128
+            || self.uid.chars().any(char::is_control)
+            || jiff::Timestamp::from_second(self.occurred_at).is_err()
+            || matches!(
+                self.trigger,
+                AlertTrigger::VideoActivity { .. }
+                    | AlertTrigger::VideoMilestone { .. }
+                    | AlertTrigger::VideoTotalReached { .. }
+                    | AlertTrigger::NewEndorsement
+            )
+        {
+            return Err(invalid());
+        }
+        validation::alert_trigger(&self.trigger)?;
+        validation::typed_count(self.value)
+    }
+}
+
+fn mod_alerts(c: &Connection) -> CoreResult<Vec<ModAlert>> {
+    let mut query=c.prepare("SELECT DISTINCT mod_uid,occurred_at,kind FROM activity WHERE category='alert' AND mod_uid IS NOT NULL AND video_id IS NULL ORDER BY mod_uid,occurred_at,kind")?;
+    let rows = query.query_map([], |r| {
+        Ok((
+            r.get(0)?,
+            r.get(1)?,
+            crate::storage::convert::json::<ActivityKind>(r, "kind")?,
+        ))
+    })?;
+    let mut result = Vec::new();
+    for row in rows {
+        let (uid, occurred_at, kind) = row?;
+        if let ActivityKind::AlertTriggered {
+            trigger,
+            value,
+            since,
+        } = kind
+        {
+            let event = ModAlert {
+                uid,
+                occurred_at,
+                trigger,
+                value,
+                since,
+            };
+            event.validate()?;
+            result.push(event);
+        }
+    }
+    Ok(result)
+}
+
+fn restore_alerts(c: &Connection, notifications: Vec<ModAlert>) -> CoreResult<()> {
+    let mut known = c.prepare_cached(
+        "SELECT EXISTS(SELECT 1 FROM activity WHERE mod_uid=?1 AND occurred_at=?2 AND kind=?3)",
+    )?;
+    for notification in notifications {
+        let Some(reference) = mods::reference(c, &notification.uid)? else {
+            continue;
+        };
+        let kind = notification.kind();
+        let json = crate::storage::convert::to_json(&kind)?;
+        let exists: bool = known
+            .query_row((&notification.uid, notification.occurred_at, json), |r| {
+                r.get(0)
+            })?;
+        if !exists {
+            activity::insert(
+                c,
+                ActivitySubject::Mod(reference),
+                jiff::Timestamp::from_second(notification.occurred_at).map_err(|_| invalid())?,
+                false,
+                kind,
+            )?;
+        }
+    }
+    Ok(())
 }
 
 fn invalid() -> CoreError {
@@ -79,6 +180,7 @@ fn snapshot(c: &Connection, member: u32) -> CoreResult<Snapshot> {
             ))
         })?
         .collect::<rusqlite::Result<_>>()?;
+    data.notifications = mod_alerts(c)?;
     data.read = events(c, true)?.into_iter().map(|(_, key)| key).collect();
     let mut rules = BTreeMap::new();
     for r in alerts::rules(c)? {
@@ -103,6 +205,9 @@ fn parse(member: u32, raw: &[u8]) -> CoreResult<Snapshot> {
     let data: Snapshot = serde_json::from_slice(raw).map_err(|_| invalid())?;
     if data.member != member || data.scope != "tracking" || data.version != 1 {
         return Err(invalid());
+    }
+    for event in &data.notifications {
+        event.validate()?;
     }
     for ((_, day), count) in &data.posts {
         if day.parse::<Date>().map_err(|_| invalid())?.to_string() != *day {
@@ -252,6 +357,7 @@ fn apply(c: &Connection, member: u32, remote: Snapshot, previous: &Snapshot) -> 
             )?;
         }
     }
+    restore_alerts(c, remote.notifications)?;
     for (id, key) in events(c, false)? {
         if remote.read.contains(&key) {
             c.execute("UPDATE activity SET read=1 WHERE id=?", [id])?;
@@ -301,6 +407,61 @@ mod tests {
                 .import_tracking_sync(AUTHOR + 1, &merged, None)
                 .await
                 .is_err()
+        );
+    }
+
+    #[tokio::test]
+    async fn private_mod_alert_arrives_once_then_stays_read() {
+        use crate::domain::ActivityFilter;
+        let a = World::tracking("2026-03-10T09:00:00Z", 95).await;
+        let b = World::tracking("2026-03-10T09:00:00Z", 95).await;
+        a.api.remote().get("a").downloads = 300;
+        a.sync_at("2026-03-10T10:00:00Z").await;
+        assert!(b.feed(ActivityFilter::Alerts).await.is_empty());
+        let stale = a.service.export_tracking_sync(AUTHOR).await.unwrap();
+        for _ in 0..2 {
+            b.service
+                .import_tracking_sync(AUTHOR, &stale, None)
+                .await
+                .unwrap();
+        }
+        let page = b
+            .service
+            .activity(ActivityFilter::Alerts, None)
+            .await
+            .unwrap();
+        assert_eq!(page.items.len(), 1);
+        assert_eq!(page.unread, 1);
+        assert_eq!(
+            page.items[0].kind,
+            a.feed(ActivityFilter::Alerts).await[0].kind
+        );
+        b.service.mark_activity_read().await.unwrap();
+        let ack = b.service.export_tracking_sync(AUTHOR).await.unwrap();
+        a.service
+            .import_tracking_sync(AUTHOR, &ack, None)
+            .await
+            .unwrap();
+        b.service
+            .import_tracking_sync(AUTHOR, &stale, None)
+            .await
+            .unwrap();
+        for world in [&a, &b] {
+            let page = world
+                .service
+                .activity(ActivityFilter::Alerts, None)
+                .await
+                .unwrap();
+            assert_eq!(page.items.len(), 1);
+            assert_eq!(page.unread, 0);
+        }
+        let mut legacy: serde_json::Value = serde_json::from_slice(&stale).unwrap();
+        legacy.as_object_mut().unwrap().remove("notifications");
+        assert!(
+            parse(AUTHOR, &serde_json::to_vec(&legacy).unwrap())
+                .unwrap()
+                .notifications
+                .is_empty()
         );
     }
 

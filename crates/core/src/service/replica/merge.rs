@@ -205,8 +205,9 @@ fn activity(conn: &Connection, incoming: &Snapshot, last: Option<i64>) -> CoreRe
             News::Endorsement { .. } => "endorsement",
             News::ModPublished {} | News::ModUpdated { .. } => "mod",
         };
-        // The local read flag and id never leave the device. Initial history is quiet.
-        let read = last.is_none_or(|t| event.occurred_at <= t);
+        // Never acknowledge another PC's alerts just because this profile is new here.
+        // Paired imports will apply the separate read receipts after this transaction.
+        let read = !incoming.has_receipts && last.is_none_or(|t| event.occurred_at <= t);
         insert.execute((key.0, key.1, category, key.2, read))?;
     }
     Ok(())

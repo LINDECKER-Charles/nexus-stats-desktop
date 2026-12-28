@@ -110,7 +110,9 @@ impl Cloud {
             .into_iter()
             .find(|p| p.active)
             .map(|p| p.account.member_id);
-        self.profiles.import_nexus(id, &bytes).await?;
+        self.profiles
+            .import_with_receipts(id, &bytes, profile.receipts)
+            .await?;
         if !here && let Some(previous) = active {
             self.profiles.activate(previous).await?;
         }

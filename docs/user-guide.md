@@ -54,6 +54,7 @@ notification, which lists the downloads and endorsements of those that gained so
 Revoke lost computers on the website. Disconnecting a computer keeps its local data.
 Disconnecting a shared platform removes that profile’s access on all authorized computers.
 The server collects Nexus data while the PCs are offline. One authorized PC reads video statistics.
+The server also collects shared channel statistics while all approved PCs are offline.
 The cloud panel shows the account, two-factor status, device count and sync status. Upgrade both
 PCs to 0.7.0 or later to share video history, selections, mod links and activity read status.
 Alert rules, manual post counts and notification preferences follow your account. Startup and tray

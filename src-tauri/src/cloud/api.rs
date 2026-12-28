@@ -40,6 +40,8 @@ pub struct Profile {
     pub revision: u64,
     pub digest: String,
     pub due: bool,
+    #[serde(default)]
+    pub receipts: bool,
 }
 
 #[derive(Deserialize)]
