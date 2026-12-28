@@ -66,11 +66,15 @@ Only do this for a file downloaded from this repository. If you would rather not
 
 ## Privacy
 
-- Everything stays on your computer. There is no telemetry and no server of ours.
+- Data stays on this computer by default. There is no telemetry.
+- For optional sync, use the cloud button to open the private portal. Enroll an authenticator, then
+  create a separate pairing code for each PC. Only the administrator can create accounts. Paired PCs
+  share followed Nexus profiles, public history and the collection interval. One PC collects on
+  schedule. The server takes over when all paired computers are offline.
 - The app talks to Nexus Mods: its public API (`api.nexusmods.com`) for figures and its CDN for images. As the
   API policy asks, requests carry the application name and version.
 - If you connect a YouTube channel or a TikTok account, the app talks to Google or TikTok too, directly,
-  with an access that the credential store of your system keeps. Otherwise it contacts no other host.
+  with an access that the credential store of your system keeps. These credentials stay on each computer.
 - Links you click open in your browser.
 
 What is stored, where, and how to erase it: [PRIVACY.md](PRIVACY.md).

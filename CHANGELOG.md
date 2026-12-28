@@ -6,6 +6,14 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
+### Added
+
+- Optional private sync for public Nexus profiles, history and the collection interval.
+- One scheduled collector across paired PCs with server fallback, mandatory TOTP on the portal,
+  short-lived pairing codes and per-device revocation. Standalone use remains the default.
+
 ## [0.4.0] - 2026-12-28
 
 ### Added
@@ -104,7 +112,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.0...v0.2.1

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<main class="access">
+  <section class="panel">
+    <div class="kicker">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M12 2 3.5 5.5V12q0 6 8.5 10 8.5-4 8.5-10V5.5Z"/><path d="m8 12 3 3 5-6"/>
+      </svg>
+      Accès privé
+    </div>
+    {% if pending %}
+      {% if qr %}
+        <h1>Activer la double authentification</h1>
+        <p>Scannez ce QR code avec votre application d’authentification.</p>
+        <img class="qr" src="{{ qr }}" width="220" height="220" alt="QR code de configuration TOTP">
+        <details>
+          <summary>Saisir la clé manuellement</summary>
+          <code>{{ manual_key }}</code>
+        </details>
+      {% else %}
+        <h1>Double authentification</h1>
+        <p>Utilisez le code de votre application d’authentification pour {{ pending.email }}.</p>
+      {% endif %}
+    {% else %}
+      <h1>Connexion</h1>
+      <p>Gérez les appareils autorisés à synchroniser vos statistiques Nexus Mods.</p>
+    {% endif %}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/" class="stack">
+      {% csrf_token %}
+      {% if pending %}
+        <label>Code à six chiffres
+          <input class="otp" type="text" name="otp" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+        </label>
+        <button>Valider le code</button>
+      {% else %}
+        <label>Adresse e-mail<input type="email" name="email" autocomplete="username" maxlength="150" required></label>
+        <label>Mot de passe<input type="password" name="password" autocomplete="current-password" maxlength="256" required></label>
+        <button>Continuer <span aria-hidden="true">→</span></button>
+      {% endif %}
+    </form>
+    {% if pending %}
+      <form method="post" action="/logout">{% csrf_token %}<button class="quiet back">Changer de compte</button></form>
+    {% else %}
+      <div class="steps" aria-label="Étapes de connexion"><b>1</b> Identifiants <hr><span>2</span> Code de sécurité</div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

@@ -18,7 +18,11 @@ export function apiResource<K, T>(
   );
   // What happened "today" is something else after midnight, even without any new data.
   const dayChanged$ = toObservable(inject(Clock).today).pipe(skip(1));
-  merge(dataChanged$, dayChanged$)
+  merge(
+    dataChanged$,
+    dayChanged$,
+    inject(NexusStatsApi).cloudChanged$.pipe(filter(() => profile.memberId() !== null)),
+  )
     .pipe(takeUntilDestroyed())
     .subscribe(() => void resource.refresh());
   profile.changed$.pipe(takeUntilDestroyed()).subscribe(() => {

@@ -3,6 +3,7 @@
 
 mod agenda;
 mod allowance;
+mod replica;
 mod schedule;
 mod videos;
 

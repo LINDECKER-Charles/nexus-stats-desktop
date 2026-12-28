@@ -1,0 +1,12 @@
+**
+!Cargo.toml
+!Cargo.lock
+!src-tauri/Cargo.toml
+!crates/core/**
+!server/**
+**/.env*
+**/.venv
+**/__pycache__
+**/*.pyc
+**/*.sqlite3*
+**/*.db

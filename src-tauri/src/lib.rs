@@ -4,6 +4,7 @@
 mod agent;
 mod announcer;
 mod browser;
+mod cloud;
 mod commands;
 mod credentials;
 #[cfg(desktop)]

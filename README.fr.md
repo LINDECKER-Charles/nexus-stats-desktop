@@ -67,12 +67,15 @@ Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compil
 
 ## Confidentialité
 
-- Tout reste sur votre ordinateur. Aucune télémétrie, aucun serveur à nous.
+- Par défaut, les données restent sur votre ordinateur. Aucune télémétrie.
+- La synchronisation est facultative. Utilisez le nuage pour ouvrir le portail privé, activez la double
+  authentification puis créez un code différent pour chaque PC. Seul l’administrateur crée les comptes.
+  Le suivi des profils Nexus, leur historique public et la fréquence sont partagés. Un seul PC assure
+  les relevés automatiques. Si tous les PC associés sont hors ligne, le serveur prend le relais.
 - L'application contacte Nexus Mods : son API publique (`api.nexusmods.com`) pour les chiffres et son CDN pour
   les images. Comme l'exige la politique de l'API, les requêtes indiquent le nom et la version de l'application.
 - Si vous connectez une chaîne YouTube ou un compte TikTok, l'application contacte aussi Google ou TikTok,
-  directement, avec un accès que garde le coffre d'identifiants de votre système. Sinon, aucun autre serveur
-  n'est contacté.
+  directement, avec un accès que garde le coffre d'identifiants de votre système. Ces accès restent sur chaque ordinateur.
 - Les liens cliqués s'ouvrent dans votre navigateur.
 
 Ce qui est enregistré, où, et comment l'effacer : [PRIVACY.md](PRIVACY.md) (en anglais).

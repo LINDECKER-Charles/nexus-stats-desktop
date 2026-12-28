@@ -19,6 +19,7 @@ const TICK: Duration = Duration::from_secs(20);
 pub struct SyncRunner {
     announcer: Arc<Announcer>,
     coordinator: Arc<SyncCoordinator>,
+    cloud: Arc<crate::cloud::Cloud>,
 }
 
 impl SyncRunner {
@@ -26,11 +27,13 @@ impl SyncRunner {
         announcer: Arc<Announcer>,
         profiles: Arc<Profiles>,
         clock: Arc<dyn Clock>,
+        cloud: Arc<crate::cloud::Cloud>,
     ) -> Self {
         let coordinator = SyncCoordinator::new(profiles, clock, announcer.clone()).await;
         Self {
             announcer,
             coordinator: Arc::new(coordinator),
+            cloud,
         }
     }
 
@@ -77,8 +80,13 @@ impl SyncRunner {
         tauri::async_runtime::spawn(async move {
             let mut ticks = ticks();
             loop {
-                ticks.tick().await;
-                if runner.coordinator.sync_due().await {
+                tokio::select! {
+                    _ = ticks.tick() => {},
+                    () = runner.cloud.wake.notified() => {},
+                }
+                if !runner.cloud.standalone() {
+                    runner.cloud.tick(&runner.coordinator).await;
+                } else if runner.coordinator.sync_due().await {
                     runner.complete_history();
                 }
             }

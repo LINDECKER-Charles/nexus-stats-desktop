@@ -1,0 +1,44 @@
+name: nexus-stats
+x-common: &common
+  image: nexus-stats-relay:${NSD_VERSION:?}
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 80
+  mem_limit: 640m
+  cpus: 1.0
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=256m,mode=1777
+  environment:
+    NSD_HOST: nexus-stats.charles-lindecker.com
+    NSD_TRUST_PROXY: "1"
+    TZ: Europe/Paris
+  volumes:
+    - ./data:/data
+    - ./keys:/run/nsd:ro
+services:
+  web:
+    <<: *common
+    networks: [edge]
+    labels:
+      caddy: nexus-stats.charles-lindecker.com
+      caddy.encode: gzip
+      caddy.request_body.max_size: 34MB
+      caddy.reverse_proxy: "{{upstreams 8000}}"
+      caddy.reverse_proxy.header_up: "X-Real-IP {remote_host}"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u,os;assert u.urlopen(u.Request('http://127.0.0.1:8000/healthz',headers={'Host':os.environ['NSD_HOST'],'X-Forwarded-Proto':'https'}),timeout=4).read()==b'ok'"]
+      interval: 20s
+      timeout: 6s
+      start_period: 12s
+      retries: 4
+  collector:
+    <<: *common
+    command: ["worker"]
+    depends_on:
+      web:
+        condition: service_healthy
+networks:
+  edge:
+    external: true

@@ -9,6 +9,7 @@ use super::{Followed, MAX_PROFILES, Profiles};
 use crate::domain::Account;
 use crate::error::{CoreError, CoreResult};
 use crate::service::StatsService;
+use crate::service::replica::Snapshot;
 use crate::storage::profiles;
 
 impl Profiles {
@@ -31,7 +32,33 @@ impl Profiles {
             return self.show(member_id).await;
         }
         self.require_room()?;
-        self.follow(account).await
+        self.follow(account, None).await
+    }
+
+    /// Exports only public Nexus observations and events of the requested member.
+    pub async fn export_nexus(&self, member_id: u32) -> CoreResult<Vec<u8>> {
+        self.service(member_id).await?.export_nexus(member_id).await
+    }
+
+    /// Merges a profile offline. The caller supplies the expected identity independently of the JSON.
+    pub async fn import_nexus(&self, member_id: u32, json: &[u8]) -> CoreResult<()> {
+        let snapshot = Snapshot::decode(member_id, json).await?;
+        if snapshot
+            .last_sync_at
+            .is_some_and(|t| t > self.clock.now().as_second() + 86_400)
+        {
+            return Err(CoreError::InvalidInput(
+                "Nexus observation is in the future".to_owned(),
+            ));
+        }
+        let _change = self.changes.lock().await;
+        if self.roster.find(member_id).is_none() {
+            self.require_room()?;
+            return self.follow(snapshot.account.clone(), Some(snapshot)).await;
+        }
+        let service = self.service(member_id).await?;
+        service.merge_nexus(snapshot).await?;
+        self.remember(&service).await
     }
 
     fn require_room(&self) -> CoreResult<()> {
@@ -90,7 +117,7 @@ impl Profiles {
 
     /// Creates the database of a profile and puts it on the list. A file that is already there, and
     /// that nobody asked to erase, holds a history that cannot be downloaded again: it is resumed.
-    async fn follow(&self, account: Account) -> CoreResult<()> {
+    async fn follow(&self, account: Account, snapshot: Option<Snapshot>) -> CoreResult<()> {
         let member_id = account.member_id;
         let must_be_erased = self.is_to_be_erased(member_id).await?;
         let is_resumed = !must_be_erased && self.files.profile(member_id).exists();
@@ -103,43 +130,73 @@ impl Profiles {
                 .write(move |tx| profiles::require_erasure(tx, member_id))
                 .await?;
         }
-        let started = self.start(account, must_be_erased).await;
+        let started = self.start(account, must_be_erased, snapshot).await;
         if started.is_err() && !is_resumed {
             self.erase(member_id).await;
         }
         started
     }
 
-    async fn start(&self, account: Account, must_be_erased: bool) -> CoreResult<()> {
+    async fn start(
+        &self,
+        account: Account,
+        must_be_erased: bool,
+        snapshot: Option<Snapshot>,
+    ) -> CoreResult<()> {
         let service = self.open_service(account.clone(), true).await?;
-        if let Err(error) = self.enlist(&service, &account, must_be_erased).await {
-            service.close().await;
-            return Err(error);
-        }
+        let show = snapshot.is_none() || self.list().is_empty();
+        let account = match self
+            .enlist(&service, account, must_be_erased, snapshot, show)
+            .await
+        {
+            Ok(stored) => stored,
+            Err(error) => {
+                service.close().await;
+                return Err(error);
+            }
+        };
         let member_id = account.member_id;
         self.roster.push(Followed {
             account,
             active: false,
             service: Some(service),
         });
-        self.roster.activate(Some(member_id));
+        if show {
+            self.roster.activate(Some(member_id));
+        }
         Ok(())
     }
 
     async fn enlist(
         &self,
         service: &StatsService,
-        account: &Account,
+        account: Account,
         must_be_erased: bool,
-    ) -> CoreResult<()> {
+        snapshot: Option<Snapshot>,
+        show: bool,
+    ) -> CoreResult<Account> {
         if must_be_erased {
             // The file may have resisted: what it holds belongs to a profile that was removed.
             service.untrack_account().await?;
         }
-        service.track(account.clone()).await?;
-        let stored = account.clone();
+        let stored = if let Some(snapshot) = snapshot {
+            if must_be_erased {
+                service.track(account).await?;
+            }
+            service.merge_nexus(snapshot).await?
+        } else {
+            service.track(account.clone()).await?;
+            account
+        };
         self.app
-            .write(move |tx| profiles::insert(tx, &stored))
+            .write(move |tx| {
+                if show {
+                    profiles::insert(tx, &stored)?;
+                } else {
+                    profiles::register(tx, &stored)?;
+                }
+                Ok(stored)
+            })
             .await
     }
 

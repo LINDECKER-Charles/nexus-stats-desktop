@@ -16,9 +16,19 @@ import { AccountMenu } from './account-menu';
 import { SyncControl } from './sync-control';
 
 /** Where the user is, how fresh the data is, and whose statistics these are. */
+import { CloudControl } from '../cloud-control';
+
 @Component({
   selector: 'app-top-bar',
-  imports: [AccountMenu, Icon, IonRouterLinkWithHref, RouterLink, SyncControl, TranslocoPipe],
+  imports: [
+    CloudControl,
+    AccountMenu,
+    Icon,
+    IonRouterLinkWithHref,
+    RouterLink,
+    SyncControl,
+    TranslocoPipe,
+  ],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss',
   host: { role: 'banner' },

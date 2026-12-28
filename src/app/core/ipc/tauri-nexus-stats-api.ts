@@ -31,7 +31,7 @@ import type { Video } from './bindings/Video';
 import type { VideoHistory } from './bindings/VideoHistory';
 import type { VideoLink } from './bindings/VideoLink';
 import type { VideosOverview } from './bindings/VideosOverview';
-import { NexusStatsApi } from './nexus-stats-api';
+import { type CloudStatus, NexusStatsApi } from './nexus-stats-api';
 
 function fromTauriEvent<T>(name: string): Observable<T> {
   return new Observable<T>((subscriber) => {
@@ -43,6 +43,20 @@ function fromTauriEvent<T>(name: string): Observable<T> {
 
 @Injectable()
 export class TauriNexusStatsApi extends NexusStatsApi {
+  override readonly cloudChanged$ = fromTauriEvent<void>('cloud-changed');
+  override cloudStatus(): Promise<CloudStatus> {
+    return invoke('cloud_status');
+  }
+  override cloudPortal(): Promise<void> {
+    return invoke('cloud_portal');
+  }
+  override cloudPair(code: string): Promise<void> {
+    return invoke('cloud_pair', { code });
+  }
+  override cloudDisconnect(): Promise<void> {
+    return invoke('cloud_disconnect');
+  }
+
   override readonly syncStatus$ = fromTauriEvent<SyncStatusChanged>('sync-status-changed');
   override readonly dataChanged$ = fromTauriEvent<DataChanged>('data-changed');
 
