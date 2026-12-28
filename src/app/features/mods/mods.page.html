@@ -4,7 +4,7 @@
       <app-icon [path]="icons.videos" />
       {{ 'nav.videos' | transloco }}
     </a>
-    @if (mods.data()?.length) {
+    @if (postsShown && mods.data()?.length) {
       <a appButton="secondary" routerLink="/mods/posts">
         <app-icon [path]="icons.posts" />
         {{ 'posts.update' | transloco }}

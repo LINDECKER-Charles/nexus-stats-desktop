@@ -5,6 +5,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { mdiForum, mdiMagnify, mdiPlayBoxMultiple } from '@mdi/js';
 
 import { ModsStore } from '../../core/state/mods.store';
+import { POSTS_SHOWN } from '../../core/state/posts-shown';
 import { Button } from '../../shared/button/button';
 import { EmptyState } from '../../shared/empty-state/empty-state';
 import { ErrorState } from '../../shared/error-state/error-state';
@@ -41,6 +42,7 @@ import { ModsViewPreference } from './mods-view';
 })
 export class ModsPage implements ViewWillEnter {
   protected readonly mods = inject(ModsStore);
+  protected readonly postsShown = inject(POSTS_SHOWN);
   protected readonly preference = inject(ModsViewPreference);
   protected readonly icons = { posts: mdiForum, search: mdiMagnify, videos: mdiPlayBoxMultiple };
 

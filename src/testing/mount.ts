@@ -1,4 +1,4 @@
-import type { Type } from '@angular/core';
+import type { Provider, Type } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
@@ -19,10 +19,11 @@ export async function mount<T>(
   type: Type<T>,
   inputs: Readonly<Record<string, unknown>>,
   api: FakeNexusStatsApi = fakeApi(),
+  providers: readonly Provider[] = [],
 ): Promise<Mounted<T>> {
   stubLayout();
   TestBed.configureTestingModule({
-    providers: [provideFakeApi(api), provideI18n(), provideRouter([])],
+    providers: [provideFakeApi(api), provideI18n(), provideRouter([]), ...providers],
   });
   await TestBed.inject(SessionStore).load();
   await TestBed.inject(LanguageService).init();

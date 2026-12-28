@@ -9,8 +9,26 @@
   }
 }
 
+// Without the posts.
+.tiles--four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  > :nth-child(n) {
+    grid-column: auto;
+  }
+
+  @media (width >= 900px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .hint {
   color: var(--nsd-text-subdued);
+  @include body-sm;
+}
+
+.type-posts {
+  justify-self: start;
   @include body-sm;
 }
 

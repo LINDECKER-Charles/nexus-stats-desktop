@@ -28,15 +28,17 @@
             </button>
           </th>
         }
-        <th class="number is-secondary" scope="col" [attr.aria-sort]="ariaSort('posts')">
-          <button type="button" class="sort" (click)="sortChange.emit('posts')">
-            @if (sort() === 'posts') {
-              <app-icon [path]="icons.descending" />
-            }
-            <app-icon class="sort__metric" [path]="icons.posts" />
-            {{ 'metrics.posts' | transloco }}
-          </button>
-        </th>
+        @if (postsShown) {
+          <th class="number is-secondary" scope="col" [attr.aria-sort]="ariaSort('posts')">
+            <button type="button" class="sort" (click)="sortChange.emit('posts')">
+              @if (sort() === 'posts') {
+                <app-icon [path]="icons.descending" />
+              }
+              <app-icon class="sort__metric" [path]="icons.posts" />
+              {{ 'metrics.posts' | transloco }}
+            </button>
+          </th>
+        }
         <th class="number is-secondary" scope="col" [attr.aria-sort]="ariaSort('updatedAt')">
           <button type="button" class="sort" (click)="sortChange.emit('updatedAt')">
             @if (sort() === 'updatedAt') {
@@ -73,13 +75,15 @@
               }
             </td>
           }
-          <td class="number is-secondary" [class.is-sorted]="sort() === 'posts'">
-            @if (mod.posts; as posts) {
-              {{ posts.value | fullNumber }}
-            } @else {
-              <app-unknown-value [reason]="'typed.never' | transloco" />
-            }
-          </td>
+          @if (postsShown) {
+            <td class="number is-secondary" [class.is-sorted]="sort() === 'posts'">
+              @if (mod.posts; as posts) {
+                {{ posts.value | fullNumber }}
+              } @else {
+                <app-unknown-value [reason]="'typed.never' | transloco" />
+              }
+            </td>
+          }
           <td class="number is-secondary" [class.is-sorted]="sort() === 'updatedAt'">
             <app-relative-time [value]="mod.updatedAt" />
           </td>

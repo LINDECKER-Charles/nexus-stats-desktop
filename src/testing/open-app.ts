@@ -1,3 +1,4 @@
+import type { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   provideRouter,
@@ -40,7 +41,7 @@ const FIRST_LOAD = { timeout: 20_000 };
 /** Long enough for a request made in excess to be seen. */
 export const rest = () => new Promise((resolve) => setTimeout(resolve, 150));
 
-async function start(url: string, api: FakeNexusStatsApi) {
+async function start(url: string, api: FakeNexusStatsApi, providers: readonly Provider[]) {
   stubLayout();
   TestBed.configureTestingModule({
     providers: [
@@ -49,6 +50,7 @@ async function start(url: string, api: FakeNexusStatsApi) {
       provideIonicAngular({ mode: 'md', animated: false, useSetInputAPI: true }),
       provideRouter(routes, withComponentInputBinding()),
       { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
+      ...providers,
     ],
   });
   await TestBed.inject(SessionStore).load();
@@ -71,8 +73,12 @@ async function start(url: string, api: FakeNexusStatsApi) {
 }
 
 /** The whole application, with its real routes. */
-export async function openApp(url: string, api: FakeNexusStatsApi) {
-  const { root, router } = await start(url, api);
+export async function openApp(
+  url: string,
+  api: FakeNexusStatsApi,
+  providers: readonly Provider[] = [],
+) {
+  const { root, router } = await start(url, api, providers);
   const spies = READS.map((name) => ({ name, spy: vi.spyOn(api, name) }));
   /** Requests made since `forget`, as `name:member id` or `name`. */
   const requests = () =>
