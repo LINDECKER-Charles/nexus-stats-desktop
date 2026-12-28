@@ -27,6 +27,7 @@
       </button>
     }
     <div class="account__links">
+      <app-sync-account [compact]="true" />
       <a class="nsd-dropdown__item" [appExternalLink]="owner.profileUrl">
         <app-icon [path]="icons.external" />
         {{ 'nav.viewProfile' | transloco }}

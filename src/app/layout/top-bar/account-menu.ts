@@ -21,12 +21,14 @@ import { Dropdown } from '../../shared/dropdown/dropdown';
 import { ExternalLink } from '../../shared/external-link/external-link';
 import { Icon } from '../../shared/icon/icon';
 import { Toasts } from '../../shared/toast/toasts';
+import { SyncAccount } from '../sync-account';
 import { ProfileOption } from './profile-option';
 
 /** Whose statistics these are, and the way to those of the other profiles. */
 @Component({
   selector: 'app-account-menu',
   imports: [
+    SyncAccount,
     Avatar,
     Dropdown,
     ExternalLink,

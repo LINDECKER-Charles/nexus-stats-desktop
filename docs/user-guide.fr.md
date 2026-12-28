@@ -41,6 +41,9 @@ La langue, l'intervalle et les réglages de notification sont communs.
 Avec plusieurs profils, les notifications commencent par le nom de celui qui est concerné. Le résumé quotidien reste une
 seule notification, qui liste les téléchargements et endorsements de ceux qui ont gagné quelque chose.
 
+Dans **Réglages**, utilisez **Vérifier les mises à jour** pour lancer une recherche immédiate.
+Si une version est disponible, le bouton indique le numéro de version à installer.
+
 ## Associer deux ordinateurs
 
 1. Sur le PC qui connaît déjà vos comptes, ouvrez le nuage puis **Ouvrir le site**.
@@ -56,6 +59,7 @@ Révoquez un PC perdu sur le portail. Déconnecter le PC conserve ses données l
 Déconnecter une plateforme partagée retire l’accès pour tous les PC autorisés du profil.
 Le serveur assure les relevés Nexus en l’absence de PC. Un seul PC autorisé relève les chiffres des vidéos.
 Le serveur prend aussi le relais pour les chaînes partagées quand les PC autorisés sont hors ligne.
+Cliquez sur **Statut du compte** sous votre profil, dans son menu ou en haut des réglages.
 Le nuage affiche le compte, la double authentification, le nombre de PC associés et l’état des
 échanges. Installez la version 0.7.0 ou supérieure sur les deux PC pour partager l’historique
 vidéo, la sélection, les liens avec les mods et l’état de lecture des notifications.

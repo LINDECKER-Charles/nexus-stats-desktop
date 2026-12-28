@@ -7,6 +7,23 @@ import { UpdateStore } from './update-control';
 
 describe('UpdateStore', () => {
   afterEach(() => vi.useRealTimers());
+  it('distinguishes an unreachable service from a current version and lets the user retry', async () => {
+    const api = fakeApi();
+    const check = vi
+      .spyOn(api, 'updateCheck')
+      .mockRejectedValueOnce(new Error())
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue('1.2.3');
+    TestBed.configureTestingModule({ providers: [provideFakeApi(api), provideI18n()] });
+    const store = TestBed.inject(UpdateStore);
+    await vi.waitFor(() => expect(store.failed()).toBe(true));
+    await store.check();
+    expect(store.failed()).toBe(false);
+    expect(store.version()).toBeNull();
+    await Promise.all([store.check(), store.check()]);
+    expect(check).toHaveBeenCalledTimes(3);
+    expect(store.version()).toBe('1.2.3');
+  });
   it('checks again after six hours and allows retry after a failed installation', async () => {
     vi.useFakeTimers();
     const api = fakeApi();

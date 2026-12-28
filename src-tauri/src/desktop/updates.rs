@@ -42,10 +42,10 @@ fn configured(value: Option<&serde_json::Value>) -> bool {
 }
 
 #[tauri::command]
-pub async fn update_check(app: AppHandle) -> Option<String> {
-    let state = app.try_state::<Updates>()?;
-    let _guard = state.0.try_lock().ok()?;
-    Some(candidate(&app, None).await?.version)
+pub async fn update_check(app: AppHandle) -> Result<Option<String>, ()> {
+    let state = app.try_state::<Updates>().ok_or(())?;
+    let _guard = state.0.try_lock().map_err(|_| ())?;
+    Ok(candidate(&app, None).await?.map(|update| update.version))
 }
 
 #[tauri::command]
@@ -53,7 +53,7 @@ pub async fn update_install(app: AppHandle, version: String) -> Result<(), ()> {
     let state = app.try_state::<Updates>().ok_or(())?;
     let _guard = state.0.try_lock().map_err(|_| ())?;
     // The release may have changed since the user saw the button.
-    let mut update = candidate(&app, Some(&version)).await.ok_or(())?;
+    let mut update = candidate(&app, Some(&version)).await?.ok_or(())?;
     update.timeout = Some(DOWNLOAD_TIMEOUT);
     // The plugin authenticates both the bytes and the version in the signed comment.
     update
@@ -66,18 +66,20 @@ pub async fn update_install(app: AppHandle, version: String) -> Result<(), ()> {
     Ok(())
 }
 
-async fn candidate(app: &AppHandle, expected: Option<&str>) -> Option<Update> {
+async fn candidate(app: &AppHandle, expected: Option<&str>) -> Result<Option<Update>, ()> {
     let current = &app.package_info().version;
     if expected.is_some_and(|version| !newer(current, version)) {
-        return None;
+        return Err(());
     }
     let updater = app
         .updater_builder()
         .timeout(CHECK_TIMEOUT)
         .configure_client(|client| client.https_only(true).redirect(github_redirects()))
         .build()
-        .ok()?;
-    let update = updater.check().await.ok()??;
+        .map_err(|_| ())?;
+    let Some(update) = updater.check().await.map_err(|_| ())? else {
+        return Ok(None);
+    };
     let valid = newer(current, &update.version)
         && expected.is_none_or(|version| update.version == version)
         && !update.signature.trim().is_empty()
@@ -86,7 +88,7 @@ async fn candidate(app: &AppHandle, expected: Option<&str>) -> Option<Update> {
             &update.version,
             bundle_type().as_ref(),
         );
-    valid.then_some(update)
+    valid.then_some(Some(update)).ok_or(())
 }
 
 fn newer(current: &Version, version: &str) -> bool {

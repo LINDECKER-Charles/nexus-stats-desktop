@@ -40,6 +40,9 @@ Language, interval and notification settings are shared.
 With several profiles, notifications start with the name of the one concerned. The daily summary stays a single
 notification, which lists the downloads and endorsements of those that gained something.
 
+Use **Check for updates** in **Settings** to check immediately. When an update is available,
+the install button shows the new version number.
+
 ## Pair two computers
 
 1. On the computer with your existing connections, open the cloud menu and choose **Open website**.
@@ -55,6 +58,7 @@ Revoke lost computers on the website. Disconnecting a computer keeps its local d
 Disconnecting a shared platform removes that profile’s access on all authorized computers.
 The server collects Nexus data while the PCs are offline. One authorized PC reads video statistics.
 The server also collects shared channel statistics while all approved PCs are offline.
+Click **Account status** below your profile, in its menu or at the top of Settings.
 The cloud panel shows the account, two-factor status, device count and sync status. Upgrade both
 PCs to 0.7.0 or later to share video history, selections, mod links and activity read status.
 Alert rules, manual post counts and notification preferences follow your account. Startup and tray
