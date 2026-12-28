@@ -10,8 +10,8 @@ use wiremock::{Request, ResponseTemplate};
 
 use super::support::{
     ACCESS_TOKEN, ALL_SCOPES, CLIENT_ID, CLIENT_SECRET, CODE, LONG_TOKEN, MEMBER, OTHER_MEMBER,
-    REFRESH_TOKEN, Stage, Visitor, client_grant, google_error, google_token, instagram_account,
-    instagram_error, token_grant, youtube_channel,
+    REFRESH_TOKEN, Stage, TIKTOK_KEY, Visitor, client_grant, google_error, google_token,
+    instagram_account, instagram_error, token_grant, youtube_channel,
 };
 use crate::domain::{AccessGrant, Platform};
 use crate::error::CoreError;
@@ -201,7 +201,9 @@ async fn refuses_what_cannot_be_an_access() {
         (Platform::Instagram, token_grant(&long)),
         (Platform::Instagram, token_grant("two words")),
         (Platform::Instagram, client_grant()),
-        (Platform::Tiktok, client_grant()),
+        (Platform::Tiktok, client(TIKTOK_KEY, TIKTOK_KEY)),
+        (Platform::Tiktok, client(TIKTOK_KEY, " ")),
+        (Platform::Tiktok, token_grant(LONG_TOKEN)),
         // Would be accepted if it was offered.
         (Platform::Instagram, token_grant(LONG_TOKEN)),
     ];

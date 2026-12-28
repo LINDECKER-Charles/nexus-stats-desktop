@@ -2,6 +2,7 @@
 //! their own account.
 
 mod access;
+mod caption;
 #[doc(hidden)]
 pub mod client_check;
 mod grant;
@@ -12,6 +13,7 @@ mod oauth;
 mod services;
 #[cfg(test)]
 mod tests;
+mod tiktok;
 mod transport;
 mod vault;
 mod youtube;

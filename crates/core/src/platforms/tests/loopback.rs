@@ -9,11 +9,15 @@ const STATE: &str = "expected";
 
 /// Host of a server that waits, and its future answer.
 async fn waiting() -> (String, tokio::task::JoinHandle<Reply>) {
-    let loopback = Loopback::open().await.unwrap();
+    let (address, reply) = waiting_on("/").await;
+    (address.strip_prefix("http://").unwrap().to_owned(), reply)
+}
+
+async fn waiting_on(path: &'static str) -> (String, tokio::task::JoinHandle<Reply>) {
+    let loopback = Loopback::open(path).await.unwrap();
     let address = loopback.address();
-    let host = address.strip_prefix("http://").unwrap().to_owned();
     let reply = tokio::spawn(async move { loopback.reply(&secret(STATE)).await });
-    (host, reply)
+    (address, reply)
 }
 
 fn status(answer: &str) -> &str {
@@ -47,6 +51,24 @@ async fn receives_the_code_and_shows_a_static_page() {
     }
     assert!(answer.contains("Content-Security-Policy: default-src 'none'"));
     assert!(answer.contains("Cache-Control: no-store"));
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn answers_on_the_path_that_the_client_registered() {
+    let (address, reply) = waiting_on("/callback/").await;
+    let host = address.strip_prefix("http://").unwrap();
+    let host = host.strip_suffix("/callback/").unwrap().to_owned();
+    assert!(host.starts_with("127.0.0.1:"), "{host}");
+    let answers = spawn(move || {
+        let answers = [
+            visit(&host, "/?state=expected&code=1"),
+            visit(&host, "/callback?state=expected&code=1"),
+            visit(&host, "/callback/?state=expected&code=real*0%211"),
+        ];
+        answers.map(|answer| status(&answer).to_owned())
+    });
+    assert_eq!(answers.join().unwrap(), ["404", "404", "200"]);
+    assert!(matches!(reply.await.unwrap(), Reply::Code(code) if code.expose() == "real*0!1"));
 }
 
 #[tokio::test(flavor = "multi_thread")]

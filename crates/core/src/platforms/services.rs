@@ -2,18 +2,17 @@
 
 use std::time::Duration;
 
-use async_trait::async_trait;
 use jiff::Timestamp;
-use jiff::civil::Date;
 use tokio::time::timeout;
 
+use super::VideoPlatform;
 use super::instagram::{self, InstagramClient};
 use super::live::Live;
-use super::oauth::{Authority, Client, Endpoints};
+use super::oauth::{Authority, Client, Endpoints, GOOGLE, TIKTOK};
+use super::tiktok::{self, TiktokClient};
 use super::transport::Transport;
 use super::vault::{LastingAccess, LongToken};
 use super::youtube::{self, YoutubeClient};
-use super::{RemoteChannel, RemoteGain, RemoteVideo, VideoPlatform};
 use crate::domain::Platform;
 use crate::error::{CoreError, CoreResult};
 use crate::secrets::Secret;
@@ -25,6 +24,8 @@ pub(super) struct Services {
     pub youtube: YoutubeClient,
     pub google: Authority,
     pub instagram: InstagramClient,
+    pub tiktok: TiktokClient,
+    pub tiktok_login: Authority,
 }
 
 impl Services {
@@ -36,8 +37,10 @@ impl Services {
                 youtube::DATA_API,
                 youtube::ANALYTICS_API,
             ),
-            google: Authority::new(transport.clone(), Endpoints::google(), PATIENCE),
-            instagram: InstagramClient::new(transport, instagram::API),
+            google: Authority::new(transport.clone(), &GOOGLE, Endpoints::google(), PATIENCE),
+            instagram: InstagramClient::new(transport.clone(), instagram::API),
+            tiktok: TiktokClient::new(transport.clone(), tiktok::API),
+            tiktok_login: Authority::new(transport, &TIKTOK, Endpoints::tiktok(), PATIENCE),
         })
     }
 
@@ -45,23 +48,41 @@ impl Services {
         match platform {
             Platform::Youtube => &self.youtube,
             Platform::Instagram => &self.instagram,
-            Platform::Tiktok => &UnreadTiktok,
+            Platform::Tiktok => &self.tiktok,
         }
     }
 
-    /// `known` is the client given last: its secret is the good one if it was replaced.
-    pub async fn refresh_google(
+    /// Where the platforms read with a consent ask for it.
+    pub fn authority(&self, platform: Platform) -> CoreResult<&Authority> {
+        match platform {
+            Platform::Youtube => Ok(&self.google),
+            Platform::Tiktok => Ok(&self.tiktok_login),
+            Platform::Instagram => Err(CoreError::Internal(
+                "Instagram is not read with a consent".to_owned(),
+            )),
+        }
+    }
+
+    /// The token to use, and the access to keep in place of `stored` when the authority replaced
+    /// its refresh token. `known` is the client given last: its secret is the good one if it was
+    /// replaced.
+    pub async fn refresh(
         &self,
+        platform: Platform,
         stored: &Secret,
         known: Option<Client>,
         now: Timestamp,
-    ) -> CoreResult<Live> {
+    ) -> CoreResult<(Live, Option<Secret>)> {
         let LastingAccess { client, refresh } = LastingAccess::from_secret(stored)?;
         let client = known
             .filter(|known| known.id == client.id)
             .unwrap_or(client);
-        let access = self.google.refresh(&client, &refresh).await?;
-        Live::new(access.token, now, access.lasts)
+        let refreshed = self.authority(platform)?.refresh(&client, &refresh).await?;
+        let live = Live::new(refreshed.access.token, now, refreshed.access.lasts)?;
+        let replaced = refreshed
+            .refresh
+            .map(|refresh| LastingAccess { client, refresh });
+        Ok((live, replaced.map(|access| access.to_secret()).transpose()?))
     }
 
     /// The token to use, and what to keep when it is a new one. The former one still works when it
@@ -94,45 +115,18 @@ impl Services {
     /// Best effort: the access is forgotten here in any case.
     pub async fn withdraw(&self, platform: Platform, stored: &Secret) {
         // Instagram has nothing to be told: its tokens are withdrawn on its website.
-        if platform != Platform::Youtube {
+        let Ok(authority) = self.authority(platform) else {
             return;
-        }
+        };
+        let name = authority.name();
         let farewell = async {
-            let access = LastingAccess::from_secret(stored)?;
-            self.google.revoke(&access.refresh).await
+            let LastingAccess { client, refresh } = LastingAccess::from_secret(stored)?;
+            authority.withdraw(&client, &refresh).await
         };
         match timeout(FAREWELL, farewell).await {
             Ok(Ok(())) => {}
-            Ok(Err(error)) => log::warn!("Google was not told that an access is over: {error}"),
-            Err(_) => log::warn!("Google was not told that an access is over: no answer"),
+            Ok(Err(error)) => log::warn!("{name} was not told that an access is over: {error}"),
+            Err(_) => log::warn!("{name} was not told that an access is over: no answer"),
         }
-    }
-}
-
-/// This version cannot read `TikTok`, and never keeps an access to it.
-struct UnreadTiktok;
-
-#[async_trait]
-impl VideoPlatform for UnreadTiktok {
-    fn platform(&self) -> Platform {
-        Platform::Tiktok
-    }
-
-    async fn channel(&self, _token: &Secret) -> CoreResult<RemoteChannel> {
-        Err(CoreError::NotConnected)
-    }
-
-    async fn videos(&self, _token: &Secret) -> CoreResult<Vec<RemoteVideo>> {
-        Err(CoreError::NotConnected)
-    }
-
-    async fn gains(
-        &self,
-        _token: &Secret,
-        _external_ids: &[String],
-        _from: Date,
-        _to: Date,
-    ) -> CoreResult<Option<Vec<RemoteGain>>> {
-        Err(CoreError::NotConnected)
     }
 }

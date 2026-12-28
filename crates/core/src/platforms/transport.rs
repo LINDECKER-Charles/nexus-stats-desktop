@@ -64,6 +64,24 @@ impl Transport {
         send(self.http.get(url)).await
     }
 
+    /// For the platforms that are read with a body.
+    pub async fn post_json(
+        &self,
+        address: &str,
+        parameters: &[(&str, &str)],
+        body: &serde_json::Value,
+        token: &Secret,
+    ) -> CoreResult<Answer> {
+        let url = with_parameters(address, parameters)?;
+        let request = self
+            .http
+            .post(url)
+            .bearer_auth(token.expose())
+            .header(CONTENT_TYPE, "application/json")
+            .body(body.to_string());
+        send(request).await
+    }
+
     pub async fn post_form(&self, address: &str, fields: &[(&str, &str)]) -> CoreResult<Answer> {
         let body = form_urlencoded::Serializer::new(String::new())
             .extend_pairs(fields)

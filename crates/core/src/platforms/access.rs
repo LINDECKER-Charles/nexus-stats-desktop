@@ -17,8 +17,8 @@ use crate::domain::{AccessGrant, AccessKind, Platform, PlatformAccess};
 use crate::error::{CoreError, CoreResult};
 use crate::secrets::{Secret, SecretStore};
 
-/// Those that can be connected. The others were never tried with a real account.
-const OFFERED: [Platform; 1] = [Platform::Youtube];
+/// Those that can be connected. Instagram was never tried with a real account.
+const OFFERED: [Platform; 2] = [Platform::Youtube, Platform::Tiktok];
 
 /// Held while an access is read, renewed or replaced, so that nothing of it is done twice.
 type Slot = Arc<tokio::sync::Mutex<Option<Live>>>;
@@ -132,27 +132,34 @@ impl Accesses {
     ) -> CoreResult<(Obtained, RemoteChannel)> {
         let access = access_name(member_id, platform);
         let obtained = match platform {
-            Platform::Youtube => self.ask_google(access, grant).await?,
+            Platform::Youtube | Platform::Tiktok => {
+                self.ask_consent(platform, access, grant).await?
+            }
             Platform::Instagram => self.accept_token(access, &grant)?,
-            Platform::Tiktok => return Err(not_offered()),
         };
         let channel = self.reader(platform).channel(&obtained.live.token).await?;
         Ok((obtained, channel))
     }
 
-    async fn ask_google(&self, access: String, grant: AccessGrant) -> CoreResult<Obtained> {
-        let client = match consent(grant)? {
+    async fn ask_consent(
+        &self,
+        platform: Platform,
+        access: String,
+        grant: AccessGrant,
+    ) -> CoreResult<Obtained> {
+        let authority = self.services.authority(platform)?;
+        let client = match consent(platform, grant)? {
             ConsentWith::Client(client) => client,
             ConsentWith::KnownClient => {
-                let known = self.client(Platform::Youtube).await?;
+                let known = self.client(platform).await?;
                 let missing = || CoreError::InvalidInput("no client is known yet".to_owned());
                 known.ok_or_else(missing)?
             }
         };
-        let consent = self.services.google.consent(&client, &self.browser).await?;
+        let consent = authority.consent(&client, &self.browser).await?;
         let live = Live::new(consent.access.token, self.clock.now(), consent.access.lasts)?;
         // Even when it was known: it may have been forgotten with another channel meanwhile.
-        let known = (client_name(Platform::Youtube), client.to_secret()?);
+        let known = (client_name(platform), client.to_secret()?);
         let lasting = LastingAccess {
             client,
             refresh: consent.refresh,
@@ -214,16 +221,20 @@ impl Connections for Accesses {
         let stored = self.vault.read(name.clone()).await?;
         let stored = stored.ok_or(CoreError::NotConnected)?;
         let renewed = match platform {
-            Platform::Youtube => {
+            Platform::Youtube | Platform::Tiktok => {
                 let known = self.client(platform).await?;
-                self.services.refresh_google(&stored, known, now).await?
+                let (live, replaced) = self.services.refresh(platform, &stored, known, now).await?;
+                // The former refresh token no longer works: an access that is not kept is lost.
+                if let Some(replaced) = replaced {
+                    self.vault.replace(vec![(name, replaced)]).await?;
+                }
+                live
             }
             Platform::Instagram => {
                 let (live, new) = self.services.renew_instagram(&stored, now).await?;
                 self.keep(name, new).await;
                 live
             }
-            Platform::Tiktok => return Err(CoreError::NotConnected),
         };
         let token = renewed.token.clone();
         *live = Some(renewed);

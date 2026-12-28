@@ -1,0 +1,116 @@
+//! Objects of the `TikTok` API v2, reduced to what is read.
+
+use jiff::Timestamp;
+use serde::Deserialize;
+use url::Url;
+
+use crate::domain::{VideoCounts, Visibility};
+use crate::error::{CoreError, CoreResult};
+use crate::platforms::{RemoteChannel, RemoteVideo, caption};
+
+const SITE: &str = "https://www.tiktok.com";
+
+#[derive(Deserialize)]
+pub struct Envelope<T> {
+    pub data: T,
+}
+
+#[derive(Deserialize)]
+pub struct UserData {
+    pub user: User,
+}
+
+#[derive(Deserialize)]
+pub struct User {
+    open_id: String,
+    #[serde(default)]
+    display_name: String,
+    #[serde(default)]
+    username: String,
+    follower_count: Option<u64>,
+}
+
+#[derive(Deserialize)]
+pub struct VideoPage {
+    #[serde(default)]
+    pub videos: Vec<Video>,
+    /// Milliseconds, before which the next page starts.
+    pub cursor: Option<i64>,
+    #[serde(default)]
+    pub has_more: bool,
+}
+
+#[derive(Deserialize)]
+pub struct Video {
+    pub id: String,
+    #[serde(default)]
+    title: String,
+    #[serde(default, rename = "video_description")]
+    description: String,
+    /// Seconds.
+    create_time: i64,
+    share_url: Option<String>,
+    view_count: Option<u64>,
+    like_count: Option<u64>,
+    comment_count: Option<u64>,
+}
+
+impl From<User> for RemoteChannel {
+    fn from(user: User) -> Self {
+        let url = if user.username.is_empty() {
+            format!("{SITE}/")
+        } else {
+            format!("{SITE}/@{}", user.username)
+        };
+        let name = if user.display_name.trim().is_empty() {
+            user.username
+        } else {
+            user.display_name
+        };
+        Self {
+            external_id: user.open_id,
+            name,
+            url,
+            followers: user.follower_count,
+        }
+    }
+}
+
+impl Video {
+    pub fn into_video(self) -> CoreResult<RemoteVideo> {
+        let published_at = Timestamp::from_second(self.create_time)
+            .map_err(|_| CoreError::PlatformUnavailable("unexpected date".to_owned()))?;
+        // Videos rarely have a title of their own: their caption stands for it.
+        let title = if self.title.trim().is_empty() {
+            &self.description
+        } else {
+            &self.title
+        };
+        Ok(RemoteVideo {
+            url: canonical(self.share_url.as_deref()),
+            title: caption::title("TikTok", title, published_at),
+            description: self.description,
+            external_id: self.id,
+            // Its address expires after six hours.
+            thumbnail_url: None,
+            // Only public videos are listed.
+            visibility: Visibility::Public,
+            published_at,
+            counts: VideoCounts {
+                views: self.view_count,
+                likes: self.like_count,
+                comments: self.comment_count,
+            },
+        })
+    }
+}
+
+/// Without what follows the path, which only tells where the link was shared from.
+fn canonical(share_url: Option<&str>) -> String {
+    let path = share_url
+        .and_then(|link| Url::parse(link).ok())
+        .filter(|url| url.scheme() == "https")
+        .filter(|url| matches!(url.host_str(), Some("www.tiktok.com" | "tiktok.com")))
+        .map_or_else(|| "/".to_owned(), |url| url.path().to_owned());
+    format!("{SITE}{path}")
+}

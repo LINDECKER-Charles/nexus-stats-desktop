@@ -4,16 +4,18 @@ use std::net::TcpStream;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use serde_json::{Value, json};
+use serde_json::Value;
 use url::Url;
-use wiremock::matchers::{method, path};
+use wiremock::matchers::{body_string_contains, method, path};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate, Times};
 
+pub use super::answers::*;
 use crate::domain::{AccessGrant, Platform};
 use crate::error::{CoreError, CoreResult};
 use crate::platforms::instagram::InstagramClient;
-use crate::platforms::oauth::{Authority, Endpoints};
+use crate::platforms::oauth::{Authority, Endpoints, GOOGLE, TIKTOK};
 use crate::platforms::services::Services;
+use crate::platforms::tiktok::TiktokClient;
 use crate::platforms::transport::Transport;
 use crate::platforms::youtube::YoutubeClient;
 use crate::platforms::{Accesses, Browser, Connections};
@@ -34,6 +36,9 @@ pub const RENEWED_TOKEN: &str = "SECRETrenewedtoken";
 
 pub const ALL_SCOPES: &str = "https://www.googleapis.com/auth/yt-analytics.readonly \
                               https://www.googleapis.com/auth/youtube.readonly";
+pub const TIKTOK_KEY: &str = "sometiktokkey";
+pub const ROTATED_TOKEN: &str = "SECRETrotatedtoken";
+pub const TIKTOK_SCOPES: &str = "video.list,user.info.stats,user.info.profile,user.info.basic";
 
 pub fn secret(text: &str) -> Secret {
     Secret::new(text.to_owned())
@@ -42,6 +47,13 @@ pub fn secret(text: &str) -> Secret {
 pub fn client_grant() -> AccessGrant {
     AccessGrant::Client {
         client_id: CLIENT_ID.to_owned(),
+        client_secret: CLIENT_SECRET.to_owned(),
+    }
+}
+
+pub fn tiktok_grant() -> AccessGrant {
+    AccessGrant::Client {
+        client_id: TIKTOK_KEY.to_owned(),
         client_secret: CLIENT_SECRET.to_owned(),
     }
 }
@@ -128,7 +140,7 @@ impl Browser for FakeBrowser {
         };
         let parameters = [("state", state.as_str()), answer];
         let target = Url::parse_with_params("http://127.0.0.1/", &parameters).unwrap();
-        let target = format!("/?{}", target.query().unwrap());
+        let target = format!("{}?{}", address.path(), target.query().unwrap());
         std::thread::spawn(move || visit(&host, &target));
         Ok(())
     }
@@ -233,6 +245,24 @@ impl Stage {
         }
     }
 
+    /// `TikTok` accepts everything, and replaces the refresh token when it is used.
+    pub async fn tiktok(&self) {
+        let grants = [
+            ("authorization_code", REFRESH_TOKEN),
+            ("refresh_token", ROTATED_TOKEN),
+        ];
+        for (grant, refresh_token) in grants {
+            Mock::given(method("POST"))
+                .and(path("/tiktok/token"))
+                .and(body_string_contains(format!("grant_type={grant}")))
+                .respond_with(tiktok_token(TIKTOK_SCOPES, refresh_token))
+                .mount(&self.server)
+                .await;
+        }
+        self.answers("GET", "/tiktok/v2/user/info/", tiktok_user())
+            .await;
+    }
+
     pub async fn connect_youtube(&self, member_id: u32) {
         let grant = self
             .accesses
@@ -248,49 +278,18 @@ pub fn services(address: &str, patience: Duration) -> Services {
         token: format!("{address}/token"),
         revoke: format!("{address}/revoke"),
     };
+    let tiktok = format!("{address}/tiktok");
+    let tiktok_endpoints = Endpoints {
+        authorize: format!("{tiktok}/authorize"),
+        token: format!("{tiktok}/token"),
+        revoke: format!("{tiktok}/revoke"),
+    };
     let (data, analytics) = (format!("{address}/data"), format!("{address}/analytics"));
     Services {
         youtube: YoutubeClient::new(transport.clone(), &data, &analytics),
-        google: Authority::new(transport.clone(), endpoints, patience),
-        instagram: InstagramClient::new(transport, &format!("{address}/instagram")),
+        google: Authority::new(transport.clone(), &GOOGLE, endpoints, patience),
+        instagram: InstagramClient::new(transport.clone(), &format!("{address}/instagram")),
+        tiktok: TiktokClient::new(transport.clone(), &tiktok),
+        tiktok_login: Authority::new(transport, &TIKTOK, tiktok_endpoints, patience),
     }
-}
-
-pub fn ok(body: &Value) -> ResponseTemplate {
-    ResponseTemplate::new(200).set_body_json(body)
-}
-
-pub fn google_token(scopes: &str) -> ResponseTemplate {
-    ok(&json!({
-        "access_token": ACCESS_TOKEN, "expires_in": 3599, "refresh_token": REFRESH_TOKEN,
-        "scope": scopes, "token_type": "Bearer"
-    }))
-}
-
-pub fn google_error(status: u16, reason: &str) -> ResponseTemplate {
-    ResponseTemplate::new(status).set_body_json(json!({ "error": {
-        "code": status, "message": "some text",
-        "errors": [{ "message": "some text", "domain": "global", "reason": reason }]
-    } }))
-}
-
-pub fn instagram_error(status: u16, code: i64) -> ResponseTemplate {
-    ResponseTemplate::new(status).set_body_json(json!({ "error": {
-        "message": "some text", "type": "OAuthException", "code": code, "fbtrace_id": "abc"
-    } }))
-}
-
-pub fn youtube_channel() -> ResponseTemplate {
-    ok(&json!({ "items": [{
-        "id": "UCsome", "snippet": { "title": "Some Channel" },
-        "statistics": { "subscriberCount": "1230", "videoCount": "3", "viewCount": "9" },
-        "contentDetails": { "relatedPlaylists": { "likes": "LL", "uploads": "UUsome" } }
-    }] }))
-}
-
-pub fn instagram_account() -> ResponseTemplate {
-    ok(
-        &json!({ "user_id": "17841400000000001", "username": "some.author", "id": "42",
-        "followers_count": 77 }),
-    )
 }

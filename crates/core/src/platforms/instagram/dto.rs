@@ -1,17 +1,16 @@
 //! Objects of the Instagram API with Instagram Login, reduced to what is read.
 
 use jiff::Timestamp;
-use jiff::tz::TimeZone;
 use serde::Deserialize;
 use url::Url;
 
 use super::incomplete;
 use crate::domain::{VideoCounts, Visibility};
 use crate::error::CoreResult;
+use crate::platforms::caption;
 use crate::platforms::{RemoteChannel, RemoteVideo};
 
 const SITE: &str = "https://www.instagram.com";
-const MAX_TITLE_LENGTH: usize = 100;
 
 /// The guide shows the account within a list, the reference shows it alone.
 #[derive(Deserialize)]
@@ -125,7 +124,8 @@ impl Media {
         RemoteVideo {
             external_id: self.id,
             url: canonical(self.permalink.as_deref()),
-            title: title(&description, self.timestamp),
+            // Instagram has no titles.
+            title: caption::title("Instagram", &description, self.timestamp),
             description,
             // Its address expires, on a host that changes.
             thumbnail_url: None,
@@ -158,18 +158,4 @@ fn canonical(permalink: Option<&str>) -> String {
         .filter(|url| matches!(url.host_str(), Some("www.instagram.com" | "instagram.com")))
         .map_or_else(|| "/".to_owned(), |url| url.path().to_owned());
     format!("{SITE}{path}")
-}
-
-/// Instagram has no titles: the first line of the caption stands for it, else the day.
-fn title(caption: &str, published_at: Timestamp) -> String {
-    let line = caption.lines().map(str::trim).find(|line| !line.is_empty());
-    let Some(line) = line else {
-        let day = published_at.to_zoned_datetime(TimeZone::UTC).date();
-        return format!("Instagram, {day}");
-    };
-    if line.chars().count() <= MAX_TITLE_LENGTH {
-        return line.to_owned();
-    }
-    let cut: String = line.chars().take(MAX_TITLE_LENGTH - 1).collect();
-    format!("{}…", cut.trim_end())
 }

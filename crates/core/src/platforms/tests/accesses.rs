@@ -35,12 +35,20 @@ fn renewal() -> ResponseTemplate {
 async fn lists_what_can_be_connected() {
     let stage = Stage::new().await;
     stage.google().await;
+    // Instagram was never tried with a real account.
     let expected = |client_known| {
-        [PlatformAccess {
-            platform: Platform::Youtube,
-            kind: AccessKind::Consent,
-            client_known,
-        }]
+        [
+            PlatformAccess {
+                platform: Platform::Youtube,
+                kind: AccessKind::Consent,
+                client_known,
+            },
+            PlatformAccess {
+                platform: Platform::Tiktok,
+                kind: AccessKind::Consent,
+                client_known: false,
+            },
+        ]
     };
     assert_eq!(
         stage.accesses.platform_access().await.unwrap(),

@@ -1,7 +1,7 @@
 //! What the user pastes, checked before it is used.
 
 use super::oauth::Client;
-use crate::domain::AccessGrant;
+use crate::domain::{AccessGrant, Platform};
 use crate::error::{CoreError, CoreResult};
 use crate::secrets::Secret;
 
@@ -15,7 +15,7 @@ pub(super) enum ConsentWith {
     Client(Client),
 }
 
-pub(super) fn consent(grant: AccessGrant) -> CoreResult<ConsentWith> {
+pub(super) fn consent(platform: Platform, grant: AccessGrant) -> CoreResult<ConsentWith> {
     match grant {
         AccessGrant::KnownClient => Ok(ConsentWith::KnownClient),
         AccessGrant::Client {
@@ -23,13 +23,8 @@ pub(super) fn consent(grant: AccessGrant) -> CoreResult<ConsentWith> {
             client_secret,
         } => {
             let id = pasted(&client_id, "client ID", MAX_CLIENT_FIELD)?;
-            // The ID goes to the address bar of the browser: the secret must not be taken for it.
-            if !id.ends_with(CLIENT_ID_SUFFIX) {
-                return Err(CoreError::InvalidInput(format!(
-                    "a client ID ends with '{CLIENT_ID_SUFFIX}'"
-                )));
-            }
             let secret = pasted(&client_secret, "client secret", MAX_CLIENT_FIELD)?;
+            check_order(platform, &id, &secret)?;
             Ok(ConsentWith::Client(Client {
                 id,
                 secret: Secret::new(secret),
@@ -37,6 +32,22 @@ pub(super) fn consent(grant: AccessGrant) -> CoreResult<ConsentWith> {
         }
         AccessGrant::Token { .. } => Err(unsuited()),
     }
+}
+
+/// The ID goes to the address bar of the browser: the secret must not be taken for it. Only Google
+/// gives its IDs a form that tells them apart; `TikTok` documents none.
+fn check_order(platform: Platform, id: &str, secret: &str) -> CoreResult<()> {
+    if platform == Platform::Youtube && !id.ends_with(CLIENT_ID_SUFFIX) {
+        return Err(CoreError::InvalidInput(format!(
+            "a client ID ends with '{CLIENT_ID_SUFFIX}'"
+        )));
+    }
+    if id == secret {
+        return Err(CoreError::InvalidInput(
+            "the client ID and its secret are the same".to_owned(),
+        ));
+    }
+    Ok(())
 }
 
 pub(super) fn token(grant: &AccessGrant) -> CoreResult<Secret> {
