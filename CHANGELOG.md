@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Added
 
 - TikTok videos: connect the account with the client of a sandbox of your own TikTok app, then follow its public videos
@@ -19,6 +21,8 @@ All notable changes are documented here. The format follows
 ### Changed
 
 - Private videos are no longer read: they leave the library like deleted ones.
+- **A database opened by this version cannot be opened by 0.3.0 again.** Copy the
+  [data folder](PRIVACY.md#what-the-app-stores) first if you may want to go back.
 - The chart of a video says that the gains of each day come two or three days later, while it shows the values at the
   end of each day.
 
@@ -95,7 +99,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.1.0...v0.2.0
