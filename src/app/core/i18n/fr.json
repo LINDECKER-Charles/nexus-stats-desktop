@@ -121,6 +121,18 @@
     "followers": {
       "one": "{{count}} abonné",
       "other": "{{count}} abonnés"
+    },
+    "activeMods": {
+      "one": "{{count}} mod actif",
+      "other": "{{count}} mods actifs"
+    },
+    "followedVideos": {
+      "one": "{{count}} vidéo suivie",
+      "other": "{{count}} vidéos suivies"
+    },
+    "videosLeftOutBefore": {
+      "one": "{{count}} vidéo absente du chiffre précédent",
+      "other": "{{count}} vidéos absentes du chiffre précédent"
     }
   },
   "metrics": {
@@ -135,7 +147,8 @@
   "counters": {
     "views": "Vues",
     "likes": "J’aime",
-    "comments": "Commentaires"
+    "comments": "Commentaires",
+    "followers": "Abonnés"
   },
   "typed": {
     "since": "depuis le {{date}}",
@@ -200,9 +213,20 @@
     "changeDay": "Parcourir les jours",
     "firstDayTitle": "Premier jour de suivi",
     "firstDayMessage": "L’API de Nexus Mods ne donne pas les téléchargements, kudos et vues du profil des jours passés : les gains sont comptés à partir de maintenant. Les endorsements des 30 derniers jours sont déjà là.",
-    "activeMods": "Mods actifs",
     "notObserved": "L’application n’a pas tourné ce jour-là : ses téléchargements, kudos et vues du profil sont inconnus.",
-    "notObservedYet": "Les téléchargements, kudos et vues du profil n’ont pas encore été relevés aujourd’hui."
+    "notObservedYet": "Les téléchargements, kudos et vues du profil n’ont pas encore été relevés aujourd’hui.",
+    "typePosts": "Saisir les posts",
+    "eve": "Veille : {{value}}",
+    "earlier": "Le {{date}} : {{value}}",
+    "gainedThatDay": "{{value}} ce jour-là, selon la plateforme",
+    "noVideoFollowed": "Aucune vidéo suivie pour l’instant.",
+    "videosNotRead": "Vidéos pas encore relevées.",
+    "videosReadOn": "Derniers chiffres relevés le {{date}}.",
+    "gainsLate": "La plateforme donne les gains d’un jour deux à trois jours plus tard.",
+    "videosLeftOutBefore": {
+      "one": "{{count}} vidéo n’est pas dans les chiffres précédents",
+      "other": "{{count}} vidéos ne sont pas dans les chiffres précédents"
+    }
   },
   "chart": {
     "metric": "Statistique",
@@ -356,8 +380,11 @@
       "late": "Donné par YouTube avec deux ou trois jours de retard.",
       "notGiven": "Non donné par la plateforme",
       "nothing": "Pas encore de chiffre à afficher",
-      "nothingWhy": "Aucun n’a encore été reçu pour cette vidéo."
-    }
+      "nothingWhy": "Aucun n’a encore été reçu pour cette vidéo.",
+      "coming": "YouTube donne les gains de chaque jour deux à trois jours plus tard : d’ici là, chaque barre est la valeur à la fin d’un jour."
+    },
+    "analyse": "Analyser cette vidéo",
+    "analyseNamed": "Analyser « {{title}} »"
   },
   "connect": {
     "title": "Connecter {{platform}}",

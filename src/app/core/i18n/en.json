@@ -121,6 +121,18 @@
     "followers": {
       "one": "{{count}} follower",
       "other": "{{count}} followers"
+    },
+    "activeMods": {
+      "one": "{{count}} active mod",
+      "other": "{{count}} active mods"
+    },
+    "followedVideos": {
+      "one": "{{count}} followed video",
+      "other": "{{count}} followed videos"
+    },
+    "videosLeftOutBefore": {
+      "one": "{{count}} video not in the earlier figure",
+      "other": "{{count}} videos not in the earlier figure"
     }
   },
   "metrics": {
@@ -135,7 +147,8 @@
   "counters": {
     "views": "Views",
     "likes": "Likes",
-    "comments": "Comments"
+    "comments": "Comments",
+    "followers": "Followers"
   },
   "typed": {
     "since": "since {{date}}",
@@ -200,9 +213,20 @@
     "changeDay": "Browse days",
     "firstDayTitle": "First day of tracking",
     "firstDayMessage": "The Nexus Mods API does not give the downloads, kudos and profile views of past days: gains are counted from now on. Endorsements of the last 30 days are already here.",
-    "activeMods": "Active mods",
     "notObserved": "The app did not run that day: its downloads, kudos and profile views are unknown.",
-    "notObservedYet": "Downloads, kudos and profile views have not been read yet today."
+    "notObservedYet": "Downloads, kudos and profile views have not been read yet today.",
+    "typePosts": "Type the posts",
+    "eve": "Day before: {{value}}",
+    "earlier": "{{date}}: {{value}}",
+    "gainedThatDay": "{{value}} that day, according to the platform",
+    "noVideoFollowed": "No video followed yet.",
+    "videosNotRead": "Videos not read yet.",
+    "videosReadOn": "Latest figures read on {{date}}.",
+    "gainsLate": "The platform gives the gains of a day two or three days later.",
+    "videosLeftOutBefore": {
+      "one": "{{count}} video is not in the earlier figures",
+      "other": "{{count}} videos are not in the earlier figures"
+    }
   },
   "chart": {
     "metric": "Statistic",
@@ -356,8 +380,11 @@
       "late": "Given by YouTube two or three days late.",
       "notGiven": "Not given by the platform",
       "nothing": "No figure to show yet",
-      "nothingWhy": "None has been received for this video yet."
-    }
+      "nothingWhy": "None has been received for this video yet.",
+      "coming": "YouTube gives the gains of each day two or three days later: until then, each bar is the value at the end of a day."
+    },
+    "analyse": "Analyse this video",
+    "analyseNamed": "Analyse “{{title}}”"
   },
   "connect": {
     "title": "Connect {{platform}}",
