@@ -28,7 +28,7 @@
         <div class="brand">
           <img class="brand__logo" src="brand/logo.svg" alt="" width="80" height="80" />
           <h1 class="nsd-heading-lg">
-            {{ (adding ? 'onboarding.addTitle' : 'app.name') | transloco }}
+            {{ (adding ? 'onboarding.addTitle' : title()) | transloco }}
           </h1>
           <p class="nsd-body-lg">
             {{ (adding ? 'onboarding.addHint' : 'app.tagline') | transloco }}

@@ -5,6 +5,7 @@ import { mdiDownloadOutline } from '@mdi/js';
 import { interval } from 'rxjs';
 import { Translator } from '../core/i18n/translator';
 import { NexusStatsApi } from '../core/ipc/nexus-stats-api';
+import { SessionStore } from '../core/state/session.store';
 import { Button } from '../shared/button/button';
 import { Dialogs } from '../shared/dialog/dialogs';
 import { Icon } from '../shared/icon/icon';
@@ -18,6 +19,7 @@ export class UpdateStore {
   readonly version = signal<string | null>(null);
   readonly busy = signal(false);
   constructor() {
+    if (!inject(SessionStore).isDesktop()) return;
     void this.check();
     if (!this.api.previewCloud) {
       interval(6 * 60 * 60 * 1000)

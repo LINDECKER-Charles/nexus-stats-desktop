@@ -1,11 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { fakeApi, provideFakeApi } from '../../testing/provide-fake-api';
 import { provideI18n } from '../core/i18n/i18n.providers';
+import { SessionStore } from '../core/state/session.store';
 import { Dialogs } from '../shared/dialog/dialogs';
 import { Toasts } from '../shared/toast/toasts';
 import { UpdateStore } from './update-control';
 
 describe('UpdateStore', () => {
+  it('skips the desktop updater on Android', () => {
+    const api = fakeApi();
+    const check = vi.spyOn(api, 'updateCheck');
+    TestBed.configureTestingModule({
+      providers: [
+        provideFakeApi(api),
+        provideI18n(),
+        { provide: SessionStore, useValue: { isDesktop: () => false } },
+      ],
+    });
+    TestBed.inject(UpdateStore);
+    expect(check).not.toHaveBeenCalled();
+  });
   afterEach(() => vi.useRealTimers());
   it('distinguishes an unreachable service from a current version and lets the user retry', async () => {
     const api = fakeApi();

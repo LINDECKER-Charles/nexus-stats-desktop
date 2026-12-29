@@ -63,6 +63,7 @@
   },
   "app": {
     "name": "Nexus Stats Desktop",
+    "mobileName": "Nexus Stats",
     "tagline": "Vos statistiques Nexus Mods à portée de main"
   },
   "common": {

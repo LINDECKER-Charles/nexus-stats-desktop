@@ -31,3 +31,14 @@ writeFileSync(
   app + '/tauri.properties',
   `tauri.android.versionCode=${code}\ntauri.android.versionName=${version}\n`,
 );
+
+// The webview has a dark background even when Android uses its light theme.
+const activity = src + '/java/io/github/lindeckercharles/nexusstats/MainActivity.kt';
+const kotlin = readFileSync(activity, 'utf8');
+const dark = 'androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)';
+const styled = kotlin.replace(
+  'enableEdgeToEdge()',
+  'enableEdgeToEdge(statusBarStyle = ' + dark + ', navigationBarStyle = ' + dark + ')',
+);
+if (!styled.includes(dark)) throw new Error('Review Android system bars');
+writeFileSync(activity, styled);
