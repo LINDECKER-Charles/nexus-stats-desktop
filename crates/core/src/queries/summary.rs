@@ -48,7 +48,15 @@ struct Bounds {
 impl Bounds {
     fn load(conn: &Connection, today: Date) -> CoreResult<Self> {
         let first = conn
-            .prepare_cached("SELECT MIN(day) AS day FROM daily_stats")?
+            .prepare_cached(
+                "SELECT MIN(day) AS day FROM (
+                SELECT MIN(day) AS day FROM daily_stats
+                UNION ALL SELECT (SELECT MIN(day) FROM video_stats WHERE video_id = v.id)
+                    FROM videos v WHERE v.followed
+                UNION ALL SELECT (SELECT MIN(day) FROM video_gains WHERE video_id = v.id)
+                    FROM videos v WHERE v.followed
+            )",
+            )?
             .query_row([], |row| optional_day(row, "day"))?;
         Ok(Self {
             // The clock can step back before the first observation.
@@ -91,7 +99,7 @@ fn build(
         previous_account_gains: account_gains.get(&eve).copied(),
         posts: posts::of_day(conn, day, &mods)?,
         platforms: platform_days::of_day(conn, day)?,
-        videos: platform_days::videos_on(conn, day)?,
+        videos: platform_days::videos_on(conn, clock, day)?,
         mods,
         first_day: bounds.first,
         last_day: bounds.last,

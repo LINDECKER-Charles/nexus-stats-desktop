@@ -31,10 +31,10 @@ interface Views {
   selector: 'app-videos-band',
   imports: [FullNumberPipe, Icon, PluralPipe, SummaryBandView, TranslocoPipe, UnknownValue],
   template: `
-    <details class="fold" open>
+    <details class="fold">
       <summary class="fold__line">
         <span class="fold__icon"><app-icon [path]="icons.videos" [size]="20" /></span>
-        <h3 class="fold__name">{{ 'nav.videos' | transloco }}</h3>
+        <h3 class="fold__name">{{ 'summary.videoHistory' | transloco }}</h3>
         <span class="views">
           @for (item of views(); track item.platform) {
             <span class="view">

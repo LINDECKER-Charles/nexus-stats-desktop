@@ -1,7 +1,7 @@
 //! What the followed videos of each platform did on a local day.
 //!
-//! Counters are added up within one platform only and shown as the platform gave them: `YouTube`
-//! forbids figures computed from its own, so no difference is ever made here.
+//! This history keeps the original readings for each platform. The daily ranking
+//! computes changes per video before grouping them by mod and platform.
 
 use jiff::civil::Date;
 use serde::{Deserialize, Serialize};

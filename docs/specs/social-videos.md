@@ -27,8 +27,9 @@ Posts under a mod stay typed by the user, on `/mods/posts`.
   figures and its mods.
 - **Reading of a day.** The last values read that day. `previous` is the last value of an earlier day.
 - **Unknown is not zero.** A counter that the platform does not give is `null`, and counted apart in the totals.
-- **No computed figure.** The UI never shows a difference, a rate or a sum over platforms. It shows `previous` as it is.
-  Gains per day are those of `gained`, which YouTube gives, two or three days late.
+- **Period changes.** Prefer platform reports per video, counter and day. Use changes between
+  observations wholly inside the requested window, including the preceding baseline. Show gaps
+  as unknown or partial. Never sum across platforms.
 - **Suggestions**, for a video linked to no mod, in this order: the tracked mods whose Nexus Mods address is in the
   description, else those whose whole name is in the title. Case and accents do not count. Never applied by itself.
 - **Alerts.** The first reading of a video is silent. Then `videoActivity` fires each time the counter is higher than at
@@ -97,10 +98,9 @@ Every change is announced by `data-changed`.
   gives them, else the value at the end of each day, with a note that the gains come later. Each row of a list leads
   there through its chart icon.
 - **Mod**, tab *Videos*: the videos about it and their totals.
-- **Dashboard**, daily summary: after the band of Nexus Mods, one folded line *Videos* with the views of the followed
-  videos of each connected platform, side by side, never added together; nothing else, no label. Unfolded, one band per
-  platform: totals of the followed videos at the end of the day and the previous total as it is, never their difference;
-  the gains of the day only when the platform gives them; how many videos the previous total leaves out; followers.
+- **Dashboard**, daily summary, *Videos* tab. Rank by mod and platform for 1, 7 or 30 days ending
+  on the selected date. Count each publication once in its platform, including shared videos.
+  Expand a mod to see individual posts. The history band keeps readings and followers for comparison.
 - **Alerts**: a rule may be about the videos. **Activity**: a filter *Videos*.
 - **Settings**, *Platforms*: connect, state of each channel, disconnect with a confirmation that says what is erased.
 - **Connecting**: a dialog with the numbered steps for that platform, a link to the page to open, the fields, then

@@ -1,0 +1,29 @@
+<dl>
+  @for (key of counters; track key) {
+    @let metric = metrics()[key];
+    <div>
+      <dt [class.nsd-sr-only]="!labels()">{{ 'counters.' + key | transloco }}</dt>
+      <dd class="change">
+        <app-icon [path]="icons[key]" [size]="16" />
+        <app-delta [value]="metric.gain" />
+        @if (metric.partial && metric.gain !== null) {
+          <sup [title]="'summary.partialMetric' | transloco">*</sup>
+          <span class="nsd-sr-only">{{ 'summary.partialMetric' | transloco }}</span>
+        }
+      </dd>
+      <dd class="total">
+        <span class="nsd-sr-only">{{ 'summary.total' | transloco }}</span>
+        @if (metric.total !== null) {
+          {{ metric.total | fullNumber }}
+          @if (metric.totalPartial) {
+            <sup [title]="'summary.partialMetric' | transloco">*</sup>
+            <span class="nsd-sr-only">{{ 'summary.partialMetric' | transloco }}</span>
+          }
+        } @else {
+          <span aria-hidden="true">—</span>
+          <span class="nsd-sr-only">{{ 'common.notObserved' | transloco }}</span>
+        }
+      </dd>
+    </div>
+  }
+</dl>

@@ -10,8 +10,8 @@ mods: by themselves, with a history and alerts. Typing them was ruled out by the
 No platform gives these counters without a key or a login. Checked at the source on 2026-12-27:
 
 - **YouTube.** Figures read without the consent of the channel owner may not be kept more than 30 days. With it, they
-  may be kept as long as the consent is checked every 30 days, and erased when it is withdrawn. Figures computed from
-  them (a gain, a rate) are forbidden, but the Analytics API gives the gains of each day itself. A project in
+  may be kept as long as the consent is checked every 30 days, and erased when it is withdrawn.
+  The Analytics API gives the gains of each day. A project in
   *Personal mode* only works for the Google account that created it, without verification nor expiry.
 - **Instagram.** Business and Creator accounts can be read by their owner without a review, with a token of 60 days
   that the application can renew without any secret.
@@ -27,9 +27,10 @@ No platform gives these counters without a key or a login. Checked at the source
   Nothing secret is in the repository or in the installers.
 - Only the account of the user is read, with read-only scopes.
 - Accesses are kept in the credential store of the system, never in a database, a log or the UI.
-- A counter is shown as the platform gave it, next to the previous one. Gains per day come from the platform, or are
-  not shown. The total of several videos is: the guide of YouTube accepts it, and only the owner of the channel sees it.
-  Totals never add two platforms together.
+- Updated 2026-12-29. Preserve original readings and reports. The private daily summary can
+  also compare readings of the same counter on a video and total one platform at a time,
+  following the [examples of acceptable metrics](https://developers.google.com/youtube/terms/developer-policies-guide#acceptable_metrics).
+  Identify observed changes and missing data in the UI.
 - What was read on a platform is erased when the user disconnects it, and 30 days after its last accepted access.
 - Videos are read apart from Nexus Mods. A platform that fails never delays nor fails a synchronisation.
 

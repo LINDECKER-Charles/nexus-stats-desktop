@@ -1,52 +1,91 @@
-@if (summary().platforms.length > 0) {
-  <app-videos-band [platforms]="summary().platforms" [day]="summary().day" />
-}
-@for (group of groups(); track group[0]) {
-  <section>
-    <h3 class="nsd-semibold">{{ group[1].name ?? ('videos.noMod' | transloco) }}</h3>
-    @for (platform of group[1].platforms; track platform[0]) {
-      @let brand = brands[platform[0]];
-      <h4><app-icon [path]="brand.icon" [size]="18" />{{ brand.name }}</h4>
-      @for (row of platform[1]; track row.video.id) {
-        <article>
-          <span class="video-mark">
-            <app-video-thumbnail [video]="row.video" />
-            <span
-              class="video-badge"
-              [attr.data-platform]="platform[0]"
-              role="img"
-              [attr.aria-label]="brand.name"
-            >
-              <app-icon [path]="brand.icon" [size]="16" />
-            </span>
-          </span>
-          <div class="video-heading">
-            <h5 class="nsd-semibold">{{ row.video.title }}</h5>
-            @if (row.readOn) {
-              <p>{{ 'summary.videoTotals' | transloco: { date: row.readOn | nearDate } }}</p>
-            } @else {
-              <p>{{ 'summary.videosNotRead' | transloco }}</p>
-            }
-          </div>
-          <dl>
-            @for (key of counters; track key) {
-              <div>
-                <dt>{{ 'counters.' + key | transloco }}</dt>
-                <dd class="nsd-strong">
-                  {{ row.totals[key] === null ? '—' : (row.totals[key] | fullNumber) }}
-                </dd>
-                @if (row.gained[key] !== null) {
-                  <dd>{{ { kind: 'gained', value: row.gained[key] } | bandNote }}</dd>
-                }
-              </div>
-            }
-          </dl>
-        </article>
+@let report = data();
+@if (summary().videos.length) {
+  <div class="period">
+    <app-tabs
+      appearance="segmented"
+      [label]="'chart.range' | transloco"
+      [options]="[
+        { value: 1, label: 'chart.day' | transloco },
+        { value: 7, label: 'chart.days' | transloco: { count: 7 } },
+        { value: 30, label: 'chart.days' | transloco: { count: 30 } },
+      ]"
+      [(value)]="days"
+    />
+    <span aria-live="polite">
+      @if (days() > 1) {
+        {{ start() | nearDate }} –
       }
+      {{ summary().day | nearDate }}
+    </span>
+  </div>
+}
+@if (report.platforms.length) {
+  <div class="overview">
+    @for (item of report.platforms; track item.platform) {
+      @let brand = brands[item.platform];
+      <div class="platform">
+        <button
+          type="button"
+          class="brand"
+          [class.selected]="filter() === item.platform"
+          [disabled]="report.platforms.length < 2"
+          [attr.aria-pressed]="filter() === item.platform"
+          [title]="
+            report.platforms.length > 1
+              ? ('summary.filterPlatform' | transloco: { name: brand.name })
+              : brand.name
+          "
+          (click)="toggle(item.platform)"
+        >
+          <app-icon [path]="brand.icon" [size]="22" />
+          <span>{{ brand.name }}</span>
+        </button>
+        <app-video-metrics [metrics]="item.metrics" [labels]="$first" />
+      </div>
     }
-  </section>
-} @empty {
-  @if (!summary().platforms.length) {
-    <p class="empty">{{ 'summary.noVideoFollowed' | transloco }}</p>
+  </div>
+  <details class="legend">
+    <summary>
+      <app-icon [path]="icons.info" [size]="16" />
+      {{ (report.observed ? 'summary.videoObserved' : 'summary.videoLegend') | transloco }}
+      @if (hasPartial()) {
+        {{ 'summary.videoPartial' | transloco }}
+      }
+    </summary>
+    <p>{{ 'summary.videoSource' | transloco }}</p>
+    <p>{{ 'summary.videoOrder' | transloco }}</p>
+  </details>
+  @if (report.active.length) {
+    <ol class="ranking">
+      @for (group of report.active; track group.key) {
+        <li><app-video-mod-row [group]="group" [rank]="$index + 1" /></li>
+      }
+    </ol>
+  } @else {
+    <p class="empty">
+      {{
+        (report.unknown.length ? 'summary.videoNoComparison' : 'summary.videoNoChange') | transloco
+      }}
+    </p>
   }
+  @for (section of secondary(); track section.label) {
+    @if (section.groups.length) {
+      <details class="fold" [open]="!report.active.length && section.groups === report.unknown">
+        <summary>
+          <app-icon [path]="icons.expand" [size]="20" />
+          {{ section.label | transloco }} ({{ section.groups.length }})
+        </summary>
+        @for (group of section.groups; track group.key) {
+          <app-video-mod-row [group]="group" [rank]="section.offset + $index + 1" />
+        }
+      </details>
+    }
+  }
+} @else {
+  <p class="empty">
+    {{ (summary().videos.length ? 'summary.videoNoneYet' : 'summary.noVideoFollowed') | transloco }}
+  </p>
+}
+@if (summary().platforms.length) {
+  <app-videos-band [platforms]="summary().platforms" [day]="summary().day" />
 }

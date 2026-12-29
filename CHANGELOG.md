@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.4] - 2026-12-29
+
+### Changed
+
+- Rank video activity by mod and platform for the selected day or the last 7 or 30 days.
+  Expand a mod to inspect each publication. Platform totals count shared videos once.
+- Prefer reported daily figures and use observed changes between comparable readings
+  where needed. Distinguish incomplete periods, unknown counters and actual zeroes.
+
 ## [0.7.3] - 2026-12-28
 
 ### Added
@@ -174,7 +183,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.4...HEAD
+[0.7.4]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.0...v0.7.1

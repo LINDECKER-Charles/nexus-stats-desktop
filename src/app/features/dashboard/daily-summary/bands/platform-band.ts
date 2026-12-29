@@ -16,8 +16,8 @@ const COUNTERS: readonly (readonly [Counter, string])[] = [
 ];
 
 /**
- * Totals of the followed videos as the platform gave them, next to those of the day before. No
- * difference is made: the platforms forbid figures computed from theirs.
+ * Keep the original totals for comparison. Their sets of followed videos can differ.
+ * The activity ranking above compares individual publications instead.
  */
 export function platformBand(figures: PlatformDay, day: string): SummaryBand {
   const { platform, videos } = figures;

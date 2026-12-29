@@ -1,0 +1,62 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  color: var(--nsd-text-subdued);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+dt {
+  color: var(--nsd-text-translucent-moderate);
+  @include title(10px);
+  margin-bottom: 2px;
+}
+@container (width < 315px) {
+  dt {
+    font-size: 10px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+.change {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.change app-delta {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  letter-spacing: normal;
+  white-space: normal;
+}
+
+.total {
+  @include body-sm;
+}
+
+dd {
+  overflow-wrap: anywhere;
+}
+
+@container (width < 300px) {
+  dl {
+    text-align: left;
+    gap: 4px;
+  }
+  .change {
+    justify-content: flex-start;
+    gap: 2px;
+  }
+}
