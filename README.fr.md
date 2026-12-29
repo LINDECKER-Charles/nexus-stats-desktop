@@ -51,6 +51,8 @@ Ces écrans montrent des données d'exemple.
 
 ## Installation
 
+Sur téléphone, suivez les [instructions Android](#android).
+
 Téléchargez l'installeur de votre système depuis la page
 [Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) : Windows (`.exe`), macOS
 (`.dmg` universel) ou Linux (`.AppImage`, `.deb`, `.rpm`). Chaque release contient un fichier `SHA256SUMS`.
@@ -65,7 +67,7 @@ Téléchargez l'installeur de votre système depuis la page
 
 Ne le faites que pour un fichier téléchargé depuis ce dépôt. Sinon, [compilez-la vous-même](#développement).
 
-## Mises à jour
+## Mises à jour sur ordinateur
 
 Au démarrage puis toutes les six heures, l’application vérifie la dernière version stable sur GitHub.
 Une flèche de téléchargement apparaît à côté du nuage si une version plus récente est disponible.
@@ -130,10 +132,14 @@ l'interface (`src`) est en Angular 22 et Ionic 9 et passe par un pont typé. Dé
   de la garder en arrière-plan.
 - L'API publique n'est pas versionnée : un changement côté Nexus Mods peut casser l'application jusqu'à sa mise à jour.
 
-## Mobile
+## Android
 
-L'architecture est prête pour Android et iOS (métier indépendant de la coque, interface adaptative), mais aucune version
-mobile n'est livrée ni testée. La synchronisation en arrière-plan y demanderait sa propre implémentation.
+Téléchargez l’[APK Android 64 bits](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/latest) sur votre téléphone (ARM64 ou x86-64).
+Ouvrez le fichier pour l’installer. Pour les mises à jour, installez le nouvel APK par-dessus l’ancien.
+
+Si votre PC est déjà associé, touchez le nuage sur l’écran d’accueil, puis **Ouvrir le site**.
+Créez un nouveau code dans le même compte et collez-le sous cinq minutes dans **Associer cet appareil**.
+Laissez l’application ouverte pendant le premier échange. Android peut suspendre les échanges en arrière-plan.
 
 ## Documentation et communauté
 

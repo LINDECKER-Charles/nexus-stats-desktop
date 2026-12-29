@@ -31,7 +31,7 @@ impl Transport {
             ),
             (HeaderName::from_static("application-version"), version),
         ]);
-        let http = Client::builder()
+        let http = crate::http::http_client_builder()?
             .user_agent(format!("{APPLICATION}/{app_version}"))
             .default_headers(headers)
             .connect_timeout(CONNECT_TIMEOUT)

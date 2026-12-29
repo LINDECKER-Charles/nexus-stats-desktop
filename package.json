@@ -1,6 +1,6 @@
 {
   "name": "nexus-stats-desktop",
-  "version": "0.7.4",
+  "version": "0.8.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -13,7 +13,9 @@
     "test:ci": "ng test --watch=false",
     "licenses": "node scripts/third-party-licenses.mjs",
     "app:dev": "tauri dev --config src-tauri/tauri.test.conf.json",
-    "app:test": "tauri build --no-bundle --config src-tauri/tauri.test.conf.json"
+    "app:test": "tauri build --no-bundle --config src-tauri/tauri.test.conf.json",
+    "android:build": "npm run tauri -- android init --ci --skip-targets-install && node scripts/prepare-android.mjs && npm run tauri -- android build --ci --apk --target aarch64 x86_64",
+    "tauri": "tauri"
   },
   "private": true,
   "packageManager": "npm@12.2.3",

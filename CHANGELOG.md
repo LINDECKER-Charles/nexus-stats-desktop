@@ -6,6 +6,15 @@ All notable changes are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
+### Added
+
+- Install Nexus Stats on Android from the signed 64-bit APK. Pair a phone with an existing
+  account from the welcome screen to sync profiles, history and video activity.
+- Protect Android credentials using Android Keystore and adapt the navigation and pairing
+  dialog to small screens. Keep the app open during sync.
+
 ## [0.7.4] - 2026-12-29
 
 ### Changed
@@ -183,7 +192,8 @@ First version.
 - License notices of the third-party software in the installers.
 - User guide in English and French, privacy page and development guide.
 
-[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.4...HEAD
+[Unreleased]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.4...v0.8.0
 [0.7.4]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.3...v0.7.4
 [0.7.3]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/LINDECKER-Charles/nexus-stats-desktop/compare/v0.7.1...v0.7.2

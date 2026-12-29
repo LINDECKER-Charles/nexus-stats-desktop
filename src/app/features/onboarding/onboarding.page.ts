@@ -57,6 +57,9 @@ export class OnboardingPage implements ViewWillEnter, ViewDidEnter, ViewWillLeav
   private readonly previewCard = viewChild(AccountPreview);
   protected readonly icons = { back: mdiArrowLeft, privacy: mdiShieldCheck };
 
+  protected readonly title = computed(() =>
+    this.session.isDesktop() ? 'app.name' : 'app.mobileName',
+  );
   /** Decided on arrival: the new account is on the list before this screen is left. */
   protected readonly adding = this.session.account() !== null;
 

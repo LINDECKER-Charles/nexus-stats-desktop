@@ -136,3 +136,11 @@ Authenticode or Apple notarization.
 - In `npm run app:dev`, right-click the window and choose *Inspect* to open the developer tools.
 - Logs go to the terminal and to the folder given in the [user guide](user-guide.md#troubleshooting).
 - The database is a plain SQLite file. Work on a copy, or quit the app first.
+
+## Android APK
+
+Use JDK 21, the Android SDK (platform 37 and build tools 36), and NDK r28c. Set `JAVA_HOME`,
+`ANDROID_HOME` and `NDK_HOME`. After `npm ci`, run `rustup target add aarch64-linux-android x86_64-linux-android`
+and `npm run android:build`. This regenerates the Gradle project and installs the private Keystore plugin.
+The APK under `src-tauri/gen/android/app/build/outputs/apk/universal/release/` is unsigned.
+Only the protected draft release job signs and verifies it before computing SHA256SUMS.

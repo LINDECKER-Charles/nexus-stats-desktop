@@ -1,7 +1,7 @@
 # Architecture
 
 ```
-┌──────────────────────── Tauri 2 (desktop today, Android / iOS later) ────────────────────────┐
+┌──────────────────────── Tauri 2 (desktop and Android, iOS later) ────────────────────────┐
 │                                                                                              │
 │  src/  Angular 22 + Ionic 9                src-tauri/  application shell                     │
 │  ┌──────────────────────────┐   invoke    ┌──────────────────────────────┐                   │

@@ -78,7 +78,7 @@ pub(super) async fn read<T: DeserializeOwned>(request: RequestBuilder) -> Result
 }
 
 pub fn client() -> Result<Client> {
-    Client::builder()
+    nexus_stats_core::http_client_builder()?
         .https_only(true)
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(8))

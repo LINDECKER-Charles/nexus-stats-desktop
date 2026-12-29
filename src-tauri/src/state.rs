@@ -76,9 +76,9 @@ async fn open_services(app: &AppHandle) -> CoreResult<Services> {
     let accesses = Arc::new(
         Accesses::new(
             &version,
-            Arc::new(SystemStore::new(&app.config().identifier)),
+            Arc::new(SystemStore::for_app(app)),
             Arc::clone(&clock),
-            Arc::new(SystemBrowser),
+            Arc::new(SystemBrowser(app.clone())),
         )?
         .with_broker(broker.clone()),
     );

@@ -33,6 +33,7 @@ mod validation;
 mod videos;
 
 pub use agent::{AgentDesk, DescribedVideo};
+pub use http::http_client_builder;
 pub use profiles::{MAX_PROFILES, ProfileDigest, Profiles};
 pub use scheduling::{SyncCoordinator, SyncObserver, VideoCoordinator};
 pub use service::StatsService;

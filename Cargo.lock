@@ -2549,7 +2549,7 @@ checksum = "650eef8c711430f1a879fdd01d4745a7deea475becfb90269c06775983bbf086"
 
 [[package]]
 name = "nexus-stats-core"
-version = "0.7.4"
+version = "0.8.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -2560,6 +2560,7 @@ dependencies = [
  "percent-encoding",
  "reqwest",
  "rusqlite",
+ "rustls",
  "serde",
  "serde_json",
  "sha2",
@@ -2568,14 +2569,16 @@ dependencies = [
  "tokio",
  "ts-rs",
  "url",
+ "webpki-root-certs",
  "wiremock",
 ]
 
 [[package]]
 name = "nexus-stats-desktop"
-version = "0.7.4"
+version = "0.8.0"
 dependencies = [
  "async-trait",
+ "base64 0.23.1",
  "dirs 6.0.0",
  "image",
  "jiff",

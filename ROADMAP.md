@@ -10,7 +10,7 @@ Directions, not promises: no dates, and the order can change. Ideas are welcome 
 ## Later
 
 - Signed installers and automatic updates.
-- Android and iOS. The domain and the interface are ready for it; background synchronisation is not.
+- Scheduled background refresh on Android and a future iOS version.
 - Export of the recorded figures.
 
 ## Not planned

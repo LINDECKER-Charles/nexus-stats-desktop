@@ -20,11 +20,11 @@ describe('CloudDialog', () => {
     submit();
     await vi.waitFor(() => {
       fixture.detectChanges();
-      expect(textOf(root)).toContain('This PC collects');
+      expect(textOf(root)).toContain('This device collects');
     });
     expect(pair).toHaveBeenCalledWith('demo');
     expect(textOf(root)).toContain('demo@example.org');
-    expect(textOf(root)).toContain('Authorized PCs: 2');
+    expect(textOf(root)).toContain('Authorized devices: 2');
     expect(textOf(root)).toContain('Verified');
     expect(root.querySelector('dd:last-child')?.textContent.trim()).toBe('Up to date');
     expect(textOf(root)).toContain('Access shared through the server');
@@ -48,7 +48,7 @@ describe('SyncAccount', () => {
       'Server sync',
       'Connected',
       'Administrator',
-      'Authorized PCs: 2',
+      'Authorized devices: 2',
       '2FA enabled',
     ]) {
       expect(text).toContain(word);

@@ -25,7 +25,7 @@ export const MAIN_NAVIGATION: readonly NavigationItem[] = [
   { path: '/dashboard', label: 'nav.dashboard', shortLabel: 'nav.home', icon: mdiViewDashboard },
   { path: '/mods', label: 'nav.mods', icon: mdiPuzzle },
   { path: '/videos', label: 'nav.videos', icon: mdiPlayBoxMultiple, tab: '/mods' },
-  { path: '/analytics', label: 'nav.analytics', icon: mdiChartLine },
+  { path: '/analytics', label: 'nav.analytics', shortLabel: 'nav.stats', icon: mdiChartLine },
   { path: '/activity', label: 'nav.activity', icon: mdiHistory, badge: 'unread' },
   { path: '/alerts', label: 'nav.alerts', icon: mdiBell },
 ];

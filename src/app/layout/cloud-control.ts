@@ -199,7 +199,7 @@ export class CloudControl {
     }
     dl {
       display: grid;
-      grid-template-columns: 1fr auto;
+      grid-template-columns: 1fr fit-content(55%);
       gap: 8px 12px;
       align-items: baseline;
     }
@@ -208,7 +208,13 @@ export class CloudControl {
       text-align: right;
       font-weight: 600;
     }
-    .identity {
+    @media (width < 768px) {
+      button {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
+    .body {
       overflow-wrap: anywhere;
     }
     .bad {

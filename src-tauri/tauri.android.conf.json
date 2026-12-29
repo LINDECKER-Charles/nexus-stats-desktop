@@ -1,0 +1,10 @@
+{
+  "productName": "Nexus Stats",
+  "identifier": "io.github.lindeckercharles.nexusstats",
+  "app": {
+    "windows": [{ "label": "main", "title": "Nexus Stats", "visible": true, "backgroundColor": "#0f0f10" }]
+  },
+  "bundle": {
+    "android": { "minSdkVersion": 24 }
+  }
+}

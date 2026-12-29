@@ -8,7 +8,6 @@
       </div>
       <p>{{ 'cloud.scope' | transloco }}</p>
       @if (status.role === 'standalone' || status.role === 'revoked') {
-        <p>{{ 'cloud.choice' | transloco }}</p>
         @if (api.previewCloud) {
           <p class="nsd-subdued">{{ 'cloud.demo' | transloco }}</p>
         } @else {
@@ -28,6 +27,7 @@
             (input)="filled.set(!!code.value.trim())"
             (keydown.enter)="pair(code)"
         /></label>
+        <p>{{ 'cloud.choice' | transloco }}</p>
       } @else {
         @if (status.account; as account) {
           <div class="identity">

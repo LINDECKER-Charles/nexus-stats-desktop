@@ -32,7 +32,7 @@ pub(super) struct Answer {
 
 impl Transport {
     pub fn new(app_version: &str) -> CoreResult<Self> {
-        let http = Client::builder()
+        let http = crate::http::http_client_builder()?
             .user_agent(format!("{APPLICATION}/{app_version}"))
             // No address read here moves: a redirection could only take a token elsewhere.
             .redirect(Policy::none())
