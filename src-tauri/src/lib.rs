@@ -8,6 +8,10 @@ mod badges;
 mod browser;
 mod cloud;
 mod commands;
+#[cfg(not(target_os = "android"))]
+mod credentials;
+#[cfg(target_os = "android")]
+#[path = "android/credentials.rs"]
 mod credentials;
 #[cfg(desktop)]
 mod desktop;
@@ -97,6 +101,8 @@ fn with_platform_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<
 
 #[cfg(mobile)]
 fn with_platform_plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(credentials::plugin());
     builder
 }
 

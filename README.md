@@ -51,6 +51,8 @@ These screens show sample data.
 
 ## Install
 
+For phones, see [Android](#android).
+
 Download the installer for your system from the
 [Releases](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases) page: Windows (`.exe`), macOS
 (universal `.dmg`) or Linux (`.AppImage`, `.deb`, `.rpm`). Each release has a `SHA256SUMS` file.
@@ -64,7 +66,7 @@ Download the installer for your system from the
 
 Only do this for a file downloaded from this repository. If you would rather not, [build it yourself](#development).
 
-## Updates
+## Desktop updates
 
 At startup and every six hours, the app checks GitHub Releases. A download button appears next to
 the cloud only for a newer stable release. Confirm to download the matching package. The app checks
@@ -124,10 +126,14 @@ reaches them through a typed bridge. Details: [docs/architecture.md](docs/archit
   it in the background.
 - The public API is not versioned: a change on Nexus Mods' side can break the app until it is updated.
 
-## Mobile
+## Android
 
-The architecture is ready for Android and iOS (domain independent from the shell, responsive UI), but no mobile
-version is delivered or tested. Background synchronisation would need its own implementation there.
+Download the [64-bit Android APK](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/latest) on your phone (ARM64 or x86-64).
+Open the file to install it. For updates, install the new APK over the previous version.
+
+If your PC is already paired, tap the cloud on the welcome screen and choose **Open website**.
+Generate a new code in the same account and paste it into the app within five minutes.
+Keep the app open during the first sync. Android may suspend background updates.
 
 ## Documentation and community
 

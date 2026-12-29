@@ -80,7 +80,7 @@ impl Cloud {
         accesses: Arc<Accesses>,
     ) -> Self {
         let marker = directory.join("paired-v1");
-        let store = SystemStore::new(&app.config().identifier);
+        let store = SystemStore::for_app(app);
         let role = if matches!(marker.try_exists(), Ok(false)) {
             Role::Standalone
         } else {
@@ -298,6 +298,9 @@ pub async fn cloud_disconnect(state: State<'_, AppState>) -> std::result::Result
 }
 
 #[tauri::command]
-pub fn cloud_portal() -> std::result::Result<(), ()> {
-    tauri_plugin_opener::open_url(api::ORIGIN, None::<&str>).map_err(|_| ())
+pub async fn cloud_portal(app: AppHandle) -> std::result::Result<(), ()> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url(api::ORIGIN, None::<&str>)
+        .map_err(|_| ())
 }

@@ -14,7 +14,11 @@ pub struct SystemStore {
 }
 
 impl SystemStore {
-    pub fn new(service: &str) -> Self {
+    pub fn for_app(app: &tauri::AppHandle) -> Self {
+        Self::new(&app.config().identifier)
+    }
+
+    fn new(service: &str) -> Self {
         Self {
             service: service.to_owned(),
         }

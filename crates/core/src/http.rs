@@ -4,6 +4,29 @@ use jiff::Timestamp;
 use jiff::fmt::rfc2822;
 use reqwest::header::{HeaderMap, RETRY_AFTER};
 
+/// Android uses the same checked Mozilla roots for every service, without requiring
+/// the platform verifier's separate JVM library. Desktop keeps its native trust store.
+pub fn http_client_builder() -> crate::error::CoreResult<reqwest::ClientBuilder> {
+    let builder = reqwest::Client::builder();
+    #[cfg(target_os = "android")]
+    let builder = {
+        if rustls::crypto::CryptoProvider::get_default().is_none() {
+            let _ = rustls::crypto::ring::default_provider().install_default();
+        }
+        builder.tls_certs_only(android_roots()?)
+    };
+    Ok(builder)
+}
+
+#[cfg(any(target_os = "android", test))]
+fn android_roots() -> crate::error::CoreResult<Vec<reqwest::Certificate>> {
+    webpki_root_certs::TLS_SERVER_ROOT_CERTS
+        .iter()
+        .map(|root| reqwest::Certificate::from_der(root.as_ref()))
+        .collect::<Result<_, _>>()
+        .map_err(|error| crate::error::CoreError::Internal(describe(error)))
+}
+
 /// Name the application gives itself in its requests.
 pub const APPLICATION: &str = "nexus-stats-desktop";
 
@@ -32,6 +55,17 @@ pub fn describe(error: reqwest::Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn android_trust_store_builds_without_network() {
+        let certs = android_roots().unwrap();
+        assert!(!certs.is_empty());
+        http_client_builder()
+            .unwrap()
+            .tls_certs_only(certs)
+            .build()
+            .unwrap();
+    }
 
     #[test]
     fn reads_both_forms_of_retry_after() {

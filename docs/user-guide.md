@@ -43,6 +43,15 @@ notification, which lists the downloads and endorsements of those that gained so
 Use **Check for updates** in **Settings** to check immediately. When an update is available,
 the install button shows the new version number.
 
+## Pair an Android phone
+
+Download the [64-bit Android APK](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/latest) on your phone (ARM64 or x86-64).
+Open the file to install it. For updates, install the new APK over the previous version.
+
+If your PC is already paired, tap the cloud on the welcome screen and choose **Open website**.
+Generate a new code in the same account and paste it into the app within five minutes.
+Keep the app open during the first sync. Android may suspend background updates.
+
 ## Pair two computers
 
 1. On the computer with your existing connections, open the cloud menu and choose **Open website**.

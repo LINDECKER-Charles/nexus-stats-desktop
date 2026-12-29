@@ -44,6 +44,15 @@ seule notification, qui liste les téléchargements et endorsements de ceux qui 
 Dans **Réglages**, utilisez **Vérifier les mises à jour** pour lancer une recherche immédiate.
 Si une version est disponible, le bouton indique le numéro de version à installer.
 
+## Associer un téléphone Android
+
+Téléchargez l’[APK Android 64 bits](https://github.com/LINDECKER-Charles/nexus-stats-desktop/releases/latest) sur votre téléphone (ARM64 ou x86-64).
+Ouvrez le fichier pour l’installer. Pour les mises à jour, installez le nouvel APK par-dessus l’ancien.
+
+Si votre PC est déjà associé, touchez le nuage sur l’écran d’accueil, puis **Ouvrir le site**.
+Créez un nouveau code dans le même compte et collez-le sous cinq minutes dans **Associer cet appareil**.
+Laissez l’application ouverte pendant le premier échange. Android peut suspendre les échanges en arrière-plan.
+
 ## Associer deux ordinateurs
 
 1. Sur le PC qui connaît déjà vos comptes, ouvrez le nuage puis **Ouvrir le site**.
