@@ -72,12 +72,18 @@ options remain specific to each computer.
 
 ### Daily summary
 
-Select a date and switch between **Mods** and **Videos**. Videos are grouped by mod, then by
-platform. Videos without a mod have a separate group. A video attached to two mods appears
-under each, and counts once in platform totals. The date of the last available reading is shown.
-A missing figure is unknown. A daily gain is shown when available.
-Each video shows its thumbnail and platform logo. If an image is unavailable, the platform
-icon, title and figures remain visible.
+Choose **Videos** and use the arrows to select a date. **Day**, **7 days** and **30 days** end
+on that date. Each platform shows changes in views, likes and comments with totals below.
+Click a platform logo to filter the ranking or click it again to restore all platforms.
+
+Mods are ranked by their highest view gain on any one platform. Expand a mod to see thumbnails
+and figures for each video or post. A post linked to two mods appears under both and counts
+once in the platform total.
+
+Daily platform reports take priority. Otherwise the app compares the last readings of consecutive
+days. A longer period can use readings on either side of a gap without attributing the whole change
+to a single day. A dash means unknown, an asterisk marks incomplete data or an older total, and
+zero means no measured change. **Totals and followers** keeps the original readings for comparison.
 
 ## Videos
 
@@ -135,13 +141,9 @@ week later, with its figures. TikTok gives totals only, never the gains of a day
 
 - **Unknown** means that the platform does not give this counter: on YouTube, for instance, when you turned comments off
   or hid the likes.
-- The app shows the previous reading rather than a gain: the terms of YouTube forbid computing one. The gains per day of
-  the chart come from YouTube itself, two or three days late. Until then, the chart shows the value at the end of each
-  day.
+- A video's page keeps the previous reading. Its charts use daily gains supplied by the platform,
+  which can arrive later.
 - The chart icon of a video, in **Videos** or in the *Videos* tab of a mod, opens its page: one chart per counter.
-- In the daily summary, the line *Videos* gives the views of the followed videos of each platform, never added together:
-  the terms of YouTube forbid it. Click it to unfold the band of each platform, which shows the previous total as it
-  is, and the gains of a day once the platform gives them.
 - Private videos are never read. A video that you delete, or make private, disappears from the app a week later.
 - Unlisted YouTube videos are read like public ones. To leave them out, turn off *Settings > Videos > Include unlisted
   videos*: those you followed lose their history a week later, unless you turn it back on before.

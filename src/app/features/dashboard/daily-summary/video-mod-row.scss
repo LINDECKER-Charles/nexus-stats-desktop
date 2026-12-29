@@ -1,0 +1,190 @@
+@use '../../../../theme/mixins' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+  color: var(--nsd-text-strong);
+  overflow-wrap: anywhere;
+  @include body-md;
+}
+
+summary,
+.clip {
+  display: grid;
+  align-items: center;
+  gap: 6px 16px;
+  border-radius: var(--nsd-radius-sm);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--nsd-surface-translucent-low);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--nsd-focus);
+    outline-offset: 2px;
+  }
+}
+
+summary {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+details[open] .arrow {
+  transform: rotate(180deg);
+}
+
+.media {
+  display: flex;
+  grid-row: span 2;
+  overflow: hidden;
+  border-radius: var(--nsd-radius-sm);
+}
+
+.rank,
+.placeholder {
+  display: grid;
+  place-items: center;
+}
+
+.rank {
+  min-width: 20px;
+  padding: 0 2px;
+  background: var(--nsd-primary);
+  color: var(--nsd-text-inverted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+app-mod-thumbnail,
+.placeholder {
+  width: clamp(88px, 22cqi, 128px);
+  aspect-ratio: 16 / 9;
+}
+
+.placeholder {
+  background: var(--nsd-surface-translucent-low);
+}
+
+.names {
+  display: grid;
+}
+
+.names > span {
+  @include truncate;
+}
+
+.game {
+  color: var(--nsd-info-strong);
+  @include body-sm;
+}
+
+.platforms {
+  grid-column: 2 / -1;
+  display: grid;
+  gap: 6px;
+}
+
+.platform {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.count {
+  flex-basis: 100%;
+  padding-left: 26px;
+  color: var(--nsd-text-subdued);
+  font-weight: 400;
+  @include body-sm;
+}
+
+.mod-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--nsd-primary);
+  @include body-sm;
+}
+
+.clip {
+  grid-template-columns: clamp(72px, 16cqi, 112px) minmax(0, 1fr) 46%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: var(--nsd-surface-translucent-low);
+  color: inherit;
+  text-decoration: none;
+
+  &:hover .nsd-semibold {
+    text-decoration: underline;
+  }
+}
+
+.video-mark {
+  position: relative;
+}
+
+app-video-thumbnail.fallback + .video-badge {
+  display: none;
+}
+
+.video-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: flex;
+  padding: 3px;
+  border-radius: var(--nsd-radius-full);
+  background: #090909;
+  color: white;
+}
+
+.video-badge[data-platform='youtube'] {
+  background: #d90000;
+}
+
+.video-badge[data-platform='tiktok'] app-icon {
+  filter: drop-shadow(-1px -1px #25f4ee) drop-shadow(1px 1px #fe2c55);
+}
+
+@container (width < 550px) {
+  .media {
+    grid-row: auto;
+  }
+  .platforms {
+    grid-column: 1 / -1;
+  }
+  .clip {
+    grid-template-columns: 80px minmax(0, 1fr);
+  }
+  .clip app-video-metrics {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+}
+
+@container (width < 410px) {
+  summary {
+    column-gap: 8px;
+  }
+  .platform {
+    grid-template-columns: 1fr;
+  }
+  .count {
+    flex-basis: auto;
+    padding-left: 0;
+  }
+}

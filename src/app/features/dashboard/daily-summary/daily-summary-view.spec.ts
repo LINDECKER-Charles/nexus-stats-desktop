@@ -59,10 +59,10 @@ function tiktok(changes: Partial<PlatformDay> = {}): PlatformDay {
 }
 
 describe('DailySummaryView', () => {
-  it('separates Nexus Mods from the expanded platform totals', async () => {
+  it('separates Nexus Mods from the collapsible platform history', async () => {
     const { names, fold } = await show({ platforms: [youtube(), tiktok()] });
     expect(names).toEqual(['YouTube 3 followed videos', 'TikTok 2 followed videos']);
-    expect(fold?.hasAttribute('open')).toBe(true);
+    expect(fold?.hasAttribute('open')).toBe(false);
   });
 
   it('folds the views of each platform on one line, never added together', async () => {
@@ -217,6 +217,13 @@ describe('Daily video switch', () => {
   const item: DailySummary['videos'][number] = {
     video: { id: 1, title: 'Shared video', platform: 'youtube', url: '', thumbnailUrl: null },
     mods: [mod('Alpha'), mod('Beta')],
+    publishedOn: '2026-03-01',
+    periods: [1, 7, 30].map((days) => ({
+      days,
+      gained: { views: 7 * days, likes: null, comments: 0 },
+      partial: { views: false, likes: false, comments: false },
+      observed: true,
+    })),
     readOn: '2026-03-09',
     totals: { views: 100, likes: null, comments: 0 },
     gained: { views: 7, likes: null, comments: null },
@@ -237,9 +244,9 @@ describe('Daily video switch', () => {
   it('shows a lazy thumbnail for each mod link and keeps other images when one fails', async () => {
     const video = { ...item.video, thumbnailUrl: 'https://i.ytimg.com/vi/example/hqdefault.jpg' };
     const { root, fixture } = await switchToVideos([{ ...item, video }]);
-    const pictures = root.querySelectorAll('article app-video-thumbnail img');
+    const pictures = root.querySelectorAll('a.clip app-video-thumbnail img');
     expect(pictures).toHaveLength(2);
-    expect(root.querySelectorAll('article [data-platform="youtube"]')).toHaveLength(2);
+    expect(root.querySelectorAll('a.clip [data-platform="youtube"]')).toHaveLength(2);
     for (const picture of pictures) {
       expect(picture.getAttribute('src')).toBe(video.thumbnailUrl);
       expect(picture.getAttribute('loading')).toBe('lazy');
@@ -247,24 +254,24 @@ describe('Daily video switch', () => {
     }
     pictures[0]?.dispatchEvent(new Event('error'));
     fixture.detectChanges();
-    expect(root.querySelectorAll('article app-video-thumbnail img')).toHaveLength(1);
-    expect(root.querySelectorAll('article app-video-thumbnail.fallback app-icon')).toHaveLength(1);
-    expect(textOf(root.querySelector('article'))).toContain('Shared video');
-    expect(textOf(root.querySelector('article'))).toContain('+7');
+    expect(root.querySelectorAll('a.clip app-video-thumbnail img')).toHaveLength(1);
+    expect(root.querySelectorAll('a.clip app-video-thumbnail.fallback app-icon')).toHaveLength(1);
+    expect(textOf(root.querySelector('a.clip'))).toContain('Shared video');
+    expect(textOf(root.querySelector('a.clip'))).toContain('+7');
   });
 
   it('tries the YouTube HQ variant once when a larger thumbnail fails', async () => {
     const preview = 'https://i.ytimg.com/vi/abcdefghijk/';
     const video = { ...item.video, thumbnailUrl: preview + 'maxresdefault.jpg' };
     const { root, fixture } = await switchToVideos([{ ...item, video, mods: [] }]);
-    const image = () => root.querySelector('article app-video-thumbnail img');
+    const image = () => root.querySelector('a.clip app-video-thumbnail img');
     image()?.dispatchEvent(new Event('error'));
     fixture.detectChanges();
     expect(image()?.getAttribute('src')).toBe(preview + 'hqdefault.jpg');
     image()?.dispatchEvent(new Event('error'));
     fixture.detectChanges();
     expect(image()).toBeNull();
-    expect(root.querySelector('article app-video-thumbnail.fallback app-icon')).toBeTruthy();
+    expect(root.querySelector('a.clip app-video-thumbnail.fallback app-icon')).toBeTruthy();
   });
 
   it('does not rewrite URLs with query strings', async () => {
@@ -273,31 +280,76 @@ describe('Daily video switch', () => {
       thumbnailUrl: 'https://i.ytimg.com/vi/abcdefghijk/default.jpg?v=1',
     };
     const { root, fixture } = await switchToVideos([{ ...item, video, mods: [] }]);
-    root.querySelector('article app-video-thumbnail img')?.dispatchEvent(new Event('error'));
+    root.querySelector('a.clip app-video-thumbnail img')?.dispatchEvent(new Event('error'));
     fixture.detectChanges();
-    expect(root.querySelector('article app-video-thumbnail img')).toBeNull();
+    expect(root.querySelector('a.clip app-video-thumbnail img')).toBeNull();
   });
 
   it('falls back to the platform icon for an unlinked video with no picture', async () => {
     const video = { ...item.video, platform: 'tiktok' as const };
     const { root } = await switchToVideos([{ ...item, video, mods: [] }]);
-    expect(root.querySelector('article app-video-thumbnail img')).toBeNull();
-    expect(root.querySelector('article app-video-thumbnail app-icon')).toBeTruthy();
-    expect(textOf(root.querySelector('h4'))).toContain('TikTok');
-    expect(textOf(root.querySelector('article'))).toContain('Shared video');
+    expect(root.querySelector('a.clip app-video-thumbnail img')).toBeNull();
+    expect(root.querySelector('a.clip app-video-thumbnail app-icon')).toBeTruthy();
+    expect(textOf(root.querySelector('app-video-mod-row .brand'))).toContain('TikTok');
+    expect(textOf(root.querySelector('a.clip'))).toContain('Shared video');
   });
 
   it('counts shared videos once in the platform band and lists every link', async () => {
     const { root } = await switchToVideos([item]);
     expect(root.querySelectorAll('app-summary-band')).toHaveLength(1);
-    expect([...root.querySelectorAll('section h3')].map(textOf)).toEqual(['Alpha', 'Beta']);
-    expect(root.querySelectorAll('article')).toHaveLength(2);
-    expect(textOf(root.querySelector('article'))).toContain('+7');
-    expect(root.querySelectorAll('article dd + dd')).toHaveLength(2);
+    expect(
+      [...root.querySelectorAll('app-video-mod-row .names .nsd-semibold')].map(textOf),
+    ).toEqual(['Alpha', 'Beta']);
+    expect(root.querySelectorAll('a.clip')).toHaveLength(2);
+    expect(textOf(root.querySelector('a.clip'))).toContain('+7');
+    expect(root.querySelectorAll('a.clip dd.total')).toHaveLength(6);
+    expect(root.querySelectorAll('.overview app-video-metrics')).toHaveLength(1);
+    expect(textOf(root.querySelector('.overview .change'))).toContain('+7');
+  });
+  it('switches periods in the overview, mod and expanded publication together', async () => {
+    const { root, fixture } = await switchToVideos([item]);
+    const toggle = root.querySelector<HTMLElement>('app-video-mod-row summary');
+    expect(toggle?.closest('details')?.open).toBe(false);
+    toggle?.click();
+    expect(toggle?.closest('details')?.open).toBe(true);
+    for (const [index, expected] of [
+      [1, '+49'],
+      [2, '+210'],
+      [0, '+7'],
+    ] as const) {
+      root.querySelectorAll<HTMLButtonElement>('.period button')[index]?.click();
+      await fixture.whenStable();
+      for (const row of ['.overview', 'app-video-mod-row summary', '.clip']) {
+        expect(textOf(root.querySelector(row + ' .change'))).toContain(expected);
+        expect(textOf(root.querySelector(row + ' .total'))).toContain('100');
+      }
+    }
+  });
+  it('filters a mod by platform and lets a second click restore both sources', async () => {
+    const post = {
+      ...item,
+      video: { ...item.video, id: 2, platform: 'tiktok' as const },
+      mods: [mod('Alpha')],
+    };
+    const { root, fixture } = await switchToVideos([item, post]);
+    const button = [...root.querySelectorAll<HTMLButtonElement>('.overview .brand')].find((el) =>
+      textOf(el).includes('TikTok'),
+    );
+    expect(root.querySelectorAll('app-video-mod-row summary .platform')).toHaveLength(3);
+    button?.click();
+    await fixture.whenStable();
+    expect(button?.getAttribute('aria-pressed')).toBe('true');
+    expect(root.querySelectorAll('app-video-mod-row')).toHaveLength(1);
+    expect(root.querySelector('a.clip')?.getAttribute('href')).toBe('/videos/2');
+    button?.click();
+    await fixture.whenStable();
+    expect(root.querySelectorAll('app-video-mod-row summary .platform')).toHaveLength(3);
   });
   it('keeps unlinked videos and handles an empty library', async () => {
     const { root } = await switchToVideos([{ ...item, mods: [] }]);
-    expect(textOf(root.querySelector('section h3'))).toBe('No mod linked');
+    expect(textOf(root.querySelector('app-video-mod-row .names .nsd-semibold'))).toBe(
+      'No mod linked',
+    );
   });
   it('shows an empty state without any followed video', async () => {
     expect(textOf((await switchToVideos([])).root)).toContain('No video followed yet.');

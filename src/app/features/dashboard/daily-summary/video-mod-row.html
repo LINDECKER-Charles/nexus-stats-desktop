@@ -1,0 +1,58 @@
+@let mod = group().mod;
+<details>
+  <summary>
+    <span class="media">
+      <span class="rank" aria-hidden="true">{{ rank() }}</span>
+      @if (mod) {
+        <app-mod-thumbnail [mod]="mod" />
+      } @else {
+        <span class="placeholder"><app-icon [path]="icons.fallback" /></span>
+      }
+    </span>
+    <span class="names">
+      @if (mod) {
+        <span class="game">{{ mod.gameName }}</span>
+      }
+      <span class="nsd-semibold">{{ mod?.name ?? ('videos.noMod' | transloco) }}</span>
+    </span>
+    <app-icon class="arrow" [path]="icons.expand" [size]="20" />
+    <span class="platforms">
+      @for (item of group().platforms; track item.platform) {
+        @let brand = brands[item.platform];
+        <span class="platform">
+          <span class="brand">
+            <app-icon [path]="brand.icon" [size]="20" />
+            {{ brand.name }}
+            <span class="count">{{ item.clips.length | plural: 'summary.publications' }}</span>
+          </span>
+          <app-video-metrics [metrics]="item.metrics" />
+        </span>
+      }
+    </span>
+  </summary>
+  @if (mod) {
+    <a class="mod-link" [routerLink]="['/mods', mod.uid]">{{
+      'summary.viewMod' | transloco: { name: mod.name }
+    }}</a>
+  }
+  @for (item of group().platforms; track item.platform) {
+    @let brand = brands[item.platform];
+    @for (clip of item.clips; track clip.video.id) {
+      <a class="clip" [routerLink]="['/videos', clip.video.id]">
+        <span class="video-mark">
+          <app-video-thumbnail [video]="clip.video" />
+          <span
+            class="video-badge"
+            [attr.data-platform]="item.platform"
+            role="img"
+            [attr.aria-label]="brand.name"
+          >
+            <app-icon [path]="brand.icon" [size]="16" />
+          </span>
+        </span>
+        <span class="nsd-semibold">{{ clip.video.title }}</span>
+        <app-video-metrics [metrics]="clip.metrics" />
+      </a>
+    }
+  }
+</details>

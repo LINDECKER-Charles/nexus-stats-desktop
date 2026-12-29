@@ -1,8 +1,10 @@
 //! What the videos of each platform did on a day, in the daily summary.
 
-use super::support::{World, day};
+use super::support::{World, at, day};
 use super::video_support::{FIRST, Studio, counts};
-use crate::domain::{CounterOfDay, CounterReading, CounterTotal, Platform, PlatformDay};
+use crate::domain::{
+    CounterOfDay, CounterReading, CounterTotal, DailyVideo, Platform, PlatformDay, VideoChanges,
+};
 
 const NEXT_DAY: &str = "2026-03-11T12:00:00Z";
 
@@ -150,7 +152,7 @@ async fn followers_are_those_known_at_the_end_of_the_day() {
 }
 
 #[tokio::test]
-async fn video_rows_respect_the_selected_day_and_never_subtract_totals() {
+async fn video_rows_keep_the_original_totals_and_platform_gains() {
     let studio = read_two_days().await;
     studio.youtube().gain("v1", "2026-03-10", 40);
     studio.read_at("2026-03-12T12:00:00Z").await;
@@ -172,4 +174,155 @@ async fn video_rows_respect_the_selected_day_and_never_subtract_totals() {
         .unwrap();
     assert_eq!(later.totals.views, Some(1_100));
     assert_eq!(later.gained.views, None);
+}
+
+async fn only_video(studio: &Studio, on: &str) -> DailyVideo {
+    let summary = studio.world.service.daily_summary(day(on)).await.unwrap();
+    let [video] = summary.videos.try_into().unwrap();
+    video
+}
+
+#[tokio::test]
+async fn daily_changes_are_signed_and_platform_reports_take_precedence_per_counter() {
+    let studio = Studio::new().await;
+    studio.follow("v1", &["a", "b"]).await;
+    studio.read_at(FIRST).await;
+    studio.see(NEXT_DAY, "v1", counts(1_100, 8, 1)).await;
+    studio.youtube().gain("v1", "2026-03-11", 41);
+    studio.read_at("2026-03-12T12:00:00Z").await;
+
+    let first = only_video(&studio, "2026-03-10").await;
+    assert_eq!(first.periods[0].gained, VideoChanges::default());
+    assert!(!first.periods[0].observed);
+    assert_eq!(
+        first.periods[1].gained.views, None,
+        "published before the week"
+    );
+    assert_eq!(
+        first.periods[2].gained.views,
+        Some(1_000),
+        "published within the month"
+    );
+
+    let video = only_video(&studio, "2026-03-11").await;
+    assert_eq!(video.mods.len(), 2);
+    let [today, week, month] = video.periods.try_into().unwrap();
+    assert_eq!([today.days, week.days, month.days], [1, 7, 30]);
+    assert_eq!(
+        today.gained,
+        VideoChanges {
+            views: Some(41),
+            likes: Some(-2),
+            comments: Some(0)
+        }
+    );
+    assert!(today.observed);
+    assert!(!today.partial.likes);
+    assert_eq!(week.gained, today.gained);
+    assert!(week.partial.views && week.partial.likes && week.partial.comments);
+    assert_eq!(month.gained.views, Some(1_041));
+    assert!(!month.partial.views);
+}
+
+#[tokio::test]
+async fn an_interval_can_cover_a_week_but_cannot_be_attributed_to_its_last_day() {
+    let studio = Studio::new().await;
+    studio.follow("v1", &[]).await;
+    studio.read_at(FIRST).await;
+    studio
+        .see("2026-03-17T12:00:00Z", "v1", counts(1_060, 12, 0))
+        .await;
+    let video = only_video(&studio, "2026-03-17").await;
+    let [today, week, _] = video.periods.try_into().unwrap();
+    assert_eq!(today.gained, VideoChanges::default());
+    assert!(!today.observed);
+    assert_eq!(
+        week.gained,
+        VideoChanges {
+            views: Some(60),
+            likes: Some(2),
+            comments: Some(-1)
+        }
+    );
+    assert!(week.observed && !week.partial.views);
+
+    studio.world.clock.set("2026-03-18T12:00:00Z");
+    let later = only_video(&studio, "2026-03-18").await;
+    assert_eq!(later.read_on, Some(day("2026-03-17")));
+    assert_eq!(later.periods[0].gained.views, None);
+    assert_eq!(
+        later.periods[1].gained.views, None,
+        "baseline is now outside the week"
+    );
+}
+
+#[tokio::test]
+async fn platform_days_before_mod_tracking_are_browsable_and_never_counted_twice() {
+    let studio = Studio::new().await;
+    studio.follow("v1", &[]).await;
+    studio.youtube().gain("v1", "2026-03-08", 12);
+    studio.read_at(FIRST).await;
+
+    let early = studio
+        .world
+        .service
+        .daily_summary(day("2026-03-08"))
+        .await
+        .unwrap();
+    assert_eq!(early.first_day, day("2026-03-08"));
+    assert!(!early.observed, "mods were not read");
+    let report = early.videos[0].periods[0];
+    assert_eq!(report.gained.views, Some(12));
+    assert!(!report.observed && !report.partial.views);
+    assert_eq!(report.gained.likes, None);
+
+    let video = only_video(&studio, "2026-03-10").await;
+    let month = video.periods[2];
+    assert_eq!(
+        month.gained.views,
+        Some(12),
+        "do not add the first total to the report"
+    );
+    assert!(month.partial.views);
+    assert_eq!(month.gained.likes, Some(10));
+    assert!(!month.partial.likes);
+}
+
+#[tokio::test]
+async fn local_publication_and_the_platform_calendar_can_differ() {
+    let studio = Studio::in_zone("CET-1").await;
+    studio.follow("v1", &[]).await;
+    studio.youtube().get("v1").published_at = at("2026-03-09T23:30:00Z");
+    studio.youtube().gain("v1", "2026-03-09", 32);
+    studio.read_at(FIRST).await;
+
+    let early = only_video(&studio, "2026-03-09").await;
+    assert_eq!(early.published_on, day("2026-03-10"));
+    assert_eq!(early.periods[0].gained.views, Some(32));
+    assert_eq!(early.periods[0].gained.likes, None);
+    assert!(!early.periods[0].observed);
+
+    let video = only_video(&studio, "2026-03-10").await;
+    assert_eq!(video.periods[0].gained.views, None);
+    assert_eq!(video.periods[0].gained.likes, Some(10));
+    assert!(video.periods[0].observed);
+    assert_eq!(video.periods[1].gained.views, Some(32));
+    assert!(video.periods[1].partial.views);
+    assert!(!video.periods[1].partial.likes);
+}
+
+#[tokio::test]
+async fn a_month_uses_exactly_thirty_days_and_the_preceding_reading() {
+    let studio = Studio::new().await;
+    studio.follow("v1", &[]).await;
+    studio.read_at(FIRST).await;
+    studio
+        .see("2026-04-09T12:00:00Z", "v1", counts(1_450, 8, 1))
+        .await;
+    let video = only_video(&studio, "2026-04-09").await;
+    assert_eq!(video.periods[2].gained.views, Some(450));
+    assert!(!video.periods[2].partial.views);
+    studio.world.clock.set("2026-04-10T12:00:00Z");
+    let later = only_video(&studio, "2026-04-10").await;
+    assert_eq!(later.periods[2].gained.views, None);
 }

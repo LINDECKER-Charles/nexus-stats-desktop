@@ -81,17 +81,51 @@ pub struct ModDayStats {
     pub endorsements_total: u32,
 }
 
+/// A change in the public counters can be negative, for instance after a comment is deleted.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VideoChanges {
+    pub views: Option<i64>,
+    pub likes: Option<i64>,
+    pub comments: Option<i64>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VideoPartial {
+    pub views: bool,
+    pub likes: bool,
+    pub comments: bool,
+}
+
+/// Inclusive calendar window ending on the selected day.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct VideoPeriod {
+    pub days: u8,
+    // Signed gains. Missing counters stay null even when another counter is available.
+    #[ts(as = "VideoCounts")]
+    pub gained: VideoChanges,
+    // A reported value covers only part of the window since publication.
+    pub partial: VideoPartial,
+    // At least one gain uses observed counters instead of a platform report.
+    pub observed: bool,
+}
+
 /// A followed video appears once here, even when it belongs to several mods.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export)]
 pub struct DailyVideo {
     pub video: VideoRef,
+    #[ts(type = "string")]
+    pub published_on: Date,
     pub mods: Vec<ModRef>,
     #[ts(type = "string | null")]
     pub read_on: Option<Date>,
     pub totals: VideoCounts,
+    // Only the figures supplied by the platform for this day.
     pub gained: VideoCounts,
+    pub periods: Vec<VideoPeriod>,
 }
 
 /// What each mod did on a given local day.

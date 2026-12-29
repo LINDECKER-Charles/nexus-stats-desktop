@@ -74,12 +74,20 @@ votre compte. Les options de démarrage et de réduction restent propres à chaq
 
 ### Résumé du jour
 
-Choisissez une date puis **Mods** ou **Vidéos**. Les vidéos sont regroupées par mod, puis par
-plateforme. Un groupe distinct rassemble celles sans mod. Une vidéo liée à deux mods apparaît
-dans chacun et compte une seule fois dans les totaux de sa plateforme. La date du dernier relevé
-disponible est précisée. Un tiret indique une valeur inconnue. Le gain du jour apparaît si disponible.
-La miniature et le logo de la plateforme permettent de reconnaître chaque vidéo. Si l’image
-manque ou ne se charge pas, l’icône de la plateforme reste visible avec le titre et les chiffres.
+Choisissez **Vidéos** puis une date avec les flèches. **Jour**, **7 jours** et **30 jours**
+se terminent à la date choisie. Chaque plateforme affiche la variation de ses vues, mentions
+J’aime et commentaires, avec le cumul en dessous. Cliquez sur un logo pour filtrer le classement.
+Cliquez de nouveau pour retrouver toutes les plateformes.
+
+Le classement retient la meilleure progression des vues sur une même plateforme. Dépliez un mod
+pour voir les miniatures et les chiffres de chaque vidéo ou post. Une publication liée à deux
+mods apparaît dans chacun et compte une seule fois dans le total de sa plateforme.
+
+Les chiffres quotidiens de la plateforme sont prioritaires. À défaut, l’application compare les
+derniers relevés de deux jours consécutifs. Sur plusieurs jours, un intervalle sans relevé peut
+être couvert par ses deux extrémités, sans attribuer son gain à un jour précis. Un tiret indique
+une donnée inconnue, un astérisque un relevé ancien ou une période incomplète. Zéro indique une
+absence de variation mesurée. **Cumuls et abonnés** conserve les relevés pour comparaison.
 
 ## Vidéos
 
@@ -142,14 +150,10 @@ d'un jour.
 
 - **Inconnu** veut dire que la plateforme ne donne pas ce compteur : sur YouTube, par exemple, si vous avez désactivé
   les commentaires ou masqué les « J'aime ».
-- L'application affiche le relevé précédent plutôt qu'un gain : les conditions de YouTube interdisent d'en calculer un.
-  Les gains par jour du graphique viennent de YouTube même, avec deux ou trois jours de retard. D'ici là, le graphique
-  montre la valeur à la fin de chaque jour.
+- La page d’une vidéo conserve le relevé précédent. Ses graphiques de gains utilisent les chiffres
+  quotidiens fournis par la plateforme, qui peuvent arriver avec retard.
 - L'icône graphique d'une vidéo, dans **Vidéos** ou dans l'onglet *Vidéos* d'un mod, ouvre sa page : un graphique par
   compteur.
-- Dans le résumé du jour, la ligne *Vidéos* donne les vues des vidéos suivies de chaque plateforme, jamais additionnées :
-  les conditions de YouTube l'interdisent. Cliquez dessus pour déplier la bande de chaque plateforme, qui montre le total
-  précédent tel quel, et les gains d'un jour une fois que la plateforme les donne.
 - Les vidéos privées ne sont jamais lues. Une vidéo que vous supprimez, ou que vous rendez privée, disparaît de
   l'application une semaine plus tard.
 - Les vidéos YouTube non répertoriées sont lues comme les publiques. Pour les écarter, désactivez *Réglages > Vidéos >

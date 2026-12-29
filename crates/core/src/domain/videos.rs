@@ -1,7 +1,7 @@
 //! Videos about the mods, read on the platforms with the access their author gives.
 //!
-//! Their counters are shown as the platform gave them, next to the previous reading: `YouTube`
-//! forbids figures computed from its own.
+//! Original readings and platform reports stay separate from the changes displayed
+//! in the daily summary.
 
 use jiff::Timestamp;
 use jiff::civil::Date;
